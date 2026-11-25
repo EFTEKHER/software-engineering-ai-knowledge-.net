@@ -397,8 +397,8 @@ export default function DsaPatterns({ lang }) {
           <h2>
             {T(
               [
-                "30 patterns. One example each. Watch it run.",
-                "৩০টি প্যাটার্ন। প্রতিটির একটি উদাহরণ। চলতে দেখুন।",
+                "39 patterns. One example each. Watch it run.",
+                "৩৯টি প্যাটার্ন। প্রতিটির একটি উদাহরণ। চলতে দেখুন।",
               ],
               true,
             )}
@@ -415,10 +415,10 @@ export default function DsaPatterns({ lang }) {
         </div>
         <div
           className="dsa-ring"
-          style={{ "--p": (done.size / 30) * 100 + "%" }}
+          style={{ "--p": (done.size / dsaPatterns.length) * 100 + "%" }}
         >
           <b>{done.size}</b>
-          <span>/ 30</span>
+          <span>/ {dsaPatterns.length}</span>
           <small>{T(["mastered", "আয়ত্ত"])}</small>
         </div>
       </section>
@@ -473,7 +473,7 @@ export default function DsaPatterns({ lang }) {
                     : dsaLevels[p.level].name}
                 </span>
                 <span>
-                  {T(["Pattern", "প্যাটার্ন"])} {pad(p.id)} / 30
+                  {T(["Pattern", "প্যাটার্ন"])} {pad(p.id)} / {dsaPatterns.length}
                 </span>
               </div>
               <h2>{p.name}</h2>

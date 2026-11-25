@@ -154,6 +154,10 @@
   background: rgba(91, 156, 245, 0.16);
   color: var(--d-done);
 }
+.dsa-lv.lv3 {
+  background: rgba(240, 138, 60, 0.16);
+  color: var(--d-warn);
+}
 .dsa-lv.lv2 {
   background: rgba(167, 139, 250, 0.16);
   color: var(--d-c1);
@@ -1211,4 +1215,64 @@ g.dsa-tnode.is-done {
     margin: 0 14px;
     width: fit-content;
   }
+}
+
+/* ---- Graph panel (BFS / DFS / Topo / DSU / Dijkstra / MST) ---- */
+.dsa-graph {
+  max-height: 320px;
+}
+.dsa-gedge line {
+  stroke: #3a4a5c;
+  stroke-width: 2;
+  transition:
+    stroke 0.25s,
+    stroke-width 0.25s,
+    opacity 0.25s;
+}
+.dsa-gedge text {
+  fill: #b8c4d2;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: #070b10;
+  stroke-width: 4px;
+}
+.dsa-gedge.e-active line {
+  stroke: var(--d-active);
+  stroke-width: 4;
+}
+.dsa-gedge.e-good line {
+  stroke: var(--d-good);
+  stroke-width: 4;
+}
+.dsa-gedge.e-done line {
+  stroke: var(--d-done);
+  stroke-width: 3;
+}
+.dsa-gedge.e-bad line {
+  stroke: var(--d-bad);
+  stroke-width: 3;
+  stroke-dasharray: 6 4;
+}
+.dsa-gedge.e-dim {
+  opacity: 0.25;
+}
+.dsa-tnode.is-c0 circle {
+  fill: rgba(91, 156, 245, 0.3);
+  stroke: var(--d-c0);
+}
+.dsa-tnode.is-c1 circle {
+  fill: rgba(167, 139, 250, 0.3);
+  stroke: var(--d-c1);
+}
+.dsa-tnode.is-c2 circle {
+  fill: rgba(45, 212, 191, 0.3);
+  stroke: var(--d-c2);
+}
+g.dsa-tnode.is-c0,
+g.dsa-tnode.is-c1,
+g.dsa-tnode.is-c2 {
+  background: none !important;
+  transform: none;
 }

@@ -58,6 +58,13 @@ export const Map_ = (entries, o = {}) => ({ type: "map", entries, ...o });
 export const Bits = (rows, o = {}) => ({ type: "bits", rows, ...o });
 export const BTree = (values, o = {}) => ({ type: "btree", values, ...o });
 export const NTree = (nodes, o = {}) => ({ type: "ntree", nodes, ...o });
+// Graph(nodes [{id,label?,x,y,note?}], edges [[a,b,w?]], {hi, ehi:{"a-b":cls}, directed})
+export const Graph = (nodes, edges, o = {}) => ({
+  type: "graph",
+  nodes,
+  edges,
+  ...o,
+});
 export const Chips = (items, o = {}) => ({ type: "chips", items, ...o });
 export const Bars = (items, o = {}) => ({ type: "intervals", items, ...o });
 

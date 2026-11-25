@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { dsaPatterns } from "../src/content/dsa/index.js";
 
-assert.equal(dsaPatterns.length, 30);
+assert.equal(dsaPatterns.length, 39);
 const bn = /[ঀ-৿।]/;
 for (const p of dsaPatterns) {
   const { frames, result } = p.trace();
@@ -27,5 +27,5 @@ for (const p of dsaPatterns) {
   assert.ok(p.practice.length >= 4, `${p.name}: needs practice problems`);
 }
 console.log(
-  `PASS: 30 DSA patterns, ${dsaPatterns.reduce((n, p) => n + p.trace().frames.length, 0)} animated steps, all answers correct.`,
+  `PASS: ${dsaPatterns.length} DSA patterns, ${dsaPatterns.reduce((n, p) => n + p.trace().frames.length, 0)} animated steps, all answers correct.`,
 );

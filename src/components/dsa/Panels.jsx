@@ -292,6 +292,102 @@ function NTreePanel({ p }) {
   );
 }
 
+function GraphPanel({ p }) {
+  // nodes: [{id, label?, x, y, note?}] in grid units; edges: [[a, b, w?]]
+  const S = 78,
+    R = 18,
+    pad = 30;
+  const pos = {};
+  p.nodes.forEach((n) => (pos[n.id] = [pad + n.x * S, pad + n.y * S]));
+  const maxX = Math.max(...p.nodes.map((n) => n.x)),
+    maxY = Math.max(...p.nodes.map((n) => n.y));
+  const W = pad * 2 + maxX * S,
+    H = pad * 2 + maxY * S + 12;
+  const ecls = (a, b) =>
+    p.ehi?.[a + "-" + b] ?? (p.directed ? null : p.ehi?.[b + "-" + a]);
+  return (
+    <svg
+      className="dsa-tree dsa-graph"
+      viewBox={`0 0 ${W} ${H}`}
+      style={{ width: W }}
+      role="img"
+      aria-label="graph"
+    >
+      {p.directed && (
+        <defs>
+          <marker
+            id="dsa-arrow"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="10"
+            markerHeight="10"
+            markerUnits="userSpaceOnUse"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 z" fill="#7d8fa3" />
+          </marker>
+        </defs>
+      )}
+      {p.edges.map(([a, b, w], i) => {
+        const [x1, y1] = pos[a],
+          [x2, y2] = pos[b];
+        const dx = x2 - x1,
+          dy = y2 - y1,
+          len = Math.hypot(dx, dy) || 1;
+        const ux = dx / len,
+          uy = dy / len;
+        const sx = x1 + ux * R,
+          sy = y1 + uy * R,
+          ex = x2 - ux * (R + (p.directed ? 3 : 0)),
+          ey = y2 - uy * (R + (p.directed ? 3 : 0));
+        const c = ecls(a, b);
+        return (
+          <g key={"e" + i} className={"dsa-gedge" + (c ? " e-" + c : "")}>
+            <line
+              x1={sx}
+              y1={sy}
+              x2={ex}
+              y2={ey}
+              markerEnd={p.directed ? "url(#dsa-arrow)" : undefined}
+            />
+            {w != null && (
+              <text
+                x={(x1 + x2) / 2 - uy * 11}
+                y={(y1 + y2) / 2 + ux * 11 + 4}
+                textAnchor="middle"
+              >
+                {w}
+              </text>
+            )}
+          </g>
+        );
+      })}
+      {p.nodes.map((n) => {
+        const [x, y] = pos[n.id];
+        return (
+          <g key={n.id} className={"dsa-tnode" + cls(p.hi?.[n.id])}>
+            <circle cx={x} cy={y} r={R} />
+            <text x={x} y={y + 5} textAnchor="middle">
+              {n.label ?? n.id}
+            </text>
+            {n.note != null && (
+              <text
+                x={x}
+                y={y + R + 14}
+                textAnchor="middle"
+                className="dsa-tnote"
+              >
+                {n.note}
+              </text>
+            )}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
 function ChipsPanel({ p }) {
   return (
     <div className="dsa-chips">
@@ -344,6 +440,7 @@ const map = {
   bits: BitsPanel,
   btree: BTreePanel,
   ntree: NTreePanel,
+  graph: GraphPanel,
   chips: ChipsPanel,
   intervals: BarsPanel,
 };
