@@ -1,3 +1,4 @@
+import topicsBn from "../content/easy/hrmsTopicsBn";
 import { Pair, T } from "./Lang";
 import { challengeBn, chapterBn } from "../content/easy/hrmsBn";
 import React, { useEffect, useRef, useState } from "react";
@@ -96,7 +97,9 @@ function SqlCurriculum({ lang }) {
                       <dt>
                         {number} {title}
                       </dt>
-                      <dd>{detail}</dd>
+                      <dd>
+                        <Pair en={detail} bn={topicsBn[number]} lang={lang} />
+                      </dd>
                     </React.Fragment>
                   ))}
                 </dl>

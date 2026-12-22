@@ -12,7 +12,10 @@ import incidents from "./incidents.json";
 import cautionsBn from "./easy/cautionsBn";
 import stories from "./easy/stories";
 import simpleEn from "./easy/simpleEn";
+import simpleBn from "./easy/simpleBn";
 import simpleMore from "./easy/simpleMore";
+import simpleRest from "./easy/simpleRest";
+import simpleCloudAi from "./easy/simpleCloudAi";
 import { banglaWarnings, cliWarnings, sqlWarnings } from "./bangla";
 const fixes = [
   "Logging and Monitoring",
@@ -167,6 +170,11 @@ function annotation(code) {
       };
     });
 }
+const plainMeanings = { ...simpleMore, ...simpleRest, ...simpleCloudAi };
+function plainMeaning(id) {
+  const value = plainMeanings[id];
+  return typeof value === "string" ? plainMeanings[value] : value;
+}
 export function getLesson(m, t) {
   const topic = m.topics[t];
   let raw,
@@ -271,12 +279,23 @@ export function getLesson(m, t) {
     lang = "sql-reference";
   if (topic === "Nginx Reverse Proxy") lang = "nginx";
   if (topic === "Grafana") lang = "promql";
-  const lines = annotation(raw.code);
   if (simpleEn[m.id + "-" + t]) raw = { ...raw, en: simpleEn[m.id + "-" + t] };
-  const plain = simpleMore[m.id + "-" + t];
-  if (plain) raw = { ...raw, en: plain[0], bn: plain[1] || raw.bn };
+  const plain = plainMeaning(m.id + "-" + t);
+  if (plain)
+    raw = {
+      ...raw,
+      en: plain[0],
+      bn: plain[1] || raw.bn,
+      // Command lessons explain their one line with the lesson's own meaning.
+      code: cli[m.id]
+        ? `${cli[m.id][t][2]} ~~ ${plain[0]} / ${plain[1]}`
+        : raw.code,
+    };
+  const plainBn = simpleBn[m.id + "-" + t];
+  if (plainBn) raw = { ...raw, bn: plainBn };
   const mistake = stories[m.id + "-" + t]?.m;
   if (mistake) raw = { ...raw, caution: mistake[0] };
+  const lines = annotation(raw.code);
   const warningBn =
     mistake?.[1] ||
     cautionsBn[m.id + "-" + t] ||
