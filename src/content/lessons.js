@@ -12,6 +12,7 @@ import incidents from "./incidents.json";
 import cautionsBn from "./easy/cautionsBn";
 import stories from "./easy/stories";
 import simpleEn from "./easy/simpleEn";
+import simpleMore from "./easy/simpleMore";
 import { banglaWarnings, cliWarnings, sqlWarnings } from "./bangla";
 const fixes = [
   "Logging and Monitoring",
@@ -272,6 +273,8 @@ export function getLesson(m, t) {
   if (topic === "Grafana") lang = "promql";
   const lines = annotation(raw.code);
   if (simpleEn[m.id + "-" + t]) raw = { ...raw, en: simpleEn[m.id + "-" + t] };
+  const plain = simpleMore[m.id + "-" + t];
+  if (plain) raw = { ...raw, en: plain[0], bn: plain[1] || raw.bn };
   const mistake = stories[m.id + "-" + t]?.m;
   if (mistake) raw = { ...raw, caution: mistake[0] };
   const warningBn =
