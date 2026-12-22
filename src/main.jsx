@@ -15,26 +15,13 @@ import {
   Workflow,
   BrainCircuit,
   Search,
-  ChevronDown,
   ChevronRight,
-  Check,
-  CheckCircle2,
-  Play,
-  Pause,
-  SkipForward,
-  SkipBack,
-  RotateCcw,
   X,
-  Command,
-  Flame,
   LayoutDashboard,
   Map,
-  PanelLeftClose,
   Sparkles,
   Target,
-  Clock,
   Layers,
-  ExternalLink,
   Puzzle,
   Server,
 } from "lucide-react";
@@ -262,6 +249,9 @@ function App() {
           .includes(query.toLowerCase())),
   );
   let pct = Math.round((done.length / allLessons.length) * 100);
+  const nextLesson =
+    allLessons.find((l) => !done.includes(`${l.module.id}-${l.index}`)) ||
+    allLessons[0];
   return (
     <div className="app">
       <aside inert={!!lesson || search}>
@@ -276,20 +266,10 @@ function App() {
           <span className="brandmark">⌘</span>
           <span>
             .NET<span className="light">mastery</span>
-            <small>LEARN. BUILD. LEVEL UP.</small>
           </span>
         </a>
-        <div className="workspace">
-          <span className="workspace-icon">⌘</span>
-          <div>
-            My learning workspace<small>Personal workspace</small>
-          </div>
-          <ChevronDown size={14} />
-        </div>
-        <div className="nav-label">WORKSPACE</div>
         <nav>
           {[
-            [LayoutDashboard, "Overview"],
             [BookOpen, "Beginner guide"],
             [Shield, "Banking .NET"],
             [Map, "Learning path"],
@@ -310,13 +290,13 @@ function App() {
               {n === "Learning path" && (
                 <span className="tiny">{modules.length}</span>
               )}
-              {n === "DSA Patterns" && <span className="new">30</span>}
+              {n === "DSA Patterns" && <span className="new">39</span>}
               {n === sqlmPage && <span className="new">25</span>}
               {n === "Sandbox" && <span className="new">NEW</span>}
             </button>
           ))}
         </nav>
-        <div className="nav-label stages-label">YOUR LEARNING JOURNEY</div>
+        <div className="nav-label stages-label">STAGES</div>
         <div className="stage-nav">
           {stages.map((s, i) => (
             <button
@@ -335,32 +315,6 @@ function App() {
               <ChevronRight size={13} />
             </button>
           ))}
-        </div>
-        <div className="sidebar-bottom">
-          <div className="daily">
-            <span>
-              <Flame size={16} /> A little better, every day
-            </span>
-            <p>
-              Your next breakthrough starts
-              <br />
-              with one more lesson.
-            </p>
-            <div className="days">
-              {"MTWTFSS".split("").map((x, i) => (
-                <span className={i < 3 ? "filled" : ""} key={i}>
-                  {i < 3 ? <Check size={10} /> : x}
-                </span>
-              ))}
-            </div>
-          </div>
-          <div className="profile">
-            <span className="avatar">Y</span>
-            <div>
-              Your workspace<small>Future .NET engineer</small>
-            </div>
-            <span className="online" />
-          </div>
         </div>
       </aside>
       <div
@@ -394,8 +348,6 @@ function App() {
                 <option key={x}>{x}</option>
               ))}
             </select>
-            <span className="header-divider" />
-            <span className="avatar small">Y</span>
           </div>
         </header>
         <nav className="mobile-navigation" aria-label="Mobile workspace">
@@ -426,132 +378,55 @@ function App() {
             <SqlServerMastery lang={lang} />
           ) : (
             <>
-              <div className="eyebrow">
-                <span className="live-dot" /> YOUR ENGINEERING JOURNEY STARTS
-                HERE
-              </div>
-              <section className="intro">
-                <div>
-                  <h1>
-                    {page === "DSA Patterns" ? (
-                      <>
-                        Think in <em>patterns.</em>
-                      </>
-                    ) : page === "Banking .NET" ? (
-                      "Your first banking release."
-                    ) : page === "Beginner guide" ? (
-                      "Every expert started here."
-                    ) : page === "My notebook" ? (
-                      "Your knowledge, connected."
-                    ) : page === "Playground" ? (
-                      "Learn it. Then build it."
-                    ) : page === "Sandbox" ? (
-                      "Write it. Run it. Own it."
-                    ) : page === "Overview" ? (
-                      "Small steps. Real progress."
-                    ) : (
-                      <>
+              {page === "Learning path" ? (
+                <>
+                  <section className="intro">
+                    <div>
+                      <h1>
                         From your first line of code
                         <br />
                         to <em>production-ready.</em>
-                      </>
-                    )}
-                  </h1>
-                  <p>
-                    {lang === "বাংলা" ? (
-                      "শুরু থেকে শিখুন, কোড লিখুন, আত্মবিশ্বাসের সাথে এগিয়ে যান।"
-                    ) : (
-                      <>
-                        A clear path to mastering C#, .NET, and modern software
-                        engineering.
-                        <br />
-                        Learn in Bangla + English. Understand visually. Build
-                        with confidence.
-                      </>
-                    )}
-                  </p>
-                </div>
-                <div className="orbit-art" aria-hidden="true">
-                  <div className="orbit o1" />
-                  <div className="orbit o2" />
-                  <div className="orbit o3" />
-                  <span className="orb a">{"</>"}</span>
-                  <span className="orb b">C#</span>
-                  <span className="orb c">◇</span>
-                  <span className="core">
-                    .NET<small>YOUR NEXT CHAPTER</small>
-                  </span>
-                  <span className="star s1">✦</span>
-                  <span className="star s2">+</span>
-                </div>
-              </section>
-              <div className="stats">
-                {[
-                  [Layers, String(modules.length), "in-depth modules"],
-                  [Code2, String(allLessons.length), "concepts to explore"],
-                  [Target, "3", "levels of mastery"],
-                  [GitBranch, "One", "connected learning path"],
-                ].map(([I, v, l]) => (
-                  <div className="stat" key={l}>
-                    <span className="stat-icon">
-                      <I size={19} />
-                    </span>
-                    <strong>{v}</strong>
-                    <span>{l}</span>
-                  </div>
-                ))}
-              </div>
-              <section className="continue">
-                <div className="continue-icon">
-                  <GitBranch size={27} />
-                </div>
-                <div>
-                  <div className="micro">
-                    {done.length
-                      ? "KEEP THE MOMENTUM"
-                      : "A GREAT PLACE TO START"}{" "}
-                    <span>•</span> STAGE 01
-                  </div>
-                  <h3>
-                    {done.length
-                      ? "Your next step is waiting"
-                      : "Your journey begins with Git"}
-                  </h3>
-                  <p>
-                    {lang === "English"
-                      ? "Start with the fundamentals. Build something extraordinary."
-                      : "ছোট ছোট পদক্ষেপে বড় কিছু। One concept at a time."}
-                  </p>
-                </div>
-                <div className="continue-right">
-                  <button
-                    className="primary"
-                    onClick={() =>
-                      (() => {
-                        const m =
-                          modules.find((m) =>
-                            m.topics.some(
-                              (_, t) => !done.includes(`${m.id}-${t}`),
-                            ),
-                          ) || modules[0];
-                        open(
-                          m,
-                          Math.max(
-                            0,
-                            m.topics.findIndex(
-                              (_, t) => !done.includes(`${m.id}-${t}`),
-                            ),
-                          ),
-                        );
-                      })()
-                    }
-                  >
-                    {done.length ? "Continue learning" : "Start learning"}
-                    <ArrowRight size={16} />
-                  </button>
-                  <small>No experience needed. Just curiosity.</small>
-                </div>
-              </section>
+                      </h1>
+                      <p>
+                        {lang === "বাংলা"
+                          ? `${modules.length}টি module ও ${allLessons.length}টি বিষয়ে C#, .NET ও software engineering শিখুন।`
+                          : `Learn C#, .NET and software engineering in Bangla and English: ${modules.length} modules, ${allLessons.length} concepts.`}
+                      </p>
+                    </div>
+                    <div className="orbit-art" aria-hidden="true">
+                      <div className="orbit o1" />
+                      <div className="orbit o2" />
+                      <div className="orbit o3" />
+                      <span className="orb a">{"</>"}</span>
+                      <span className="orb b">C#</span>
+                      <span className="orb c">◇</span>
+                      <span className="core">.NET</span>
+                      <span className="star s1">✦</span>
+                      <span className="star s2">+</span>
+                    </div>
+                  </section>
+                  <section className="continue" aria-label="Next lesson">
+                    <div className="continue-icon">
+                      <BookOpen size={27} />
+                    </div>
+                    <div>
+                      <h3>{nextLesson.topic}</h3>
+                      <p>{nextLesson.module.title}</p>
+                    </div>
+                    <div className="continue-right">
+                      <button
+                        className="primary"
+                        onClick={() => open(nextLesson.module, nextLesson.index)}
+                      >
+                        {done.length ? "Continue learning" : "Start learning"}
+                        <ArrowRight size={16} />
+                      </button>
+                    </div>
+                  </section>
+                </>
+              ) : (
+                <h1 className="visually-hidden">{page}</h1>
+              )}
               {page === "DSA Patterns" ? (
                 <DsaPatterns lang={lang} />
               ) : page === "Banking .NET" ? (
@@ -574,12 +449,7 @@ function App() {
                       C#
                     </div>
                     <div className="study-copy">
-                      <span className="study-eyebrow">
-                        NEW · DEDICATED C# MODULE
-                      </span>
-                      <h2>
-                        A clear path from your first line to confident C#.
-                      </h2>
+                      <h2>C# Complete Study</h2>
                       <p>
                         39 focused lessons · Console to LINQ, memory &amp; files
                         · English + বাংলা
@@ -600,17 +470,7 @@ function App() {
                   </section>
                   <section className="path-heading">
                     <div>
-                      <h2>
-                        {page === "Overview"
-                          ? "Your progress"
-                          : "Your learning path"}{" "}
-                        <span className="pill">THE COMPLETE ROADMAP</span>
-                      </h2>
-                      <p>
-                        {page === "Overview"
-                          ? `${done.length} concepts completed · ${pct}% of your engineering journey`
-                          : "Four stages. Real-world skills. A stronger engineer at every step."}
-                      </p>
+                      <h2>Your learning path</h2>
                     </div>
                     <div className="overall">
                       <span>
@@ -702,12 +562,6 @@ function App() {
           )}
           <footer>
             <span className="brand-footer">⌘ .NETmastery</span>
-            <span>
-              Built for curious minds. Made for real-world engineering.
-            </span>
-            <span className="footer-tag">
-              <span className="live-dot" /> LEARNING IS A SUPERPOWER
-            </span>
             <div className="footer-credit">
               <span>Created by</span>
               <strong>Eftekher Ali Efte</strong>
@@ -803,16 +657,6 @@ function ModuleSection({ title, index, items, done, open, level, view }) {
         <span className={"stage-number c" + index}>0{index + 1}</span>
         <div>
           <h3>{title}</h3>
-          <p>
-            {
-              [
-                "Get comfortable with the tools. Build the fundamentals.",
-                "Write better software. Bring your ideas to life.",
-                "Think at scale. Build systems that last.",
-                "Explore intelligent software and the next frontier.",
-              ][index]
-            }
-          </p>
         </div>
         <span className={"tier tier" + index}>
           {["BEGINNER", "INTERMEDIATE", "ADVANCED", "NEXT GENERATION"][index]}
@@ -843,28 +687,20 @@ function ModuleSection({ title, index, items, done, open, level, view }) {
                 ))}
                 <span>+{m.topics.length - 3}</span>
               </div>
-              <div className="card-meta">
-                <span>
-                  <BookOpen size={13} />
-                  {m.topics.length} concepts
-                </span>
-                <span>
-                  <Layers size={13} />
-                  {level === "All levels" ? "3 levels" : level}
-                </span>
-                <span>
-                  <Code2 size={13} />
-                  Interactive
-                </span>
-              </div>
+              {level !== "All levels" && (
+                <div className="card-meta">
+                  <span>
+                    <Layers size={13} />
+                    {level}
+                  </span>
+                </div>
+              )}
               <div className="track">
                 <i style={{ width: `${(n / m.topics.length) * 100}%` }} />
               </div>
               <div className="card-bottom">
                 <span>
-                  {n
-                    ? `${n}/${m.topics.length} completed`
-                    : "Ready when you are"}
+                  {n}/{m.topics.length} concepts done
                 </span>
                 <button onClick={() => open(m)}>
                   {n ? "Continue module" : "Explore module"}

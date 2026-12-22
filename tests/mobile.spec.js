@@ -43,7 +43,7 @@ test("Sandbox runs JavaScript and fits a phone screen", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: /Sandbox|Run code/ }).filter({ visible: true }).first().click();
-  await expect(page.getByText("Write it. Run it. Own it.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Code sandbox/ })).toBeVisible();
   const r = await overflowing(page);
   expect(r).toEqual({ pageScroll: false, bad: [] });
 });

@@ -6,7 +6,6 @@ import {
   ChevronRight,
   ChevronLeft,
   Bookmark,
-  BookOpen,
   ArrowRight,
   ExternalLink,
   Lightbulb,
@@ -196,13 +195,6 @@ export default function LessonReader({
             ))}
           </select>
           <h1 id="lesson-title">{l.topic}</h1>
-          <div className="lesson-subtitle">
-            <BookOpen size={14} />
-            {bn ? "শূন্য থেকে বুঝুন · " : ""}A guided lesson, one idea at a time
-            <span className="reading-time">
-              Quick guide + expanded reference
-            </span>
-          </div>
           <div className="reader-jumps">
             {[
               ["start", "Start here / শুরু"],
@@ -236,7 +228,6 @@ export default function LessonReader({
             ))}
           </div>
           <section id="start" className="reader-section">
-            <div className="section-kicker">01 / THE FOUNDATION · ভিত্তি</div>
             <h2>
               {bn ? "একদম শুরু থেকে · " : ""}What is {l.topic}?
             </h2>
@@ -286,34 +277,23 @@ export default function LessonReader({
           </section>
           {level !== "Beginner" && (
             <section className="reader-section deep-section">
-              <div className="section-kicker">
-                {level === "Intermediate"
-                  ? "APPLIED ENGINEERING · বাস্তব কাজ"
-                  : "ADVANCED REFERENCE · গভীর ধারণা"}
-              </div>
               <h2>
                 {level === "Intermediate"
                   ? "Move from the example to a real project"
                   : "Internals, limits, and trade-offs"}
               </h2>
-              <Pair
-                en={
-                  level === "Intermediate"
-                    ? `Use the ${l.topic} example to identify inputs, operations, and outputs. The walkthrough below explains each line; before integrating it, check the specific limitation: ${l.caution}`
-                    : l.deep
-                }
-                bn={
-                  level === "Intermediate"
-                    ? `${l.topic} ব্যবহার করার আগে নিচের প্রতিটি লাইনের input, কাজ ও ফল বুঝুন। তারপর নিজের project-এর data, অনুমতি ও error handling যুক্ত করুন। ছোট উদাহরণকে production-ready ধরে নেবেন না।`
-                    : `${l.topic}-এ শুধু ফল ঠিক হলেই শেষ নয়। চাপ বাড়লে সময়, memory, একইসাথে কাজ ও ব্যর্থতার প্রভাব বুঝতে হবে। নিচের technical reference ও common mistake পড়ে নিজের ভাষায় trade-off লিখুন।`
-                }
-                lang={lang}
-              />
-              <p className="technical-reading">{l.deep}</p>
+              {level === "Intermediate" ? (
+                <Pair
+                  en={`Use the ${l.topic} example to identify inputs, operations, and outputs. Then connect your own project's data, permissions and error handling.`}
+                  bn={`${l.topic} ব্যবহার করার আগে নিচের প্রতিটি লাইনের input, কাজ ও ফল বুঝুন। তারপর নিজের project-এর data, অনুমতি ও error handling যুক্ত করুন।`}
+                  lang={lang}
+                />
+              ) : (
+                <p className="technical-reading">{l.deep}</p>
+              )}
             </section>
           )}
           <section id="visual" className="reader-section">
-            <div className="section-kicker">02 / SEE IT HAPPEN · চোখে দেখুন</div>
             <h2>{bn ? "ধাপে ধাপে কাজটি দেখুন · " : ""}Follow the diagram</h2>
             <Pair
               en="Press Play, or use the arrow buttons to inspect one step at a time. Click a node to focus on it. Change the controls and compare what happens."
@@ -323,7 +303,6 @@ export default function LessonReader({
             <Diagram key={l.id} lesson={l} lang={lang} />
           </section>
           <section id="code" className="reader-section">
-            <div className="section-kicker">03 / READ THE CODE · কোড বুঝুন</div>
             <h2>{bn ? "এক লাইন একবারে · " : ""}Code, explained line by line</h2>
             <Pair
               en="Read one line, predict its effect, then open the explanation. You do not need to understand the entire program at once."
@@ -348,9 +327,13 @@ export default function LessonReader({
               </p>
             </div>
           </section>
-          <DeepReference key={l.id} lesson={l} lang={lang} />
+          <DeepReference
+            key={l.id}
+            lesson={l}
+            lang={lang}
+            showDeep={level !== "Advanced"}
+          />
           <section className="reader-section mistakes-section">
-            <div className="section-kicker">04 / AVOID THE TRAP · ভুল এড়ান</div>
             <h2>
               <AlertTriangle size={20} />
               {bn ? "সাধারণ ভুল ও সীমা · " : ""}Common mistake
@@ -387,17 +370,10 @@ export default function LessonReader({
             </details>
           </section>
           <section id="practice" className="reader-section practice-section">
-            <div className="section-kicker">
-              05 / CHECK YOUR UNDERSTANDING · যাচাই
-            </div>
             <h2>
               <HelpCircle size={21} />
               {bn ? "সঠিক ধারণাটি বেছে নিন · " : ""}Which statement is correct?
             </h2>
-            <p className="muted">
-              Topic: {l.topic}. Select one answer; read the reason before moving
-              on.
-            </p>
             <div className="quiz-options">
               {options.map((o, i) => (
                 <button
@@ -498,7 +474,6 @@ export default function LessonReader({
             )}
           </section>
           <section className="reader-section references">
-            <div className="section-kicker">06 / KEEP EXPLORING · আরও শিখুন</div>
             <h2>Read the original documentation</h2>
             <p lang="bn">
               Package ও version বদলালে নিয়ম বদলাতে পারে। সরকারি documentation-এর

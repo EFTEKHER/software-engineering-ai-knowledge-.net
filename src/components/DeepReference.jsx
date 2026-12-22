@@ -161,13 +161,6 @@ function Example({ example, index, lesson, lang }) {
         </details>
       )}
       {error && <p role="status">{error}</p>}
-      <div className="example-study-prompts">
-        <Pair
-          en="Trace the example from its inputs to its final output. The comments identify assumptions and omitted integration requirements. Change one input, predict the result, and check the relevant edge case before using the pattern in a project."
-          bn="Input থেকে শেষ ফল পর্যন্ত code হাতে চালান। Comment-এ শর্ত ও integration-এর প্রয়োজন লেখা আছে। একটি input বদলে আগে ফল অনুমান করুন, তারপর সেই সীমার case মিলিয়ে দেখুন।"
-          lang={lang}
-        />
-      </div>
     </section>
   );
 }
@@ -209,7 +202,7 @@ function sqlBangla(text) {
   if (s.startsWith("LIMIT")) return "ফলের সর্বোচ্চ row সংখ্যা বাঁধুন।";
   return "আগের clause-এর বাকি expression, alias ও বন্ধনী মিলিয়ে পড়ুন।";
 }
-export default function DeepReference({ lesson, lang }) {
+export default function DeepReference({ lesson, lang, showDeep = true }) {
   const [chapter, setChapter] = useState(null),
     [error, setError] = useState(""),
     [retry, setRetry] = useState(0),
@@ -307,9 +300,6 @@ export default function DeepReference({ lesson, lang }) {
           <BookOpen size={24} />
         </span>
         <div>
-          <span className="section-kicker">
-            ENCYCLOPEDIA CHAPTER · বিস্তৃত পাঠ
-          </span>
           <h2>{lesson.topic}: deep reference</h2>
           <p>
             {chapter.examples.length} additional examples · {chapter.codeLines}{" "}
@@ -366,11 +356,6 @@ export default function DeepReference({ lesson, lang }) {
           }
           key={section.title}
         >
-          <span className="section-kicker">
-            {section === chapter.sections[0]
-              ? "THE COMPLETE IDEA"
-              : "TRADE-OFFS & BOUNDARIES"}
-          </span>
           <h3>{section.title}</h3>
           <Pair en={section.en} bn={section.bn} lang={lang} />
           {section.steps && (
@@ -382,15 +367,12 @@ export default function DeepReference({ lesson, lang }) {
               ))}
             </ol>
           )}
-          {i === 0 && (
-            <div className="reference-source-note">
-              <Pair
-                en={lesson.en + " " + lesson.deep}
-                bn={lesson.bn + " " + lesson.warningBn}
-                lang={lang}
-              />
-            </div>
-          )}
+          {i === 0 &&
+            showDeep &&
+            lang !== "বাংলা" &&
+            !section.en.includes(lesson.deep) && (
+              <p className="reference-source-note">{lesson.deep}</p>
+            )}
         </section>
       ))}
       <div id="ref-examples" className="reference-examples">
@@ -410,9 +392,6 @@ export default function DeepReference({ lesson, lang }) {
         </p>
       )}
       <section id="ref-questions" className="reference-questions">
-        <span className="section-kicker">
-          QUESTIONS, ANSWERS & PRACTICE · প্রশ্ন ও অনুশীলন
-        </span>
         <h3>Explain the decisions, not just the syntax</h3>
         <details>
           <summary>
@@ -456,20 +435,6 @@ export default function DeepReference({ lesson, lang }) {
             </a>
           ))}
         </div>
-        <a
-          className="official-reference"
-          href={lesson.docs[1]}
-          target="_blank"
-          rel="noreferrer"
-        >
-          {lesson.docs[0]}
-          <ArrowUpRight size={14} />
-        </a>
-        <small>
-          Related curriculum entries share canonical reference examples where
-          they teach the same underlying concept. / একই ধারণার পাঠ একই canonical
-          reference ব্যবহার করতে পারে।
-        </small>
       </section>
     </section>
   );

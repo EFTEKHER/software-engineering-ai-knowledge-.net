@@ -36,7 +36,6 @@ export function TopicNotes({ lesson, lang }) {
   const [notes, save, error] = useSaved("mastery-topic-notes", {});
   return (
     <section className="topic-notes">
-      <div className="section-kicker">07 / PERSONAL NOTES · নিজের নোট</div>
       <h2>
         {lang === "English"
           ? "Explain it in your own words"

@@ -50,7 +50,6 @@ export default function BankingGuide({ lang }) {
   return (
     <div className="bank-guide">
       <header className="bank-hero">
-        <span className="bank-kicker">FIRST JOB FIELD GUIDE · .NET</span>
         <h2>Small steps. Safe releases.</h2>
         <Text
           lang={lang}

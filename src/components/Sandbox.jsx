@@ -399,7 +399,7 @@ export default function Sandbox({ lang: uiLang }) {
       <div className="path-heading">
         <div>
           <h2>
-            Code sandbox · কোড স্যান্ডবক্স <span className="pill">RUNS IN YOUR BROWSER</span>
+            Code sandbox · কোড স্যান্ডবক্স
           </h2>
           <p>
             {en && "Write code, press Run (Ctrl/⌘ + Enter), see the result. Nothing is sent to a server. "}
@@ -536,10 +536,6 @@ export default function Sandbox({ lang: uiLang }) {
         </div>
       </div>
       <div className="sandbox-tips">
-        <p>
-          {en && "Tip: change one thing at a time, predict the output first, then run. That is how engineers learn fast. "}
-          {bn && "টিপস: একবারে একটি জিনিস বদলান, আগে ফল অনুমান করুন, তারপর চালান। এভাবেই দ্রুত শেখা যায়।"}
-        </p>
         <p>
           {en && "SQL uses the course database: Departments(Id, Name) and Employees(Id, Name, DepartmentId, Salary, ManagerId). It resets on every run. "}
           {bn && "SQL-এ course-এর database: Departments ও Employees টেবিল। প্রতিবার চালালে নতুন করে শুরু হয়।"}
