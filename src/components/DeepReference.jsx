@@ -79,7 +79,7 @@ function Example({ example, index, lesson, lang }) {
       <div className="reference-example-heading">
         <div>
           <h3>
-            {index + 1}. {tr(example.title, lang)}
+            {index + 1}. {tr(example.title.replace(/^\d+\.\s*/, ""), lang)}
           </h3>
           <small>{example.language.toUpperCase()}</small>
         </div>
