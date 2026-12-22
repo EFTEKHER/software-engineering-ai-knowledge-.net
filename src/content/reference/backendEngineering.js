@@ -1301,8 +1301,8 @@ export function enhanceBackendEngineering(lesson, original) {
       {
         id: "dotnet-steps",
         title: "Follow the C# flow · C#-এর ধাপ ধরে পড়ুন",
-        en: "Read these four steps before the larger program. The console example isolates the idea; the ASP.NET Core example puts it behind HTTP. The exercise checks one important rule without starting a server.",
-        bn: "বড় program-এর আগে এই চার ধাপ পড়ুন। Console উদাহরণে ধারণাটি আলাদা, ASP.NET Core-তে HTTP-এর পিছনে সেই কাজ। Exercise server ছাড়াই একটি দরকারি rule পরীক্ষা করে।",
+        en: "",
+        bn: "",
         steps: part.steps,
       },
     ],

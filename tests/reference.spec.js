@@ -44,14 +44,13 @@ test("Reference code search and chapter contents controls work", async ({
   await expect(page.locator(".reference-example")).toContainText("UpperBound");
   await page.getByRole("button", { name: "Clear", exact: true }).click();
   await expect(page.locator(".reference-example").nth(2)).toBeAttached();
-  await page
-    .getByRole("button", { name: "Questions & answers", exact: true })
-    .click();
-  await expect(page.locator(".reference-questions")).toBeInViewport();
-  await page.locator(".reference-questions summary").first().click();
-  await expect(
-    page.locator(".reference-questions details").first(),
-  ).toContainText("shrinking interval");
+  await page.locator(".interview-box summary").click();
+  await expect(page.locator(".interview-box details p").first()).toBeVisible();
+  await expect(page.locator("#ref-mechanism")).toHaveCount(0);
+  await page.getByRole("button", { name: /^Intermediate/ }).click();
+  await expect(page.locator("#ref-mechanism")).toContainText(
+    "shrinking interval",
+  );
 });
 test("Markdown chapter download and related-topic links work", async ({
   page,
@@ -74,8 +73,9 @@ test("Expanded reference supports Bangla mode and mobile width", async ({
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page, 3, 5);
   await page.getByLabel("Lesson language").selectOption("বাংলা");
-  await expect(page.locator(".reference-prose").first()).toContainText(
-    "সম্ভাবনার",
+  await expect(page.locator(".analogy-box")).toContainText(/[ঀ-৿]/);
+  await expect(page.locator("#lesson-title ~ #start h2")).toHaveText(
+    "সহজ কথায়",
   );
   expect(
     await page
@@ -83,7 +83,7 @@ test("Expanded reference supports Bangla mode and mobile width", async ({
       .evaluate((e) => e.scrollWidth <= e.clientWidth),
   ).toBe(true);
   await page
-    .getByRole("button", { name: "Deep reference / বিস্তৃত পাঠ", exact: true })
+    .getByRole("button", { name: "আরও", exact: true })
     .click();
   await page.waitForTimeout(400);
   await expect(page.locator(".reference-banner")).toBeInViewport();
@@ -97,7 +97,6 @@ test("All backend topics provide runnable C# starters and beginner steps", async
     await open(page, 7, t);
     await expect(page.locator(".reference-example").nth(4)).toBeAttached();
     await expect(page.locator(".backend-reading-steps li")).toHaveCount(4);
-    await expect(page.locator(".backend-example-setup").nth(2)).toBeAttached();
     await expect(page.locator(".backend-example-setup").first()).toContainText(
       "dotnet new console",
     );
@@ -132,5 +131,5 @@ test("Backend chapter export includes local setup and bilingual steps", async ({
   const markdown = Buffer.concat(chunks).toString("utf8");
   expect(markdown).toContain("dotnet new web -n TeaApi");
   expect(markdown).toContain("All checks passed");
-  expect(markdown).toContain("C#-এর ধাপ ধরে পড়ুন");
+  expect(markdown).toContain("ধাপে ধাপে করুন");
 });

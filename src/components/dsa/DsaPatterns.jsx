@@ -391,9 +391,6 @@ export default function DsaPatterns({ lang }) {
     <div className="dsa">
       <section className="dsa-hero">
         <div>
-          <span className="dsa-kicker">
-            {T(["DSA PATTERNS · NOOB → PRO", "DSA প্যাটার্ন · নতুন → পেশাদার"])}
-          </span>
           <h2>
             {T(
               [
@@ -406,8 +403,8 @@ export default function DsaPatterns({ lang }) {
           <p>
             {T(
               [
-                "Every pattern has an animated step-by-step walkthrough, C# code that highlights the running line, the most-asked interview problems, and the traps interviewers love.",
-                "প্রতিটি প্যাটার্নে আছে ধাপে ধাপে অ্যানিমেশন, চলমান লাইন হাইলাইট করা C# কোড, সবচেয়ে বেশি জিজ্ঞাসিত ইন্টারভিউ সমস্যা, আর ইন্টারভিউয়ারদের প্রিয় ফাঁদগুলো।",
+                "Pick a pattern, press Play, and watch the C# code run line by line.",
+                "একটি প্যাটার্ন বাছুন, Play চাপুন, C# কোড লাইন ধরে চলতে দেখুন।",
               ],
               true,
             )}

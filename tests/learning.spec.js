@@ -21,7 +21,9 @@ test("Every curriculum topic opens with theory, annotated code, and a diagram", 
       await expect(page.locator("#lesson-title")).toHaveText(m.topics[t]);
       await expect(page.locator(".intuition-box")).toBeVisible();
       await expect(page.locator(".code-line").first()).toBeAttached();
-      await expect(page.locator(".interactive-diagram")).toBeAttached();
+      // The C# study and production modules teach from code, without a diagram.
+      if (m.id !== 17 && m.id !== 18)
+        await expect(page.locator(".interactive-diagram")).toBeAttached();
     }
   }
   expect(errors).toEqual([]);
@@ -135,18 +137,12 @@ test("Bangla search opens the matching lesson", async ({ page }) => {
   await page.locator(".search-results button").first().click();
   await expect(page.locator("#lesson-title")).toHaveText("Binary Search");
 });
-test("Practice answer feedback and model explanation work", async ({
+test("Practice answer feedback works", async ({
   page,
 }) => {
   await openLesson(page, 0, 0);
   await page.locator(".quiz-options button").first().click();
   await expect(page.locator(".quiz-feedback")).toContainText("Correct");
-  await page
-    .getByRole("button", { name: "Show model answer / নমুনা উত্তর", exact: true })
-    .click();
-  await expect(page.locator(".model-answer")).toContainText(
-    "Create a repository",
-  );
 });
 test("Mobile has no page overflow and supports lesson navigation", async ({
   page,

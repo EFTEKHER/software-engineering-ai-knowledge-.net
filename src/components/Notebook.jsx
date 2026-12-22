@@ -1,3 +1,4 @@
+import { T } from "./Lang";
 import React, { useState } from "react";
 import "./learning.css";
 import {
@@ -37,25 +38,15 @@ export function TopicNotes({ lesson, lang }) {
   return (
     <section className="topic-notes">
       <h2>
-        {lang === "English"
-          ? "Explain it in your own words"
-          : "নিজের ভাষায় লিখুন · Your notebook"}
+        <T>Write it in your own words · নিজের ভাষায় লিখুন</T>
       </h2>
-      <p className="muted">
-        {lang === "English"
-          ? "What is it? When would you use it? Which line confused you?"
-          : "এটি কী? কখন ব্যবহার করবেন? কোন লাইনটি বুঝতে অসুবিধা হলো? নিজের উদাহরণ লিখুন।"}
-      </p>
       <textarea
         aria-label="Topic notes"
         placeholder="আমার বোঝা... / My understanding..."
         value={notes[lesson.id] || ""}
         onChange={(e) => save({ ...notes, [lesson.id]: e.target.value })}
       />
-      <small>
-        {error ||
-          "Saved in this browser only · এই browser-এ সংরক্ষিত। Notebook থেকে export করতে পারবেন।"}
-      </small>
+      <small>{error || <T>Saved in this browser · এই browser-এ থাকে</T>}</small>
     </section>
   );
 }
@@ -136,11 +127,14 @@ export default function Notebook({ onOpen }) {
         <div>
           <h2>
             <BookOpen size={20} />
-            My notebook · আমার নোট
+            <T>My notebook · আমার নোট</T>
           </h2>
           <p>
-            Keep topic notes and bookmarks together. Export a backup before
-            changing browser or device.
+            <T>
+              Notes stay in this browser. Export them before you change your
+              phone or computer. · নোট শুধু এই browser-এ থাকে। Phone বা computer
+              বদলানোর আগে Export করুন।
+            </T>
           </p>
         </div>
         <div>
@@ -186,25 +180,23 @@ export default function Notebook({ onOpen }) {
       {!chosen.length && (
         <div className="empty-notes">
           <BookOpen size={28} />
-          <h3>Your learning notebook starts here.</h3>
+          <h3>
+            <T>No notes yet · এখনো কোনো নোট নেই</T>
+          </h3>
           <p>
-            Open any lesson to write notes or save a bookmark. / যেকোনো lesson
-            খুলে নোট লিখুন বা bookmark করুন।
+            <T>Open a lesson and write one. · একটি পাঠ খুলে নোট লিখুন।</T>
           </p>
         </div>
       )}
-      <h3>General notes / সাধারণ নোট</h3>
+      <h3>
+        <T>General notes / সাধারণ নোট</T>
+      </h3>
       <textarea
         aria-label="General notes"
         value={global}
         placeholder="Questions, ideas, and study plans..."
         onChange={(e) => setGlobal(e.target.value)}
       />
-      <small>
-        Browser-local storage. Export includes notes, bookmarks, and a progress
-        backup. Import merges notes/bookmarks; it does not change course
-        progress.
-      </small>
     </section>
   );
 }

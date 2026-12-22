@@ -1045,8 +1045,8 @@ function normalise(topic, c) {
       {
         id: "dotnet-steps",
         title: "Follow the C# flow · C#-এর ধাপ ধরে পড়ুন",
-        en: "Do these four steps in order. Then run the console example to see the idea in isolation, the ASP.NET Core program to see it behind HTTP, and read the project file to see how it fits a real codebase.",
-        bn: "এই চারটি ধাপ ক্রমানুসারে করুন। তারপর console উদাহরণে ধারণাটি আলাদাভাবে, ASP.NET Core program-এ HTTP-এর পিছনে, আর project file-এ আসল codebase-এ কীভাবে বসে তা দেখুন।",
+        en: "",
+        bn: "",
         steps: c.steps.map(([en, bn]) => ({ en, bn })),
       },
       {

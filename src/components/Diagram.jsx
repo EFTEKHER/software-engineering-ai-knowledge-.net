@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { T } from "./Lang";
 import {
   Play,
   Pause,
@@ -238,15 +239,6 @@ export default function Diagram({ lesson, lang }) {
       className="interactive-diagram"
       aria-label="Interactive topic diagram"
     >
-      <div className="panel-title">
-        <span>
-          <Workflow size={18} />
-          {bn ? "চিত্রে বুঝুন · " : ""}Interactive visualization
-        </span>
-        <span className="sim-badge">
-          {isArray ? "ALGORITHM TRACE" : "TEACHING MODEL"}
-        </span>
-      </div>
       <div className="diagram-configuration">
         {isArray ? (
           <>
@@ -271,7 +263,7 @@ export default function Diagram({ lesson, lang }) {
             )}
             {sorted && (
               <small>
-                Input is sorted for this algorithm. / সাজানো মান ব্যবহার হয়।
+                <T>The values are sorted first. · মানগুলো আগে সাজানো হয়।</T>
               </small>
             )}
             {!valid && (
@@ -280,7 +272,6 @@ export default function Diagram({ lesson, lang }) {
           </>
         ) : (
           <>
-            <span className="diagram-purpose">{lesson.topic}</span>
             {(system || cluster) && (
               <label>
                 {bn ? "অ্যাপের কপি · " : ""}Replicas
@@ -347,13 +338,6 @@ export default function Diagram({ lesson, lang }) {
               >
                 <span>0{i + 1}</span>
                 <strong>{node}</strong>
-                <small>
-                  {step === i
-                    ? bn
-                      ? "এখন এই ধাপ · Active"
-                      : "Active step"
-                    : "Click to inspect"}
-                </small>
                 {cluster && i === 2 && (
                   <div className="pod-dots">
                     {Array.from({ length: replicas }, (_, j) => (
@@ -450,12 +434,11 @@ export default function Diagram({ lesson, lang }) {
             </option>
           ))}
         </select>
-        <span>Click any node to inspect / ধাপে ক্লিক করুন</span>
       </div>
       {(system || cluster) && (
         <div className="system-controls">
           <label>
-            Traffic / চাপ: <b>{traffic} req/s</b>
+            <T>Traffic · চাপ</T>: <b>{traffic} req/s</b>
             <input
               type="range"
               min="100"
@@ -487,8 +470,7 @@ export default function Diagram({ lesson, lang }) {
             </span>
           </div>
           <small>
-            Illustrative capacity model: 250 req/s per replica. Values are not
-            benchmarks. / এটি শেখার হিসাব, বাস্তব benchmark নয়।
+            <T>These numbers are only for learning. · সংখ্যাগুলো শুধু শেখার জন্য।</T>
           </small>
         </div>
       )}

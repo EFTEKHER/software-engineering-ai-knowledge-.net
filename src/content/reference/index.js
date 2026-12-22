@@ -1,6 +1,7 @@
 import { orderTypes } from "./format";
 import manifest from "./manifest.json";
 import { incidents } from "./incidents";
+import { tidySections, tidyExamples } from "../easy/tidy";
 const loaders = {
   commands: () => import("./commands"),
   sql: () => import("./sql"),
@@ -147,19 +148,8 @@ export async function loadChapter(lesson) {
       code: e.language === "csharp" ? orderTypes(e.code) : e.code,
     })),
   };
-  const sections = [
-    {
-      title: "Mechanism and mental model · ভেতরে কীভাবে কাজ করে",
-      en: chapter.en,
-      bn: chapter.bn,
-    },
-    ...(chapter.extraSections || []),
-    {
-      title: "Design decisions and edge cases · সিদ্ধান্ত ও সীমা",
-      en: chapter.decisionEn,
-      bn: chapter.decisionBn,
-    },
-  ];
+  const sections = tidySections(lesson, chapter);
+  chapter.examples = tidyExamples(lesson, chapter.examples);
   const plain =
     sections.map((s) => s.en + " " + s.bn).join(" ") +
     chapter.examples.map((e) => e.code).join(" ");

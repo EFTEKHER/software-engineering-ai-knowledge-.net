@@ -2,9 +2,9 @@
 export { consoleEx as cs, webEx as web } from "../aspnetHelpers";
 
 const shellSetupEn =
-  "Run these commands in a safe practice folder (or a throwaway VM/container). Lines starting with # are comments. Compare your terminal with the expected result.";
+  "Practise in a safe folder. Lines starting with # are notes.";
 const shellSetupBn =
-  "নিরাপদ অনুশীলনের folder-এ (বা ফেলে দেওয়া VM/container-এ) এই command চালান। # দিয়ে শুরু লাইন মন্তব্য। আপনার terminal-এর ফল প্রত্যাশিত ফলের সাথে মিলিয়ে দেখুন।";
+  "নিরাপদ folder-এ অনুশীলন করুন। # দিয়ে শুরু লাইন হলো নোট।";
 
 // Short snippets get a heading comment (and padding) so every example has context.
 function withHeader(code, title, comment = "#") {
@@ -43,8 +43,8 @@ export function py(title, code, expectedOutput) {
     title,
     kind: "Python example (runs in Sandbox)",
     language: "python",
-    setupEn: "Press Try to open it in the Sandbox and click Run, or save it as example.py and run python3 example.py. It only uses the standard library, so no installs are needed.",
-    setupBn: "Sandbox-এ খুলতে Try চাপুন এবং Run ক্লিক করুন, অথবা example.py নামে রেখে python3 example.py চালান। এটি শুধু standard library ব্যবহার করে, তাই কিছু install করতে হয় না।",
+    setupEn: "Press Try, then Run.",
+    setupBn: "Try চাপুন, তারপর Run চাপুন।",
     commands: "python3 example.py",
     code,
     expectedOutput,

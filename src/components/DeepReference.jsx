@@ -5,7 +5,6 @@ import {
   Copy,
   Check,
   Download,
-  ChevronDown,
   ArrowUpRight,
   Search,
   Printer,
@@ -15,19 +14,8 @@ import { sendToSandbox, sandboxLanguages } from "./sandboxBridge";
 import { loadChapter } from "../content/reference";
 import modules from "../curriculum.json";
 import CodeLab from "./CodeLab";
+import { Pair, T, tr } from "./Lang";
 import "./reference.css";
-function Pair({ en, bn, lang }) {
-  return (
-    <>
-      {lang !== "বাংলা" && <p>{en}</p>}
-      {lang !== "English" && (
-        <p className="bn-text" lang="bn">
-          {bn}
-        </p>
-      )}
-    </>
-  );
-}
 function download(name, text) {
   const url = URL.createObjectURL(
     new Blob([text], { type: "text/plain;charset=utf-8" }),
@@ -90,26 +78,23 @@ function Example({ example, index, lesson, lang }) {
     >
       <div className="reference-example-heading">
         <div>
-          <span className="section-kicker">
-            EXAMPLE {index + 2} · বাড়তি উদাহরণ
-          </span>
-          <h3>{example.title}</h3>
-          <small>
-            {example.kind} · {example.language.toUpperCase()} ·{" "}
-            {example.code.split("\n").length} lines
-          </small>
+          <h3>
+            {index + 1}. {tr(example.title, lang)}
+          </h3>
+          <small>{example.language.toUpperCase()}</small>
         </div>
         <div>
-          {sandboxLanguages[example.language] && !(example.language === "sql" && lesson.module.id === 2) && (
-            <button
-              className="reference-try"
-              onClick={() => sendToSandbox(example.language, example.code)}
-              aria-label={`Open example ${index + 1} in the sandbox`}
-              title="Open in Sandbox · স্যান্ডবক্সে খুলুন"
-            >
-              <Play size={15} /> Try
-            </button>
-          )}
+          {sandboxLanguages[example.language] &&
+            !(example.language === "sql" && lesson.module.id === 2) && (
+              <button
+                className="reference-try"
+                onClick={() => sendToSandbox(example.language, example.code)}
+                aria-label={`Open example ${index + 1} in the sandbox`}
+                title="Open in Sandbox · স্যান্ডবক্সে খুলুন"
+              >
+                <Play size={15} /> Try
+              </button>
+            )}
           <button
             onClick={copy}
             aria-label={`Copy additional example ${index + 1}`}
@@ -126,19 +111,20 @@ function Example({ example, index, lesson, lang }) {
           </button>
         </div>
       </div>
-      {example.setupEn && (
+      {example.setupEn && !example.setupSeen && (
         <div className="backend-example-setup">
-          <strong>Before you run · চালানোর আগে</strong>
           <Pair en={example.setupEn} bn={example.setupBn} lang={lang} />
           <pre>{example.commands}</pre>
-          {example.tryRequest && (
-            <p>
-              <strong>Try / পরীক্ষা:</strong> {example.tryRequest}
-            </p>
-          )}
         </div>
       )}
-      {example.language === "sql" && lesson.module.id === 2 ? (
+      {example.sameAsLesson ? (
+        <p className="same-code">
+          <T>
+            This is the code from the walkthrough above. · উপরে ব্যাখ্যা করা
+            code-টিই।
+          </T>
+        </p>
+      ) : example.language === "sql" && lesson.module.id === 2 ? (
         <CodeLab lesson={sqlLesson} lang={lang} />
       ) : (
         <div className="reference-code-scroll">
@@ -154,9 +140,19 @@ function Example({ example, index, lesson, lang }) {
           </pre>
         </div>
       )}
+      {example.tryRequest && (
+        <p className="same-code">
+          <strong>
+            <T>Try · পরীক্ষা</T>:
+          </strong>{" "}
+          {example.tryRequest}
+        </p>
+      )}
       {example.expectedOutput && (
         <details className="backend-expected-output">
-          <summary>Expected result · কী ফল পাবেন?</summary>
+          <summary>
+            <T>Expected result · কী ফল পাবেন</T>
+          </summary>
           <pre>{example.expectedOutput}</pre>
         </details>
       )}
@@ -202,16 +198,14 @@ function sqlBangla(text) {
   if (s.startsWith("LIMIT")) return "ফলের সর্বোচ্চ row সংখ্যা বাঁধুন।";
   return "আগের clause-এর বাকি expression, alias ও বন্ধনী মিলিয়ে পড়ুন।";
 }
-export default function DeepReference({ lesson, lang, showDeep = true }) {
+export function useChapter(lesson) {
   const [chapter, setChapter] = useState(null),
     [error, setError] = useState(""),
-    [retry, setRetry] = useState(0),
-    [query, setQuery] = useState("");
+    [retry, setRetry] = useState(0);
   useEffect(() => {
     let active = true;
     setChapter(null);
     setError("");
-    setQuery("");
     loadChapter(lesson)
       .then((c) => {
         if (active) setChapter(c);
@@ -223,6 +217,13 @@ export default function DeepReference({ lesson, lang, showDeep = true }) {
       active = false;
     };
   }, [lesson.id, retry]);
+  return { chapter, error, retry: () => setRetry((x) => x + 1) };
+}
+// Shown in their own places on the lesson page.
+const elsewhere = ["story", "mistakes", "interview"];
+export default function DeepReference({ lesson, lang, level, source }) {
+  const { chapter, error, retry } = source;
+  const [query, setQuery] = useState("");
   const jump = (id) =>
     document.getElementById(id)?.scrollIntoView({
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -235,7 +236,7 @@ export default function DeepReference({ lesson, lang, showDeep = true }) {
       <section id="reference" className="deep-reference">
         <h2>Reference chapter unavailable</h2>
         <p role="alert">{error}</p>
-        <button className="secondary" onClick={() => setRetry((x) => x + 1)}>
+        <button className="secondary" onClick={() => retry()}>
           Retry loading
         </button>
       </section>
@@ -244,15 +245,30 @@ export default function DeepReference({ lesson, lang, showDeep = true }) {
     return (
       <section id="reference" className="deep-reference" aria-busy="true">
         <p>
-          Loading the expanded reference chapter… / বড় reference প্রস্তুত হচ্ছে…
+          <T>Loading… · আসছে…</T>
         </p>
       </section>
     );
   const q = query.trim().toLowerCase();
-  const sections = chapter.sections.filter((s) =>
-    `${s.title} ${s.en} ${s.bn} ${(s.steps || []).map((step) => step.en + " " + step.bn).join(" ")}`
-      .toLowerCase()
-      .includes(q),
+  const sections = chapter.sections.filter((s) => !elsewhere.includes(s.id));
+  if (
+    !lesson.study &&
+    lesson.deep !== lesson.caution &&
+    !sections.some((s) => s.en.includes(lesson.deep))
+  )
+    sections.push({
+      id: "deep",
+      title: "Go deeper · আরও গভীরে",
+      en: lesson.deep,
+      level: 2,
+    });
+  const depth = ["Beginner", "Intermediate", "Advanced"].indexOf(level);
+  const visible = sections.filter((s) =>
+    q
+      ? `${s.title} ${s.en} ${s.bn} ${(s.steps || []).map((step) => step.en + " " + step.bn).join(" ")}`
+          .toLowerCase()
+          .includes(q)
+      : s.level <= depth,
   );
   const examples = chapter.examples
     .map((e, i) => ({ e, i }))
@@ -270,13 +286,15 @@ export default function DeepReference({ lesson, lang, showDeep = true }) {
   const exportChapter = () => {
     let text = `# ${lesson.topic}\n\n`;
     for (const s of chapter.sections) {
-      text += `## ${s.title}\n\n${s.en}\n\n${s.bn}\n\n`;
+      text += `## ${s.title}\n\n`;
+      if (s.en) text += `${s.en}\n\n`;
+      if (s.bn) text += `${s.bn}\n\n`;
       for (const [index, step] of (s.steps || []).entries())
         text += `${index + 1}. ${step.en} / ${step.bn}\n`;
     }
     for (const e of chapter.examples) {
       text += `## ${e.title}\n\n`;
-      if (e.setupEn)
+      if (e.setupEn && !e.setupSeen)
         text +=
           `${e.setupEn}\n\n${e.setupBn}\n\n` +
           "```bash\n" +
@@ -300,11 +318,9 @@ export default function DeepReference({ lesson, lang, showDeep = true }) {
           <BookOpen size={24} />
         </span>
         <div>
-          <h2>{lesson.topic}: deep reference</h2>
-          <p>
-            {chapter.examples.length} additional examples · {chapter.codeLines}{" "}
-            added code lines · ~{chapter.readingMinutes} min study
-          </p>
+          <h2>
+            <T>Learn more and practise · আরও শিখুন, নিজে করুন</T>
+          </h2>
         </div>
         <div className="reference-actions">
           <button
@@ -319,17 +335,9 @@ export default function DeepReference({ lesson, lang, showDeep = true }) {
         </div>
       </div>
       <div className="reference-toc">
-        <span>ON THIS CHAPTER / এই পাঠে</span>
         {[
-          ["mechanism", "How it works"],
-          ...(chapter.extraSections || []).map((s) => [
-            s.id,
-            s.toc || (s.id === "easy-story" ? "Easy story" : s.title.split(" · ")[0]),
-          ]),
-          ["decisions", "Decisions & limits"],
-          ["examples", "More code"],
-          ["questions", "Questions & answers"],
-          ["connections", "Connected topics"],
+          ...visible.map((s) => [s.id, tr(s.title, lang)]),
+          ["examples", tr("Examples · উদাহরণ", lang)],
         ].map(([id, label]) => (
           <button key={id} onClick={() => jump("ref-" + id)}>
             {label}
@@ -342,21 +350,17 @@ export default function DeepReference({ lesson, lang, showDeep = true }) {
           aria-label="Find within reference"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Find a phrase or code symbol in this chapter… / এই পাঠে খুঁজুন"
+          placeholder={tr("Search this lesson… / এই পাঠে খুঁজুন", lang)}
         />
         {query && <button onClick={() => setQuery("")}>Clear</button>}
       </label>
-      {sections.map((section, i) => (
+      {visible.map((section) => (
         <section
           className="reference-prose"
-          id={
-            "ref-" +
-            (section.id ||
-              (section === chapter.sections[0] ? "mechanism" : "decisions"))
-          }
-          key={section.title}
+          id={"ref-" + section.id}
+          key={section.id}
         >
-          <h3>{section.title}</h3>
+          <h3>{tr(section.title, lang)}</h3>
           <Pair en={section.en} bn={section.bn} lang={lang} />
           {section.steps && (
             <ol className="backend-reading-steps">
@@ -367,12 +371,6 @@ export default function DeepReference({ lesson, lang, showDeep = true }) {
               ))}
             </ol>
           )}
-          {i === 0 &&
-            showDeep &&
-            lang !== "বাংলা" &&
-            !section.en.includes(lesson.deep) && (
-              <p className="reference-source-note">{lesson.deep}</p>
-            )}
         </section>
       ))}
       <div id="ref-examples" className="reference-examples">
@@ -386,47 +384,15 @@ export default function DeepReference({ lesson, lang, showDeep = true }) {
           />
         ))}
       </div>
-      {q && sections.length === 0 && examples.length === 0 && (
+      {q && visible.length === 0 && examples.length === 0 && (
         <p role="status">
-          No matching reference section or code. / এই অংশে মিল নেই।
+          <T>Nothing found. · কিছু পাওয়া যায়নি।</T>
         </p>
       )}
-      <section id="ref-questions" className="reference-questions">
-        <h3>Explain the decisions, not just the syntax</h3>
-        <details>
-          <summary>
-            How does {lesson.topic} work internally? / ভেতরের কাজ কী?
-          </summary>
-          <Pair en={chapter.en} bn={chapter.bn} lang={lang} />
-        </details>
-        <details>
-          <summary>
-            Which limitation changes the design? / কোন সীমায় নকশা বদলাবেন?
-          </summary>
-          <Pair en={chapter.decisionEn} bn={chapter.decisionBn} lang={lang} />
-          <Pair en={lesson.caution} bn={lesson.warningBn} lang={lang} />
-        </details>
-        <details>
-          <summary>
-            How should I verify the example? / উদাহরণ কীভাবে যাচাই করব?
-          </summary>
-          <Pair
-            en={`Use the declared inputs in the ${chapter.examples[0].title} example. Write each state change, then test the condition described in the design decisions. For a reference fragment, create the required surrounding project/provider first. A successful compile checks syntax and types; it does not prove the external system or business flow works.`}
-            bn="উদাহরণের ঘোষিত input নিন, প্রতিটি state change লিখুন। Design decision-এর সীমার শর্ত test করুন। Fragment হলে আগে দরকারি project/provider তৈরি করুন। Compile সফল মানে syntax/type ঠিক; বাইরের system বা ব্যবসার কাজ সফল তার প্রমাণ নয়।"
-            lang={lang}
-          />
-        </details>
-        <div className="reference-task">
-          <h4>Build a small extension · নিজে বাড়ান</h4>
-          <Pair
-            en={`Start from example 2. Add input validation and one negative test tied to this topic's documented limitation. Explain what remains in memory, what must be durable, and which dependencies the example intentionally leaves outside its boundary.`}
-            bn="দ্বিতীয় উদাহরণ থেকে শুরু করুন। এই topic-এর সীমা অনুযায়ী input validation ও একটি negative test যোগ করুন। কী memory-তে, কী স্থায়ী রাখতে হবে ও কোন dependency বাইরে আছে, বলুন।"
-            lang={lang}
-          />
-        </div>
-      </section>
       <section id="ref-connections" className="reference-connections">
-        <h3>Connected topics · সম্পর্কিত পাঠ</h3>
+        <h3>
+          <T>Related lessons · সম্পর্কিত পাঠ</T>
+        </h3>
         <div>
           {related.map((x) => (
             <a href={`#lesson/${x.m}/${x.t}`} key={x.m + "-" + x.t}>

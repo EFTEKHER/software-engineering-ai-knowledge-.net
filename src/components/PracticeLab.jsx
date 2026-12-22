@@ -4,6 +4,7 @@ import modules from "../curriculum.json";
 import { getLesson } from "../content/lessons";
 import Diagram from "./Diagram";
 import CodeLab from "./CodeLab";
+import { T } from "./Lang";
 export default function PracticeLab({ lang }) {
   const [m, setM] = useState(3),
     [t, setT] = useState(5);
@@ -12,16 +13,20 @@ export default function PracticeLab({ lang }) {
     <section className="practice-hub">
       <div className="path-heading">
         <div>
-          <h2>Interactive learning lab · শেখার পরীক্ষাগার</h2>
+          <h2>
+            <T>Interactive learning lab · শেখার পরীক্ষাগার</T>
+          </h2>
           <p>
-            Pick a concept. Change the inputs, trace the diagram, and read the
-            code.
+            <T>
+              Pick a lesson, press Play, and read the code. · একটি পাঠ বাছুন,
+              Play চাপুন, code পড়ুন।
+            </T>
           </p>
         </div>
       </div>
       <div className="lab-selectors">
         <label>
-          Module / মডিউল
+          <T>Module · মডিউল</T>
           <select
             value={m}
             onChange={(e) => {
@@ -37,7 +42,7 @@ export default function PracticeLab({ lang }) {
           </select>
         </label>
         <label>
-          Concept / বিষয়
+          <T>Lesson · পাঠ</T>
           <select value={t} onChange={(e) => setT(+e.target.value)}>
             {modules[m].topics.map((x, i) => (
               <option value={i} key={x}>

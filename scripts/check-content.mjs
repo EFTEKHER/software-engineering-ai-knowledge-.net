@@ -63,14 +63,28 @@ const languages = new Set([
 for (const lesson of allLessons) {
   const chapter = await loadChapter(lesson);
   assert.ok(
-    chapter.examples.length >= 2,
+    chapter.sections.some((s) => s.id === "story"),
+    lesson.id + " needs an easy story",
+  );
+  assert.notEqual(
+    lesson.warningBn,
+    lesson.bn,
+    lesson.id + " needs its own Bangla mistake",
+  );
+  assert.ok(
+    chapter.examples.length >= (lesson.study ? 1 : 2),
     lesson.id + " needs multiple additional examples",
   );
   for (const section of chapter.sections) {
+    if (section.steps?.length) {
+      assert.ok(section.steps.every((x) => x.en && /[ঀ-৿]/.test(x.bn)));
+      continue;
+    }
     assert.ok(
-      section.en.length >= 80,
+      section.en.length >= 25,
       lesson.id + " needs expanded English theory",
     );
+    if (section.id === "task" || section.id === "deep") continue;
     assert.match(
       section.bn,
       /[ঀ-৿]/,

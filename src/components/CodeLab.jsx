@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { T } from "./Lang";
 import {
   Code2,
   Copy,
@@ -145,18 +146,8 @@ export default function CodeLab({ lesson, lang }) {
   const changed = code !== lesson.code;
   return (
     <section className="code-lab" aria-label="Code and line explanations">
-      <div className="panel-title">
-        <span>
-          <Code2 size={18} />
-          {bn ? "কোড ধরে ধরে বুঝুন · " : ""}Code walkthrough
-        </span>
-        <span className="language-tag">{lesson.lang.toUpperCase()}</span>
-      </div>
       <div className="code-toolbar">
-        <span>
-          {lesson.topic}
-          {lesson.lang === "csharp" ? ".cs" : ""}
-        </span>
+        <span>{lesson.lang.toUpperCase()}</span>
         <div>
           <button onClick={() => setEdit((x) => !x)}>
             <Edit3 size={13} />
@@ -221,18 +212,16 @@ export default function CodeLab({ lesson, lang }) {
         )}
         <div className="line-explanation">
           <span className="lesson-label">
-            {changed ? "EDITED EXAMPLE" : `LINE ${line + 1} · লাইনের ব্যাখ্যা`}
+            <T>
+              {changed
+                ? "Edited · বদলানো"
+                : `Line ${line + 1} · লাইন ${line + 1}`}
+            </T>
           </span>
           {changed ? (
             <>
-              <p>
-                The walkthrough describes the original example. Reset to follow
-                it again; edited C# is not compiled here.
-              </p>
-              <p lang="bn">
-                ব্যাখ্যা মূল উদাহরণের জন্য। আবার দেখতে Reset করুন; এখানে C# compile
-                হয় না।
-              </p>
+              {en && <p>Press Reset to see the line notes again.</p>}
+              {bn && <p lang="bn">লাইনের ব্যাখ্যা আবার দেখতে Reset চাপুন।</p>}
             </>
           ) : (
             <>
@@ -266,7 +255,10 @@ export default function CodeLab({ lesson, lang }) {
           <>
             <small>
               <Database size={13} />
-              Real SQLite · isolated browser database
+              <T>
+                Safe to try: runs only in your browser · নির্ভয়ে চালান: শুধু আপনার
+                browser-এ চলে
+              </T>
             </small>
             <div>
               <button onClick={() => runSQL(true)} disabled={running}>
@@ -278,7 +270,7 @@ export default function CodeLab({ lesson, lang }) {
                 onClick={() => runSQL()}
               >
                 <Play size={14} />
-                {running ? "Running..." : "Run SQL / চালান"}
+                <T>{running ? "Running..." : "Run SQL / চালান"}</T>
               </button>
             </div>
           </>
@@ -286,7 +278,10 @@ export default function CodeLab({ lesson, lang }) {
           <>
             <small>
               <Terminal size={13} />
-              Safe reference-command simulation · no real system changes
+              <T>
+                Practice only: nothing changes on your computer · শুধু অনুশীলন:
+                আপনার computer-এ কিছু বদলায় না
+              </T>
             </small>
             <button
               className="primary"
@@ -305,14 +300,17 @@ export default function CodeLab({ lesson, lang }) {
         ) : isTSQL ? (
           <small>
             <Database size={13} />
-            SQL Server (T-SQL) code · run it in SSMS. Scroll down for a version
-            you can run here. / SSMS-এ চালান; নিচে browser-এ চালানোর উদাহরণ আছে।
+            <T>
+              SQL Server code. Run it in SSMS. · SQL Server-এর code। SSMS-এ
+              চালান।
+            </T>
           </small>
         ) : (
           <small>
             <BookOpen size={14} />
-            Explained reference code. C# requires a .NET SDK/project; framework
-            and provider fragments need the dependencies noted in the lesson.
+            <T>
+              Run this code on your computer. · এই code নিজের computer-এ চালান।
+            </T>
           </small>
         )}
       </div>
@@ -333,7 +331,9 @@ export default function CodeLab({ lesson, lang }) {
           {result.demo ? (
             <pre>{result.demo}</pre>
           ) : result.reset ? (
-            <p>Sample tables restored. / উদাহরণের টেবিল আগের অবস্থায় এসেছে।</p>
+            <p>
+              <T>Sample tables restored. / উদাহরণের টেবিল আগের অবস্থায় এসেছে।</T>
+            </p>
           ) : result.results?.length ? (
             result.results.map((r, i) => (
               <div key={i} className="table-scroll">
@@ -369,7 +369,9 @@ export default function CodeLab({ lesson, lang }) {
       )}
       {isSQL && (
         <details className="sample-data">
-          <summary>Sample database / কোন data ব্যবহার হচ্ছে?</summary>
+          <summary>
+            <T>Sample database / কোন data ব্যবহার হচ্ছে?</T>
+          </summary>
           <p>
             Employees: Id, Name, DepartmentId, Salary, ManagerId · Departments:
             Id, Name

@@ -31,7 +31,7 @@
 }
 .reference-banner .section-kicker {
   margin-bottom: 8px;
-  font-size: 7px;
+  font-size: 11px;
   display: block;
 }
 .reference-banner h2 {
@@ -40,7 +40,7 @@
   line-height: 1.5 !important;
 }
 .reference-banner p {
-  font-size: 9px !important;
+  font-size: 12px !important;
   color: var(--palette-7e9fb3, #7e9fb3) !important;
   margin-top: 9px !important;
 }
@@ -66,13 +66,13 @@
 }
 .reference-toc > span {
   width: 100%;
-  font-size: 7px;
+  font-size: 11px;
   letter-spacing: 1.5px;
   color: var(--palette-647f96, #647f96);
   margin-bottom: 3px;
 }
 .reference-toc button {
-  font-size: 9px;
+  font-size: 12px;
   color: var(--palette-8fc6bd, #8fc6bd);
   padding: 5px 0;
   margin-right: 12px;
@@ -101,7 +101,7 @@
   color: var(--palette-bad5de, #bad5de);
 }
 .reference-find button {
-  font-size: 9px;
+  font-size: 12px;
   color: var(--palette-85bdac, #85bdac);
 }
 .reference-prose {
@@ -126,7 +126,7 @@
   border-radius: 4px;
 }
 .reference-prose p.reference-source-note {
-  font-size: 11px !important;
+  font-size: 13px !important;
 }
 .reference-examples {
   padding: 0 25px;
@@ -156,7 +156,7 @@
   line-height: 1.9 !important;
 }
 .reference-example-heading .section-kicker {
-  font-size: 7px;
+  font-size: 11px;
   display: block;
   margin-bottom: 0;
 }
@@ -197,7 +197,7 @@
   width: 20px;
   flex-shrink: 0;
   text-align: right;
-  font-size: 8px;
+  font-size: 11px;
   color: var(--palette-496d87, #496d87);
   user-select: none;
 }
@@ -210,7 +210,7 @@
   background: var(--palette-10202b, #10202b);
 }
 .example-study-prompts p {
-  font-size: 10px !important;
+  font-size: 12px !important;
   line-height: 1.9 !important;
   margin: 5px 0 !important;
   color: var(--palette-7fa1b6, #7fa1b6) !important;
@@ -238,7 +238,7 @@
 }
 .reference-questions summary {
   padding: 15px 0;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--palette-a5c8c9, #a5c8c9);
   cursor: pointer;
   line-height: 1.8;
@@ -261,7 +261,7 @@
   margin: 0 0 10px;
 }
 .reference-task p {
-  font-size: 11px !important;
+  font-size: 13px !important;
 }
 .reference-connections {
   padding: 22px 25px 28px;
@@ -285,7 +285,7 @@
   border: 1px solid var(--palette-2c4b58, #2c4b58);
   border-radius: 4px;
   padding: 9px 12px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--palette-88c5b5, #88c5b5);
   background: var(--palette-102b2b, #102b2b);
 }
@@ -295,14 +295,14 @@
   color: var(--palette-8eb7ca, #8eb7ca);
 }
 .reference-connections small {
-  font-size: 8px;
+  font-size: 11px;
   line-height: 1.9;
   color: var(--palette-6f899d, #6f899d);
   margin-top: 15px;
 }
 .deep-reference > p[role="status"] {
   padding: 0 25px;
-  font-size: 11px !important;
+  font-size: 13px !important;
 }
 .reader-jumps button:has(+ button) {
   white-space: nowrap;
@@ -329,11 +329,11 @@
     font-size: 15px !important;
   }
   .reference-banner .section-kicker {
-    font-size: 6px;
+    font-size: 10px;
     letter-spacing: 1px;
   }
   .reference-banner p {
-    font-size: 8px !important;
+    font-size: 11px !important;
     line-height: 1.8 !important;
   }
   .reference-actions {
@@ -349,7 +349,7 @@
     gap: 7px;
   }
   .reference-toc button {
-    font-size: 8px;
+    font-size: 11px;
     margin-right: 10px;
   }
   .reference-find {
@@ -357,7 +357,7 @@
     padding: 12px;
   }
   .reference-find input {
-    font-size: 9px;
+    font-size: 12px;
   }
   .reference-prose {
     margin: 25px 16px;
@@ -379,16 +379,16 @@
     gap: 10px;
   }
   .reference-example-heading h3 {
-    font-size: 11px !important;
+    font-size: 13px !important;
   }
   .reference-example-heading small {
-    font-size: 7px;
+    font-size: 11px;
   }
   .reference-example-heading > div:last-child {
     gap: 8px;
   }
   .reference-code-scroll pre {
-    font-size: 10px;
+    font-size: 12px;
   }
   .reference-code-line {
     padding: 2px 12px;
@@ -396,13 +396,13 @@
   }
   .reference-code-line > span:first-child {
     width: 15px;
-    font-size: 7px;
+    font-size: 11px;
   }
   .example-study-prompts {
     padding: 13px;
   }
   .example-study-prompts p {
-    font-size: 9px !important;
+    font-size: 12px !important;
   }
   .reference-questions {
     padding: 5px 16px 25px;
@@ -412,26 +412,26 @@
     line-height: 1.8;
   }
   .reference-questions summary {
-    font-size: 10px;
+    font-size: 12px;
     padding: 13px 0;
   }
   .reference-questions details {
     padding: 0 13px;
   }
   .reference-questions details p {
-    font-size: 11px !important;
+    font-size: 13px !important;
   }
   .reference-task {
     padding: 16px;
   }
   .reference-task h4 {
-    font-size: 11px;
+    font-size: 13px;
   }
   .reference-connections {
     padding: 20px 16px;
   }
   .reference-connections a {
-    font-size: 9px;
+    font-size: 12px;
     padding: 9px;
   }
   .deep-reference {
@@ -483,10 +483,10 @@
 }
 .backend-example-setup > strong {
   color: var(--palette-9bd4bb, #9bd4bb);
-  font-size: 10px;
+  font-size: 12px;
 }
 .backend-example-setup p {
-  font-size: 11px !important;
+  font-size: 13px !important;
   line-height: 1.9 !important;
 }
 .backend-example-setup pre {
@@ -506,7 +506,7 @@
   border-top: 1px solid var(--palette-315744, #315744);
 }
 .backend-expected-output summary {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--palette-98d4b4, #98d4b4);
   cursor: pointer;
 }
@@ -533,21 +533,32 @@
     padding: 16px 13px;
   }
   .backend-example-setup p {
-    font-size: 10px !important;
+    font-size: 12px !important;
   }
   .backend-example-setup pre {
-    font-size: 9px;
+    font-size: 12px;
   }
   .backend-expected-output {
     padding: 14px;
   }
   .backend-expected-output summary {
-    font-size: 10px;
+    font-size: 12px;
   }
   .backend-reading-steps {
     padding-left: 20px;
   }
   .backend-reading-steps p {
-    font-size: 11px !important;
+    font-size: 13px !important;
   }
+}
+.same-code {
+  padding: 14px 20px;
+}
+.interview-box {
+  margin-top: 28px;
+}
+.interview-box summary {
+  cursor: pointer;
+  font-weight: 600;
+  margin: 10px 0;
 }

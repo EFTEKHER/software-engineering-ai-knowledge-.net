@@ -1,3 +1,4 @@
+import { T } from "./Lang";
 import React from "react";
 import "./learning.css";
 import CodeLab from "./CodeLab";
@@ -177,26 +178,35 @@ export default function BeginnerGuide({ lang }) {
     <section className="beginner-guide">
       <div className="path-heading">
         <div>
-          <h2>C# from absolute zero · একদম শূন্য থেকে</h2>
+          <h2>
+            <T>C# from absolute zero · একদম শূন্য থেকে</T>
+          </h2>
           <p>
-            Start here if variables, methods, and brackets feel unfamiliar.
-            Every code line is explained.
+            <T>
+              New to coding? Start here. Every line is explained. · Code নতুন?
+              এখান থেকে শুরু করুন। প্রতিটি লাইন বোঝানো আছে।
+            </T>
           </p>
         </div>
       </div>
       <div className="setup-guide">
-        <h3>Set up once · একবারের প্রস্তুতি</h3>
-        <p>
-          Install a supported .NET SDK from Microsoft. In a new folder, run{" "}
-          <code>dotnet new console</code>. Replace Program.cs with one complete
-          example below, then run <code>dotnet run</code>. Try one example at a
-          time.
-        </p>
-        <p lang="bn">
-          Microsoft থেকে .NET SDK নিন। নতুন folder-এ{" "}
-          <code>dotnet new console</code> দিন। Program.cs-এ একটি উদাহরণ বসিয়ে{" "}
-          <code>dotnet run</code> দিন। একবারে একটি উদাহরণ চালান।
-        </p>
+        <h3>
+          <T>Set up once · একবারের প্রস্তুতি</T>
+        </h3>
+        {lang !== "বাংলা" && (
+          <p>
+            Install the .NET SDK. In a new folder run{" "}
+            <code>dotnet new console</code>. Paste one example into Program.cs,
+            then run <code>dotnet run</code>.
+          </p>
+        )}
+        {lang !== "English" && (
+          <p lang="bn">
+            .NET SDK install করুন। নতুন folder-এ <code>dotnet new console</code>{" "}
+            চালান। একটি উদাহরণ Program.cs-এ বসান, তারপর <code>dotnet run</code>{" "}
+            চালান।
+          </p>
+        )}
         <a
           href="https://learn.microsoft.com/dotnet/core/install/"
           target="_blank"
@@ -207,7 +217,9 @@ export default function BeginnerGuide({ lang }) {
       </div>
       {lessons.map(([topic, en, bn, lines], i) => (
         <section className="guide-section" key={topic}>
-          <h2>{topic}</h2>
+          <h2>
+            <T>{topic}</T>
+          </h2>
           {lang !== "বাংলা" && <p>{en}</p>}
           {lang !== "English" && <p className="bn-text">{bn}</p>}
           <CodeLab

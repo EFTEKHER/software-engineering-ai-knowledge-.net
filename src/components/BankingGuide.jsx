@@ -1,3 +1,4 @@
+import { T } from "./Lang";
 import React, { useState } from "react";
 import "./banking.css";
 const sections = [
@@ -87,7 +88,9 @@ export default function BankingGuide({ lang }) {
         ))}
       </nav>
       <section id="bank-map" className="bank-panel">
-        <h3>01 / Know your servers · সার্ভার চিনুন</h3>
+        <h3>
+          <T>01 / Know your servers · সার্ভার চিনুন</T>
+        </h3>
         <div className="bank-environments">
           {[
             [
@@ -123,7 +126,9 @@ export default function BankingGuide({ lang }) {
         />
       </section>
       <section id="bank-daily" className="bank-panel">
-        <h3>02 / A simple workday · সহজ দৈনিক কাজ</h3>
+        <h3>
+          <T>02 / A simple workday · সহজ দৈনিক কাজ</T>
+        </h3>
         <ol className="bank-steps">
           <Step
             n="1"
@@ -149,7 +154,9 @@ export default function BankingGuide({ lang }) {
         </ol>
       </section>
       <section id="bank-publish" className="bank-panel">
-        <h3>03 / Build one release · একবার build করুন</h3>
+        <h3>
+          <T>03 / Build one release · একবার build করুন</T>
+        </h3>
         <Text
           lang={lang}
           en="Example: a modern ASP.NET Core API named BankApi, targeting .NET 10 LTS. Use the SDK/runtime version your team supports. Older .NET Framework apps normally need Windows/IIS; these Linux steps are for modern .NET."
@@ -346,7 +353,9 @@ sudo journalctl -u bankapi -n 50 --no-pager`}</Code>
         </section>
       )}
       <section id="bank-live" className="bank-panel bank-live">
-        <h3>06 / Test → live · ছোট release checklist</h3>
+        <h3>
+          <T>06 / Test → live · ছোট release checklist</T>
+        </h3>
         <ol className="bank-steps">
           <Step
             n="1"
@@ -379,7 +388,9 @@ sudo journalctl -u bankapi -n 50 --no-pager`}</Code>
         </ol>
       </section>
       <section id="bank-help" className="bank-panel">
-        <h3>07 / When something fails · আগে কী দেখবেন</h3>
+        <h3>
+          <T>07 / When something fails · আগে কী দেখবেন</T>
+        </h3>
         <div className="bank-table-wrap">
           <table>
             <thead>
@@ -390,35 +401,59 @@ sudo journalctl -u bankapi -n 50 --no-pager`}</Code>
             </thead>
             <tbody>
               <tr>
-                <td>App will not start</td>
                 <td>
-                  Runtime version → config present → IIS/Event Viewer or
-                  journalctl
+                  <T>App will not start · App চালু হয় না</T>
+                </td>
+                <td>
+                  <T>
+                    Check the runtime version, then the config, then Event
+                    Viewer or journalctl. · Runtime version, তারপর config, তারপর
+                    Event Viewer বা journalctl দেখুন।
+                  </T>
                 </td>
               </tr>
               <tr>
                 <td>502 / 503</td>
-                <td>App pool/service status → local health → proxy upstream</td>
+                <td>
+                  <T>
+                    Check the app pool or service, then local health, then the
+                    proxy. · App pool বা service, তারপর local health, তারপর
+                    proxy দেখুন।
+                  </T>
+                </td>
               </tr>
               <tr>
                 <td>Database timeout</td>
                 <td>
-                  Correct environment → network → database availability; involve
-                  DBA
+                  <T>
+                    Check the environment, then the network, then the database.
+                    Call the DBA. · Environment, তারপর network, তারপর database
+                    দেখুন। DBA-কে জানান।
+                  </T>
                 </td>
               </tr>
               <tr>
                 <td>401 / 403</td>
                 <td>
-                  Test user role → token/cookie settings → clock; keep
-                  authorization enabled
+                  <T>
+                    Check the test user's role, then token or cookie settings,
+                    then the clock. Never turn authorization off. · Test user-এর
+                    role, তারপর token বা cookie, তারপর ঘড়ির সময় দেখুন।
+                    Authorization কখনো বন্ধ করবেন না।
+                  </T>
                 </td>
               </tr>
               <tr>
-                <td>Payment status unclear</td>
                 <td>
-                  Trace/reference ID → approved status enquiry →
-                  operations/reconciliation team; avoid blind retries
+                  <T>Payment status unclear · Payment-এর অবস্থা অস্পষ্ট</T>
+                </td>
+                <td>
+                  <T>
+                    Find the reference ID, use the approved status check, then
+                    ask the operations team. Do not just retry. · Reference ID
+                    খুঁজুন, অনুমোদিত উপায়ে status দেখুন, তারপর operations team-কে
+                    জানান। না বুঝে আবার চালাবেন না।
+                  </T>
                 </td>
               </tr>
             </tbody>

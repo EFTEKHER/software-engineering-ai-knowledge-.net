@@ -12,9 +12,9 @@ const T = {
 };
 
 const setupEn =
-  "Open SQL Server Management Studio (SSMS) or Azure Data Studio, connect to your local SQL Server (localhost), click New Query and run the script from top to bottom. Use a practice database, never a production one.";
+  "Open SSMS, connect to your own SQL Server, and run this in a practice database.";
 const setupBn =
-  "SSMS বা Azure Data Studio খুলুন, localhost SQL Server-এ connect করুন, New Query চাপুন, তারপর script উপর থেকে নিচে চালান। অনুশীলনের database ব্যবহার করুন, কখনো production নয়।";
+  "SSMS খুলুন, নিজের SQL Server-এ connect করুন, অনুশীলনের database-এ চালান।";
 
 function tsql(title, code, expectedOutput) {
   return {
@@ -46,8 +46,9 @@ function chapter(name, x) {
         id: "step-by-step",
         toc: "Step by step",
         title: T.steps,
-        en: x.steps.map((s, i) => `${i + 1}) ${s[0]}`).join(" "),
-        bn: x.steps.map((s, i) => `${i + 1}) ${s[1]}`).join(" "),
+        en: "",
+        bn: "",
+        steps: x.steps.map(([en, bn]) => ({ en, bn })),
       },
       { id: "mistakes", toc: "Mistakes", title: T.mistakes, en: x.mistakes[0], bn: x.mistakes[1] },
       { id: "interview", toc: "Interview", title: T.interview, en: x.interview[0], bn: x.interview[1] },

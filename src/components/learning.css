@@ -29,13 +29,13 @@
 .rich-reader .lesson-nav button {
   align-items: flex-start;
   flex-shrink: 0;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.6;
   padding: 10px 11px;
 }
 .rich-reader .lesson-nav button > span:first-child {
   color: var(--palette-627d97, #627d97);
-  font-size: 9px;
+  font-size: 12px;
   padding-top: 2px;
 }
 .rich-reader .lesson-nav button > span:nth-child(2) {
@@ -50,7 +50,7 @@
   align-items: center;
   margin: 25px 10px 10px;
   color: var(--palette-67bda3, #67bda3);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.7;
 }
 .rich-reader .lesson-content {
@@ -63,12 +63,12 @@
   align-items: center;
   gap: 7px;
   color: var(--palette-87a1b8, #87a1b8);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.7;
 }
 .reading-time {
   margin-left: auto;
-  font-size: 9px;
+  font-size: 12px;
   white-space: nowrap;
   color: var(--palette-658197, #658197);
 }
@@ -79,7 +79,7 @@
   margin: 22px 0 0;
 }
 .reader-jumps button {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--palette-8eb3c1, #8eb3c1);
   padding: 7px 11px;
   background: var(--palette-12212c, #12212c);
@@ -101,7 +101,7 @@
   text-align: left;
 }
 .rich-reader .lesson-tabs small {
-  font-size: 9px;
+  font-size: 12px;
   margin-top: 7px;
   font-weight: 400;
   color: var(--palette-7b91a4, #7b91a4);
@@ -113,7 +113,7 @@
   border-bottom: 1px solid var(--palette-263445, #263445);
 }
 .section-kicker {
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 650;
   letter-spacing: 1.4px;
   color: var(--palette-6bc8a8, #6bc8a8);
@@ -174,10 +174,10 @@
 }
 .prerequisite strong {
   color: var(--palette-88aec1, #88aec1);
-  font-size: 10px;
+  font-size: 12px;
 }
 .prerequisite p {
-  font-size: 11px;
+  font-size: 13px;
   margin-top: 4px;
 }
 .analogy-box {
@@ -210,7 +210,7 @@
   padding: 16px 18px;
   color: var(--palette-91bbc8, #91bbc8);
   cursor: pointer;
-  font-size: 11px;
+  font-size: 13px;
 }
 .glossary dl {
   margin: 0;
@@ -231,7 +231,7 @@
   margin: 0;
 }
 .glossary dd p {
-  font-size: 11px;
+  font-size: 13px;
   margin: 0;
 }
 .deep-section {
@@ -269,7 +269,7 @@
   flex-wrap: wrap;
 }
 .diagram-configuration label {
-  font-size: 9px;
+  font-size: 12px;
   display: flex;
   align-items: center;
   gap: 9px;
@@ -289,12 +289,12 @@
   width: 65px;
 }
 .diagram-configuration small {
-  font-size: 8px;
+  font-size: 11px;
   color: var(--palette-66859d, #66859d);
 }
 .diagram-purpose {
   color: var(--palette-77abbe, #77abbe);
-  font-size: 10px;
+  font-size: 12px;
   flex: 1;
 }
 .array-scene {
@@ -327,7 +327,7 @@
 }
 .array-cell small {
   color: var(--palette-648097, #648097);
-  font-size: 8px;
+  font-size: 11px;
 }
 .array-cell strong {
   font-family: monospace;
@@ -343,7 +343,7 @@
 .array-cell b {
   position: absolute;
   bottom: -19px;
-  font-size: 7px;
+  font-size: 11px;
   letter-spacing: 1px;
   color: var(--palette-72d5ac, #72d5ac);
 }
@@ -379,17 +379,17 @@
   transition: 0.3s;
 }
 .diagram-node > span {
-  font-size: 8px;
+  font-size: 11px;
   color: var(--palette-637f97, #637f97);
   letter-spacing: 1px;
 }
 .diagram-node strong {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 500;
   line-height: 1.6;
 }
 .diagram-node small {
-  font-size: 7px;
+  font-size: 11px;
   color: var(--palette-66869f, #66869f);
 }
 .diagram-node.current {
@@ -455,7 +455,7 @@
   min-height: 120px;
 }
 .step-caption p {
-  font-size: 11px !important;
+  font-size: 13px !important;
   line-height: 1.9 !important;
   margin: 8px 0 0 !important;
 }
@@ -466,13 +466,13 @@
 .interactive-diagram .viz-controls button {
   padding: 6px;
   border-radius: 4px;
-  font-size: 10px;
+  font-size: 12px;
 }
 .interactive-diagram .viz-controls button:hover {
   background: var(--palette-203848, #203848);
 }
 .interactive-diagram .viz-controls > span {
-  font-size: 8px;
+  font-size: 11px;
 }
 .system-controls {
   background: var(--palette-111c2a, #111c2a);
@@ -484,7 +484,7 @@
   flex-wrap: wrap;
 }
 .system-controls label {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--palette-a5bdd0, #a5bdd0);
   flex: 1;
   min-width: 200px;
@@ -496,14 +496,14 @@
   accent-color: var(--palette-69d3ab, #69d3ab);
 }
 .system-controls button {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--palette-c49a86, #c49a86);
   border: 1px solid var(--palette-5d4538, #5d4538);
   padding: 9px;
   border-radius: 5px;
 }
 .system-controls > small {
-  font-size: 8px;
+  font-size: 11px;
   line-height: 1.8;
   color: var(--palette-748c9f, #748c9f);
   width: 100%;
@@ -516,7 +516,7 @@
   padding-top: 15px;
 }
 .model-metrics span {
-  font-size: 9px;
+  font-size: 12px;
   color: var(--palette-7491a9, #7491a9);
 }
 .model-metrics strong {
@@ -528,7 +528,7 @@
 }
 .good-state,
 .bad-state {
-  font-size: 10px;
+  font-size: 12px;
   padding: 9px;
   border: 1px solid var(--palette-3a795b, #3a795b);
   border-radius: 4px;
@@ -546,14 +546,14 @@
   background: var(--palette-142e26, #142e26);
 }
 .security-result strong {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--palette-94dcb8, #94dcb8);
 }
 .security-result p {
-  font-size: 11px;
+  font-size: 13px;
 }
 .security-result small {
-  font-size: 8px;
+  font-size: 11px;
   margin-top: 10px;
   color: var(--palette-8aa5a3, #8aa5a3);
 }
@@ -589,7 +589,7 @@
 }
 .code-toolbar button {
   font-family: "DM Sans";
-  font-size: 9px;
+  font-size: 12px;
   color: var(--palette-8faabd, #8faabd);
 }
 .annotated-code {
@@ -663,7 +663,7 @@
   gap: 10px;
 }
 .line-controls button {
-  font-size: 8px;
+  font-size: 11px;
   color: var(--palette-82b8c7, #82b8c7);
   padding: 5px 0;
   gap: 3px;
@@ -687,7 +687,7 @@
   gap: 12px;
 }
 .code-run-bar small {
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.8;
   color: var(--palette-7793a9, #7793a9);
   display: flex;
@@ -699,7 +699,7 @@
   flex-shrink: 0;
 }
 .code-run-bar > div > button:not(.primary) {
-  font-size: 9px;
+  font-size: 12px;
   color: var(--palette-9cb9c6, #9cb9c6);
 }
 .sql-output {
@@ -715,7 +715,7 @@
   margin-top: 18px;
 }
 .sql-output > p {
-  font-size: 11px;
+  font-size: 13px;
 }
 .table-scroll {
   overflow: auto;
@@ -724,7 +724,7 @@
 .table-scroll table {
   border-collapse: collapse;
   width: 100%;
-  font-size: 10px;
+  font-size: 12px;
   min-width: 350px;
   text-align: left;
 }
@@ -744,12 +744,12 @@
   background: var(--palette-11202b, #11202b);
 }
 .table-scroll em {
-  font-size: 8px;
+  font-size: 11px;
   color: var(--palette-637e94, #637e94);
 }
 .table-scroll small {
   color: var(--palette-7793a5, #7793a5);
-  font-size: 9px;
+  font-size: 12px;
   margin-top: 10px;
 }
 .sample-data {
@@ -758,19 +758,19 @@
   border-top: 1px solid var(--palette-2c4055, #2c4055);
 }
 .sample-data summary {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--palette-85b7c5, #85b7c5);
   cursor: pointer;
 }
 .sample-data p {
-  font-size: 10px !important;
+  font-size: 12px !important;
 }
 .lab-error {
   padding: 17px;
   background: var(--palette-34212a, #34212a);
   color: var(--palette-e3a7b0, #e3a7b0);
   line-height: 1.8;
-  font-size: 11px;
+  font-size: 13px;
 }
 .setup-guide {
   margin-top: 20px;
@@ -783,7 +783,7 @@
   margin-top: 0;
 }
 .setup-guide p {
-  font-size: 11px;
+  font-size: 13px;
 }
 .mistakes-section {
   border: 1px solid var(--palette-655037, #655037) !important;
@@ -806,12 +806,12 @@
   border-top: 1px solid var(--palette-4a3f32, #4a3f32);
 }
 .mistakes-section summary {
-  font-size: 11px;
+  font-size: 13px;
   cursor: pointer;
   color: var(--palette-cbb797, #cbb797);
 }
 .mistakes-section li {
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.9;
   color: var(--palette-b8afa3, #b8afa3);
   margin: 8px 0;
@@ -825,7 +825,7 @@
   font-size: 21px;
 }
 .muted {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--palette-829bb2, #829bb2);
   line-height: 1.8;
 }
@@ -892,7 +892,7 @@
   font-size: 12px;
 }
 .quiz-feedback p {
-  font-size: 11px;
+  font-size: 13px;
 }
 .practice-title {
   margin-top: 30px !important;
@@ -912,17 +912,17 @@
 .practice-cards .tier {
   margin: 0;
   display: inline-block;
-  font-size: 7px;
+  font-size: 11px;
 }
 .practice-cards h4 {
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.7;
   color: var(--palette-c4d5e2, #c4d5e2);
   margin: 14px 0 0;
   font-weight: 500;
 }
 .practice-cards p {
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.9;
 }
 .secondary {
@@ -953,7 +953,7 @@
   margin-top: 0;
 }
 .model-answer p {
-  font-size: 11px;
+  font-size: 13px;
 }
 .model-answer li {
   padding: 3px 0;
@@ -961,7 +961,7 @@
 }
 .model-answer strong {
   color: var(--palette-c5ba8d, #c5ba8d);
-  font-size: 11px;
+  font-size: 13px;
 }
 .references a {
   display: inline-flex;
@@ -976,7 +976,7 @@
   margin-top: 17px;
 }
 .references p {
-  font-size: 11px;
+  font-size: 13px;
 }
 .topic-notes {
   background: var(--palette-111f2b, #111f2b);
@@ -1003,7 +1003,7 @@
 }
 .topic-notes small {
   color: var(--palette-6c8a9f, #6c8a9f);
-  font-size: 9px;
+  font-size: 12px;
   margin-top: 12px;
   line-height: 1.8;
 }
@@ -1015,7 +1015,7 @@
 }
 .download-source {
   color: var(--palette-80b7a3, #80b7a3);
-  font-size: 8px;
+  font-size: 11px;
 }
 .notebook-top {
   display: flex;
@@ -1031,7 +1031,7 @@
   padding: 26px;
 }
 .notebook-full p {
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.8;
 }
 .notebook-full .import-notes input {
@@ -1074,7 +1074,7 @@
   min-width: 0;
 }
 .saved-topic-grid small {
-  font-size: 8px;
+  font-size: 11px;
   color: var(--palette-7699ae, #7699ae);
 }
 .saved-topic-grid h3 {
@@ -1092,7 +1092,7 @@
   overflow: auto;
 }
 .saved-topic-grid button {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--palette-7eb69e, #7eb69e);
   padding: 15px 0 0;
 }
@@ -1117,7 +1117,7 @@
   margin: 20px 0 15px;
 }
 .notebook-full > small {
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.8;
   color: var(--palette-6d8ba1, #6d8ba1);
   margin-top: 15px;
@@ -1139,7 +1139,7 @@
   border-radius: 7px;
 }
 .lab-selectors label {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--palette-86a7ba, #86a7ba);
 }
 .lab-selectors select {
@@ -1187,7 +1187,7 @@ button:disabled {
     padding: 14px 8px;
   }
   .diagram-node strong {
-    font-size: 10px;
+    font-size: 12px;
   }
   .graph-scene {
     gap: 5px;
@@ -1233,7 +1233,7 @@ button:disabled {
     font-size: 18px;
   }
   .rich-reader .lesson-nav button {
-    font-size: 10px;
+    font-size: 12px;
   }
   .graph-scene {
     justify-content: flex-start;
@@ -1266,11 +1266,11 @@ button:disabled {
     gap: 8px;
   }
   .rich-reader .lesson-header .primary {
-    font-size: 9px;
+    font-size: 12px;
     gap: 7px;
   }
   .rich-reader .lesson-header > button {
-    font-size: 10px;
+    font-size: 12px;
   }
   .rich-reader .lesson-header > span {
     display: none;
@@ -1285,14 +1285,14 @@ button:disabled {
     font-size: 29px;
   }
   .reader-jumps button {
-    font-size: 8px;
+    font-size: 11px;
     padding: 8px;
   }
   .reader-jumps {
     gap: 5px;
   }
   .lesson-subtitle {
-    font-size: 9px;
+    font-size: 12px;
   }
   .intuition-box {
     padding: 16px;
@@ -1313,10 +1313,10 @@ button:disabled {
     gap: 10px;
   }
   .glossary dt {
-    font-size: 10px;
+    font-size: 12px;
   }
   .glossary dd p {
-    font-size: 10px;
+    font-size: 12px;
   }
   .reader-section {
     margin-bottom: 28px;
@@ -1326,7 +1326,7 @@ button:disabled {
     padding: 12px;
   }
   .diagram-configuration label {
-    font-size: 8px;
+    font-size: 11px;
   }
   .diagram-configuration input {
     width: 160px;
@@ -1342,10 +1342,10 @@ button:disabled {
     min-height: 104px;
   }
   .diagram-node strong {
-    font-size: 9px;
+    font-size: 12px;
   }
   .diagram-node small {
-    font-size: 6px;
+    font-size: 10px;
   }
   .graph-scene > svg {
     width: 14px;
@@ -1374,21 +1374,21 @@ button:disabled {
   .interactive-diagram .viz-controls > span {
     width: 100%;
     margin-left: 0;
-    font-size: 7px;
+    font-size: 11px;
   }
   .interactive-diagram .panel-title {
-    font-size: 10px;
+    font-size: 12px;
   }
   .interactive-diagram .sim-badge {
-    font-size: 6px;
+    font-size: 10px;
     letter-spacing: 0.4px;
   }
   .code-lab .panel-title {
-    font-size: 10px;
+    font-size: 12px;
   }
   .code-toolbar {
     padding: 10px;
-    font-size: 8px;
+    font-size: 11px;
     gap: 10px;
   }
   .code-toolbar > span {
@@ -1405,27 +1405,27 @@ button:disabled {
     padding: 7px 10px;
   }
   .code-line code {
-    font-size: 10px;
+    font-size: 12px;
   }
   .line-number {
     width: 13px;
-    font-size: 8px;
+    font-size: 11px;
   }
   .line-explanation {
     padding: 20px;
   }
   .line-explanation > p {
-    font-size: 11px !important;
+    font-size: 13px !important;
   }
   .code-run-bar {
     padding: 14px;
     gap: 12px;
   }
   .code-run-bar small {
-    font-size: 8px;
+    font-size: 11px;
   }
   .code-run-bar .primary {
-    font-size: 9px;
+    font-size: 12px;
   }
   .code-run-bar > div {
     gap: 12px;
@@ -1439,7 +1439,7 @@ button:disabled {
     padding: 16px;
   }
   .setup-guide p {
-    font-size: 10px;
+    font-size: 12px;
   }
   .mistakes-section {
     padding: 20px;
@@ -1452,7 +1452,7 @@ button:disabled {
     gap: 10px;
   }
   .quiz-options > button p {
-    font-size: 11px;
+    font-size: 13px;
   }
   .topic-notes {
     padding: 20px;
@@ -1462,7 +1462,7 @@ button:disabled {
   }
   .lesson-end .primary,
   .lesson-end .secondary {
-    font-size: 9px;
+    font-size: 12px;
     padding: 10px 12px;
     gap: 5px;
   }
@@ -1471,7 +1471,7 @@ button:disabled {
     gap: 14px;
   }
   .model-metrics span {
-    font-size: 8px;
+    font-size: 11px;
   }
   .model-metrics strong {
     font-size: 12px;
@@ -1500,7 +1500,7 @@ button:disabled {
     padding: 15px;
   }
   .lab-selectors label {
-    font-size: 9px;
+    font-size: 12px;
   }
   .practice-hub .path-heading h2 {
     font-size: 16px;
@@ -1561,7 +1561,7 @@ button:disabled {
   margin: 25px 0 35px;
 }
 .beginner-guide .setup-guide a {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--palette-82c9b0, #82c9b0);
   display: inline-block;
   margin-top: 15px;
@@ -1587,7 +1587,7 @@ button:disabled {
 }
 .beginner-guide code {
   color: var(--palette-84ccba, #84ccba);
-  font-size: 11px;
+  font-size: 13px;
 }
 .beginner-guide .setup-guide p {
   font-size: 12px;
@@ -1598,7 +1598,7 @@ button:disabled {
   font-size: 14px;
 }
 .rich-reader .lesson-header select {
-  font-size: 9px;
+  font-size: 12px;
   padding: 7px 9px;
 }
 @media (max-width: 700px) {
@@ -1607,17 +1607,17 @@ button:disabled {
     margin: 0 0 20px;
     width: 100%;
     padding: 10px;
-    font-size: 10px;
+    font-size: 12px;
     background: var(--palette-122233, #122233);
     color: var(--palette-a6c7ce, #a6c7ce);
   }
   .rich-reader .lesson-header select {
-    font-size: 8px;
+    font-size: 11px;
     padding: 6px;
     max-width: 95px;
   }
   .rich-reader .lesson-header .primary {
-    font-size: 8px;
+    font-size: 11px;
     padding: 9px;
     gap: 5px;
   }
@@ -1643,7 +1643,7 @@ button:disabled {
     justify-content: space-between;
   }
   .mobile-navigation button {
-    font-size: 10px;
+    font-size: 12px;
     color: var(--palette-7997aa, #7997aa);
     padding: 7px 10px;
     border-radius: 4px;
@@ -1652,6 +1652,6 @@ button:disabled {
     background: var(--palette-16352a, #16352a);
   }
   .beginner-guide .setup-guide p {
-    font-size: 11px;
+    font-size: 13px;
   }
 }

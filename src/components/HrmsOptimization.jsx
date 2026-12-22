@@ -1,10 +1,12 @@
+import { Pair, T } from "./Lang";
+import { challengeBn, chapterBn } from "../content/easy/hrmsBn";
 import React, { useEffect, useRef, useState } from "react";
 import { Database, Play } from "lucide-react";
 import { challenges, hrmsSchema } from "../content/hrmsOptimization";
 import curriculum from "../content/hrmsSqlCurriculum.json";
 import "./hrmsOptimization.css";
 
-export default function HrmsOptimization() {
+export default function HrmsOptimization({ lang }) {
   const [selected, setSelected] = useState(challenges[0].id);
   const challenge = challenges.find(({ id }) => id === selected);
 
@@ -20,11 +22,11 @@ export default function HrmsOptimization() {
       <header className="hrms-hero">
         <Database size={25} aria-hidden="true" />
         <h1 id="hrms-title">SQL Query Optimization</h1>
-        <p>
-          Tune complex queries for a human resources management system (HRMS).
-          Study all 25 chapters, then write SQL, inspect query plans, and work
-          through HRMS solutions.
-        </p>
+        <Pair
+          en="Make slow HR queries fast. Pick a challenge, write SQL, and look at the plan."
+          bn="ধীর HR query দ্রুত করুন। একটি challenge বাছুন, SQL লিখুন, plan দেখুন।"
+          lang={lang}
+        />
         <a href="#hrms-curriculum" onClick={openCurriculum}>
           Browse the full SQL curriculum
         </a>
@@ -53,18 +55,18 @@ export default function HrmsOptimization() {
               onClick={() => setSelected(id)}
             >
               <strong>{title}</strong>
-              <span>{topic}</span>
+              <span>{lang === "English" ? topic : challengeBn[id].title}</span>
             </button>
           ))}
         </nav>
-        <Challenge key={challenge.id} challenge={challenge} />
+        <Challenge key={challenge.id} challenge={challenge} lang={lang} />
       </div>
-      <SqlCurriculum />
+      <SqlCurriculum lang={lang} />
     </section>
   );
 }
 
-function SqlCurriculum() {
+function SqlCurriculum({ lang }) {
   return (
     <section
       className="hrms-panel hrms-reference"
@@ -73,12 +75,11 @@ function SqlCurriculum() {
       <h2 id="hrms-curriculum" tabIndex={-1}>
         Full SQL curriculum
       </h2>
-      <p>
-        All 25 chapters of{" "}
-        <cite>SQL for Software Developers &amp; Backend Engineers</cite> are
-        adapted to HRMS. The practice editor runs SQLite. Topics such as stored
-        procedures, Query Store, and SQL Server locking use T-SQL guidance.
-      </p>
+      <Pair
+        en="25 short chapters. The editor above uses SQLite; some topics here are only for SQL Server."
+        bn="২৫টি ছোট অধ্যায়। উপরের editor SQLite চালায়; এখানকার কিছু বিষয় শুধু SQL Server-এর।"
+        lang={lang}
+      />
       <div className="hrms-curriculum">
         {curriculum.map(({ title, chapters }) => (
           <section key={title}>
@@ -88,6 +89,7 @@ function SqlCurriculum() {
                 <summary>
                   {number}. {title}
                 </summary>
+                {lang !== "English" && <p lang="bn">{chapterBn[number]}</p>}
                 <dl>
                   {topics.map(({ number, title, detail }) => (
                     <React.Fragment key={number}>
@@ -107,7 +109,8 @@ function SqlCurriculum() {
   );
 }
 
-function Challenge({ challenge }) {
+function Challenge({ challenge, lang }) {
+  const bn = challengeBn[challenge.id];
   const [query, setQuery] = useState(challenge.starter);
   const [indexed, setIndexed] = useState(false);
   const [response, setResponse] = useState(null);
@@ -157,7 +160,7 @@ function Challenge({ challenge }) {
     <article className="hrms-panel hrms-exercise">
       <header>
         <h2>{challenge.title}</h2>
-        <p>{challenge.prompt}</p>
+        <Pair en={challenge.prompt} bn={bn.prompt} lang={lang} />
       </header>
       <details>
         <summary>Sample database schema and data</summary>
@@ -208,8 +211,10 @@ function Challenge({ challenge }) {
       <details>
         <summary>Step-by-step solution</summary>
         <ol>
-          {challenge.steps.map((step) => (
-            <li key={step}>{step}</li>
+          {challenge.steps.map((step, i) => (
+            <li key={step}>
+              <Pair en={step} bn={bn.steps[i]} lang={lang} />
+            </li>
           ))}
         </ol>
         <h3>Solution query</h3>
@@ -222,8 +227,10 @@ function Challenge({ challenge }) {
             <h3>Suggested indexes</h3>
             <pre>{challenge.index}</pre>
             <p>
-              Run Explain plan before and after applying the indexes. Look for
-              changes in access paths, sorting, and grouping.
+              <T>
+                Look at the plan before and after the index. · Index দেওয়ার আগে
+                ও পরে plan দেখুন।
+              </T>
             </p>
           </>
         )}

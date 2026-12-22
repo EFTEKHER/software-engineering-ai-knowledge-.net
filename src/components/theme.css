@@ -594,3 +594,14 @@
     justify-content: center;
   }
 }
+
+:root[data-theme="light"] .continue {
+  background: linear-gradient(100deg, #e4f5ee, #f4f9fb 60%);
+}
+:root[data-theme="light"] .code-line.selected-line {
+  background: #d9f0e6;
+}
+:root[data-theme="light"] .stage-tabs button > span:not(.stage-dot) {
+  background: #d9f0e6;
+  color: #145c46;
+}

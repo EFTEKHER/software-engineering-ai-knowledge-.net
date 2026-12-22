@@ -2,7 +2,8 @@
   {
     "id": 0,
     "title": "Git & Version Control",
-    "description": "Build a solid foundation in version control. Branch, collaborate, and ship with confidence.",
+    "description": "Save every version of your code and work safely in a team.",
+    "descriptionBn": "Code-এর প্রতিটি version রাখুন, team-এ নিরাপদে কাজ করুন।",
     "stage": 0,
     "topics": [
       "git init",
@@ -30,7 +31,8 @@
   {
     "id": 1,
     "title": "Linux Essentials",
-    "description": "Navigate the terminal and understand the systems your applications run on.",
+    "description": "Use the terminal: files, folders, permissions and processes.",
+    "descriptionBn": "Terminal দিয়ে file, folder, permission ও process চালান।",
     "stage": 0,
     "topics": [
       "ls -la",
@@ -58,7 +60,8 @@
   {
     "id": 2,
     "title": "SQL & Databases",
-    "description": "Turn raw data into answers with SQL, LINQ, and efficient database queries, then go from SQL Server basics to advanced T-SQL: procedures, functions, triggers, transactions and indexes.",
+    "description": "Ask a database questions. Start simple, then learn SQL Server in depth.",
+    "descriptionBn": "Database-কে প্রশ্ন করুন। সহজ থেকে শুরু, তারপর SQL Server গভীরে।",
     "stage": 0,
     "topics": [
       "SELECT",
@@ -113,7 +116,8 @@
   {
     "id": 3,
     "title": "Data Structures & Algorithms",
-    "description": "Think in patterns. Solve problems with the right data structures in C#.",
+    "description": "Store data well and solve problems with common patterns in C#.",
+    "descriptionBn": "C#-এ data ঠিকভাবে রাখুন, পরিচিত pattern দিয়ে সমস্যা সমাধান করুন।",
     "stage": 0,
     "topics": [
       "Arrays and Strings",
@@ -141,7 +145,8 @@
   {
     "id": 4,
     "title": "Object-Oriented Design",
-    "description": "Design clean, maintainable software with SOLID and proven design patterns.",
+    "description": "Write classes that are easy to read, change and test.",
+    "descriptionBn": "এমন class লিখুন যা পড়া, বদলানো ও test করা সহজ।",
     "stage": 1,
     "topics": [
       "OOP Pillars",
@@ -169,7 +174,8 @@
   {
     "id": 5,
     "title": "Backend Development",
-    "description": "Build real-world APIs with ASP.NET Core, authentication, and Entity Framework.",
+    "description": "Build APIs with ASP.NET Core, login and a database.",
+    "descriptionBn": "ASP.NET Core, login ও database দিয়ে API বানান।",
     "stage": 1,
     "topics": [
       "REST APIs",
@@ -197,7 +203,8 @@
   {
     "id": 6,
     "title": "Cyber Security",
-    "description": "Understand vulnerabilities and build secure .NET applications.",
+    "description": "Learn how attacks happen and how to stop them.",
+    "descriptionBn": "আক্রমণ কীভাবে হয় ও কীভাবে ঠেকাবেন শিখুন।",
     "stage": 1,
     "topics": [
       "OWASP Top 10",
@@ -225,7 +232,8 @@
   {
     "id": 7,
     "title": "Backend Engineering",
-    "description": "Connect the fundamentals to production-ready backend architecture, then build a real ASP.NET Core Web API and MVC app with EF Core, JWT, cookies and role-based authorization.",
+    "description": "Build a full Web API and MVC app: EF Core, JWT, cookies and roles.",
+    "descriptionBn": "পুরো Web API ও MVC app বানান: EF Core, JWT, cookie ও role।",
     "stage": 1,
     "topics": [
       "All Data Structures",
@@ -271,7 +279,8 @@
   {
     "id": 8,
     "title": "High-Level Design",
-    "description": "Design distributed systems that scale beyond a single server.",
+    "description": "Design systems that keep working when many people use them.",
+    "descriptionBn": "অনেক মানুষ ব্যবহার করলেও চলে এমন system সাজান।",
     "stage": 2,
     "topics": [
       "Scalability",
@@ -299,7 +308,8 @@
   {
     "id": 9,
     "title": "System Design Practice",
-    "description": "Put architectural building blocks together through guided practice.",
+    "description": "Practise joining parts such as cache, queue and load balancer.",
+    "descriptionBn": "Cache, queue, load balancer জোড়া দেওয়ার অনুশীলন করুন।",
     "stage": 2,
     "topics": [
       "Load Balancer",
@@ -327,7 +337,8 @@
   {
     "id": 10,
     "title": "Production Problem Solving",
-    "description": "Diagnose bottlenecks and learn the patterns that keep production healthy.",
+    "description": "Find out why an app is slow or broken, and fix it.",
+    "descriptionBn": "App কেন ধীর বা নষ্ট তা খুঁজুন ও ঠিক করুন।",
     "stage": 2,
     "topics": [
       "Slow APIs",
@@ -355,7 +366,8 @@
   {
     "id": 11,
     "title": "Docker & Containers",
-    "description": "Package your .NET applications and make deployment predictable.",
+    "description": "Pack your app in a box that runs the same everywhere.",
+    "descriptionBn": "App-কে এমন বাক্সে ভরুন যা সব জায়গায় একইভাবে চলে।",
     "stage": 2,
     "topics": [
       "docker run",
@@ -383,7 +395,8 @@
   {
     "id": 12,
     "title": "Kubernetes",
-    "description": "Orchestrate workloads, manage clusters, and scale with confidence.",
+    "description": "Run and manage many containers together.",
+    "descriptionBn": "অনেক container একসাথে চালান ও সামলান।",
     "stage": 2,
     "topics": [
       "get pods",
@@ -411,7 +424,8 @@
   {
     "id": 13,
     "title": "AWS Cloud",
-    "description": "Build resilient cloud applications with AWS and the .NET SDK.",
+    "description": "Run your app and keep your files on Amazon's cloud.",
+    "descriptionBn": "Amazon-এর cloud-এ app চালান ও file রাখুন।",
     "stage": 2,
     "topics": [
       "EC2",
@@ -439,7 +453,8 @@
   {
     "id": 14,
     "title": "DevOps & CI/CD",
-    "description": "Automate the journey from a commit to a reliable production deployment.",
+    "description": "Test and release your code automatically.",
+    "descriptionBn": "Code নিজে নিজে test ও release করান।",
     "stage": 2,
     "topics": [
       "Linux and Bash",
@@ -467,7 +482,8 @@
   {
     "id": 15,
     "title": "Agentic AI Engineering",
-    "description": "Build the next generation of intelligent applications with C# and AI.",
+    "description": "Learn how AI models work and build simple AI agents.",
+    "descriptionBn": "AI model কীভাবে কাজ করে শিখুন, সহজ AI agent বানান।",
     "stage": 3,
     "topics": [
       "LLM Fundamentals",
@@ -495,7 +511,8 @@
   {
     "id": 16,
     "title": "AI Engineering 2028",
-    "description": "Ship real AI features in .NET: AI-assisted coding, IChatClient, tools, MCP, RAG, agents, evals, cost and safety.",
+    "description": "Add real AI features to .NET apps: tools, search, tests, cost and safety.",
+    "descriptionBn": ".NET app-এ আসল AI feature দিন: tool, search, test, খরচ ও নিরাপত্তা।",
     "stage": 3,
     "topics": [
       "AI-Assisted Coding Workflow",
@@ -523,7 +540,8 @@
   {
     "id": 17,
     "title": "C# Complete Study",
-    "description": "39 C# lessons: the complete 29-topic PDF study track plus 10 language skills for backend engineering, from async and generics to JSON and resource lifetimes.",
+    "description": "Learn C# from the first line to async, LINQ and JSON.",
+    "descriptionBn": "প্রথম লাইন থেকে async, LINQ ও JSON পর্যন্ত C# শিখুন।",
     "stage": 0,
     "topics": [
       "Setup & first program",
@@ -570,7 +588,8 @@
   {
     "id": 18,
     "title": "Backend Production Essentials",
-    "description": "Close the gap between a working API and a dependable service: cancellation, concurrency, safe retries, outbox delivery, health checks, configuration and tests.",
+    "description": "Make an API safe for real users: retries, health checks and tests.",
+    "descriptionBn": "আসল user-এর জন্য API নির্ভরযোগ্য করুন: retry, health check ও test।",
     "stage": 1,
     "topics": [
       "Cancellation Tokens & Timeouts",
@@ -586,7 +605,8 @@
   {
     "id": 19,
     "title": "Computer Networks for .NET",
-    "description": "OSI to latency in plain words: IP, subnets, DNS, TCP vs UDP, ports, NAT, routing, firewalls and proxies, each with runnable System.Net C# and the SQL Server connection view.",
+    "description": "See how computers talk: IP, DNS, TCP, ports and firewalls.",
+    "descriptionBn": "Computer কীভাবে কথা বলে দেখুন: IP, DNS, TCP, port ও firewall।",
     "stage": 2,
     "topics": [
       "OSI Model",
@@ -611,7 +631,8 @@
   {
     "id": 20,
     "title": "APIs & Microservices Deep Dive",
-    "description": "Request anatomy, parameters and API keys, then service boundaries, sync vs async, REST vs gRPC, discovery, database per service, CQRS, event sourcing, sagas, service mesh and tracing in C# and T-SQL.",
+    "description": "Split a big app into small services that talk to each other.",
+    "descriptionBn": "বড় app-কে ছোট service-এ ভাগ করুন, যারা একে অন্যের সাথে কথা বলে।",
     "stage": 2,
     "topics": [
       "Request, Response & Headers",
@@ -632,7 +653,8 @@
   {
     "id": 21,
     "title": "Linux for .NET Developers",
-    "description": "Run ASP.NET Core and SQL Server tools on Linux: file system layout, logs with tail and less, users, pipes, apt, environment variables, cron, network checks and systemd services.",
+    "description": "Run .NET and SQL Server on Linux: logs, users, cron and services.",
+    "descriptionBn": "Linux-এ .NET ও SQL Server চালান: log, user, cron ও service।",
     "stage": 0,
     "topics": [
       "File System Hierarchy",

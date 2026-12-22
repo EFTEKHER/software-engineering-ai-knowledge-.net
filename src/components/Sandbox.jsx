@@ -1,3 +1,4 @@
+import { T } from "./Lang";
 import React, { useEffect, useRef, useState } from "react";
 import { Play, RotateCcw, Copy, Check, Square, ExternalLink } from "lucide-react";
 import "./sandbox.css";
@@ -399,7 +400,7 @@ export default function Sandbox({ lang: uiLang }) {
       <div className="path-heading">
         <div>
           <h2>
-            Code sandbox · কোড স্যান্ডবক্স
+            <T>Code sandbox · কোড চালান</T>
           </h2>
           <p>
             {en && "Write code, press Run (Ctrl/⌘ + Enter), see the result. Nothing is sent to a server. "}
@@ -431,7 +432,7 @@ export default function Sandbox({ lang: uiLang }) {
             }
           }}
         >
-          <option value="">Load an example · উদাহরণ…</option>
+          <option value=""><T>Load an example · উদাহরণ…</T></option>
           {starters[language].map(([name], i) => (
             <option key={name} value={i}>
               {name}
@@ -481,7 +482,7 @@ export default function Sandbox({ lang: uiLang }) {
           </div>
         </div>
         <div className="sandbox-output" aria-live="polite">
-          <strong>Output · ফলাফল</strong>
+          <strong><T>Output · ফলাফল</T></strong>
           {language === "csharp" ? (
             <div className="sandbox-note">
               {en && (
@@ -501,7 +502,7 @@ export default function Sandbox({ lang: uiLang }) {
           ) : (
             <>
               {!output.length && !tables.length && (
-                <p className="sandbox-empty">Press Run to see output here. · Run চাপলে ফল এখানে দেখাবে।</p>
+                <p className="sandbox-empty"><T>Press Run to see output here. · Run চাপলে ফল এখানে দেখাবে।</T></p>
               )}
               {output.map((o, i) => (
                 <pre key={i} className={"sandbox-line " + o.kind}>

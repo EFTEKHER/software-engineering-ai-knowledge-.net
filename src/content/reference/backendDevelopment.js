@@ -727,8 +727,8 @@ export function enhanceBackendDevelopment(lesson, chapter) {
       {
         id: "dotnet-steps",
         title: "Follow the C# flow · C#-এর ধাপ ধরে পড়ুন",
-        en: "Do these four steps in order. Then run the small console example to see the idea alone, and the ASP.NET Core program to see it working behind real HTTP requests.",
-        bn: "এই চারটি ধাপ ক্রমানুসারে করুন। তারপর ছোট console উদাহরণে ধারণাটি আলাদাভাবে, আর ASP.NET Core program-এ আসল HTTP request-এর পিছনে কাজ করতে দেখুন।",
+        en: "",
+        bn: "",
         steps: x.steps.map(([en, bn]) => ({ en, bn })),
       },
       { id: "common-mistakes", title: "Common mistakes and fixes · সাধারণ ভুল ও সমাধান", en: x.mistakesEn, bn: x.mistakesBn },

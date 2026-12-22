@@ -9,6 +9,9 @@ import { sqlServerConcepts } from "./sqlServerConcepts";
 import { ai2028Concepts } from "./ai2028Concepts";
 import { contexts } from "./context";
 import incidents from "./incidents.json";
+import cautionsBn from "./easy/cautionsBn";
+import stories from "./easy/stories";
+import simpleEn from "./easy/simpleEn";
 import { banglaWarnings, cliWarnings, sqlWarnings } from "./bangla";
 const fixes = [
   "Logging and Monitoring",
@@ -268,14 +271,19 @@ export function getLesson(m, t) {
   if (topic === "Nginx Reverse Proxy") lang = "nginx";
   if (topic === "Grafana") lang = "promql";
   const lines = annotation(raw.code);
+  if (simpleEn[m.id + "-" + t]) raw = { ...raw, en: simpleEn[m.id + "-" + t] };
+  const mistake = stories[m.id + "-" + t]?.m;
+  if (mistake) raw = { ...raw, caution: mistake[0] };
   const warningBn =
+    mistake?.[1] ||
+    cautionsBn[m.id + "-" + t] ||
     raw.cautionBn ||
     cliWarnings[m.id]?.[t] ||
     (m.id === 2 && !raw.sqlserver
       ? sqlWarnings[t]
       : banglaWarnings[topic] ||
         banglaWarnings[raw.related] ||
-        banglaWarnings[fixes[t]] ||
+        (m.id === 10 && banglaWarnings[fixes[t]]) ||
         raw.bn);
   return {
     ...raw,

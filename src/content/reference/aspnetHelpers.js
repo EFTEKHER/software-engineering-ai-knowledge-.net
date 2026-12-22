@@ -1,8 +1,8 @@
 // Shared builders for ASP.NET Core track examples.
 const consoleSetupEn =
-  "Create a console project, replace Program.cs with this complete example, then run it. Implicit usings are enabled by the template.";
+  "Make a console project, paste this into Program.cs, and run it.";
 const consoleSetupBn =
-  "Console project বানান। Program.cs-এর লেখা এই উদাহরণ দিয়ে বদলে চালান। Template-এর implicit usings চালু থাকবে।";
+  "Console project বানান, code-টি Program.cs-এ বসান, চালান।";
 
 export function consoleEx(title, code, expectedOutput, packages = []) {
   return {
@@ -28,9 +28,9 @@ export function webEx(title, code, tryRequest, packages = []) {
     kind: "ASP.NET Core program",
     language: "csharp",
     setupEn:
-      "Create an empty ASP.NET Core project and replace Program.cs. Run locally, then use the port printed by the host. This is a learning app with deliberately small in-memory state.",
+      "Make a web project, paste this into Program.cs, and run it. Open the address it prints.",
     setupBn:
-      "একটি empty ASP.NET Core project বানিয়ে Program.cs বদলান। Local-এ চালিয়ে host যে port দেখায় সেটি ব্যবহার করুন। শেখার জন্য ইচ্ছাকৃতভাবে ছোট in-memory data।",
+      "Web project বানান, code-টি Program.cs-এ বসান, চালান। যে ঠিকানা দেখায় সেটি খুলুন।",
     commands: [
       "dotnet new web -n LearnApi",
       ...packages.map((p) => `dotnet add LearnApi package ${p}`),

@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import ThemeToggle, { ThemeProvider } from "./components/ThemeToggle";
 import modules from "./curriculum.json";
+import { LangContext, T, tr } from "./components/Lang";
 import "@fontsource/dm-sans/latin-400.css";
 import "@fontsource/dm-sans/latin-500.css";
 import "@fontsource/dm-sans/latin-600.css";
@@ -253,403 +254,427 @@ function App() {
     allLessons.find((l) => !done.includes(`${l.module.id}-${l.index}`)) ||
     allLessons[0];
   return (
-    <div className="app">
-      <aside inert={!!lesson || search}>
-        <a
-          className="brand"
-          href="#"
-          onClick={() => {
-            setPage("Learning path");
-            setStage(-1);
-          }}
+    <LangContext.Provider value={lang}>
+      <div className="app">
+        <aside inert={!!lesson || search}>
+          <a
+            className="brand"
+            href="#"
+            onClick={() => {
+              setPage("Learning path");
+              setStage(-1);
+            }}
+          >
+            <span className="brandmark">⌘</span>
+            <span>
+              .NET<span className="light">mastery</span>
+            </span>
+          </a>
+          <nav>
+            {[
+              [BookOpen, "Beginner guide"],
+              [Shield, "Banking .NET"],
+              [Map, "Learning path"],
+              [Puzzle, "DSA Patterns"],
+              [Database, hrmsPage],
+              [Server, sqlmPage],
+              [Code2, "Playground"],
+              [Terminal, "Sandbox"],
+              [BookOpen, "My notebook"],
+            ].map(([I, n]) => (
+              <button
+                key={n}
+                className={page === n ? "active" : ""}
+                onClick={() => navigateWorkspace(n)}
+              >
+                <I size={18} />
+                {n}
+                {n === "Learning path" && (
+                  <span className="tiny">{modules.length}</span>
+                )}
+                {n === "DSA Patterns" && <span className="new">39</span>}
+                {n === sqlmPage && <span className="new">25</span>}
+                {n === "Sandbox" && <span className="new">NEW</span>}
+              </button>
+            ))}
+          </nav>
+          <div className="nav-label stages-label">STAGES</div>
+          <div className="stage-nav">
+            {stages.map((s, i) => (
+              <button
+                key={s}
+                className={stage === i ? "chosen" : ""}
+                onClick={() => {
+                  navigateWorkspace("Learning path");
+                  setStage(i);
+                }}
+              >
+                <span className={"stage-dot c" + i}></span>
+                <span>
+                  {s}
+                  <small>STAGE 0{i + 1}</small>
+                </span>
+                <ChevronRight size={13} />
+              </button>
+            ))}
+          </div>
+        </aside>
+        <div
+          className={
+            page === hrmsPage
+              ? "shell hrms-shell"
+              : page === sqlmPage
+                ? "shell sqlm-shell"
+                : "shell"
+          }
+          inert={!!lesson || search}
         >
-          <span className="brandmark">⌘</span>
-          <span>
-            .NET<span className="light">mastery</span>
-          </span>
-        </a>
-        <nav>
-          {[
-            [BookOpen, "Beginner guide"],
-            [Shield, "Banking .NET"],
-            [Map, "Learning path"],
-            [Puzzle, "DSA Patterns"],
-            [Database, hrmsPage],
-            [Server, sqlmPage],
-            [Code2, "Playground"],
-            [Terminal, "Sandbox"],
-            [BookOpen, "My notebook"],
-          ].map(([I, n]) => (
-            <button
-              key={n}
-              className={page === n ? "active" : ""}
-              onClick={() => navigateWorkspace(n)}
-            >
-              <I size={18} />
-              {n}
-              {n === "Learning path" && (
-                <span className="tiny">{modules.length}</span>
-              )}
-              {n === "DSA Patterns" && <span className="new">39</span>}
-              {n === sqlmPage && <span className="new">25</span>}
-              {n === "Sandbox" && <span className="new">NEW</span>}
-            </button>
-          ))}
-        </nav>
-        <div className="nav-label stages-label">STAGES</div>
-        <div className="stage-nav">
-          {stages.map((s, i) => (
-            <button
-              key={s}
-              className={stage === i ? "chosen" : ""}
-              onClick={() => {
-                navigateWorkspace("Learning path");
-                setStage(i);
-              }}
-            >
-              <span className={"stage-dot c" + i}></span>
-              <span>
-                {s}
-                <small>STAGE 0{i + 1}</small>
-              </span>
-              <ChevronRight size={13} />
-            </button>
-          ))}
-        </div>
-      </aside>
-      <div
-        className={
-          page === hrmsPage
-            ? "shell hrms-shell"
-            : page === sqlmPage
-              ? "shell sqlm-shell"
-              : "shell"
-        }
-        inert={!!lesson || search}
-      >
-        <header>
-          <div className="breadcrumb">
-            Workspace <ChevronRight size={13} />
-            <strong>{page}</strong>
-          </div>
-          <div className="header-actions">
-            <ThemeToggle />
-            <button className="search-trigger" onClick={() => setSearch(true)}>
-              <Search size={15} />
-              <span>Search anything...</span>
-              <kbd>⌘ K</kbd>
-            </button>
-            <select
-              aria-label="Language"
-              value={lang}
-              onChange={(e) => setLang(e.target.value)}
-            >
-              {["বাংলা + EN", "English", "বাংলা"].map((x) => (
-                <option key={x}>{x}</option>
-              ))}
-            </select>
-          </div>
-        </header>
-        <nav className="mobile-navigation" aria-label="Mobile workspace">
-          {[
-            ["Learning path", "Roadmap"],
-            ["Beginner guide", "Start here"],
-            ["Banking .NET", "Banking"],
-            ["DSA Patterns", "DSA"],
-            [hrmsPage, "SQL Optimization"],
-            [sqlmPage, "SQL Server"],
-            ["Playground", "Lab"],
-            ["Sandbox", "Run code"],
-            ["My notebook", "Notes"],
-          ].map(([p, n]) => (
-            <button
-              key={p}
-              className={page === p ? "selected" : ""}
-              onClick={() => navigateWorkspace(p)}
-            >
-              {n}
-            </button>
-          ))}
-        </nav>
-        <main>
-          {page === hrmsPage ? (
-            <HrmsOptimization />
-          ) : page === sqlmPage ? (
-            <SqlServerMastery lang={lang} />
-          ) : (
-            <>
-              {page === "Learning path" ? (
-                <>
-                  <section className="intro">
-                    <div>
-                      <h1>
-                        From your first line of code
-                        <br />
-                        to <em>production-ready.</em>
-                      </h1>
-                      <p>
-                        {lang === "বাংলা"
-                          ? `${modules.length}টি module ও ${allLessons.length}টি বিষয়ে C#, .NET ও software engineering শিখুন।`
-                          : `Learn C#, .NET and software engineering in Bangla and English: ${modules.length} modules, ${allLessons.length} concepts.`}
-                      </p>
-                    </div>
-                    <div className="orbit-art" aria-hidden="true">
-                      <div className="orbit o1" />
-                      <div className="orbit o2" />
-                      <div className="orbit o3" />
-                      <span className="orb a">{"</>"}</span>
-                      <span className="orb b">C#</span>
-                      <span className="orb c">◇</span>
-                      <span className="core">.NET</span>
-                      <span className="star s1">✦</span>
-                      <span className="star s2">+</span>
-                    </div>
-                  </section>
-                  <section className="continue" aria-label="Next lesson">
-                    <div className="continue-icon">
-                      <BookOpen size={27} />
-                    </div>
-                    <div>
-                      <h3>{nextLesson.topic}</h3>
-                      <p>{nextLesson.module.title}</p>
-                    </div>
-                    <div className="continue-right">
+          <header>
+            <div className="breadcrumb">
+              Workspace <ChevronRight size={13} />
+              <strong>{page}</strong>
+            </div>
+            <div className="header-actions">
+              <ThemeToggle />
+              <button
+                className="search-trigger"
+                onClick={() => setSearch(true)}
+              >
+                <Search size={15} />
+                <span>Search anything...</span>
+                <kbd>⌘ K</kbd>
+              </button>
+              <select
+                aria-label="Language"
+                value={lang}
+                onChange={(e) => setLang(e.target.value)}
+              >
+                {["বাংলা + EN", "English", "বাংলা"].map((x) => (
+                  <option key={x}>{x}</option>
+                ))}
+              </select>
+            </div>
+          </header>
+          <nav className="mobile-navigation" aria-label="Mobile workspace">
+            {[
+              ["Learning path", "Roadmap"],
+              ["Beginner guide", "Start here"],
+              ["Banking .NET", "Banking"],
+              ["DSA Patterns", "DSA"],
+              [hrmsPage, "SQL Optimization"],
+              [sqlmPage, "SQL Server"],
+              ["Playground", "Lab"],
+              ["Sandbox", "Run code"],
+              ["My notebook", "Notes"],
+            ].map(([p, n]) => (
+              <button
+                key={p}
+                className={page === p ? "selected" : ""}
+                onClick={() => navigateWorkspace(p)}
+              >
+                {n}
+              </button>
+            ))}
+          </nav>
+          <main>
+            {page === hrmsPage ? (
+              <HrmsOptimization lang={lang} />
+            ) : page === sqlmPage ? (
+              <SqlServerMastery lang={lang} />
+            ) : (
+              <>
+                {page === "Learning path" ? (
+                  <>
+                    <section className="intro">
+                      <div>
+                        <h1>
+                          {lang === "বাংলা" ? (
+                            <>
+                              সহজে শিখুন <em>C# ও .NET</em>
+                            </>
+                          ) : (
+                            <>
+                              Learn C# and .NET, <em>the easy way.</em>
+                            </>
+                          )}
+                        </h1>
+                        <p>
+                          <T>{`${modules.length} modules, ${allLessons.length} short lessons. Each starts with an easy story. · ${modules.length}টি module, ${allLessons.length}টি ছোট পাঠ। প্রতিটি শুরু হয় একটি সহজ গল্প দিয়ে।`}</T>
+                        </p>
+                      </div>
+                      <div className="orbit-art" aria-hidden="true">
+                        <div className="orbit o1" />
+                        <div className="orbit o2" />
+                        <div className="orbit o3" />
+                        <span className="orb a">{"</>"}</span>
+                        <span className="orb b">C#</span>
+                        <span className="orb c">◇</span>
+                        <span className="core">.NET</span>
+                        <span className="star s1">✦</span>
+                        <span className="star s2">+</span>
+                      </div>
+                    </section>
+                    <section className="continue" aria-label="Next lesson">
+                      <div className="continue-icon">
+                        <BookOpen size={27} />
+                      </div>
+                      <div>
+                        <h3>{nextLesson.topic}</h3>
+                        <p>{nextLesson.module.title}</p>
+                      </div>
+                      <div className="continue-right">
+                        <button
+                          className="primary"
+                          onClick={() =>
+                            open(nextLesson.module, nextLesson.index)
+                          }
+                        >
+                          <T>
+                            {done.length
+                              ? "Continue learning · এগিয়ে যান"
+                              : "Start learning · শুরু করুন"}
+                          </T>
+                          <ArrowRight size={16} />
+                        </button>
+                      </div>
+                    </section>
+                  </>
+                ) : (
+                  <h1 className="visually-hidden">{page}</h1>
+                )}
+                {page === "DSA Patterns" ? (
+                  <DsaPatterns lang={lang} />
+                ) : page === "Banking .NET" ? (
+                  <BankingGuide lang={lang} />
+                ) : page === "Beginner guide" ? (
+                  <BeginnerGuide lang={lang} />
+                ) : page === "Playground" ? (
+                  <PracticeLab lang={lang} />
+                ) : page === "Sandbox" ? (
+                  <Sandbox key={sandboxKey} lang={lang} />
+                ) : page === "My notebook" ? (
+                  <Notebook onOpen={open} />
+                ) : (
+                  <>
+                    <section
+                      className="study-spotlight"
+                      aria-label="C# study module"
+                    >
+                      <div className="study-monogram" aria-hidden="true">
+                        C#
+                      </div>
+                      <div className="study-copy">
+                        <h2>C# Complete Study</h2>
+                        <p>
+                          <T>
+                            39 focused lessons, from the first line to LINQ and
+                            files. · প্রথম লাইন থেকে LINQ ও file পর্যন্ত ৩৯টি পাঠ।
+                          </T>
+                        </p>
+                        <div className="study-tags">
+                          <span>01–10 Foundations</span>
+                          <span>11–18 Methods &amp; objects</span>
+                          <span>19–29 LINQ &amp; I/O</span>
+                          <span>30–39 Backend C#</span>
+                        </div>
+                      </div>
                       <button
                         className="primary"
-                        onClick={() => open(nextLesson.module, nextLesson.index)}
+                        onClick={() => open(modules[17], 0)}
                       >
-                        {done.length ? "Continue learning" : "Start learning"}
-                        <ArrowRight size={16} />
+                        Start C# <ArrowRight size={16} />
                       </button>
-                    </div>
-                  </section>
-                </>
-              ) : (
-                <h1 className="visually-hidden">{page}</h1>
-              )}
-              {page === "DSA Patterns" ? (
-                <DsaPatterns lang={lang} />
-              ) : page === "Banking .NET" ? (
-                <BankingGuide lang={lang} />
-              ) : page === "Beginner guide" ? (
-                <BeginnerGuide lang={lang} />
-              ) : page === "Playground" ? (
-                <PracticeLab lang={lang} />
-              ) : page === "Sandbox" ? (
-                <Sandbox key={sandboxKey} lang={lang} />
-              ) : page === "My notebook" ? (
-                <Notebook onOpen={open} />
-              ) : (
-                <>
-                  <section
-                    className="study-spotlight"
-                    aria-label="C# study module"
-                  >
-                    <div className="study-monogram" aria-hidden="true">
-                      C#
-                    </div>
-                    <div className="study-copy">
-                      <h2>C# Complete Study</h2>
-                      <p>
-                        39 focused lessons · Console to LINQ, memory &amp; files
-                        · English + বাংলা
-                      </p>
-                      <div className="study-tags">
-                        <span>01–10 Foundations</span>
-                        <span>11–18 Methods &amp; objects</span>
-                        <span>19–29 LINQ &amp; I/O</span>
-                        <span>30–39 Backend C#</span>
+                    </section>
+                    <section className="path-heading">
+                      <div>
+                        <h2>
+                          <T>Your learning path · আপনার শেখার পথ</T>
+                        </h2>
                       </div>
-                    </div>
-                    <button
-                      className="primary"
-                      onClick={() => open(modules[17], 0)}
-                    >
-                      Start C# <ArrowRight size={16} />
-                    </button>
-                  </section>
-                  <section className="path-heading">
-                    <div>
-                      <h2>Your learning path</h2>
-                    </div>
-                    <div className="overall">
-                      <span>
-                        Overall progress <b>{pct}%</b>
-                      </span>
-                      <div className="track">
-                        <i style={{ width: `${pct}%` }} />
+                      <div className="overall">
+                        <span>
+                          <T>Progress · অগ্রগতি</T> <b>{pct}%</b>
+                        </span>
+                        <div className="track">
+                          <i style={{ width: `${pct}%` }} />
+                        </div>
+                        <small>
+                          {done.length} / {allLessons.length}
+                        </small>
                       </div>
-                      <small>
-                        {done.length} of {allLessons.length} concepts completed
-                      </small>
-                    </div>
-                  </section>
-                  <div className="filters">
-                    <div className="stage-tabs">
-                      <button
-                        className={stage === -1 ? "selected" : ""}
-                        onClick={() => setStage(-1)}
-                      >
-                        All stages <span>{modules.length}</span>
-                      </button>
-                      {stages.map((s, i) => (
+                    </section>
+                    <div className="filters">
+                      <div className="stage-tabs">
                         <button
-                          key={s}
-                          className={stage === i ? "selected" : ""}
-                          onClick={() => setStage(i)}
+                          className={stage === -1 ? "selected" : ""}
+                          onClick={() => setStage(-1)}
                         >
-                          <span className={"stage-dot c" + i} />
-                          {
-                            [
-                              "Foundations",
-                              "Engineering",
-                              "System Design & Cloud",
-                              "Agentic AI",
-                            ][i]
-                          }
+                          All stages <span>{modules.length}</span>
                         </button>
-                      ))}
-                    </div>
-                    <div className="filter-tools">
-                      <select
-                        aria-label="Skill level"
-                        value={level}
-                        onChange={(e) => setLevel(e.target.value)}
-                      >
-                        {levels.map((x) => (
-                          <option key={x}>{x}</option>
+                        {stages.map((s, i) => (
+                          <button
+                            key={s}
+                            className={stage === i ? "selected" : ""}
+                            onClick={() => setStage(i)}
+                          >
+                            <span className={"stage-dot c" + i} />
+                            {
+                              [
+                                "Foundations",
+                                "Engineering",
+                                "System Design & Cloud",
+                                "Agentic AI",
+                              ][i]
+                            }
+                          </button>
                         ))}
-                      </select>
-                      <button
-                        aria-label="Toggle list view"
-                        onClick={() =>
-                          setView((v) => (v === "grid" ? "list" : "grid"))
-                        }
-                      >
-                        <LayoutDashboard size={17} />
-                      </button>
+                      </div>
+                      <div className="filter-tools">
+                        <select
+                          aria-label="Skill level"
+                          value={level}
+                          onChange={(e) => setLevel(e.target.value)}
+                        >
+                          {levels.map((x) => (
+                            <option key={x}>{x}</option>
+                          ))}
+                        </select>
+                        <button
+                          aria-label="Toggle list view"
+                          onClick={() =>
+                            setView((v) => (v === "grid" ? "list" : "grid"))
+                          }
+                        >
+                          <LayoutDashboard size={17} />
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                  {stage < 0 ? (
-                    <>
-                      {stages.map((s, i) => (
-                        <ModuleSection
-                          key={s}
-                          title={s}
-                          index={i}
-                          items={shown.filter((m) => m.stage === i)}
-                          done={done}
-                          open={open}
-                          level={level}
-                          view={view}
-                        />
-                      ))}
-                    </>
-                  ) : (
-                    <ModuleSection
-                      title={stages[stage]}
-                      index={stage}
-                      items={shown}
-                      done={done}
-                      open={open}
-                      level={level}
-                      view={view}
-                    />
-                  )}
-                </>
-              )}
-            </>
-          )}
-          <footer>
-            <span className="brand-footer">⌘ .NETmastery</span>
-            <div className="footer-credit">
-              <span>Created by</span>
-              <strong>Eftekher Ali Efte</strong>
-              <span className="footer-credit-meta">
-                CSE, RUET · Software Engineer at National Bank PLC · Ex-Notre
-                Damian
-              </span>
-            </div>
-          </footer>
-        </main>
-      </div>
-      {search && (
-        <div className="modal-shade" onClick={() => setSearch(false)}>
-          <div
-            className="command-modal"
-            role="dialog"
-            aria-label="Search curriculum"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="command-input">
-              <Search size={21} />
-              <input
-                autoFocus
-                placeholder={`Search ${allLessons.length} concepts, commands, and modules...`}
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-              <button onClick={() => setSearch(false)}>
-                <X size={19} />
-              </button>
-            </div>
-            <div className="search-results">
-              {allLessons
-                .map((l) => ({
-                  m: l.module,
-                  t: l.topic,
-                  i: l.index,
-                  searchText: l.en + " " + l.bn,
-                }))
-                .filter((x) =>
-                  `${x.m.title} ${x.t} ${x.searchText}`
-                    .toLowerCase()
-                    .includes(query.toLowerCase()),
-                )
-                .slice(0, 30)
-                .map((x) => (
-                  <button
-                    key={`${x.m.id}-${x.i}`}
-                    onClick={() => {
-                      open(x.m, x.i);
-                      setSearch(false);
-                      setQuery("");
-                    }}
-                  >
-                    <Code2 size={17} />
-                    <span>
-                      {x.t}
-                      <small>{x.m.title}</small>
-                    </span>
-                    <ArrowUpRight size={15} />
-                  </button>
-                ))}
-            </div>
-            <div className="search-foot">
-              Search the complete curriculum <kbd>ESC to close</kbd>
+                    {stage < 0 ? (
+                      <>
+                        {stages.map((s, i) => (
+                          <ModuleSection
+                            key={s}
+                            title={s}
+                            index={i}
+                            items={shown.filter((m) => m.stage === i)}
+                            done={done}
+                            open={open}
+                            level={level}
+                            view={view}
+                            lang={lang}
+                          />
+                        ))}
+                      </>
+                    ) : (
+                      <ModuleSection
+                        title={stages[stage]}
+                        index={stage}
+                        items={shown}
+                        done={done}
+                        open={open}
+                        level={level}
+                        view={view}
+                        lang={lang}
+                      />
+                    )}
+                  </>
+                )}
+              </>
+            )}
+            <footer>
+              <span className="brand-footer">⌘ .NETmastery</span>
+              <div className="footer-credit">
+                <span>Created by</span>
+                <strong>Eftekher Ali Efte</strong>
+                <span className="footer-credit-meta">
+                  CSE, RUET · Software Engineer at National Bank PLC · Ex-Notre
+                  Damian
+                </span>
+              </div>
+            </footer>
+          </main>
+        </div>
+        {search && (
+          <div className="modal-shade" onClick={() => setSearch(false)}>
+            <div
+              className="command-modal"
+              role="dialog"
+              aria-label="Search curriculum"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="command-input">
+                <Search size={21} />
+                <input
+                  autoFocus
+                  placeholder={`Search ${allLessons.length} concepts, commands, and modules...`}
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+                <button onClick={() => setSearch(false)}>
+                  <X size={19} />
+                </button>
+              </div>
+              <div className="search-results">
+                {allLessons
+                  .map((l) => ({
+                    m: l.module,
+                    t: l.topic,
+                    i: l.index,
+                    searchText: l.en + " " + l.bn,
+                  }))
+                  .filter((x) =>
+                    `${x.m.title} ${x.t} ${x.searchText}`
+                      .toLowerCase()
+                      .includes(query.toLowerCase()),
+                  )
+                  .slice(0, 30)
+                  .map((x) => (
+                    <button
+                      key={`${x.m.id}-${x.i}`}
+                      onClick={() => {
+                        open(x.m, x.i);
+                        setSearch(false);
+                        setQuery("");
+                      }}
+                    >
+                      <Code2 size={17} />
+                      <span>
+                        {x.t}
+                        <small>{x.m.title}</small>
+                      </span>
+                      <ArrowUpRight size={15} />
+                    </button>
+                  ))}
+              </div>
+              <div className="search-foot">
+                Search the complete curriculum <kbd>ESC to close</kbd>
+              </div>
             </div>
           </div>
-        </div>
-      )}
-      {lesson && (
-        <LessonReader
-          lesson={lesson}
-          close={() => setLesson(null)}
-          lang={lang}
-          onLanguageChange={setLang}
-          initialLevel={level}
-          completed={done.includes(`${lesson.m.id}-${lesson.t}`)}
-          mark={mark}
-          selectTopic={(i) => setLesson({ ...lesson, t: i })}
-          next={() =>
-            setLesson({ ...lesson, t: (lesson.t + 1) % lesson.m.topics.length })
-          }
-        />
-      )}
-    </div>
+        )}
+        {lesson && (
+          <LessonReader
+            lesson={lesson}
+            close={() => setLesson(null)}
+            lang={lang}
+            onLanguageChange={setLang}
+            initialLevel={level}
+            completed={done.includes(`${lesson.m.id}-${lesson.t}`)}
+            mark={mark}
+            selectTopic={(i) => setLesson({ ...lesson, t: i })}
+            next={() =>
+              setLesson({
+                ...lesson,
+                t: (lesson.t + 1) % lesson.m.topics.length,
+              })
+            }
+          />
+        )}
+      </div>
+    </LangContext.Provider>
   );
 }
-function ModuleSection({ title, index, items, done, open, level, view }) {
+function ModuleSection({ title, index, items, done, open, level, view, lang }) {
   if (!items.length) return null;
   return (
     <section className="module-section">
@@ -680,7 +705,8 @@ function ModuleSection({ title, index, items, done, open, level, view }) {
                 <ArrowUpRight size={17} className="card-arrow" />
               </div>
               <h3>{m.title}</h3>
-              <p>{m.description}</p>
+              {lang !== "বাংলা" && <p>{m.description}</p>}
+              {lang !== "English" && <p lang="bn">{m.descriptionBn}</p>}
               <div className="topic-chips">
                 {m.topics.slice(0, 3).map((t) => (
                   <span key={t}>{t.split(" — ")[0]}</span>
@@ -700,10 +726,10 @@ function ModuleSection({ title, index, items, done, open, level, view }) {
               </div>
               <div className="card-bottom">
                 <span>
-                  {n}/{m.topics.length} concepts done
+                  {n}/{m.topics.length} <T>done · শেষ</T>
                 </span>
                 <button onClick={() => open(m)}>
-                  {n ? "Continue module" : "Explore module"}
+                  <T>{n ? "Continue · এগিয়ে যান" : "Open · খুলুন"}</T>
                   <ArrowRight size={14} />
                 </button>
               </div>
