@@ -9,6 +9,7 @@ export const levels = [
   ["phd", "Research project, PhD level · গবেষণা project, PhD মান"],
 ];
 const load = {
+  parcelapp: () => import("./parcelapp.js"),
   flutter: () => import("./flutter.js"),
   dart: () => import("./dart.js"),
   parcel: () => import("./parcel.js"),

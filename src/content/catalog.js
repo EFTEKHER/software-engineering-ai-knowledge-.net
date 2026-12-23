@@ -201,6 +201,7 @@ export const groups = [
       data("parcel"),
       data("dart"),
       data("flutter"),
+      data("parcelapp"),
     ],
   },
   {
@@ -609,6 +610,15 @@ export const goals = [
     "Node.js and MongoDB",
     "Docker",
     "Node Project: Parcel Delivery",
+  ),
+  path(
+    "Flutter app developer · Flutter app developer",
+    "Dart",
+    "Git",
+    "Flutter",
+    "Node.js and MongoDB",
+    "Node Project: Parcel Delivery",
+    "Flutter Project: Parcel App",
   ),
   path(
     "Software tester (QA) · Software tester (QA)",

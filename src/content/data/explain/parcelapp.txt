@@ -1,0 +1,171 @@
+# 1
+Look at the table "What is hard" first. A beginner draws pages, a professional begins with the things that go wrong. Each line there becomes a lesson.
+আগে "What is hard" table দেখুন। নতুনরা পাতা আঁকে, professional শুরু করে যা ভাঙতে পারে তা দিয়ে। ওখানের প্রতি লাইন একটা পাঠ হবে।
+@ core/
+What both sides need. features may use core, never the other way round.
+দুই দিকের যা লাগে। features core ব্যবহার করে, উল্টোটা কখনো নয়।
+@ a new server, an old app               unknown states do not crash
+People do not update for months. The app has to live with a younger server.
+মানুষ মাসের পর মাস update করে না। App-কে নতুন server-এর সাথে চলতে হয়।
+# 2
+The test under the code sends a state that does not exist yet. That took one minute to write, and in a year it will save an evening.
+Code-এর নিচের test এমন অবস্থা পাঠায় যা এখনো নেই। লিখতে এক মিনিট, এক বছর পরে এক সন্ধ্যা বাঁচাবে।
+@ enum ParcelState(final String words) {
+Each state brings its sentence for the screen. So the two can never get separated.
+প্রতি অবস্থা screen-এর বাক্য সাথে আনে। তাই দুটো কখনো আলাদা হয় না।
+@ factory of(Object? name) => values.asNameMap()[name] ?? .unknown;
+Look it up by name. Not found? Then unknown, and not an error.
+নাম দিয়ে খোঁজো। নেই? তাহলে unknown, error নয়।
+@ Parcel changed(Map<String, dynamic> j) => Parcel(
+The live line sends little: only state, rider and history. The rest is taken over from the old one.
+Live লাইন কম পাঠায়: শুধু অবস্থা, rider, history। বাকিটা পুরোনো থেকে।
+# 3
+The class gets everything it needs handed in: the http client, the token, what to do at logout. So the tests can play a broken server, and that takes milliseconds.
+Class-এর যা লাগে সব হাতে দেওয়া হয়: http client, token, logout-এ কী করবে। তাই test ভাঙা server সাজায়, মিলিসেকেন্ডে।
+@ if (r.statusCode == 401 && token() != null) onLoggedOut();
+The 12 hours of the token are over. The router notices and shows the login page.
+Token-এর 12 ঘণ্টা শেষ। Router টের পায়, login পাতা দেখায়।
+@ return 'Something went wrong (${r.statusCode})';
+Sometimes no JSON comes but the HTML page of a proxy. This too must not crash.
+কখনো JSON নয়, proxy-র HTML পাতা আসে। এতেও crash চলবে না।
+@ await for (final line in r.stream.transform(utf8.decoder).transform(const LineSplitter())) {
+The live line comes in pieces, torn anywhere. These two put it together to letters and then to lines.
+Live লাইন যেখানে-সেখানে ছেঁড়া টুকরোয় আসে। এই দুটো জুড়ে অক্ষর, তারপর লাইন বানায়।
+# 4
+Look for the line that opens the next page after the login. There is none. The session changes, the router asks wayFor again, and the right page comes by itself. The same works for logging out.
+Login-এর পরে পরের পাতা খোলার লাইন খুঁজুন। নেই। Session বদলায়, router আবার wayFor-কে জিজ্ঞেস করে, ঠিক পাতা নিজেই আসে। Logout-ও তাই।
+@ return ends.isBefore(DateTime.now()) ? null : User(
+A token that has run out counts like none.
+মেয়াদ শেষ token মানে নেই।
+@ if (session.isLoading && !session.hasValue) return wanted == '/' ? null : '/';
+We are still reading the safe. Show neither login nor list, or it would flicker.
+এখনো সিন্দুক পড়ছি। Login বা list কোনোটাই নয়, না হলে কাঁপত।
+@ .customer => '/parcels',
+The switch knows all roles. A third one would turn it red at once.
+Switch সব role জানে। তৃতীয়টা এলে সাথে সাথে লাল হতো।
+# 5
+With these two blocks the page of the list has no if for errors and no flags. It only says what a full list looks like. That is how code stays short, although it can do more.
+এই দুই block-এ list-এর পাতায় error-এর if নেই, flag নেই। শুধু বলে ভরা list দেখতে কেমন। এভাবেই code ছোট থাকে, অথচ বেশি পারে।
+@ onPressed: busy ? null : _run
+While a request is running the button is off. So a parcel is never sent twice.
+Request চলার সময় button বন্ধ। তাই parcel দুইবার যায় না।
+@ if (mounted) setState(() => busy = false);
+Only if we are still on the screen.
+শুধু আমরা এখনো screen-এ থাকলে।
+@ AsyncValue(:final value?) => full(value),
+An old list is better than a ring. So it stays while the new one is coming.
+Ring-এর চেয়ে পুরোনো list ভালো। তাই নতুনটা আসা পর্যন্ত থাকে।
+# 6
+The price is asked from the server, although the app could calculate it. There must be only one truth. If the price changes tomorrow, no app has to be updated.
+App নিজে হিসাব করতে পারত, তবু দাম server-কে জিজ্ঞেস করি। সত্যি একটাই থাকতে হবে। কাল দাম বদলালে কোনো app update লাগে না।
+@ Offset toXY(Place p) =>
+How far from the west, as a share of the whole width? The same from the north.
+পশ্চিম থেকে কত দূর, পুরো চওড়ার কত ভাগ? উত্তর থেকেও একই।
+@ FutureProvider.autoDispose.family<int, ({Place from, Place to, double kg})>
+family: a separate answer for each way and weight.
+family: প্রতি পথ আর ওজনের আলাদা উত্তর।
+# 7
+Read the list of requests in the result: list, price, price for the new weight, send, live. This is the whole conversation between app and server. If you know it, you can find each mistake.
+ফলে request-এর তালিকা পড়ুন: list, দাম, নতুন ওজনের দাম, পাঠানো, live। App আর server-এর পুরো কথাবার্তা এটাই। এটা জানলে সব ভুল খুঁজে পাবেন।
+@ ref.watch(sessionProvider);
+If somebody else logs in, the old list must not stay. Without this line he would see the parcels of another person.
+অন্য কেউ login করলে পুরোনো list থাকা চলবে না। এই লাইন ছাড়া সে অন্যের parcel দেখত।
+@ state = AsyncData([parcel, ...?state.value]);
+The new one in front, behind it whatever was there.
+সামনে নতুনটা, পেছনে যা ছিল।
+# 8
+In the middle picture there is a thin bar on top: "no connection, I am trying". The rider stays on the map. Most apps show an error page here, and the customer calls the office.
+মাঝের ছবিতে উপরে পাতলা bar: "সংযোগ নেই, চেষ্টা করছি"। Rider মানচিত্রে থাকে। বেশিরভাগ app এখানে error পাতা দেখায়, আর customer অফিসে phone করে।
+@ if (last == null || e.status == 401 || e.status == 404) rethrow;
+Without any picture, or if it will never work, say it openly. Trying again would be of no use.
+কোনো ছবি না থাকলে, বা কখনোই না হওয়ার মতো হলে, খোলাখুলি বলো। আবার চেষ্টায় লাভ নেই।
+@ for (var attempt = 0; ref.mounted; attempt++) {
+As long as somebody is looking.
+যতক্ষণ কেউ দেখছে।
+@ attempt = 0;
+The line works again, so begin with short pauses the next time.
+লাইন আবার চলছে, তাই পরেরবার ছোট বিরতি থেকে শুরু।
+# 9
+The line about the tunnel was not there at first. The trial with two browsers found it: the browser reported a short error between two places, and our rider silently went offline. All tests with pretended data had been green.
+Tunnel-এর লাইনটা প্রথমে ছিল না। দুই browser-এর পরীক্ষা ধরেছে: দুই জায়গার মাঝে browser ছোট error দিল, আর rider চুপচাপ offline। নকল data-র সব test তখন সবুজ ছিল।
+@ if (may == .denied) may = await Geolocator.requestPermission();
+Only here does the question of the phone appear, after the rider has pressed "Online" himself.
+Rider নিজে "Online" চাপার পরে, এখানেই phone-এর প্রশ্ন আসে।
+@ distanceFilter: 10
+If the rider is drinking tea, nothing is sent.
+Rider চা খেলে কিছু পাঠানো হয় না।
+@ if (e is! Problem) return;
+Problem means: no permission. That is the end. Everything else is a moment without signal.
+Problem মানে: permission নেই। সেটাই শেষ। বাকি সব এক মুহূর্তের signal না থাকা।
+# 10
+The last line of the result is a promise to a person: offline means nobody follows him. We do not only write that into the privacy page, a test makes sure of it.
+ফলের শেষ লাইন মানুষের কাছে দেওয়া কথা: offline মানে কেউ তাকে অনুসরণ করে না। শুধু privacy পাতায় লেখা নয়, test-ও নিশ্চিত করে।
+@ if (state.online && here != null && !identical(here, _sent)) {
+Only if he is working, and only if there is a new place.
+শুধু কাজের সময়, আর শুধু নতুন জায়গা থাকলে।
+@ await refresh(); // also after an error: somebody was quicker
+"The parcel is placed" means our list is old. So get a new one in any case.
+"The parcel is placed" মানে আমাদের list পুরোনো। তাই যেভাবেই হোক নতুনটা আনো।
+@ NotifierProvider.autoDispose<RiderWork, Work>(RiderWork.new);
+When the page goes, everything ends: GPS, clock, requests.
+পাতা গেলে সব শেষ: GPS, ঘড়ি, request।
+# 11
+The switch gives back a list of buttons for each state. If a new state comes along, it falls into the last line and shows no button at all. That is safer than a wrong one.
+Switch প্রতি অবস্থার button-এর list দেয়। নতুন অবস্থা এলে শেষ লাইনে পড়ে, কোনো button দেখায় না। ভুল button-এর চেয়ে নিরাপদ।
+@ if (p.collect > 0) Text('Take ${p.collect} taka from the receiver'),
+The money stands on the card before he rings the bell, not after it.
+Bell বাজানোর আগেই card-এ টাকার কথা, পরে নয়।
+@ if (code != null) await move(p, 'deliver', code);
+If he closes the dialog, code is null and nothing happens.
+Dialog বন্ধ করলে code null, কিছু হয় না।
+# 12
+Ten tests, a few seconds, no phone and no internet. The one with the tunnel is the most important: nobody tries that by hand before each release.
+দশ test, কয়েক সেকেন্ড, phone বা internet ছাড়া। Tunnel-এরটা সবচেয়ে জরুরি: প্রতি release-এর আগে হাতে কেউ এটা করে না।
+@ if (broken) throw http.ClientException('no internet');
+One flag, and the internet is gone.
+এক flag, internet নেই।
+@ expect(find.text('Babul'), findsOne); // the last place stays
+We test the promise from the plan, word for word.
+Plan-এর কথাটাই test করি, হুবহু।
+# 13
+There is no widget in this test. It uses Session, Api and the live provider directly, so exactly the parts that talk to the server. If somebody renames a field on the server, this test turns red.
+এই test-এ widget নেই। সরাসরি Session, Api আর live provider ব্যবহার করে, মানে server-এর সাথে কথা বলা অংশগুলোই। Server-এ কেউ field-এর নাম বদলালে এই test লাল হয়।
+@ ProviderContainer person() => ProviderContainer.test(retry: (_, _) => null);
+Two people, two separate memories, in one test.
+দুই মানুষ, দুই আলাদা স্মৃতি, এক test-এ।
+@ if (seen.lastOrNull != words) seen.add(words);
+We write down what Asha sees. The order must be right too.
+Asha যা দেখে লিখে রাখি। ক্রমও ঠিক হতে হবে।
+@ HttpOverrides.global = null;
+Flutter tests may normally not use the network. Here we allow it on purpose.
+Flutter test সাধারণত network পায় না। এখানে ইচ্ছা করেই দিই।
+# 14
+In the middle picture Babul is already between Mirpur and Gulshan. His browser reported a new place, the server wrote it into MongoDB, the change stream told Asha's page, and the point moved. You have built every part of this way yourself.
+মাঝের ছবিতে Babul মিরপুর আর গুলশানের মাঝে। তার browser নতুন জায়গা জানাল, server MongoDB-তে লিখল, change stream Asha-র পাতাকে বলল, বিন্দু সরল। এই পথের প্রতি অংশ আপনার নিজের বানানো।
+@ await babul.context.setGeolocation({ latitude: 23.793, longitude: 90.392 });
+Babul rides without leaving the chair.
+চেয়ার না ছেড়েই Babul চলে।
+@ page.locator("flt-semantics-placeholder").dispatchEvent("click");
+Flutter paints into a canvas, there are no buttons in the page. This switches on the tree for screen readers.
+Flutter canvas-এ আঁকে, পাতায় button নেই। এটা screen reader-এর tree চালু করে।
+@ const code = (await asha.see(
+Asha reads the code to the receiver, the receiver tells it to Babul. Here the script carries it over.
+Asha code বলে প্রাপককে, প্রাপক Babul-কে। এখানে script-টাই পৌঁছে দেয়।
+# 15
+Point 6 is honest and important. The project is complete as a lesson and as proof of what you can do. For real customers more is needed, and in an interview it is a good sign if you know what.
+ছয় নম্বর সৎ আর জরুরি। শেখার জন্য আর আপনি কী পারেন তার প্রমাণ হিসেবে project সম্পূর্ণ। আসল customer-এর জন্য আরও লাগে, আর interview-তে কী কী লাগে জানা ভালো লক্ষণ।
+@ flutter run --dart-define=API_URL=http://10.0.2.2:3000/api/        # Android emulator
+For the emulator your computer is called 10.0.2.2.
+Emulator-এর কাছে আপনার computer-এর নাম 10.0.2.2।
+@ --obfuscate --split-debug-info=symbols
+Keep the folder symbols for each version, or crash reports cannot be read.
+প্রতি version-এর symbols folder রাখুন, না হলে crash report পড়া যায় না।
+# 16
+The last question, "what is not good yet", is the best one for you. Whoever knows the weak spots of his own work is believed about the strong ones.
+শেষ প্রশ্ন, "এখনো কী ভালো নয়", আপনার জন্য সেরা। যে নিজের কাজের দুর্বলতা জানে, তার শক্তির কথাও মানুষ বিশ্বাস করে।
+@ change stream --> SSE --> Asha's liveParcelProvider --> parcel.changed --> the page draws
+Practise saying this line without looking. It is the heart of the project.
+এই লাইন না দেখে বলার অভ্যাস করুন। এটাই project-এর হৃদয়।
+@ take rider_state.dart away and write it again from the tests
+When all tests are green again, the project is really yours.
+সব test আবার সবুজ হলে project সত্যিই আপনার।

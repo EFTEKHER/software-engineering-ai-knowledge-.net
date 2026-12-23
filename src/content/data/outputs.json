@@ -2431,5 +2431,52 @@
  },
  "dart-19": {
   "out": "$ dart run\nA\nC\nnothing has happened yet\ncalculating\n84\nmicrotask: before every timer\ntimer: last\nfuture: behind the timer"
+ },
+ "parcelapp-1": {
+  "out": "$ dart analyze --fatal-infos\nAnalyzing app...\nNo issues found!\n$ flutter test -r expanded --exclude-tags server --plain-name 'state from the future'\n+0: test/api_test.dart: a state from the future does not break an old app\n+1: All tests passed!"
+ },
+ "parcelapp-2": {
+  "out": "$ dart analyze --fatal-infos\nAnalyzing app...\nNo issues found!\n$ flutter test -r expanded test/api_test.dart\n+0: errors become words\n+1: 401 logs out, but not when the password was wrong\n+2: news may arrive in torn pieces\n+3: a state from the future does not break an old app\n+4: everybody lands on the right page\n+5: All tests passed!"
+ },
+ "parcelapp-3": {
+  "out": "> tap Log in\n> tap Log in\n> tap Log in",
+  "img": "/data/parcelapp-3.webp"
+ },
+ "parcelapp-4": {
+  "out": "> tap Try again",
+  "img": "/data/parcelapp-4.webp"
+ },
+ "parcelapp-5": {
+  "out": "> tap Send a parcel\nPOST price {\"from\":[90.366,23.81],\"to\":[90.414,23.776],\"kg\":1.0}",
+  "img": "/data/parcelapp-5.webp"
+ },
+ "parcelapp-6": {
+  "out": "> tap Send a parcel\n> tap Send for 125 taka\nGET parcels\nPOST price {\"from\":[90.366,23.81],\"to\":[90.414,23.776],\"kg\":1.0}\nPOST price {\"from\":[90.366,23.81],\"to\":[90.414,23.776],\"kg\":15.0}\nPOST parcels {\"from\":{\"text\":\"Point on the map\",\"at\":[90.366,23.81]},\"to\":{\"text\":\"Point on the map\",\"at\":[90.414,23.776],\"phone\":\"01911111111\"},\"kg\":15.0,\"collect\":0}\nGET parcels/MJABCDEF1234\nGET parcels/MJABCDEF1234/live",
+  "img": "/data/parcelapp-6.webp"
+ },
+ "parcelapp-7": {
+  "out": "> tap To 01911111111",
+  "img": "/data/parcelapp-7.webp"
+ },
+ "parcelapp-8": {
+  "out": "$ dart analyze --fatal-infos\nAnalyzing app...\nNo issues found!\n$ flutter test -r expanded test/pages_test.dart --plain-name rider\n+0: rider: accept, pick, a wrong code, the right code\n+1: rider without permission stays offline and reads why\n+2: All tests passed!"
+ },
+ "parcelapp-9": {
+  "out": "> tap Switch\n> tap Accept\n> tap I have the parcel\n> tap Switch\n9 seconds offline, requests: 0",
+  "img": "/data/parcelapp-9.webp"
+ },
+ "parcelapp-11": {
+  "out": "$ dart analyze --fatal-infos\nAnalyzing app...\nNo issues found!\n$ flutter test -r expanded --exclude-tags server\n+0: test/pages_test.dart: log in: first wrong, then right\n+1: test/pages_test.dart: customer: two taps on the map, a price, and the parcel is live\n+2: test/pages_test.dart: rider: accept, pick, a wrong code, the right code\n+3: test/pages_test.dart: rider without permission stays offline and reads why\n+4: test/pages_test.dart: good to read and to press for everybody\n+5: test/api_test.dart: errors become words\n+6: test/api_test.dart: 401 logs out, but not when the password was wrong\n+7: test/api_test.dart: news may arrive in torn pieces\n+8: test/api_test.dart: a state from the future does not break an old app\n+9: test/api_test.dart: everybody lands on the right page\n+10: All tests passed!"
+ },
+ "parcelapp-12": {
+  "out": "$ dart analyze --fatal-infos\nAnalyzing app...\nNo issues found!\n$ flutter test -r expanded --tags server\n+0: test/real_server_test.dart: the whole way of a parcel, with the real server\n+1: test/real_server_test.dart: a real 401 has the words of the server\n+2: All tests passed!"
+ },
+ "parcelapp-13": {
+  "out": "$ flutter build web --base-href /app/ --dart-define=API_URL=/api/\nBabul is online and waits\nAsha has sent a parcel\nBabul rides, Asha sees him on the map\nAsha reads: Delivered",
+  "img": "/data/parcelapp-13.webp"
+ },
+ "parcelapp-10": {
+  "out": "> tap Deliver\n> tap Deliver",
+  "img": "/data/parcelapp-10.webp"
  }
 }

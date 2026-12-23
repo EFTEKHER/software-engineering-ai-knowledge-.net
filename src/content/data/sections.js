@@ -281,6 +281,14 @@ export const dataSections = [
     bn: "এক code-এ Android, iPhone ও web।",
   },
   {
+    id: "parcelapp",
+    name: "Flutter Project: Parcel App",
+    icon: "📦",
+    count: 16,
+    en: "Customer and rider in one app, with your own server.",
+    bn: "এক app-এ customer ও rider, নিজের server-সহ।",
+  },
+  {
     id: "projects",
     name: "Real Projects",
     icon: "🏆",

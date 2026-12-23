@@ -229,6 +229,13 @@ export const projectMap = {
   "#learn/bus": ["bus", 0, "The task and the plan · কাজ ও plan"],
   "#learn/node": ["parcel", 0, "The task and the plan · কাজ ও plan"],
   "#learn/parcel": ["parcel", 0, "The task and the plan · কাজ ও plan"],
+  "#learn/flutter": ["parcelapp", 0, "The task and the plan · কাজ ও plan"],
+  "#learn/parcelapp": ["parcelapp", 0, "The task and the plan · কাজ ও plan"],
+  "#learn/dart": [
+    "dart",
+    18,
+    "Project: a money book in the terminal · Project: terminal-এ টাকার খাতা",
+  ],
   "#learn/mlnet": [
     "mlnet",
     16,

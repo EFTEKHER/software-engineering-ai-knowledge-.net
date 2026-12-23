@@ -21,8 +21,8 @@ def dart(args="run bin/main.dart", typed="", shown=None, ok=True, first="bin/mai
 def clean_test(t): return re.sub(r"\n\s*\n", "\n", re.sub(r"(?m)^\d\d:\d\d (\+\d+)", r"\1", re.sub(r"(?m)^\d\d:\d\d \+\d+(?: -\d+)?: loading.*\n", "", t))).rstrip()
 HEAD = """
 // ignore_for_file: unused_import, unused_element
-import 'dart:io'; import 'dart:ui' as ui; import 'package:flutter/rendering.dart'; import 'package:flutter/services.dart'; import 'package:flutter_test/flutter_test.dart'; import 'package:material_ui/material_ui.dart'; import 'package:shared_preferences/shared_preferences.dart'; import 'package:flutter_secure_storage/flutter_secure_storage.dart'; import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart'; import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
-import 'package:shop/main.dart' as app;
+import 'dart:io'; import 'dart:ui' as ui; import 'package:flutter/rendering.dart'; import 'package:flutter/services.dart'; import 'package:flutter_test/flutter_test.dart'; import 'package:material_ui/material_ui.dart'; import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+%IMPORT%
 late WidgetTester t; var shots = 0;
 Finder find_(Object o) => o is Finder ? o : o is IconData ? find.byIcon(o) : o is Type ? find.byType(o) : o is Key ? find.byKey(o) : find.text('$o');
 Future<void> settle([int ms = 900]) async { for (var i = 0; i < ms ~/ 50; i++) { await t.pump(const Duration(milliseconds: 50)); } }
@@ -37,18 +37,21 @@ Future<void> shot(String name) async { final layer = t.binding.renderViews.first
 void main() {
   setUpAll(() async { final dir = '%SDK%/bin/cache/artifacts/material_fonts/';
     for (final f in {'Roboto': ['Roboto-Regular.ttf', 'Roboto-Medium.ttf', 'Roboto-Bold.ttf'], 'MaterialIcons': ['MaterialIcons-Regular.otf'], '.SF UI Text': ['Roboto-Regular.ttf'], 'monospace': ['Roboto-Regular.ttf']}.entries) { final l = FontLoader(f.key); for (final n in f.value) { l.addFont(File(dir + n).readAsBytes().then((b) => ByteData.sublistView(b))); } await l.load(); } final bn = File('%LAB%/NotoSansBengali.ttf'); if (bn.existsSync()) { await (FontLoader('NotoSansBengali')..addFont(bn.readAsBytes().then((b) => ByteData.sublistView(b)))).load(); } });
-  testWidgets('lesson', (tester) async { t = tester; WidgetsApp.debugAllowBannerOverride = false; debugDisableShadows = false; HttpOverrides.global = null; SharedPreferences.setMockInitialValues({}); SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty(); FlutterSecureStorage.setMockInitialValues({});
+  testWidgets('lesson', (tester) async { t = tester; WidgetsApp.debugAllowBannerOverride = false; debugDisableShadows = false; HttpOverrides.global = null; FlutterSecureStorage.setMockInitialValues({});
     t.view.physicalSize = const Size(%W% * 2, %H% * 2); t.view.devicePixelRatio = 2;
-    try { app.main(); await settle(); %STEPS% } finally { debugDisableShadows = true; await t.pumpWidget(const SizedBox()); await t.pump(const Duration(seconds: 1)); t.view.reset(); }
+    try { %START% %STEPS% } finally { debugDisableShadows = true; await t.pumpWidget(const SizedBox()); await t.pump(const Duration(seconds: 1)); t.view.reset(); }
   });
 }"""
-def screen(steps="await shot('');", w=360, h=560, before=None, analyze=True):
+SHOP = ("import 'package:shared_preferences/shared_preferences.dart'; import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart'; import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart'; import 'package:shop/main.dart' as app;", "SharedPreferences.setMockInitialValues({}); SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty(); app.main(); await settle();")
+def screen(steps="await shot('');", w=360, h=560, before=None, analyze=True, project="shop", start=SHOP):
     """Starts the lesson in a test, taps and types, and takes photos like a phone."""
-    d = LAB / "shop"; put(d, ("lib", "test", "build/shots"), "lib/main.dart"); (d / "test").mkdir(exist_ok=True)
+    d = LAB / project; (d / "test").mkdir(exist_ok=True)
+    if project == "shop": put(d, ("lib", "test", "build/shots"), "lib/main.dart"); (d / "test").mkdir(exist_ok=True)
+    shutil.rmtree(d / "build/shots", ignore_errors=True)
     if analyze:
         r = subprocess.run("dart analyze --fatal-infos lib", shell=True, cwd=d, env=env, capture_output=True, text=True)
         if r.returncode: raise SystemExit("ANALYZE\n" + r.stdout[-3000:])
-    (d / "test/lab_test.dart").write_text(HEAD.replace("%SDK%", SDK).replace("%LAB%", str(LAB)).replace("%STEPS%", steps).replace("%W%", str(w)).replace("%H%", str(h)))
+    (d / "test/lab_test.dart").write_text(HEAD.replace("%IMPORT%", start[0]).replace("%START%", start[1]).replace("%SDK%", SDK).replace("%LAB%", str(LAB)).replace("%STEPS%", steps).replace("%W%", str(w)).replace("%H%", str(h)))
     server = before and subprocess.Popen(before[0], shell=True, cwd=before[1] if len(before) > 1 else d, env=env, start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         if server: time.sleep(4)
@@ -104,3 +107,38 @@ def quality():
             r = subprocess.run(c, shell=True, cwd=d, env=env, capture_output=True, text=True); print("$ " + c); print(re.sub(r"\n\s*\n", "\n", r.stdout.replace(str(d), "").replace("dart_lab", "myapp")).strip())
         print("$ cat bin/main.dart"); print((d / "bin/main.dart").read_text().rstrip())
     finally: (d / "analysis_options.yaml").write_text(keep)
+
+APP = pathlib.Path(__file__).resolve().parent.parent / "samples/parcel/app"
+def appcopy():
+    d = LAB / "parcel_app"; [shutil.rmtree(d / f, ignore_errors=True) for f in ("lib", "test")]; shutil.copytree(APP, d, dirs_exist_ok=True, ignore=shutil.ignore_patterns("build", ".dart_tool", "pubspec.lock"))
+    if not (d / ".dart_tool").exists(): subprocess.run("flutter pub get", shell=True, cwd=d, env=env | {k: v for k, v in os.environ.items() if k.lower().endswith("_proxy")}, check=True, capture_output=True)
+    return d
+def app(steps, w=360, h=600):
+    """The real app (samples/parcel/app) with the pretended server of its tests."""
+    appcopy(); screen(steps, w, h, project="parcel_app", analyze=False, start=("import 'dart:async'; import 'package:parcel_app/core/parcel.dart'; import 'package:parcel_app/core/api.dart'; import 'fake_server.dart';", f"final server = FakeServer(); final gps = StreamController<Place>(); Future<void> open({{String? who, String role = 'customer'}}) async {{ await t.open(server, as: who == null ? null : token(who, role), gps: gps.stream); t.view.physicalSize = const Size({w} * 2, {h} * 2); t.view.devicePixelRatio = 2; await settle(); }}"))
+def app_tests(args="--exclude-tags server"):
+    d = appcopy(); (d / "test/lab_test.dart").unlink(missing_ok=True)
+    for c in ("dart analyze --fatal-infos", "flutter test -r expanded " + args):
+        r = subprocess.run(c, shell=True, cwd=d, env=env, capture_output=True, text=True)
+        if r.returncode: raise SystemExit(r.stdout[-3000:] + r.stderr[-1000:])
+        print("$ " + c); print(clean_test(r.stdout.replace(str(d) + "/", "")).replace("parcel_app", "app"))
+def server_test():
+    from node_lab import parcel
+    def go(_): app_tests("--tags server")
+    parcel(photo=go)
+def two_people():
+    """Builds the app for the web, lets the real server deliver it, and plays customer and rider in two browser windows."""
+    from node_lab import parcel, PARCEL
+    d = appcopy(); c = "flutter build web --base-href /app/ --dart-define=API_URL=/api/"
+    r = subprocess.run(c + " --no-web-resources-cdn", shell=True, cwd=d, env=env, capture_output=True, text=True, timeout=580)
+    if r.returncode: raise SystemExit(r.stdout[-2500:] + r.stderr[-2500:])
+    print("$ " + c); web = PARCEL / "server/public/app"; shutil.rmtree(web, ignore_errors=True); shutil.copytree(d / "build/web", web); shots = d / "build/shots"; shutil.rmtree(shots, ignore_errors=True); shots.mkdir()
+    root = pathlib.Path(__file__).resolve().parent.parent; f = root / "photo-tmp.mjs"
+    def go(_):
+        r = subprocess.run(["node", str(f), str(shots)], cwd=root, env=env, capture_output=True, text=True, timeout=200)
+        print(r.stdout.rstrip())
+        if r.returncode: raise SystemExit(r.stdout + r.stderr[-2500:])
+        photos(sorted(shots.glob("*.png")))
+    f.write_text((root / "samples/parcel/app/tool/two_people.mjs").read_text())
+    try: parcel(photo=go, settings={"LIMIT_PER_MINUTE": "1000"})
+    finally: f.unlink(); shutil.rmtree(web)
