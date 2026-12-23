@@ -62,6 +62,7 @@ def project(deps, boms=()):
         sh("mvn -q -B dependency:build-classpath -Dmdep.outputFile=cp.txt", d, quiet=True, net=True)
     for x in ("src", "target"): shutil.rmtree(d / x, ignore_errors=True)
     for f, body in split(lesson(), "App.java").items():
+        if f.endswith((".py", "pom.xml")): continue
         if f.endswith(".java"): f = ("src/test/java/" if f.endswith(("Test.java", "Tests.java")) else "src/main/java/") + ("shop/" + f if "/" not in f else f)
         elif f != "pom.xml": f = "src/main/resources/" + f
         else: continue
@@ -151,3 +152,43 @@ def maven(name="shop", keep=None, *commands):
         n = re.findall(r"Tests run: \d+, Failures: \d+", out)
         if n: print(n[-1])
         print("BUILD SUCCESS")
+
+AI_BOM = "org.springframework.ai:spring-ai-bom:2.1.1"
+LIBS |= {"session": "org.springframework.ai:spring-ai-session-advisor", "ollama": "org.springframework.ai:spring-ai-starter-model-ollama", "rag": "org.springframework.ai:spring-ai-vector-store,org.springframework.ai:spring-ai-vector-store-advisor",
+         "mcp": "org.springframework.ai:spring-ai-starter-mcp-server-webmvc"}
+def ai(*commands, deps=("web", "ollama"), **more):
+    """A Spring AI lesson. A small stand-in answers in place of a real model (scripts/fake_ollama.py)."""
+    import fake_ollama
+    s = fake_ollama.start()
+    try: spring(*commands, deps=deps, boms=(AI_BOM,), **more)
+    finally: s.shutdown()
+
+def start_errors(profiles, deps=("web",)):
+    """Starts the lesson once for each profile and prints what Spring says about the failure."""
+    d = project(deps); cp = (d / "cp.txt").read_text().strip(); (d / "target/classes").mkdir(parents=True)
+    if (d / "src/main/resources").exists(): shutil.copytree(d / "src/main/resources", d / "target/classes", dirs_exist_ok=True)
+    sh(f"javac -parameters -proc:none -d target/classes -cp '{cp}' $(find src/main/java -name '*.java')", d, quiet=True)
+    with socket.socket() as busy:
+        busy.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1); busy.bind(("0.0.0.0", 9090)); busy.listen()
+        for p in profiles:
+            t = subprocess.run(["java", "-cp", f"{d}/target/classes:{cp}", "shop.App"], cwd=d, env={**env, "SPRING_PROFILES_ACTIVE": p, "SPRING_MAIN_BANNER_MODE": "off"}, capture_output=True, text=True, timeout=60).stdout
+            m = re.search(r"Description:\s*([\s\S]*?)Action:\s*([\s\S]*?)\s*\Z", t)
+            if not m: raise SystemExit(p + " did not fail:\n" + t[-3000:])
+            print(f"$ SPRING_PROFILES_ACTIVE={p} java -jar app.jar")
+            for name, x in (("Description", m[1]), ("Action", m[2])): print(f"  {name}: " + re.sub(r"\s+", " ", re.sub(r"\[/tmp[^\]]*/", "[", x)).strip()[:330])
+
+def docker(name, *commands, deps=("web",)):
+    """Builds the lesson with Maven, then a Docker image with the Dockerfile of the lesson."""
+    d = project(deps); files = split(lesson(), "App.java"); (d / "Dockerfile").write_text(files["Dockerfile"])
+    if "compose.yaml" in files: (d / "compose.yaml").write_text(files["compose.yaml"])
+    x = (d / "pom.xml").read_text()
+    if "finalName" not in x: (d / "pom.xml").write_text(x.replace("<build>", "<build><finalName>app</finalName>"))
+    out = sh("mvn -B -DskipTests package", d, quiet=True, ok=False, net=True)
+    if "BUILD SUCCESS" not in out: raise SystemExit(out[-3000:])
+    try:
+        for c in commands:
+            shown, _, real = c.partition(" #! "); print("$ " + shown)
+            r = subprocess.run(real or shown, shell=True, cwd=d, env=env, capture_output=True, text=True, executable="/bin/bash")
+            if r.returncode: raise SystemExit(c + "\n" + r.stdout[-1500:] + r.stderr[-2500:])
+            if r.stdout.strip(): print(r.stdout.rstrip())
+    finally: subprocess.run("docker compose down -v", shell=True, cwd=d, capture_output=True)

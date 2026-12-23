@@ -1282,8 +1282,335 @@ class PayController {
     }
     @PostMapping("/bank-down") void down() { bank.up = false; }
 }`,"Opening all actuator pages to the internet. /env and /heapdump show secrets.","Actuator-এর সব পাতা internet-এ খোলা। /env আর /heapdump গোপন জিনিস দেখায়।","What is the difference between live and ready?","Live আর ready-র পার্থক্য কী?","Not live: start me again. Not ready: send nobody for the moment.","Live নয়: আবার চালাও। Ready নয়: এখন কাউকে পাঠিও না।",{"lang": "java", "check": "from java_lab import *\nspring(\"for i in 1 2 3; do curl -s 'localhost:8080/pay?taka=100'; done; curl -s 'localhost:8080/pay?taka=-1'\", \"curl -s localhost:8080/actuator/health/readiness\", \"curl -s -X POST localhost:8080/bank-down; curl -s -w ' %{http_code}' localhost:8080/actuator/health/readiness\", \"curl -s localhost:8080/actuator/health/liveness\", \"curl -s localhost:8080/actuator/metrics/shop.payments?tag=result:ok | grep -o '\\\"measurements.*COUNT[^]]*]'\", \"curl -s -o /dev/null -w '%{http_code}' localhost:8080/actuator/env\", deps=(\"web\",\"actuator\"))"}],
+["Spring AI 1: talk to a model · Spring AI ১: model-এর সাথে কথা","Spring AI connects your Java app with a language model. ChatClient sends the question; the answer comes as text or as a record.","Spring AI আপনার Java app-কে language model-এর সাথে জোড়ে। ChatClient প্রশ্ন পাঠায়; উত্তর আসে text বা record হয়ে।","A new assistant at the desk. You tell him his role once, and then you give him letters to sort.","টেবিলে নতুন সহকারী। একবার তার ভূমিকা বলেন, তারপর চিঠি গোছাতে দেন।",r`// === application.yml
+spring.ai.ollama:
+  base-url: http://localhost:11434
+  chat:
+    model: qwen3:4b
+    temperature: 0.2          # low = calm and nearly always the same
+// === pom.xml
+<!-- library: org.springframework.ai:spring-ai-starter-model-ollama and spring-ai-session-advisor, versions from spring-ai-bom 2.1.1 -->
+// === App.java
+package shop;
+
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.session.*;
+import org.springframework.ai.session.advisor.SessionAdvisors;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
+import org.springframework.web.bind.annotation.*;
+
+@SpringBootApplication
+public class App {
+    public static void main(String[] args) { SpringApplication.run(App.class, args); }
+
+    @Bean SessionService sessions() {                            // keeps the talks; live: in a database
+        return DefaultSessionService.builder().sessionRepository(InMemorySessionRepository.builder().build()).build();
+    }
+}
+
+enum Mood { HAPPY, ANGRY }
+record Review(String item, Mood mood, boolean answerToday) {}
+
+@RestController
+class AiController {
+    private final ChatClient ai;
+    private final SessionService sessions;
+
+    AiController(ChatClient.Builder builder, SessionService sessions) {
+        this.ai = builder.defaultSystem("You help in a small shop. Answer in one short sentence.").build();
+        this.sessions = sessions;
+    }
+
+    @GetMapping("/ask")
+    String ask(@RequestParam String q) {
+        return ai.prompt().user(q).call().content();
+    }
+
+    @PostMapping("/review")
+    Review review(@RequestBody String text) {
+        return ai.prompt()
+            .user(u -> u.text("Read this review: {text}").param("text", text))
+            .call().entity(Review.class);                        // JSON in, record out
+    }
+
+    @GetMapping("/chat")
+    String chat(@RequestParam String user, @RequestParam String q) {
+        return ai.prompt().user(q)
+            .advisors(SessionAdvisors.builder(sessions).build())
+            .advisors(SessionAdvisors.session(user))             // its own memory for each user
+            .call().content();
+    }
+}`,"Writing the API key into the code. Take it from an environment variable.","API key code-এ লেখা। Environment variable থেকে নিন।","Why ask for a record and not for text?","Text না চেয়ে record চাই কেন?","Your code can go on working with fields. A sentence cannot be put into an if.","Field নিয়ে code এগোতে পারে। বাক্য দিয়ে if লেখা যায় না।",{"lang": "java", "note": ["Here a small stand-in plays the model, so the lesson runs without a big download. The Java code is the real one: install Ollama, run 'ollama pull qwen3:4b', and the words come from a real model. For OpenAI, Anthropic or Google only the starter and the key change.", "এখানে ছোট একটা বদলি model সাজে, তাই বড় download লাগে না। Java code আসল: Ollama install করে 'ollama pull qwen3:4b' চালান, তখন উত্তর আসল model দেবে। OpenAI, Anthropic বা Google-এ শুধু starter আর key বদলায়।"], "check": "from java_lab import *\nai(\"curl -s 'localhost:8080/ask?q=What+is+Spring+Boot'\", \"curl -s localhost:8080/review -H 'Content-Type: text/plain' -d 'The burger was cold and came late'\", \"curl -s localhost:8080/review -H 'Content-Type: text/plain' -d 'Good tea, thank you'\", \"curl -s 'localhost:8080/chat?user=7&q=Hello,+I+am+Asha'; echo; curl -s 'localhost:8080/chat?user=7&q=What+is+my+name'; echo; curl -s 'localhost:8080/chat?user=8&q=What+is+my+name'\", deps=(\"web\",\"ollama\",\"session\"))"}],
+["Spring AI 2: give the model tools · Spring AI ২: model-কে tool দেওয়া","A tool is a Java method which the model may ask for. The model chooses, your code does the work.","Tool হলো এমন Java method যা model চাইতে পারে। Model বাছে, কাজ করে আপনার code।","A guest asks the waiter for the price. He does not guess; he looks it up in the kitchen.","অতিথি waiter-কে দাম জিজ্ঞেস করে। সে আন্দাজ করে না; রান্নাঘরে দেখে আসে।",r`package shop;
+
+import java.util.*;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.model.ToolContext;
+import org.springframework.ai.tool.annotation.*;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.stereotype.Component;
+import org.springframework.web.bind.annotation.*;
+
+@SpringBootApplication
+public class App {
+    public static void main(String[] args) { SpringApplication.run(App.class, args); }
+}
+
+record Order(int id, String owner, String item, int taka, String state) {}
+
+@Component
+class OrderTools {
+    private final Map<Integer, Order> orders = Map.of(
+        7, new Order(7, "asha", "tea", 80, "on the way"),
+        8, new Order(8, "asha", "phone", 25_000, "delivered"));
+
+    @Tool(description = "Where is an order now? Gives item and state.")
+    String orderState(@ToolParam(description = "number of the order") int id, ToolContext context) {
+        return mine(id, context).map(o -> o.item() + " is " + o.state()).orElse("no such order");
+    }
+
+    @Tool(description = "Refund an order. Big sums wait for a person.")
+    String refund(@ToolParam(description = "number of the order") int id, ToolContext context) {
+        return mine(id, context).map(o -> o.taka() > 5_000 ? "waiting for a person to agree" : "refunded " + o.taka() + " taka").orElse("no such order");
+    }
+
+    private Optional<Order> mine(int id, ToolContext context) {          // the check is in Java
+        System.out.println("APP tool looks for order " + id);
+        return Optional.ofNullable(orders.get(id)).filter(o -> o.owner().equals(context.getContext().get("user")));
+    }
+}
+
+@RestController
+class HelpController {
+    private final ChatClient ai;
+    HelpController(ChatClient.Builder builder, OrderTools tools) { this.ai = builder.defaultTools(tools).build(); }
+
+    @GetMapping("/help")
+    String help(@RequestParam String user, @RequestParam String q) {     // real life: user from the login
+        return ai.prompt().user(q).toolContext(Map.of("user", user)).call().content();
+    }
+}`,"A tool 'runSql'. The model can then do anything. Give small tools with one clear task.","'runSql' নামে tool। তখন model সব করতে পারে। এক কাজের ছোট tool দিন।","Who checks if the user may see this order?","User এই order দেখতে পারে কি না কে দেখে?","Your method, with the user of the request. Never the model.","আপনার method, request-এর user দিয়ে। Model কখনো নয়।",{"lang": "java", "note": ["The model is again played by the small stand-in.", "Model-এর জায়গায় আবার ছোট বদলি।"], "check": "from java_lab import *\nai(\"curl -s 'localhost:8080/help?user=asha&q=Where+is+my+order+7'\", \"curl -s 'localhost:8080/help?user=rohan&q=Where+is+my+order+7'\", \"curl -s 'localhost:8080/help?user=asha&q=Please+refund+order+7'\", \"curl -s 'localhost:8080/help?user=asha&q=Please+refund+order+8'\")"}],
+["Spring AI 3: answers from your documents (RAG) · Spring AI ৩: নিজের document থেকে উত্তর (RAG)","RAG: first search the fitting pieces in your own papers, then let the model answer only from them.","RAG: আগে নিজের কাগজে মানানসই অংশ খোঁজা, তারপর শুধু তা থেকে model-কে উত্তর দিতে দেওয়া।","An exam with the book open. But first somebody opens the right page for you.","বই খুলে পরীক্ষা। তবে আগে কেউ ঠিক পাতাটা খুলে দেয়।",r`// === application.yml
+spring.ai.ollama:
+  chat.model: qwen3:4b
+  embedding.model: nomic-embed-text
+// === App.java
+package shop;
+
+import java.util.*;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.advisor.vectorstore.QuestionAnswerAdvisor;
+import org.springframework.ai.document.Document;
+import org.springframework.ai.embedding.EmbeddingModel;
+import org.springframework.ai.vectorstore.*;
+import org.springframework.boot.*;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
+import org.springframework.web.bind.annotation.*;
+
+@SpringBootApplication
+public class App {
+    public static void main(String[] args) { SpringApplication.run(App.class, args); }
+
+    @Bean VectorStore store(EmbeddingModel model) { return SimpleVectorStore.builder(model).build(); }   // live: pgvector
+
+    @Bean CommandLineRunner read(VectorStore store) {
+        return a -> store.add(List.of(
+            new Document("Delivery inside Dhaka takes 1 day. Delivery outside Dhaka takes 3 days.", Map.of("page", "delivery")),
+            new Document("You can return clothes within 7 days. Opened food cannot be returned.", Map.of("page", "returns")),
+            new Document("We open at 9 and close at 20. On Friday we open at 15.", Map.of("page", "opening"))));
+    }
+}
+
+@RestController
+class AskController {
+    private final ChatClient ai; private final VectorStore store;
+    private final SearchRequest rule = SearchRequest.builder().topK(2).similarityThreshold(0.25).build();
+
+    AskController(ChatClient.Builder builder, VectorStore store) {
+        this.store = store;
+        this.ai = builder
+            .defaultSystem("Answer only from the given text. If it is not there, say that you do not know.")
+            .defaultAdvisors(QuestionAnswerAdvisor.builder(store).searchRequest(rule).build())
+            .build();
+    }
+
+    @GetMapping("/ask") String ask(@RequestParam String q) { return ai.prompt().user(q).call().content(); }
+
+    @GetMapping("/search")                                  // look at the search alone
+    List<String> search(@RequestParam String q) {
+        return store.similaritySearch(SearchRequest.from(rule).query(q).build()).stream()
+            .map(d -> d.getMetadata().get("page") + " %.2f".formatted(d.getScore())).toList();
+    }
+}`,"Cutting documents into tiny pieces. The sentence is found, but its meaning stands in the one before.","Document খুব ছোট টুকরো করা। বাক্য পাওয়া যায়, কিন্তু অর্থ থাকে আগেরটায়।","The answer is not in the documents. What should come?","Document-এ উত্তর নেই। কী আসা উচিত?","'I do not know.' Check it with a test, not by hope.","'জানি না।' আশা নয়, test দিয়ে দেখুন।",{"lang": "java", "note": ["The stand-in compares words. A real embedding model also finds the same meaning in other words: 'nomic-embed-text' in Ollama.", "বদলিটা শব্দ মেলায়। আসল embedding model অন্য শব্দে একই অর্থও পায়: Ollama-তে 'nomic-embed-text'।"], "check": "from java_lab import *\nai(\"curl -s 'localhost:8080/ask?q=How+many+days+does+delivery+outside+Dhaka+take'\", \"curl -s 'localhost:8080/ask?q=Can+I+return+opened+food'\", \"curl -s 'localhost:8080/ask?q=Who+won+the+football+match'\", \"curl -s 'localhost:8080/search?q=delivery+outside+Dhaka'\", deps=(\"web\",\"ollama\",\"rag\"))"}],
+["Spring AI 4: your app as an MCP server · Spring AI ৪: app-টাই MCP server","MCP is a common plug for AI tools. With @McpTool every AI app can use your Java methods.","MCP হলো AI tool-এর সাধারণ plug। @McpTool দিলে যেকোনো AI app আপনার Java method ব্যবহার করতে পারে।","USB: one plug, and any mouse fits any computer.","USB: এক plug, যেকোনো mouse যেকোনো computer-এ লাগে।",r`# === client.py
+import asyncio
+from mcp import ClientSession
+from mcp.client.streamable_http import streamable_http_client
+
+async def main():
+    async with streamable_http_client("http://localhost:8080/mcp") as streams:
+        async with ClientSession(streams[0], streams[1]) as session:
+            await session.initialize()
+            for t in (await session.list_tools()).tools:
+                print("tool:", t.name, "-", t.description)
+            for name, args in [("price", {"item": "tea"}), ("price", {"item": "gold"}), ("order", {"item": "tea", "count": 500})]:
+                r = await session.call_tool(name, args)
+                print(name, args, "->", r.content[0].text)
+
+asyncio.run(main())
+// === application.yml
+spring.ai.mcp.server:
+  name: asha-shop
+  version: 1.0.0
+  protocol: STREAMABLE              # the way of today; without it you get the old SSE
+  instructions: Prices and orders of Asha Store
+// === App.java
+package shop;
+
+import java.util.*;
+import org.springframework.ai.mcp.annotation.*;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.stereotype.Component;
+
+@SpringBootApplication
+public class App {
+    public static void main(String[] args) { SpringApplication.run(App.class, args); }
+}
+
+@Component
+class ShopTools {
+    private final Map<String, Integer> prices = Map.of("tea", 80, "rice", 70);
+
+    @McpTool(name = "price", description = "Price of one item in taka")
+    public String price(@McpToolParam(description = "for example tea") String item) {
+        Integer taka = prices.get(item.toLowerCase());
+        return taka == null ? "We do not sell " + item + ". We have: " + new TreeSet<>(prices.keySet()) : item + " costs " + taka + " taka";
+    }
+
+    @McpTool(name = "order", description = "Order 1 to 20 pieces of an item")
+    public String order(@McpToolParam(description = "the item") String item, @McpToolParam(description = "how many, 1 to 20") int count) {
+        if (count < 1 || count > 20) return "Refused: only 1 to 20 pieces";
+        if (!prices.containsKey(item)) return "Refused: we do not sell " + item;
+        return "Ordered " + count + " " + item + ", " + count * prices.get(item) + " taka";
+    }
+}`,"Putting such a server on the internet without a login. Everybody could then call your tools.","Login ছাড়া এমন server internet-এ রাখা। তখন সবাই আপনার tool ডাকতে পারে।","What is the difference between @Tool and @McpTool?","@Tool আর @McpTool-এর পার্থক্য কী?","@Tool is for the model inside your app. @McpTool offers it to other programs.","@Tool আপনার app-এর ভেতরের model-এর জন্য। @McpTool অন্য program-কে দেয়।",{"lang": "java", "note": ["The client is written in Python on purpose: MCP does not care about the language.", "Client ইচ্ছা করে Python-এ লেখা: MCP ভাষা দেখে না।"], "check": "from java_lab import *\npathlib.Path(\"/tmp/java-lab/client.py\").write_text(lesson().split(\"# === client.py\\n\")[1].split(\"// === \")[0])\nai(\"python client.py #! PYTHONWARNINGS=ignore python3 /tmp/java-lab/client.py 2>&1\", deps=(\"web\",\"mcp\"))"}],
   ],
   job: [
-,
+["Pack it with Docker · Docker-এ প্যাক করা","Build the jar, split it into layers, and put it into a small image that runs as a normal user.","Jar build করুন, layer-এ ভাগ করুন, আর সাধারণ user হয়ে চলা ছোট image-এ রাখুন।","Moving house: books, kitchen, clothes in separate boxes. If only the clothes change, you repack one box.","বাসা বদল: বই, রান্নাঘর, কাপড় আলাদা বাক্সে। শুধু কাপড় বদলালে এক বাক্স আবার গোছান।",r`// === App.java
+package shop;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.web.bind.annotation.*;
+
+@SpringBootApplication
+@RestController
+public class App {
+    public static void main(String[] args) { SpringApplication.run(App.class, args); }
+    @GetMapping("/hello") String hello() { return "Hello from the container, " + Runtime.getRuntime().maxMemory() / 1024 / 1024 + " MB for Java"; }
+}
+# === Dockerfile
+FROM eclipse-temurin:25-jdk AS unpack
+WORKDIR /x
+COPY target/app.jar app.jar
+RUN java -Djarmode=tools -jar app.jar extract --layers --destination out
+
+FROM eclipse-temurin:25-jdk
+WORKDIR /app
+RUN useradd --system shop
+COPY --from=unpack /x/out/dependencies/ ./
+COPY --from=unpack /x/out/spring-boot-loader/ ./
+COPY --from=unpack /x/out/snapshot-dependencies/ ./
+COPY --from=unpack /x/out/application/ ./
+USER shop
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=70", "-jar", "app.jar"]
+# === compose.yaml
+services:
+  api:
+    build: .
+    image: shop-api
+    ports: ["8085:8080"]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/8080"]
+      interval: 2s
+      retries: 30`,"Copying the entire jar as one layer. Each small change then sends 40 MB again.","পুরো jar এক layer-এ। ছোট বদলেও আবার 40 MB যায়।","How much memory does Java take in a container?","Container-এ Java কত memory নেয়?","A quarter of the limit. Say it yourself with MaxRAMPercentage.","সীমার চার ভাগের এক ভাগ। MaxRAMPercentage দিয়ে নিজে বলুন।",{"lang": "java", "note": ["In the list of layers the two with 0 B are only settings. Your own code is the one with about 12 kB; the libraries below it stay where they are.", "Layer-এর তালিকায় 0 B দুইটা শুধু setting। আপনার নিজের code প্রায় 12 kB-রটা; নিচের library যেখানে আছে সেখানেই থাকে।"], "check": "from java_lab import *\ndocker(\"shop\", \"./mvnw package && docker compose up -d --build --wait #! docker compose up -d --build --wait >/dev/null 2>&1; docker compose ps --format '{{.Service}} {{.State}}'\", \"curl -s localhost:8085/hello\", \"docker compose exec api whoami\", \"docker history shop-api --format '{{.Size}}' #! docker history shop-api --format '{{.Size}}' | head -4 | sed 's/^/layer: /'\", deps=(\"web\",\"actuator\"))"}],
+["When Spring does not start · Spring চালু না হলে","Spring says in plain words what is wrong. Look for 'Description' and 'Action' at the end.","Spring সাধারণ ভাষায় বলে কী ভুল। শেষে 'Description' আর 'Action' খুঁজুন।","The car shows 'door open'. Read the sign before you call the garage.","গাড়ি দেখায় 'দরজা খোলা'। Garage-এ phone-এর আগে লেখাটা পড়ুন।",r`// === application.yml
+server.port: 0
+---
+spring.config.activate.on-profile: port
+server.port: 9090               # another program already uses it
+---
+spring.config.activate.on-profile: setting
+mail: { host: mail.shop.test, port: abc }
+// === App.java
+package shop;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.context.properties.*;
+import org.springframework.context.annotation.Profile;
+import org.springframework.stereotype.*;
+
+@SpringBootApplication
+@ConfigurationPropertiesScan
+public class App {
+    public static void main(String[] args) { SpringApplication.run(App.class, args); }
+}
+
+class PriceService {}                                            // 1. @Service is missing
+
+@Component @Profile("forgot-service")
+class OrderService { OrderService(PriceService prices) {} }
+
+@Component @Profile("circle") class Hen { Hen(Egg egg) {} }      // 3. who comes first?
+@Component @Profile("circle") class Egg { Egg(Hen hen) {} }
+
+@ConfigurationProperties("mail")
+record MailSettings(String host, int port) {}                    // 4. a word where a number belongs`,"Copying the first red line into Google. The reason stands at the bottom.","প্রথম লাল লাইন Google-এ দেওয়া। কারণ থাকে নিচে।","Which bean is missing most often in the beginning?","শুরুতে কোন bean সবচেয়ে বেশি হারায়?","Your own: the class has no @Service, or it lies outside the package of App.","আপনার নিজেরটা: class-এ @Service নেই, বা App-এর package-এর বাইরে।",{"lang": "java", "note": ["One app, started with four profiles. Each profile contains one classic mistake.", "এক app, চার profile-এ চালানো। প্রতি profile-এ একটা পরিচিত ভুল।"], "check": "from java_lab import *\nstart_errors([\"forgot-service\", \"port\", \"circle\", \"setting\"])"}],
+["From Spring Boot 3 to 4 · Spring Boot 3 থেকে 4","Many tutorials show Boot 3. This list tells you what is called differently today.","অনেক tutorial-এ Boot 3। আজ কীসের নাম আলাদা, এই তালিকা বলে।","Street names changed after a rebuild. The shops are the same, but you need the new map.","রাস্তার নতুন নাম। দোকান একই, কিন্তু নতুন মানচিত্র লাগে।",r`Topic              Boot 3 (many tutorials)                    Boot 4 (this course)
+Java               17 or newer                                17 or newer, 25 is best
+Web library        spring-boot-starter-web                    spring-boot-starter-webmvc
+AOP library        spring-boot-starter-aop                    spring-boot-starter-aspectj
+Tokens (JWT)       ...-oauth2-resource-server                 ...-security-oauth2-resource-server
+JSON               Jackson 2: com.fasterxml.jackson           Jackson 3: tools.jackson (annotations stay)
+Fake in a test     @MockBean                                  @MockitoBean
+@WebMvcTest from   ...boot.test.autoconfigure.web.servlet     ...boot.webmvc.test.autoconfigure
+Test through HTTP  TestRestTemplate                           RestTestClient
+Call a service     RestTemplate, Feign                        RestClient, @HttpExchange
+Try again          library spring-retry                       @Retryable is inside Spring
+Versions of an API write it yourself                          @GetMapping(version = "1.1") is inside
+Fields             new: package jakarta.*                     jakarta.* (Boot 2 had javax.*)
+
+Moving a real project
+  1. First to the newest 3.5, and remove everything that is marked as deprecated
+  2. Then change the parent version to 4.x and rename the starters
+  3. Build, run all tests, read the start log
+  4. OpenRewrite can do many of these changes by itself`,"Mixing blog code of three versions. Look at the date of an article first.","তিন version-এর blog code মেশানো। আগে লেখার তারিখ দেখুন।","Your company still uses Boot 3 or 2. Is it bad to have learned 4?","Company এখনো Boot 3 বা 2 চালায়। 4 শেখা কি ভুল হলো?","No. Controllers, services, JPA and security rules are written the same way.","না। Controller, service, JPA, security নিয়ম একইভাবে লেখা হয়।",{"lang": "text"}],
+["Spring Boot interview practice · Spring Boot interview অনুশীলন","They ask how it works inside and what you do when it breaks. Answer with a case from your own project.","ভেতরে কীভাবে চলে আর ভাঙলে কী করেন, এটাই জিজ্ঞেস করে। নিজের project-এর ঘটনা দিয়ে উত্তর দিন।","A pilot is not asked where the button is but what he does when the lamp turns red.","পাইলটকে button কোথায় জিজ্ঞেস করে না, লাল বাতি জ্বললে কী করেন সেটাই করে।",r`What does @SpringBootApplication do?
+   Three things: this class has settings, look for components here, switch on auto-configuration.
+How does auto-configuration know what to do?
+   It looks at the libraries and settings: "Is there a DataSource class? No bean of yours? Then I make one."
+@Component, @Service, @Repository, @Controller?
+   All make a bean. The names tell people the role. @Repository also translates database errors.
+Why constructor injection and not @Autowired on a field?
+   Fields can be final, a test can hand in a fake, and nothing is forgotten.
+Why did @Transactional not work?
+   Called from the same class, or method not public, or a checked exception. The proxy was not passed.
+Filter, interceptor or AOP?
+   Filter: every request, also before Spring. Interceptor: knows the controller method. AOP: any bean.
+What is N+1 and how did you find it?
+   One query for the list and one for each row. Seen in the SQL log, fixed with @EntityGraph.
+The app is slow in live. What do you do?
+   Look at p95 and errors, then the slowest endpoint, then its SQL. Change one thing, measure again.
+How do you keep passwords safe?
+   bcrypt for users. Secrets from the environment or a vault, never in Git.
+Two users buy the last ticket. How do you prevent double selling?
+   One UPDATE with a condition, or a unique key. Then a test with many threads.`,"Saying 'Spring does that by magic'. Name the thing: a proxy, a filter, auto-configuration.","'Spring জাদুতে করে' বলা। নাম বলুন: proxy, filter, auto-configuration।","What should you be able to draw on paper?","কাগজে কী আঁকতে পারা উচিত?","The way of a request: filters, security, dispatcher, interceptor, controller, service, database.","Request-এর পথ: filter, security, dispatcher, interceptor, controller, service, database।",{"lang": "text"}],
   ],
 };

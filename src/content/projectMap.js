@@ -225,6 +225,8 @@ export const projectMap = {
     24,
     "Bank project 1: the heart · Bank project ১: মূল অংশ",
   ],
+  "#learn/spring": ["bus", 0, "The task and the plan · কাজ ও plan"],
+  "#learn/bus": ["bus", 0, "The task and the plan · কাজ ও plan"],
   "#learn/architecture": [
     "architecture",
     26,

@@ -295,3 +295,100 @@ Processor নয় শুধু, ব্যবসা যা চায় তা 
 @ server.shutdown: graceful                       # finish open requests first
 At a new release the app takes no new guests but serves those who are already sitting.
 নতুন release-এ app নতুন অতিথি নেয় না, বসে থাকাদের খাইয়ে যায়।
+# 23
+A model is only another service on the network: question in, answer out, slow, and sometimes wrong. All that you know about timeouts, limits and checking applies here as well.
+Model network-এর আরেকটা service মাত্র: প্রশ্ন ঢোকে, উত্তর বের হয়, ধীর, মাঝে মাঝে ভুল। Timeout, সীমা আর যাচাই নিয়ে যা জানেন সব এখানেও লাগে।
+@ builder.defaultSystem("You help in a small shop. Answer in one short sentence.")
+The role. It goes along invisibly with each question.
+ভূমিকা। প্রতি প্রশ্নের সাথে চুপচাপ যায়।
+@ .call().entity(Review.class);                        // JSON in, record out
+Spring describes the fields of the record to the model, gets JSON and fills the record. An unknown mood is an error, not a guess.
+Spring model-কে record-এর field বুঝিয়ে দেয়, JSON পায়, record ভরে। অচেনা mood হলে error, আন্দাজ নয়।
+@ .advisors(SessionAdvisors.session(user))             // its own memory for each user
+The model itself forgets everything at once. The advisor sends the old messages along, separately for each user: number 8 knows nothing of Asha.
+Model নিজে সাথে সাথে সব ভোলে। Advisor পুরোনো message সাথে পাঠায়, প্রতি user আলাদা: 8 নম্বর Asha-কে চেনে না।
+# 24
+What happens: (1) question and list of tools go to the model, (2) it answers "please call refund with 7", (3) Spring calls your method, (4) the result goes back, (5) the model makes a sentence of it. Two calls to the model for one question.
+কী ঘটে: (1) প্রশ্ন আর tool-এর তালিকা model-এ যায়, (2) সে বলে "7 দিয়ে refund ডাকো", (3) Spring আপনার method ডাকে, (4) ফল ফেরত যায়, (5) model তা থেকে বাক্য বানায়। এক প্রশ্নে model-এ দুই call।
+@ @Tool(description = "Where is an order now? Gives item and state.")
+The model reads only this text. Write it for a new colleague: what does it do, when do I use it?
+Model শুধু এই লেখাটা পড়ে। নতুন সহকর্মীর জন্য লিখুন: কী করে, কখন লাগে?
+@ .filter(o -> o.owner().equals(context.getContext().get("user")))
+Rohan asks for order 7 of Asha: "no such order". The user comes from your code; the model cannot change him.
+Rohan চায় Asha-র 7 নম্বর: "no such order"। User আসে আপনার code থেকে; model বদলাতে পারে না।
+@ o.taka() > 5_000 ? "waiting for a person to agree"
+The model may propose, a person decides about much money.
+Model প্রস্তাব দেয়, বেশি টাকায় মানুষ সিদ্ধান্ত নেয়।
+# 25
+The model has never seen your shop rules. You could write all of them into each question, but with 10,000 pages this is impossible. So we send only the two pieces that fit.
+Model আপনার দোকানের নিয়ম কখনো দেখেনি। সব নিয়ম প্রতি প্রশ্নে লেখা যেত, কিন্তু 10,000 পাতায় অসম্ভব। তাই শুধু মানানসই দুই টুকরো পাঠাই।
+@ store.add(List.of(
+For each piece the embedding model makes a list of numbers. Similar meaning, similar numbers.
+প্রতি টুকরোর জন্য embedding model সংখ্যার তালিকা বানায়। কাছাকাছি অর্থ, কাছাকাছি সংখ্যা।
+@ SearchRequest.builder().topK(2).similarityThreshold(0.25)
+At most two pieces, and only if they are similar enough. For football nothing remains.
+সর্বোচ্চ দুই টুকরো, যথেষ্ট মিললে তবেই। Football-এ কিছুই থাকে না।
+@ QuestionAnswerAdvisor.builder(store).searchRequest(rule).build()
+Searches before each question and puts the pieces into the text to the model. Middleware for AI, if you like.
+প্রতি প্রশ্নের আগে খোঁজে আর টুকরোগুলো model-এর text-এ রাখে। বলতে পারেন, AI-এর middleware।
+@ @GetMapping("/search")                                  // look at the search alone
+If an answer is wrong, look here first. Most RAG errors are search errors.
+উত্তর ভুল হলে আগে এখানে দেখুন। বেশির ভাগ RAG ভুল আসলে খোঁজার ভুল।
+# 26
+Until now each AI app needed its own adapter for each system. With MCP you write the server once, and Claude, ChatGPT, your editor or an agent of another team can use it.
+আগে প্রতি AI app-এর প্রতি system-এর জন্য আলাদা adapter লাগত। MCP-তে server একবার লেখেন, তারপর Claude, ChatGPT, আপনার editor বা অন্য দলের agent ব্যবহার করতে পারে।
+@ @McpTool(name = "price", description = "Price of one item in taka")
+This method is now on the menu. Name and description are what the other side sees.
+Method-টা এখন menu-তে। ওপাশ নাম আর বর্ণনাই দেখে।
+@ "We do not sell " + item + ". We have: " + new TreeSet<>(prices.keySet())
+Answer errors helpfully. The model reads this and tries again with something that exists.
+ভুলের উত্তরও কাজের হোক। Model এটা পড়ে আছে এমন কিছু দিয়ে আবার চেষ্টা করে।
+@ if (count < 1 || count > 20) return "Refused: only 1 to 20 pieces";
+The limit stands in the code. A description is only a request.
+সীমা code-এ। বর্ণনা শুধু অনুরোধ।
+@ await session.list_tools()
+"What can you do?" This is how each MCP client begins.
+"তুমি কী পারো?" প্রতি MCP client এভাবেই শুরু করে।
+# 27
+The libraries make up 99 percent of the jar and hardly ever change. In a layer of their own they are stored once, and a new version of your code is on the server within a second.
+Jar-এর 99 শতাংশ library, আর প্রায় বদলায় না। নিজের layer-এ একবারই রাখা হয়, আপনার code-এর নতুন version এক সেকেন্ডে server-এ।
+@ RUN java -Djarmode=tools -jar app.jar extract --layers --destination out
+Spring Boot can take its own jar apart: libraries here, your classes there.
+Spring Boot নিজের jar খুলতে পারে: library এখানে, আপনার class ওখানে।
+@ COPY --from=unpack /x/out/dependencies/ ./
+@ COPY --from=unpack /x/out/application/ ./
+What changes seldom comes first, what changes daily comes last.
+যা কম বদলায় তা আগে, যা রোজ বদলায় তা শেষে।
+@ "-XX:MaxRAMPercentage=70"
+70% of 512 MB for objects, the rest for threads and Java itself. For live take the smaller 25-jre image.
+512 MB-র 70% object-এর জন্য, বাকিটা thread আর Java-র নিজের। Live-এ ছোট 25-jre image নিন।
+# 28
+At the start Spring builds all beans in the right order. If one part does not fit, it stops at once. That is annoying but good: better now than at night with customers.
+শুরুতে Spring সব bean ঠিক ক্রমে বানায়। এক অংশ না মিললে সাথে সাথে থামে। বিরক্তিকর, তবে ভালো: রাতে customer-সহ হওয়ার চেয়ে এখনই ভালো।
+@ class PriceService {}                                            // 1. @Service is missing
+Spring only knows classes with a sign. "required a bean of type PriceService" means: put the sign on it.
+Spring শুধু চিহ্ন লাগানো class চেনে। "required a bean of type PriceService" মানে: চিহ্ন লাগান।
+@ server.port: 9090               # another program already uses it
+Often it is your own app that is still running from before. On Mac and Linux: lsof -i :9090.
+প্রায়ই আপনারই আগের app এখনো চলছে। Mac আর Linux-এ: lsof -i :9090।
+@ class Hen { Hen(Egg egg) {} }      // 3. who comes first?
+Each needs the other before it exists. Move the shared part into a third class.
+দুজনেই জন্মের আগে অন্যকে চায়। ভাগের অংশ তৃতীয় class-এ নিন।
+# 29
+You will meet all versions at work: old banks run Boot 2, most run 3, new projects start with 4. Do not learn names by heart; learn what they stand for, and look up the name.
+কাজে সব version পাবেন: পুরোনো ব্যাংকে Boot 2, বেশির ভাগে 3, নতুন project-এ 4। নাম মুখস্থ নয়; কী বোঝায় শিখুন, নাম দেখে নিন।
+@ Web library        spring-boot-starter-web                    spring-boot-starter-webmvc
+In Boot 4 each part has its own small library with its own test helper. The app gets smaller.
+Boot 4-এ প্রতি অংশের নিজের ছোট library, নিজের test helper-সহ। App ছোট হয়।
+@ 1. First to the newest 3.5, and remove everything that is marked as deprecated
+Two small jumps are safer than a big one. After each one all tests must be green.
+এক বড় লাফের চেয়ে দুই ছোট লাফ নিরাপদ। প্রতি লাফের পরে সব test সবুজ চাই।
+# 30
+The last question comes in nearly each interview, in some form: tickets, seats, stock, money. In the next section you build exactly this, a bus ticket shop, and then you can tell about it.
+শেষ প্রশ্নটা কোনো না কোনো রূপে প্রায় সব interview-তে আসে: ticket, সিট, stock, টাকা। পরের section-এ ঠিক এটাই বানাবেন, bus ticket-এর দোকান, তখন বলতে পারবেন।
+@ Why did @Transactional not work?
+Show that you have felt this pain: "I called it from the same class. I moved it into its own service."
+দেখান যে এই কষ্ট পেয়েছেন: "একই class থেকে ডেকেছিলাম। আলাদা service-এ নিয়েছি।"
+@ Look at p95 and errors, then the slowest endpoint, then its SQL. Change one thing, measure again.
+The order matters more than the tools. Whoever says at once "add a cache" has not measured.
+Tool-এর চেয়ে ক্রম জরুরি। যে সাথে সাথে "cache দিন" বলে সে মাপেনি।

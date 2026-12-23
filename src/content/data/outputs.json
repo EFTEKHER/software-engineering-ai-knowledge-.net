@@ -2032,5 +2032,23 @@
  },
  "spring-21": {
   "out": "$ for i in 1 2 3; do curl -s 'localhost:8080/pay?taka=100'; done; curl -s 'localhost:8080/pay?taka=-1'\nok ok ok refused\n$ curl -s localhost:8080/actuator/health/readiness\n{\"status\":\"UP\"}\n$ curl -s -X POST localhost:8080/bank-down; curl -s -w ' %{http_code}' localhost:8080/actuator/health/readiness\n{\"status\":\"DOWN\"} 503\n$ curl -s localhost:8080/actuator/health/liveness\n{\"status\":\"UP\"}\n$ curl -s localhost:8080/actuator/metrics/shop.payments?tag=result:ok | grep -o '\"measurements.*COUNT[^]]*]'\n\"measurements\":[{\"statistic\":\"COUNT\",\"value\":3.0}]\n$ curl -s -o /dev/null -w '%{http_code}' localhost:8080/actuator/env\n404"
+ },
+ "spring-23": {
+  "out": "$ curl -s 'localhost:8080/help?user=asha&q=Where+is+my+order+7'\nHere is what I found: tea is on the way\n  app: tool looks for order 7\n$ curl -s 'localhost:8080/help?user=rohan&q=Where+is+my+order+7'\nHere is what I found: no such order\n  app: tool looks for order 7\n$ curl -s 'localhost:8080/help?user=asha&q=Please+refund+order+7'\nHere is what I found: refunded 80 taka\n  app: tool looks for order 7\n$ curl -s 'localhost:8080/help?user=asha&q=Please+refund+order+8'\nHere is what I found: waiting for a person to agree\n  app: tool looks for order 8"
+ },
+ "spring-24": {
+  "out": "$ curl -s 'localhost:8080/ask?q=How+many+days+does+delivery+outside+Dhaka+take'\nDelivery outside Dhaka takes 3 days.\n$ curl -s 'localhost:8080/ask?q=Can+I+return+opened+food'\nOpened food cannot be returned.\n$ curl -s 'localhost:8080/ask?q=Who+won+the+football+match'\nI do not know. Please ask our shop.\n$ curl -s 'localhost:8080/search?q=delivery+outside+Dhaka'\n[\"delivery 0.72\"]"
+ },
+ "spring-25": {
+  "out": "$ python client.py\ntool: order - Order 1 to 20 pieces of an item\ntool: price - Price of one item in taka\nprice {'item': 'tea'} -> tea costs 80 taka\nprice {'item': 'gold'} -> We do not sell gold. We have: [rice, tea]\norder {'item': 'tea', 'count': 500} -> Refused: only 1 to 20 pieces"
+ },
+ "spring-22": {
+  "out": "$ curl -s 'localhost:8080/ask?q=What+is+Spring+Boot'\nSpring Boot is a ready-made base for web services in Java.\n$ curl -s localhost:8080/review -H 'Content-Type: text/plain' -d 'The burger was cold and came late'\n{\"item\":\"burger\",\"mood\":\"ANGRY\",\"answerToday\":true}\n$ curl -s localhost:8080/review -H 'Content-Type: text/plain' -d 'Good tea, thank you'\n{\"item\":\"tea\",\"mood\":\"HAPPY\",\"answerToday\":false}\n$ curl -s 'localhost:8080/chat?user=7&q=Hello,+I+am+Asha'; echo; curl -s 'localhost:8080/chat?user=7&q=What+is+my+name'; echo; curl -s 'localhost:8080/chat?user=8&q=What+is+my+name'\nNice to meet you, Asha!\nYour name is Asha.\nI do not know your name."
+ },
+ "spring-26": {
+  "out": "$ ./mvnw package && docker compose up -d --build --wait\napi running\n$ curl -s localhost:8085/hello\nHello from the container, 348 MB for Java\n$ docker compose exec api whoami\nshop\n$ docker history shop-api --format '{{.Size}}'\nlayer: 0B\nlayer: 0B\nlayer: 12.3kB\nlayer: 4.1kB"
+ },
+ "spring-27": {
+  "out": "$ SPRING_PROFILES_ACTIVE=forgot-service java -jar app.jar\n  Description: Parameter 0 of constructor in shop.OrderService required a bean of type 'shop.PriceService' that could not be found.\n  Action: Consider defining a bean of type 'shop.PriceService' in your configuration.\n$ SPRING_PROFILES_ACTIVE=port java -jar app.jar\n  Description: Web server failed to start. Port 9090 was already in use.\n  Action: Identify and stop the process that's listening on port 9090 or configure this application to listen on another port.\n$ SPRING_PROFILES_ACTIVE=circle java -jar app.jar\n  Description: The dependencies of some of the beans in the application context form a cycle: ┌─────┐ | egg defined in file [Egg.class] ↑ ↓ | hen defined in file [Hen.class] └─────┘\n  Action: Relying upon circular references is discouraged and they are prohibited by default. Update your application to remove the dependency cycle between beans. As a last resort, it may be possible to break the cycle automatically by setting spring.main.allow-circular-references to true.\n$ SPRING_PROFILES_ACTIVE=setting java -jar app.jar\n  Description: Failed to bind properties under 'mail.port' to int: Property: mail.port Value: \"abc\" Origin: class path resource [application.yml] - 7:37 Reason: failed to convert java.lang.String to int (caused by java.lang.NumberFormatException: For input string: \"abc\")\n  Action: Update your application's configuration"
  }
 }
