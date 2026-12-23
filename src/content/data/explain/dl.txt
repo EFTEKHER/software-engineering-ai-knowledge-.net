@@ -1,0 +1,356 @@
+# 1
+Should I go to this restaurant? Good taste counts a lot, being near a little, and I am lazy by nature. Weights, sum, decision: that is a neuron. A network is thousands of these small decisions.
+এই restaurant-এ যাব? স্বাদ অনেক গুরুত্ব পায়, কাছে হওয়া একটু, আর আমি স্বভাবে অলস। ওজন, যোগ, সিদ্ধান্ত: এটাই neuron। Network হলো হাজারো এমন ছোট সিদ্ধান্ত।
+@ total = np.dot(inputs, weights) + bias
+taste x 4 + near x 1 - 2. The bias of -2 is the laziness.
+taste x 4 + near x 1 - 2। -2 bias হলো অলসতা।
+@ return 1 / (1 + np.exp(-total))     # sigmoid: 0 to 1
+Presses any number into 0 to 1, so it can be read as "how much yes".
+যেকোনো সংখ্যাকে 0 থেকে 1-এ চাপে, তাই "কতটা হ্যাঁ" পড়া যায়।
+# 2
+Most errors in deep learning are about shapes, not about maths. So get used to asking each time: how many, of what?
+Deep learning-এর বেশির ভাগ error গণিতের নয়, shape-এর। তাই প্রতিবার জিজ্ঞেসের অভ্যাস করুন: কয়টা, কিসের?
+@ images = torch.zeros(8, 3, 28, 28)   # 8 colour pictures
+8 pictures, 3 colours, 28 high, 28 wide. Learn this order: it is always like that in PyTorch.
+8 ছবি, 3 রং, 28 উঁচু, 28 চওড়া। এই ক্রম মনে রাখুন: PyTorch-এ সবসময় এমন।
+@ print(table @ row)
+The @ sign multiplies table and row. The inner numbers must fit: 2x3 with 3.
+এই @ চিহ্ন table আর row গুণ করে। ভেতরের সংখ্যা মিলতে হবে: 2x3 আর 3।
+@ images.flatten(1).shape
+Keep the first dimension, press the rest into one long row: 3 x 28 x 28 = 2352.
+প্রথম মাত্রা রেখে বাকি সব এক লম্বা সারি: 3 x 28 x 28 = 2352।
+# 3
+You stand on a mountain in the fog and want to go down. You see nothing, but you feel the slope under your feet. One step down, feel again. That is how every network learns.
+কুয়াশায় পাহাড়ে দাঁড়িয়ে নামতে চান। কিছু দেখেন না, কিন্তু পায়ের নিচে ঢাল টের পান। এক পা নিচে, আবার টের পান। প্রতিটা network এভাবে শেখে।
+@ slope = 2 * (w - 3)
+How steep is it here, and in which direction?
+এখানে ঢাল কত, কোন দিকে?
+@ w -= rate * slope
+Go against the slope. Near the goal it is flat, so the steps become small by themselves.
+ঢালের উল্টো দিকে যাও। লক্ষ্যের কাছে সমতল, তাই পা নিজেই ছোট হয়।
+@ w -= 1.1 * 2 * (w - 3)      # steps far too big
+You jump over the valley to the other side, higher each time. If your loss explodes, this is why.
+উপত্যকা টপকে ওপাশে, প্রতিবার আরও উঁচুতে। Loss লাফিয়ে বাড়লে কারণ এটাই।
+# 4
+A network with a million weights needs a million slopes. Nobody calculates them by hand. PyTorch writes down each step forwards and then walks back along it.
+দশ লাখ weight-এর network-এ দশ লাখ ঢাল লাগে। হাতে কেউ হিসাব করে না। PyTorch সামনের প্রতি ধাপ লিখে রাখে, তারপর সেই পথে পেছনে হাঁটে।
+@ w = torch.tensor(2.0, requires_grad=True)
+"Please remember what happens with this number."
+"এই সংখ্যার সাথে কী হয় মনে রেখো।"
+@ loss.backward()
+The walk back. After it each marked number has its slope in .grad.
+পেছনে হাঁটা। এরপর প্রতিটা চিহ্নিত সংখ্যার ঢাল .grad-এ।
+@ print("slope for w", w.grad.item())
+-18: if w gets a little bigger, the loss gets smaller. So w should grow.
+-18: w একটু বাড়লে loss কমে। তাই w বাড়া উচিত।
+# 5
+Learn these lines by heart; you will write them a thousand times. Everything else, from picture recognition to ChatGPT, is only another model inside the same loop.
+এই লাইনগুলো মুখস্থ করুন; হাজারবার লিখবেন। ছবি চেনা থেকে ChatGPT, বাকি সব একই loop-এর ভেতরে শুধু অন্য model।
+@ guess = model(x)
+@ loss = nn.functional.mse_loss(guess, y)
+1. Guess. 2. How wrong was it?
+1. আন্দাজ। 2. কতটা ভুল?
+@ opt.zero_grad()
+Wipe the board. PyTorch adds the new slopes to the old ones, and forgetting this is the classic mistake.
+Board মোছো। PyTorch নতুন ঢাল পুরোনোর সাথে যোগ করে, এটা ভোলাই পরিচিত ভুল।
+@ loss.backward()
+@ opt.step()
+3. Find the slopes. 4. Take a step.
+3. ঢাল বের করো। 4. এক পা ফেলো।
+# 6
+Two straight lines one after the other are again a straight line. Ten layers would then be as clever as one. The small bend between them makes the difference.
+পরপর দুই সরল রেখা আবার সরল রেখাই। দশ layer তখন এক layer-এর মতোই। মাঝের ছোট বাঁকটাই পার্থক্য গড়ে।
+@ torch.relu(x)
+Negative becomes 0, positive stays. So simple, and still the usual choice.
+ঋণাত্মক 0 হয়, ধনাত্মক থাকে। এত সহজ, তবু সাধারণ পছন্দ।
+@ torch.softmax(scores, 0)
+Only at the end: makes chances out of scores that together are 1.
+শুধু শেষে: score থেকে সম্ভাবনা, মিলে 1।
+# 7
+XOR: yes, if exactly one of the two is true. Draw the four points on paper and try to separate yes from no with one ruler. You cannot. With a layer in between the network bends the paper.
+XOR: দুইটার ঠিক একটা সত্যি হলে হ্যাঁ। চার বিন্দু কাগজে এঁকে এক স্কেল দিয়ে হ্যাঁ-না আলাদা করুন। পারবেন না। মাঝে layer থাকলে network কাগজটাই বাঁকায়।
+@ nn.Sequential(nn.Linear(2, 8), nn.Tanh(), nn.Linear(8, 1))
+2 in, 8 helpers in the middle, a bend, 1 out.
+2 ঢোকে, মাঝে 8 সাহায্যকারী, একটা বাঁক, 1 বের হয়।
+@ sum(p.numel() for p in model.parameters())
+2 x 8 + 8 + 8 + 1 = 33. Count it once by hand and you understand every model size.
+2 x 8 + 8 + 8 + 1 = 33। একবার হাতে গুনলে সব model-এর size বুঝবেন।
+# 8
+The loss is the teacher. If he punishes the wrong thing, the class learns the wrong thing. Cross-entropy punishes most of all the one who is wrong and very sure of it.
+Loss হলো শিক্ষক। ভুল জিনিসে শাস্তি দিলে class ভুলটাই শেখে। Cross-entropy সবচেয়ে বেশি শাস্তি দেয় তাকে, যে ভুল আর খুব নিশ্চিত।
+@ sure_and_wrong = torch.tensor([[0.0, 4.0, 0.0]])
+Compare the three numbers in the result: nearly 0, about 1, more than 4.
+ফলে তিন সংখ্যা মেলান: প্রায় 0, প্রায় 1, 4-এর বেশি।
+@ F.cross_entropy(s, right)
+Give it the raw scores. It does the softmax itself; doing it twice is a quiet mistake.
+কাঁচা score দিন। Softmax সে নিজে করে; দুইবার করা একটা চুপচাপ ভুল।
+# 9
+Reading a whole library before you write the first sentence is too slow. After every single word is too nervous. A page at a time is right: that is a batch.
+প্রথম বাক্য লেখার আগে পুরো library পড়া খুব ধীর। প্রতি শব্দের পরে থামা খুব অস্থির। এক পাতা করে ঠিক: এটাই batch।
+@ DataLoader(TensorDataset(X, y), batch_size=32, shuffle=True)
+32 at a time, in a new order each round. Without shuffle it learns the order as well.
+একবারে 32টা, প্রতি চক্রে নতুন ক্রমে। shuffle না দিলে ক্রমও শেখে।
+@ print("steps in one epoch:", len(loader))
+100 examples in parts of 32: 4 steps, the last one is small. All of them once is an epoch.
+32 করে 100 উদাহরণ: 4 ধাপ, শেষটা ছোট। সব একবার মানে এক epoch।
+# 10
+After each lesson a small test on questions that it has never seen. While the test gets better, go on. When it gets worse although the homework is perfect, it is learning by heart.
+প্রতি পাঠের পরে না দেখা প্রশ্নে ছোট test। Test ভালো হলে চালিয়ে যান। Homework নিখুঁত কিন্তু test খারাপ হলে মুখস্থ করছে।
+@ model.train()
+@ model.eval()
+A switch: some layers behave differently in learning and in the exam. Never forget eval.
+একটা switch: কিছু layer শেখা আর পরীক্ষায় আলাদা আচরণ করে। eval কখনো ভুলবেন না।
+@ with torch.no_grad():
+In the exam nobody takes notes for the way back. Quicker and less memory.
+পরীক্ষায় ফেরার পথের নোট রাখা হয় না। দ্রুত, memory কম।
+@ for idx in torch.randperm(len(Xt)).split(64):
+Mix the numbers of all rows and cut them into groups of 64: batches by hand.
+সব row-র number মিশিয়ে 64 করে কাটা: হাতে বানানো batch।
+# 11
+If each day other players of the team are missing, nobody can rely on one star. All must be able to play. Dropout does this to neurons.
+প্রতিদিন দলের অন্য খেলোয়াড় না থাকলে কেউ এক তারকার ভরসায় থাকে না। সবাইকে খেলতে পারতে হয়। Dropout neuron-দের সাথে এটাই করে।
+@ print("training:", layer(x))
+About half are 0 and the others are 2. They are doubled, so the sum stays the same.
+প্রায় অর্ধেক 0, বাকিরা 2। দ্বিগুণ করা হয়, যাতে যোগফল একই থাকে।
+@ print("testing :", layer(x))
+In the exam all play.
+পরীক্ষায় সবাই খেলে।
+@ weight_decay=0.01
+Each step pulls all weights a little towards 0. Only what is really needed stays big.
+প্রতি ধাপে সব weight একটু 0-র দিকে টানা হয়। সত্যি দরকারিগুলোই বড় থাকে।
+# 12
+The valley is steep on one side and nearly flat on the other. One step size does not fit both. Momentum is a rolling ball, Adam gives each direction its own step.
+উপত্যকার এক পাশ খাড়া, আরেক পাশ প্রায় সমতল। এক মাপের পা দুটোতে চলে না। Momentum গড়ানো বল, Adam প্রতি দিকে আলাদা পা দেয়।
+@ loss = 10 * p[0] ** 2 + 0.1 * p[1] ** 2     # one steep side, one flat side
+Made on purpose so that a simple optimizer has trouble.
+ইচ্ছা করে এমন, যাতে সহজ optimizer কষ্ট পায়।
+@ torch.optim.Adam(p, lr=0.3)
+In your own work: begin with AdamW and 0.001. Change it only when you have a reason.
+নিজের কাজে: AdamW আর 0.001 দিয়ে শুরু। কারণ থাকলে তবেই বদলান।
+# 13
+You look for a face in a crowd with a small window that you move over the picture. The same window works at each place, so the network needs few numbers. First edges, then eyes, then faces.
+ভিড়ে মুখ খুঁজতে ছবির উপর ছোট জানালা সরান। একই জানালা সব জায়গায় চলে, তাই কম সংখ্যা লাগে। আগে কিনারা, তারপর চোখ, তারপর মুখ।
+@ nn.Conv2d(1, 16, 3, padding=1)
+1 grey picture in, 16 different windows of 3 x 3, 16 pictures out. padding keeps the size.
+1টা ধূসর ছবি ঢোকে, 3 x 3-এর 16 রকম জানালা, 16 ছবি বের হয়। padding মাপ রাখে।
+@ nn.MaxPool2d(2)
+Of each 2 x 2 points keep the strongest. Half as wide, half as high.
+প্রতি 2 x 2 বিন্দুর সবচেয়ে জোরালোটা রাখো। চওড়া অর্ধেক, উঁচু অর্ধেক।
+@ print(f"{type(layer).__name__:<10}", tuple(x.shape))
+Follow the shape: 28, 14, 7. Print this for each new network.
+Shape ধরে চলুন: 28, 14, 7। প্রতি নতুন network-এ এটা print করুন।
+# 14
+Reading a sentence you keep the beginning in your head. The LSTM has a notebook with doors: what to write in, what to rub out, what to read. For text transformers have replaced it, for small time series it is still good.
+বাক্য পড়ার সময় শুরুটা মাথায় রাখেন। LSTM-এর দরজাসহ খাতা আছে: কী লিখবে, মুছবে, পড়বে। লেখার কাজে transformer এর জায়গা নিয়েছে, ছোট time series-এ এখনো ভালো।
+@ X = wave.unfold(0, 20, 1)[:-1].unsqueeze(-1)   # 20 past values
+@ y = wave[20:].unsqueeze(-1)                      # the next value
+Slide a window of 20 over the wave; the answer is always the value right after it.
+ঢেউয়ের উপর 20-এর জানালা সরাও; উত্তর সবসময় ঠিক পরের মান।
+@ return self.out(steps[:, -1])
+Take only the memory after the last step; it has seen everything.
+শুধু শেষ ধাপের স্মৃতি নাও; সে সব দেখেছে।
+# 15
+Nobody tells the model that tea and coffee are alike. It only must guess the next word, and after both comes "hot". So it is handy to give them similar numbers.
+চা আর coffee এক রকম, কেউ model-কে বলে না। তাকে শুধু পরের শব্দ বলতে হয়, আর দুটোর পরেই "hot"। তাই কাছাকাছি সংখ্যা দেওয়াই সুবিধা।
+@ emb, out = nn.Embedding(len(words), 4), nn.Linear(4, len(words))
+4 numbers for each word in, a score for each word out.
+প্রতি শব্দের 4 সংখ্যা ঢোকে, প্রতি শব্দের একটা score বের হয়।
+@ cross_entropy(out(emb(ids[:-1])), ids[1:])
+Question: this word. Answer: the word one place later.
+প্রশ্ন: এই শব্দ। উত্তর: এক ঘর পরের শব্দ।
+@ print("tea - ice   ", close("tea", "ice"))
+Another next word, so other numbers.
+পরের শব্দ আলাদা, তাই সংখ্যাও আলাদা।
+# 16
+"The animal did not cross the road because it was tired." Who is "it"? You looked back and chose "animal". Attention does exactly this with numbers.
+"The animal did not cross the road because it was tired." "it" কে? পেছনে তাকিয়ে "animal" বেছেছেন। Attention সংখ্যা দিয়ে ঠিক এটাই করে।
+@ score = q @ k.transpose(-2, -1) / k.shape[-1] ** 0.5
+Compare each word with each other word. Dividing keeps the numbers small, so softmax does not become extreme.
+প্রতি শব্দ বাকি সব শব্দের সাথে মেলাও। ভাগ করলে সংখ্যা ছোট থাকে, softmax চরম হয় না।
+@ weight = torch.softmax(score, dim=-1)
+@     return weight @ v, weight
+Each row adds up to 1: how the attention is divided. Then mix the values in this way.
+প্রতি সারির যোগফল 1: মনোযোগ কীভাবে ভাগ। তারপর সেভাবে মান মেশাও।
+@ past_only = torch.tril(torch.ones(3, 3))       # do not look at the future
+A triangle: word 2 may see 1 and 2, but not 3. Needed when the model writes.
+ত্রিভুজ: 2 নম্বর শব্দ 1 আর 2 দেখে, 3 নয়। Model লেখার সময় লাগে।
+# 17
+An RNN reads word by word, like a queue. A transformer puts all words on the table at once, so graphics cards can work in parallel. This is why models could become so big.
+RNN লাইনের মতো শব্দ ধরে ধরে পড়ে। Transformer সব শব্দ একসাথে টেবিলে রাখে, তাই graphics card সমান্তরালে কাজ করে। এজন্যই model এত বড় হতে পেরেছে।
+@ h = self.word(x) + self.place(torch.arange(x.shape[1]))
+Because all lie on the table at once, each needs a number for its place.
+সব একসাথে টেবিলে, তাই প্রতিটার জায়গার number লাগে।
+@ nn.TransformerEncoderLayer(32, 4, 64, dropout=0.0, batch_first=True)
+32 numbers for each word, 4 heads that look for different things, a small network of 64.
+প্রতি শব্দে 32 সংখ্যা, 4 head আলাদা জিনিস খোঁজে, 64-এর ছোট network।
+@ return self.out(self.blocks(h).mean(1))
+The average of all words, then a yes/no: is there a 7?
+সব শব্দের গড়, তারপর হ্যাঁ/না: 7 আছে?
+# 18
+Somebody who can drive a car learns the bus in a week. The eyes for edges, colours and shapes are already trained; you teach only the last sentence. That is why 200 pictures can be enough.
+গাড়ি চালাতে পারলে এক সপ্তাহে bus শেখা যায়। কিনারা, রং, আকার দেখার চোখ আগেই শেখা; আপনি শুধু শেষ বাক্য শেখান। তাই 200 ছবিও যথেষ্ট হতে পারে।
+@ p.requires_grad = False                 # freeze what it knows
+Do not touch the old knowledge, or the first wild steps will destroy it.
+পুরোনো জ্ঞান ছুঁবেন না, না হলে প্রথম এলোমেলো ধাপেই নষ্ট হয়।
+@ model.fc = nn.Linear(model.fc.in_features, 3)   # new last layer: 3 classes
+The old end knew 1,000 things. Replace it by your own 3.
+পুরোনো শেষটা 1,000 জিনিস চিনত। নিজের 3টা দিয়ে বদলান।
+@ {"params": model.layer4.parameters(), "lr": 1e-5},
+Later open one more block, but with steps a hundred times smaller.
+পরে আরেকটা block খুলুন, তবে একশ গুণ ছোট পায়ে।
+# 19
+Tell a film in three sentences, and let a friend tell it again from them. What is typical survives, what is strange is lost. So a bad retelling shows: this film was unusual.
+একটা film তিন বাক্যে বলুন, বন্ধু তা থেকে আবার বলুক। যা সাধারণ তা টেকে, যা অদ্ভুত তা হারায়। তাই খারাপ পুনর্কথন দেখায়: film-টা অস্বাভাবিক।
+@ nn.Linear(32, 8),
+The narrow place: 64 numbers must pass through 8.
+সরু জায়গা: 64 সংখ্যাকে 8-এর ভেতর দিয়ে যেতে হয়।
+@ loss = nn.functional.mse_loss(net(X), X)
+The answer is the question itself. No labels needed.
+উত্তর প্রশ্নটাই। Label লাগে না।
+@ print("random dots", round(error(torch.rand(100, 64)), 3))
+It has never seen such things, so it cannot rebuild them. Banks use this idea to find strange payments.
+এমন কিছু দেখেনি, তাই আবার গড়তে পারে না। ব্যাংক এই ধারণায় অদ্ভুত payment খোঁজে।
+# 20
+GAN: a forger and a policeman train each other until the policeman cannot see a difference. Diffusion: learn to clean a dirty window; then give it only dirt, and a view appears.
+GAN: জালিয়াত আর পুলিশ একে অন্যকে শেখায়, যতক্ষণ না পুলিশ পার্থক্য দেখে। Diffusion: নোংরা জানালা পরিষ্কার শেখা; তারপর শুধু নোংরা দিন, একটা দৃশ্য ফুটে ওঠে।
+@ noisy = keep[t].sqrt() * picture + (1 - keep[t]).sqrt() * noise
+A mix: at step 0 nearly all picture, at step 49 nearly all noise.
+মিশ্রণ: ধাপ 0-তে প্রায় পুরোটা ছবি, 49-এ প্রায় পুরোটা noise।
+@ back = (noisy - (1 - keep[t]).sqrt() * noise) / keep[t].sqrt()
+Whoever knows the noise can take it away again. So the network has only one job: guess the noise.
+Noise জানলে আবার সরানো যায়। তাই network-এর একটাই কাজ: noise আন্দাজ।
+# 21
+A broken network gives no error message; it just learns badly. So go like a mechanic: first the simple things, one at a time.
+নষ্ট network error দেখায় না; শুধু খারাপ শেখে। তাই মিস্ত্রির মতো এগোন: আগে সহজ জিনিস, একটা একটা করে।
+@ round(math.log(10), 2))
+10 classes, no knowledge: the loss must be about 2.3. If it is 15, something is wrong before the start.
+10 class, কোনো জ্ঞান নেই: loss প্রায় 2.3 হওয়ার কথা। 15 হলে শুরুর আগেই গোলমাল।
+@ print("one small batch, loss", round(loss.item(), 4), "-> the code can learn")
+16 examples must be learned by heart, down to 0. If that fails, the bug is in the code, not in the data.
+16টা উদাহরণ মুখস্থ হয়ে 0 হতেই হবে। না হলে bug code-এ, data-তে নয়।
+# 22
+At first big steps through the city, at the end small ones to find the door. And when the exam has got worse three times, stop and take the best version, not the last one.
+শুরুতে শহর পার হতে বড় পা, শেষে দরজা খুঁজতে ছোট। আর পরীক্ষা তিনবার খারাপ হলে থামুন, শেষটা নয়, সেরাটা নিন।
+@ if loss < best - 0.001:
+@ saved = copy.deepcopy(model)
+A new record: save a copy. Without deepcopy you would save only a pointer to the changing model.
+নতুন record: copy রাখো। deepcopy না দিলে বদলাতে থাকা model-এর শুধু ঠিকানা রাখা হতো।
+@ if wait == patience:
+Three rounds without a record: enough.
+তিন চক্রে record নেই: যথেষ্ট।
+@ CosineAnnealingLR(opt, T_max=4)
+Lowers the step size along a soft curve.
+নরম বাঁক ধরে পায়ের মাপ কমায়।
+# 23
+A processor is a professor, a graphics card is a thousand school children. For a million simple multiplications take the children. But model and data must sit in the same room.
+Processor একজন অধ্যাপক, graphics card হাজার স্কুলের ছাত্র। দশ লাখ সহজ গুণে ছাত্র নিন। তবে model আর data একই ঘরে থাকতে হবে।
+@ device = "cuda" if torch.cuda.is_available() else "cpu"
+One line, and the same code runs with and without a graphics card.
+এক লাইনে একই code graphics card থাকলে-না থাকলে চলে।
+@ with torch.autocast(device, dtype=kind):
+Calculate with 16 bits in place of 32: half the memory, often twice as fast.
+32-এর বদলে 16 bit-এ হিসাব: অর্ধেক memory, প্রায়ই দ্বিগুণ দ্রুত।
+@ scaler.scale(loss).backward()
+Tiny slopes would become 0 with 16 bits. So make them bigger first, and smaller again before the step.
+16 bit-এ ছোট ঢাল 0 হয়ে যেত। তাই আগে বড় করে, ধাপের আগে আবার ছোট।
+# 24
+You save the knowledge (numbers), not the house (code). To load it you need the same house, so keep the build function together with the file.
+জ্ঞান (সংখ্যা) রাখেন, বাড়ি (code) নয়। Load করতে একই বাড়ি লাগে, তাই build function file-এর সাথে রাখুন।
+@ torch.save({"weights": model.state_dict(), "classes": ["a", "b", "c"], "epoch": 12}, "model.pt")
+Put the class names in as well. A model without names is a riddle in a year.
+Class-এর নামও রাখুন। নামহীন model এক বছর পরে ধাঁধা।
+@ torch.load("model.pt", weights_only=True)
+Only numbers may be loaded, no hidden code. Important for files from the internet.
+শুধু সংখ্যা load হবে, লুকানো code নয়। Internet-এর file-এ জরুরি।
+@ torch.equal(model(x), again(x))
+The proof: the same question, exactly the same answer.
+প্রমাণ: একই প্রশ্ন, হুবহু একই উত্তর।
+# 25
+Take a pen and draw boxes with shapes: (batch, 3, 224, 224) goes in, (batch, 64, 112, 112) comes out. This impresses more than any definition.
+কলম নিয়ে shape-সহ বাক্স আঁকুন: (batch, 3, 224, 224) ঢোকে, (batch, 64, 112, 112) বের হয়। যেকোনো সংজ্ঞার চেয়ে এতে বেশি কাজ হয়।
+@ return (size + 2 * padding - kernel) // stride + 1
+A question that really comes. Learn this one formula.
+সত্যি আসে এমন প্রশ্ন। এই একটা সূত্র শিখুন।
+@ "Vanishing gradient?": "Slopes shrink in deep nets. Use ReLU, skip connections, normalisation.",
+Like a whisper through fifty people: at the end nothing is left. Skip connections give a direct phone line.
+পঞ্চাশ জনের কানে কানে কথার মতো: শেষে কিছু থাকে না। Skip connection সরাসরি phone লাইন।
+# 26
+Now we work like researchers. The first task is not to code but to ask a question that can be answered with yes or no, and to write down beforehand what would prove us wrong.
+এবার গবেষকের মতো কাজ। প্রথম কাজ code নয়, এমন প্রশ্ন যার উত্তর হ্যাঁ বা না, আর আগেই লিখে রাখা কী হলে আমরা ভুল।
+@ "Task": "learn (a + b) mod 53 from half of all pairs",
+mod 53 is a clock with 53 hours: 50 + 5 is 2. Small enough for a laptop, hard enough to be interesting.
+mod 53 মানে 53 ঘণ্টার ঘড়ি: 50 + 5 = 2। Laptop-এর জন্য যথেষ্ট ছোট, মজার জন্য যথেষ্ট কঠিন।
+@ "Proof wrong if": "removing other waves hurts as much, or it groks fast without weight decay",
+The most honest line. Without it you will find reasons for any result.
+সবচেয়ে সৎ লাইন। এটা না থাকলে যেকোনো ফলের অজুহাত পাবেন।
+# 27
+An experiment that nobody can repeat is only a story. One file, fixed seeds, everything as parameters: so another person gets your numbers.
+কেউ আবার করতে না পারলে experiment শুধু গল্প। এক file, বাঁধা seed, সব parameter: তাহলে অন্যজনও আপনার সংখ্যা পায়।
+@ y = (x[:, 0] + x[:, 1]) % P
+The rule that the model must discover. It only sees examples.
+Model-কে যে নিয়ম আবিষ্কার করতে হবে। সে শুধু উদাহরণ দেখে।
+@ order = torch.randperm(P * P, generator=torch.Generator().manual_seed(seed))
+@ return x[order[:n]], y[order[:n]], x[order[n:]], y[order[n:]]
+Mix all pairs, half to learn, half hidden.
+সব জোড়া মেশাও, অর্ধেক শেখার, অর্ধেক লুকানো।
+@ weight_decay=decay
+The one thing that we shall change later. Everything else stays fixed.
+পরে শুধু এটাই বদলাব। বাকি সব বাঁধা।
+# 28
+The surprise: after a few hundred steps it knows all learned pairs by heart and fails on new ones. Everybody would stop here. Whoever waits sees it suddenly understand.
+চমক: কয়েকশ ধাপে সব শেখা জোড়া মুখস্থ, নতুনে ফেল। সবাই এখানে থামত। যে অপেক্ষা করে সে হঠাৎ বুঝে ওঠা দেখে।
+@ if step in (1000, 6000):
+@         torch.save(net.state_dict(), f"model_{step}.pt")
+Keep two photos: one before and one after understanding.
+দুইটা ছবি রাখো: বোঝার আগের আর পরের।
+@ first = lambda column: next(h[0] for h in history if h[column] >= 0.99)
+The first step with 99 percent. The distance between both numbers is the waiting time.
+প্রথম কোন ধাপে 99 শতাংশ। দুই সংখ্যার দূরত্বই অপেক্ষার সময়।
+# 29
+What does it do inside? Numbers on a clock can be described well with waves. So we look: did the model discover waves by itself?
+ভেতরে কী করে? ঘড়ির সংখ্যা ঢেউ দিয়ে ভালো বোঝানো যায়। তাই দেখি: model কি নিজে ঢেউ আবিষ্কার করেছে?
+@ vectors = torch.load(file)["token.weight"][:P]         # one row for each number
+The table in which the model keeps the meaning of each number.
+যে table-এ model প্রতি সংখ্যার অর্থ রাখে।
+@ power.append(((torch.cos(angle) @ vectors) ** 2).sum()
+For each wave: how strongly is it in the table? Like the bars of a music equaliser.
+প্রতি ঢেউ: table-এ কতটা জোরে আছে? Music equaliser-এর bar-এর মতো।
+@ hold {top.values.sum():.0%} of the power
+Before: the strength is spread over all. After: five waves hold nearly everything.
+আগে: জোর সবার মধ্যে ছড়ানো। পরে: পাঁচ ঢেউ প্রায় সব ধরে রাখে।
+# 30
+Seeing something together is no proof (remember ice cream and swimming). So we do an operation: cut out the five waves. If the skill dies, they were the skill. And as a control we cut five others.
+একসাথে দেখা প্রমাণ নয় (ice cream আর সাঁতার মনে করুন)। তাই অপারেশন: পাঁচ ঢেউ কেটে ফেলি। দক্ষতা মরলে সেগুলোই দক্ষতা। আর তুলনার জন্য অন্য পাঁচটা কাটি।
+@ table -= torch.outer(w, w @ table)          # take this wave out
+Remove exactly this wave and leave all the rest.
+ঠিক এই ঢেউটা সরাও, বাকি সব থাকুক।
+@ control = [without(random.sample(others, 5)) for _ in range(20)]
+Twenty times five random other waves. Without this control nobody would believe you.
+বিশবার অন্য পাঁচটা random ঢেউ। এই তুলনা না থাকলে কেউ বিশ্বাস করত না।
+# 31
+One seed is one throw of the dice. Before you say "weight decay is the reason", throw often: four strengths, five seeds each.
+এক seed মানে এক ছক্কা। "Weight decay-ই কারণ" বলার আগে বারবার ফেলুন: চার মাত্রা, প্রতিটায় পাঁচ seed।
+@ jobs = [(d, s) for d in (0.0, 0.5, 1.0, 2.0) for s in range(5)]
+20 runs. Only one thing is different between the groups.
+20 run। দলগুলোর মধ্যে শুধু একটা জিনিস আলাদা।
+@ return decay, seed, history[-1][0], done, history[-1][2]
+Also save those that did not finish. Leaving them out would be cheating.
+যেগুলো শেষ হয়নি সেগুলোও রাখো। বাদ দিলে সেটা ঠকানো।
+# 32
+"5 of 5 against 1 of 5" looks clear. But could luck do that? Mix all ten cards and deal them again in each possible way, and count how often such a big gap appears.
+"5-এ 5 বনাম 5-এ 1" পরিষ্কার দেখায়। কিন্তু ভাগ্যে কি হতে পারে? দশটা card মিশিয়ে সব সম্ভাব্য ভাবে আবার বাঁটুন, এত বড় ফারাক কতবার আসে গুনুন।
+@ for pick in combinations(range(len(everyone)), len(a)):
+All 252 ways to choose five of ten.
+দশ থেকে পাঁচ বাছার 252টা উপায়।
+@ "clear" if p < 0.05 / 3 else "not clear, needs more seeds"
+We ask three questions, so each one gets a harder limit. "Not clear" is also a result.
+তিনটা প্রশ্ন, তাই প্রতিটার সীমা কড়া। "পরিষ্কার নয়"-ও একটা ফল।
+# 33
+A good paper is one sentence, proved. Write this sentence first. If you cannot, the work is not yet finished.
+ভালো paper মানে একটা বাক্য, প্রমাণসহ। আগে সেই বাক্যটা লিখুন। না পারলে কাজ এখনো শেষ হয়নি।
+@ 5 Limits   one task, one size, one learning rate, at most 8000 steps
+Say yourself what is weak. Otherwise the reviewer does it, and less kindly.
+দুর্বলতা নিজে বলুন। না হলে reviewer বলবে, কম নরম সুরে।
+@ e) Hide 10% wrong answers in the data. Does it still understand?
+A real question whose answer you can find this weekend on your laptop.
+আসল প্রশ্ন, উত্তর এই সপ্তাহান্তে নিজের laptop-এই পেতে পারেন।

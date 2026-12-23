@@ -1,0 +1,214 @@
+# 1
+Excel gives you a paper with numbers. Power BI gives you a window: the reader clicks on it, asks his own questions, and tomorrow the new numbers are there by themselves.
+Excel দেয় সংখ্যার কাগজ। Power BI দেয় জানালা: পাঠক click করে নিজের প্রশ্ন করে, আর কাল নতুন সংখ্যা নিজেই আসে।
+@ Clean it in Power Query.
+@ Join the tables in Model view.
+Two rooms that the reader never sees. Most of your time goes here, and that is right.
+পাঠক এই দুই ঘর কখনো দেখে না। বেশির ভাগ সময় এখানেই যায়, আর সেটাই ঠিক।
+@ Write measures with DAX.
+DAX is the formula language, similar to Excel but for entire tables.
+DAX হলো সূত্রের ভাষা, Excel-এর মতো, তবে পুরো table-এর জন্য।
+# 2
+Wrong types are the most common beginner's trouble: a date that is really text cannot be sorted by month, and a number that is text cannot be added.
+নতুনদের সবচেয়ে সাধারণ ঝামেলা ভুল type: text হয়ে থাকা তারিখ মাস ধরে সাজে না, text হয়ে থাকা সংখ্যা যোগ হয় না।
+@ Press Transform Data, not Load.
+Load takes everything as it is, with all the dirt. Transform opens the kitchen first.
+Load ময়লাসহ সব নেয়। Transform আগে রান্নাঘর খোলে।
+@ Press Close & Apply.
+Only now does the cleaned data go into the report.
+এখনই পরিষ্কার data report-এ ঢোকে।
+# 3
+Each click in Power Query is written down as a step. Next month a new file comes, you press Refresh, and all steps run again. You clean once and for ever.
+Power Query-র প্রতি click একটা ধাপ হয়ে লেখা থাকে। আগামী মাসে নতুন file, Refresh চাপলে সব ধাপ আবার চলে। একবার পরিষ্কার, চিরকালের জন্য।
+@ Headers = Table.PromoteHeaders(Source),
+Each line takes the result of the line before, here Source, and gives it a new name.
+প্রতি লাইন আগের লাইনের ফল নেয়, এখানে Source, আর নতুন নাম দেয়।
+@ {{"City", each Text.Proper(Text.Trim(_))}}
+For each city: cut off spaces, then write the first letter big. _ is "this value".
+প্রতি শহরে: ফাঁকা কাটো, তারপর প্রথম অক্ষর বড়। _ মানে "এই মানটা"।
+@ NoError = Table.RemoveRowsWithErrors(Typed, {"Qty"}),
+Rows in which Qty was no number go away. Look at them before you delete them.
+যে row-তে Qty সংখ্যা নয় তা বাদ। মোছার আগে একবার দেখুন।
+# 4
+Choose by the question, not by beauty. Who is biggest? Bars. How does it go on over time? A line. Only one number? A card. A pie with nine pieces answers nothing.
+সৌন্দর্য নয়, প্রশ্ন দেখে বাছুন। কে বড়? Bar। সময়ের সাথে কেমন? Line। একটাই সংখ্যা? Card। নয় টুকরোর pie কোনো উত্তর দেয় না।
+@ Drag Item to Y-axis and Amount to X-axis.
+Power BI adds up by itself: one bar for each item.
+Power BI নিজেই যোগ করে: প্রতি item-এ এক bar।
+@ Press the three dots (...) and sort by Amount.
+Sorted from big to small, one look is enough.
+বড় থেকে ছোট সাজালে এক নজরই যথেষ্ট।
+# 5
+Without slicers you would need ten reports for ten cities. With one slicer it is one report, and the reader chooses himself.
+Slicer না থাকলে দশ শহরে দশ report লাগত। এক slicer-এ একটাই report, পাঠক নিজে বাছে।
+@ Click Dhaka and watch every visual change.
+All visuals of the page listen to it. That is the filter you will meet again in DAX.
+পাতার সব visual এটা শোনে। এই filter-কেই DAX-এ আবার পাবেন।
+@ For a second page: View > Sync slicers.
+Otherwise each page has its own choice, and the reader is confused.
+না হলে প্রতি পাতার আলাদা বাছাই, পাঠক গুলিয়ে ফেলে।
+# 6
+In the middle is what happened: a sale, with numbers and ids. Around it stands who, what, where and when. It looks like a star, and Power BI is built exactly for it.
+মাঝে যা ঘটেছে: একটা বিক্রি, সংখ্যা আর id-সহ। চারপাশে কে, কী, কোথায়, কখন। দেখতে তারার মতো, আর Power BI ঠিক এর জন্যই বানানো।
+@ Sales      DateKey, ProductId, CustomerId, BranchId, Qty, Amount
+Long and thin: millions of rows, but only ids and numbers.
+লম্বা আর সরু: লাখ লাখ row, কিন্তু শুধু id আর সংখ্যা।
+@ Product    ProductId, Item, Category, Price
+Short and wide. The name "Tea" stands here once and not a million times.
+ছোট আর চওড়া। "Tea" নামটা এখানে একবার, দশ লাখবার নয়।
+# 7
+A relationship is a pipe. Choose "Drinks" in Product, and the choice flows through the pipe to Sales. Without the pipe each bar shows the same total; this is how you recognise the mistake.
+Relationship একটা pipe। Product-এ "Drinks" বাছলে বাছাইটা pipe বেয়ে Sales-এ যায়। Pipe না থাকলে সব bar-এ একই মোট; এভাবেই ভুলটা চেনা যায়।
+@ Check the line: 1 at Product and * at Sales.
+One tea in the list, many sales of tea. If you see * on both sides, an id is double in Product.
+তালিকায় এক চা, চায়ের অনেক বিক্রি। দুই পাশে * মানে Product-এ একটা id দুইবার আছে।
+@ Keep the filter direction as Single.
+From the small table to the big one. "Both" looks clever and later gives wrong or slow results.
+ছোট table থেকে বড়টায়। "Both" চালাক দেখায়, পরে ভুল বা ধীর ফল দেয়।
+# 8
+A column is calculated when the data is loaded and then stays fixed. A measure is calculated at the moment when somebody looks, anew for each click.
+Column হিসাব হয় data load-এর সময়, তারপর বাঁধা। Measure হিসাব হয় কেউ তাকানোর মুহূর্তে, প্রতি click-এ নতুন করে।
+@ Amount = Sales[Qty] * Sales[Price]
+"This row": quantity times price. Takes up space for each row.
+"এই row": পরিমাণ গুণ দাম। প্রতি row-তে জায়গা নেয়।
+@ Total Sales = SUM ( Sales[Amount] )
+No fixed answer: in the Dhaka bar it adds Dhaka, in the card everything.
+বাঁধা উত্তর নেই: Dhaka-র bar-এ Dhaka যোগ করে, card-এ সব।
+# 9
+Write small measures and build big ones out of them, like bricks. If the first one is right, all others can trust it.
+ছোট measure লিখে ইটের মতো বড় বানান। প্রথমটা ঠিক হলে বাকিরা তার উপর ভরসা করতে পারে।
+@ Orders      = COUNTROWS ( Sales )
+Counts the rows that are visible at this moment.
+এই মুহূর্তে দেখা যাওয়া row গোনে।
+@ Per Order   = DIVIDE ( [Total Sales], [Orders] )
+Like / but with 0 orders you get an empty cell and no error.
+/ -এর মতোই, কিন্তু 0 order হলে error নয়, খালি ঘর।
+# 10
+CALCULATE says: "Do the same again, but pretend that the slicer stands on something else." It is the most important word in DAX.
+CALCULATE বলে: "একই হিসাব আবার করো, তবে ধরো slicer অন্য কিছুতে আছে।" DAX-এর সবচেয়ে জরুরি শব্দ।
+@ Dhaka Sales = CALCULATE ( [Total Sales], Sales[City] = "Dhaka" )
+First what, then under which condition. Even in the Khulna row this shows Dhaka.
+আগে কী, তারপর কোন শর্তে। Khulna-র row-তেও এটা Dhaka দেখায়।
+@ Dhaka % = DIVIDE ( [Dhaka Sales], [Total Sales] )
+Now two numbers stand side by side which normally never meet.
+সাধারণত একসাথে না আসা দুই সংখ্যা এখন পাশাপাশি।
+# 11
+Sales has no row for Friday if the shop was closed. But a calendar must know Friday, otherwise "the day before" is wrong. So we build a table with every single day.
+দোকান বন্ধ থাকলে Sales-এ শুক্রবার নেই। কিন্তু ক্যালেন্ডারে শুক্রবার থাকা চাই, না হলে "আগের দিন" ভুল হয়। তাই প্রতিটা দিনসহ একটা table বানাই।
+@ CALENDAR ( DATE ( 2026, 1, 1 ), DATE ( 2026, 12, 31 ) ),
+One row for each day of the year, without gaps.
+বছরের প্রতি দিনে এক row, ফাঁক ছাড়া।
+@ "Month No", MONTH ( [Date] ),
+Needed for sorting. Otherwise Apr comes before Jan, by the alphabet. Then: Mark as date table.
+সাজাতে লাগে। না হলে বর্ণক্রমে Jan-এর আগে Apr। এরপর: Mark as date table।
+# 12
+"We sold 1,240." Is that good? Nobody knows, until last year stands beside it. A number without a comparison is only a decoration.
+"1,240 বিক্রি হয়েছে।" ভালো? গত বছর পাশে না থাকলে কেউ জানে না। তুলনা ছাড়া সংখ্যা শুধু সাজসজ্জা।
+@ TOTALYTD ( [Total Sales], 'Date'[Date] )
+From 1 January up to the day that is shown.
+1 জানুয়ারি থেকে দেখানো দিন পর্যন্ত।
+@ SAMEPERIODLASTYEAR ( 'Date'[Date] )
+Moves the calendar back by one year: March 2026 becomes March 2025.
+ক্যালেন্ডার এক বছর পেছনে নেয়: মার্চ 2026 হয় মার্চ 2025।
+# 13
+One formula, and a different number in each cell. No magic: before it calculates, each cell first holds back all rows that do not belong to it.
+এক সূত্র, প্রতি ঘরে আলাদা সংখ্যা। জাদু নয়: হিসাবের আগে প্রতি ঘর নিজের নয় এমন সব row সরিয়ে রাখে।
+@ keep rows where Item = "Tea" and City = "Dhaka", then add
+Filter first, then calculate. If a number surprises you, ask: which filters are on here? Row, column, slicer, page.
+আগে filter, পরে হিসাব। সংখ্যা অবাক করলে ভাবুন: এখানে কোন filter চালু? Row, column, slicer, page।
+# 14
+A long formula is like a sentence without a full stop. With VAR you give each thought a name, and in a month you still understand it.
+লম্বা সূত্র দাঁড়ি ছাড়া বাক্যের মতো। VAR দিয়ে প্রতি ভাবনার নাম দিন, এক মাস পরেও বুঝবেন।
+@ VAR ThisSales = [Total Sales]
+Calculated once and used many times: also quicker.
+একবার হিসাব, বহুবার ব্যবহার: দ্রুতও।
+@ IF ( Extra > 0, Extra * 0.05, 0 )
+RETURN gives only this back. To search for a mistake, write RETURN Extra for a moment.
+RETURN শুধু এটাই ফেরত দেয়। ভুল খুঁজতে কিছুক্ষণের জন্য RETURN Extra লিখুন।
+# 15
+SUM adds what already stands there. SUMX goes from row to row with a pencil: calculate, note it down, next one, and add at the end.
+SUM যা আছে তা যোগ করে। SUMX পেন্সিল হাতে row থেকে row যায়: হিসাব, লেখা, পরেরটা, শেষে যোগ।
+@ SUMX ( Sales, Sales[Qty] * Sales[Price] )
+First where to walk, then what to do in each row. No extra column is needed.
+আগে কোথায় হাঁটবে, তারপর প্রতি row-তে কী করবে। বাড়তি column লাগে না।
+@ RETURN IF ( Sales[Qty] >= 20, Amount * 0.9, Amount )
+Each row decides on its own discount.
+প্রতি row নিজের ছাড় নিজে ঠিক করে।
+# 16
+"What part of the cake is tea?" You need the piece and the whole cake at the same time. But in the tea row you see only tea. REMOVEFILTERS brings the whole cake back.
+"কেকের কত ভাগ চা?" একসাথে টুকরো আর পুরো কেক লাগে। কিন্তু চায়ের row-তে শুধু চা দেখা যায়। REMOVEFILTERS পুরো কেক ফেরায়।
+@ REMOVEFILTERS ( Sales[Item] )
+Forget the item, but keep the city and the month.
+Item ভুলে যাও, কিন্তু শহর আর মাস রাখো।
+# 17
+To know who is third you must look at all of them. That is why RANKX gets a list of all items and not only its own.
+তৃতীয় কে জানতে সবাইকে দেখতে হয়। তাই RANKX শুধু নিজেকে নয়, সব item-এর তালিকা পায়।
+@ RANKX ( ALLSELECTED ( Sales[Item] ), [Total Sales] )
+All items which the slicer allows. Place 1 is the biggest.
+Slicer যেগুলো রাখে সেই সব item। 1 নম্বর সবচেয়ে বড়।
+@ TOPN ( 2, ALLSELECTED ( Sales[Item] ), [Total Sales] )
+Gives a small table with the best two; CALCULATE then adds only these.
+সেরা দুজনের ছোট table দেয়; CALCULATE তারপর শুধু এদের যোগ করে।
+# 18
+A normal measure does not know its neighbour. A visual calculation sees the table as you do: the row above, the row below. So it is much easier for running totals.
+সাধারণ measure পাশের জনকে চেনে না। Visual calculation table-টা আপনার মতোই দেখে: উপরের row, নিচের row। তাই চলতি যোগফলে অনেক সহজ।
+@ Running Total = RUNNINGSUM ( [Total Sales] )
+Adds from the top to this row.
+উপর থেকে এই row পর্যন্ত যোগ।
+@ PREVIOUS ( [Total Sales] )
+The value one row higher. It works only in this visual; for other pages write a measure.
+এক row উপরের মান। শুধু এই visual-এ চলে; অন্য পাতার জন্য measure লিখুন।
+# 19
+One report for 50 branches, and each manager sees only his own. The filter sits in the data and not in the picture, so nobody can click it away.
+50 শাখার এক report, প্রতি manager শুধু নিজেরটা দেখে। Filter ছবিতে নয়, data-তে, তাই click করে সরানো যায় না।
+@ Branch[ManagerEmail] = USERPRINCIPALNAME ()
+Who is logged in? Keep only the branches with this email. Through the relationship Sales gets smaller too.
+কে login করেছে? শুধু এই email-এর শাখা রাখো। Relationship দিয়ে Sales-ও ছোট হয়।
+@ Modeling > View as > Branch manager
+Look through his eyes before you publish.
+Publish-এর আগে তার চোখে দেখুন।
+# 20
+Do not guess, measure. Nearly always one single visual or one wide column is to blame, not "Power BI".
+আন্দাজ নয়, মাপুন। প্রায় সবসময় একটা visual বা একটা চওড়া column দায়ী, "Power BI" নয়।
+@ Delete columns nobody uses, in Power Query.
+The strongest remedy. A column with a million different values costs the most.
+সবচেয়ে জোরালো ওষুধ। দশ লাখ আলাদা মানের column সবচেয়ে বেশি খরচ করে।
+@ Split date and time into two columns.
+A year has 365 dates but 31 million seconds. Two short lists in place of one giant one.
+বছরে 365 তারিখ, কিন্তু 3 কোটির বেশি সেকেন্ড। এক বিশাল তালিকার বদলে দুইটা ছোট।
+# 21
+The reader has ten seconds. Top left he looks for the answer, below it the reason. All that helps with neither has to go.
+পাঠকের দশ সেকেন্ড আছে। উপরে বামে উত্তর খোঁজে, নিচে কারণ। যা কোনোটাতেই সাহায্য করে না তা বাদ।
+@ Use grey for normal bars and one colour for the important bar.
+If everything is colourful, nothing is important.
+সব রঙিন হলে কিছুই জরুরি নয়।
+@ Show it to one person and watch them, without helping.
+Where he hesitates you must repair something.
+যেখানে সে থমকায়, সেখানেই ঠিক করতে হবে।
+# 22
+On your computer the report is a photo of today. Only in the Service does it become a living thing that gets new numbers each morning.
+আপনার computer-এ report আজকের ছবি। Service-এ গেলেই জীবন্ত হয়, রোজ সকালে নতুন সংখ্যা পায়।
+@ a gateway for office data.
+A small program in the office that hands the data out to the cloud, like a doorman. If this computer is off, the refresh fails.
+অফিসের ছোট program, দারোয়ানের মতো data cloud-এ দেয়। ওই computer বন্ধ থাকলে refresh হয় না।
+@ Turn on failure emails.
+Better that you hear it first and not the director.
+Director-এর আগে আপনি জানলে ভালো।
+# 23
+Build it in this order and do not start with the colours. Whoever begins with the page builds it three times.
+এই ক্রমে বানান, রং দিয়ে শুরু নয়। যে পাতা দিয়ে শুরু করে সে তিনবার বানায়।
+@ Best = TOPN ( 1, VALUES ( Sales[Item] ), [Total Sales] )
+The one item with the most sales, among those that are visible.
+দেখা যাওয়া item-এর মধ্যে সবচেয়ে বেশি বিক্রির একটা।
+@ RETURN CONCATENATEX ( Best, Sales[Item], ", " )
+Makes text out of it. If two are equal, you get both.
+সেটাকে text বানায়। দুইটা সমান হলে দুটোই আসে।
+@ FORMAT ( [Total Sales], "#,0" )
+A sentence that writes itself: change the slicer and the message changes.
+নিজেই লেখা হয় এমন বাক্য: slicer বদলালে বার্তাও বদলায়।
+# 24
+They will open a file and say: "This total is wrong, why?" So practise finding mistakes: a missing relationship, a wrong type, a filter on the page.
+তারা file খুলে বলবে: "এই মোট ভুল, কেন?" তাই ভুল খোঁজা অনুশীলন করুন: relationship নেই, type ভুল, page-এ filter।
+@ Import is fast and needs refresh. DirectQuery is live and slower.
+Add when you would choose which: import nearly always; DirectQuery only if minutes count or the data may not leave the place.
+কখন কোনটা বলুন: প্রায় সবসময় import; মিনিট জরুরি হলে বা data বাইরে নেওয়া না গেলে তবেই DirectQuery।

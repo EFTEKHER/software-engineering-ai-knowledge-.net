@@ -1,0 +1,273 @@
+# 1
+Go very close to a wall made of coloured tiles and you see only tiles. Step back and there is a picture. The computer always stands close: it knows only the numbers of the tiles.
+রঙিন টালির দেয়ালের খুব কাছে গেলে শুধু টালি দেখেন। পেছনে সরলে ছবি। Computer সবসময় কাছে দাঁড়িয়ে: সে শুধু টালির সংখ্যা জানে।
+@ img = np.zeros((8, 8), dtype=np.uint8)
+A black picture, 8 x 8. uint8 means whole numbers from 0 to 255 only.
+8 x 8-এর কালো ছবি। uint8 মানে শুধু 0 থেকে 255 পূর্ণ সংখ্যা।
+@ img[2:6, 2:6] = 255
+Rows 2 to 5 and columns 2 to 5 become white. First always the row (down), then the column (right).
+2 থেকে 5 row আর 2 থেকে 5 column সাদা। আগে সবসময় row (নিচে), পরে column (ডানে)।
+# 2
+Three small lamps behind each dot: red, green, blue. All full is white, all off is black. OpenCV simply counts them from the other side.
+প্রতি বিন্দুর পেছনে তিনটা ছোট বাতি: লাল, সবুজ, নীল। সব জ্বললে সাদা, সব নিভলে কালো। OpenCV শুধু উল্টো দিক থেকে গোনে।
+@ gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+Our eyes see green as bright and blue as dark. So the three grey values are different.
+চোখে সবুজ উজ্জ্বল, নীল গাঢ়। তাই তিনটা ধূসর মান আলাদা।
+@ plt.imshow(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
+Turn the order before showing it with matplotlib. If faces look blue, you have forgotten this.
+matplotlib-এ দেখানোর আগে ক্রম উল্টান। মুখ নীল দেখালে এটাই ভুলেছেন।
+# 3
+A model wants all pictures in the same size, as a frame that fits only one format. So nearly every project begins with these three.
+Model সব ছবি এক মাপে চায়, এক মাপের ফ্রেমের মতো। তাই প্রায় সব project এই তিনটা দিয়ে শুরু।
+@ crop = img[20:80, 20:80]
+Cutting out is only choosing rows and columns.
+কাটা মানে শুধু row আর column বাছা।
+@ small = cv2.resize(img, (100, 50))            # (width, height)
+Careful: here the width comes first, but shape gives the height first.
+সাবধান: এখানে আগে width, কিন্তু shape আগে height দেয়।
+@ mirror = cv2.flip(img, 1)
+1 is left-right, 0 is up-down.
+1 মানে বাম-ডান, 0 মানে উপর-নিচ।
+# 4
+Nobody believes a list of numbers. A green box on the photo is believed at once. It also shows you the mistakes of your model faster than any table.
+সংখ্যার তালিকা কেউ বিশ্বাস করে না। ছবিতে সবুজ বাক্স সাথে সাথে করে। Model-এর ভুলও যেকোনো table-এর চেয়ে দ্রুত দেখায়।
+@ cv2.rectangle(img, (x, y), (x + w, y + h), (40, 160, 40), 2)
+From the corner at the top left to the corner at the bottom right. Then colour and thickness.
+উপরের বাম কোণ থেকে নিচের ডান কোণ। তারপর রং আর পুরুত্ব।
+@ (60, 150, 240), -1)
+A thickness of -1 means: fill it.
+পুরুত্ব -1 মানে: ভরে দাও।
+@ print("box centre:", (x + w // 2, y + h // 2))
+Here points are (x, y): first right, then down. Arrays are the other way round.
+এখানে বিন্দু (x, y): আগে ডানে, পরে নিচে। Array উল্টো।
+# 5
+The dots end at 255, like a glass that is full. OpenCV stops at the edge. numpy lets it run over and begins at 0 again, so white suddenly becomes black.
+বিন্দু 255-তে শেষ, ভরা গ্লাসের মতো। OpenCV কিনারায় থামে। numpy উপচে আবার 0 থেকে শুরু করে, তাই সাদা হঠাৎ কালো।
+@ print("numpy + 20 :", (img + np.uint8(20)))                    # 250 wraps around!
+250 + 20 becomes 14. No error message.
+250 + 20 হয় 14। কোনো error নেই।
+@ cv2.add(img, np.full_like(img, 20))
+250 + 20 stays at 255. This is what you want.
+250 + 20 থামে 255-এ। এটাই চান।
+@ better = cv2.equalizeHist(dark)
+Spreads the used values over the whole range, so a dark photo gets details.
+ব্যবহৃত মানগুলো পুরো পরিসরে ছড়ায়, তাই অন্ধকার ছবিতে খুঁটিনাটি ফোটে।
+# 6
+One person in a group shouts nonsense. With the average he disturbs all. With the median, the one in the middle of the row, he is simply not heard.
+দলের একজন আজেবাজে চেঁচায়। গড় নিলে সবাই বিরক্ত। Median, মানে সারির মাঝেরজন, নিলে তাকে শোনাই যায় না।
+@ noisy[spots < 0.05] = 0
+@ noisy[spots > 0.95] = 255
+5% black and 5% white dots: pepper and salt.
+5% কালো আর 5% সাদা দাগ: মরিচ আর লবণ।
+@ cv2.GaussianBlur(noisy, (5, 5), 0)
+The average of a 5 x 5 window; the middle counts more. Good against fine grain.
+5 x 5 জানালার গড়; মাঝেরটা বেশি গোনে। মিহি দানায় ভালো।
+@ cv2.medianBlur(noisy, 5)
+The middle value of the window. Compare its error with the line above.
+জানালার মাঝের মান। উপরের লাইনের সাথে error মেলান।
+# 7
+Close your eyes and feel along a table: at the edge your hand drops. For a computer, too, the outline is where the number suddenly jumps.
+চোখ বন্ধ করে টেবিলে হাত চালান: কিনারায় হাত নেমে যায়। Computer-এর কাছেও রেখা সেখানে, যেখানে সংখ্যা হঠাৎ লাফায়।
+@ edges = cv2.Canny(img, 40, 120)
+Above 120: surely an edge. Below 40: no. In between: only if it touches a sure one.
+120-র উপরে: নিশ্চিত edge। 40-এর নিচে: না। মাঝে: নিশ্চিত edge-এর গায়ে লাগলে তবেই।
+@ int((edges > 0).sum())
+Only a small part of all dots is left, but you still recognise both shapes.
+সব বিন্দুর অল্পই থাকে, তবু দুই আকার চেনা যায়।
+# 8
+One rule for the entire page: darker than X is ink. It fails when a hand throws a shadow, because the paper in the shadow is darker than X as well. Then each corner needs its own rule.
+পুরো পাতার এক নিয়ম: X-এর চেয়ে গাঢ় মানে কালি। হাতের ছায়া পড়লে ব্যর্থ, কারণ ছায়ার কাগজও X-এর চেয়ে গাঢ়। তখন প্রতি কোণের নিজের নিয়ম লাগে।
+@ cv2.THRESH_BINARY + cv2.THRESH_OTSU
+Otsu tries all cuts and takes the one that separates light and dark best.
+Otsu সব কাট চেষ্টা করে আলো-আঁধার সবচেয়ে ভালো আলাদা করেটা নেয়।
+@ local = cv2.adaptiveThreshold(page, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
+@ cv2.THRESH_BINARY, 31, 15)
+Compares each dot with its own 31 x 31 neighbourhood. 15 is how much darker it must be.
+প্রতি বিন্দু নিজের 31 x 31 পাড়ার সাথে মেলায়। 15 মানে কতটা গাঢ় হতে হবে।
+# 9
+A black-white picture always has crumbs and holes. Shave everything a little and the crumbs are gone; then let it grow again, and the big shapes have their old size.
+সাদা-কালো ছবিতে সবসময় গুঁড়ো আর ফুটো থাকে। সব একটু চেঁছে দিলে গুঁড়ো যায়; আবার বাড়তে দিলে বড় আকার আগের মাপে ফেরে।
+@ kernel = np.ones((3, 3), np.uint8)
+The size of the razor. Crumbs smaller than this disappear.
+ক্ষুরের মাপ। এর চেয়ে ছোট গুঁড়ো মিলিয়ে যায়।
+@ opened = cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel)
+First shave, then grow: dots away.
+আগে চাঁছা, পরে বাড়া: দাগ উধাও।
+@ closed = cv2.morphologyEx(opened, cv2.MORPH_CLOSE, kernel)
+First grow, then shave: holes closed.
+আগে বাড়া, পরে চাঁছা: ফুটো বন্ধ।
+# 10
+After cleaning, the computer still sees only white dots. A contour is a string laid around each island. Count the strings and you have counted the things.
+পরিষ্কারের পরেও computer শুধু সাদা বিন্দু দেখে। Contour প্রতিটা দ্বীপের চারপাশে রাখা সুতো। সুতো গুনলেই জিনিস গোনা হয়।
+@ contours, _ = cv2.findContours(img, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+EXTERNAL: only outer lines, not the holes inside.
+EXTERNAL: শুধু বাইরের রেখা, ভেতরের ফুটো নয়।
+@ roundness = 4 * np.pi * area / around ** 2
+A perfect circle gives 1, corners make it smaller. A simple rule in place of a neural network.
+নিখুঁত বৃত্তে 1, কোণ থাকলে কমে। Neural network-এর বদলে একটা সহজ নিয়ম।
+# 11
+In RGB a shadow changes all three numbers. In HSV the "which colour" stays nearly the same and only the "how bright" changes. So the tomato stays red in the shade as well.
+RGB-তে ছায়া তিন সংখ্যাই বদলায়। HSV-তে "কোন রং" প্রায় একই থাকে, শুধু "কত উজ্জ্বল" বদলায়। তাই টমেটো ছায়াতেও লাল।
+@ green = cv2.inRange(hsv, (40, 80, 50), (80, 255, 255))
+From 40 to 80 on the colour wheel, not too pale and not too dark.
+রঙের চাকায় 40 থেকে 80, বেশি ফিকে নয়, বেশি অন্ধকার নয়।
+@ red = low | high
+Red lies at the end and the beginning of the wheel. So two pieces, joined with "or".
+লাল চাকার শেষে আর শুরুতে। তাই দুই টুকরো, "বা" দিয়ে জোড়া।
+# 12
+Lay a stencil on the picture and push it on dot by dot. At each place: how well does it fit? Good for a fixed screen or a machine, bad for free photos.
+ছবির উপর একটা ছাঁচ রেখে এক বিন্দু করে সরান। প্রতি জায়গায়: কতটা মেলে? বাঁধা screen বা machine-এ ভালো, সাধারণ ছবিতে খারাপ।
+@ score = cv2.matchTemplate(big, piece, cv2.TM_CCOEFF_NORMED)
+Not one answer but a map: a score for each place.
+এক উত্তর নয়, একটা মানচিত্র: প্রতি জায়গার score।
+@ _, best, _, place = cv2.minMaxLoc(score)
+The highest point of the map, and where it is.
+মানচিত্রের সবচেয়ে উঁচু বিন্দু, আর তার জায়গা।
+@ turned = cv2.resize(piece, (80, 80))
+The same thing, only bigger, and the score falls. This is the limit of the method.
+একই জিনিস, শুধু বড়, আর score পড়ে যায়। এটাই পদ্ধতির সীমা।
+# 13
+Two photos of the same house, one held at an angle. You recognise it by special corners: this window, that chimney. ORB does the same with hundreds of corners.
+একই বাড়ির দুই ছবি, একটা বাঁকা। বিশেষ কোণ দেখে চেনেন: এই জানালা, ওই চিমনি। ORB শত শত কোণ দিয়ে একই কাজ করে।
+@ k1, d1 = orb.detectAndCompute(img, None)
+k: where the corners are. d: a short description of each, like a fingerprint.
+k: কোণগুলো কোথায়। d: প্রতিটার ছোট বর্ণনা, আঙুলের ছাপের মতো।
+@ cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=True).match(d1, d2)
+Who fits whom? crossCheck: both must choose each other.
+কে কার সাথে মেলে? crossCheck: দুজনকেই একে অন্যকে বাছতে হবে।
+@ found, inliers = cv2.estimateAffinePartial2D(a, b)
+Some pairs are wrong. This looks for the turn with which most agree and ignores the rest.
+কিছু জোড়া ভুল। বেশির ভাগ যে ঘোরানোয় একমত সেটা খোঁজে, বাকি বাদ দেয়।
+# 14
+Until now you wrote the rules: round, red, bigger than this. For handwriting there are too many ways to write a 7. So we show 1,300 examples and let it find its own windows.
+এতক্ষণ নিয়ম আপনি লিখেছেন: গোল, লাল, এর চেয়ে বড়। হাতের লেখা 7 লেখার উপায় অনেক। তাই 1,300 উদাহরণ দেখিয়ে তাকেই জানালা খুঁজতে দিই।
+@ .view(-1, 1, 8, 8)
+Turns a row of 64 back into a picture: 1 colour, 8 x 8. -1 means "as many as there are".
+64-এর সারিকে আবার ছবি বানায়: 1 রং, 8 x 8। -1 মানে "যত আছে তত"।
+@ nn.Flatten(), nn.Linear(32 * 2 * 2, 10))
+8 was halved twice: 2 x 2 is left, with 32 findings. Out come 10 scores, one for each digit.
+8 দুইবার অর্ধেক: 2 x 2 থাকে, 32 খোঁজসহ। বের হয় 10 score, প্রতি অঙ্কে একটা।
+@ said = net(Xv).argmax(1)
+The digit with the highest score wins.
+সবচেয়ে বেশি score-এর অঙ্ক জেতে।
+# 15
+A child who has seen the cup only from the front knows it from the side as well. A network does not. So show it the cup turned, darker, mirrored. Free new pictures.
+শিশু কাপ শুধু সামনে থেকে দেখলেও পাশ থেকে চেনে। Network চেনে না। তাই ঘুরিয়ে, অন্ধকারে, আয়নায় দেখান। বিনা খরচে নতুন ছবি।
+@ if rng.random() < 0.5:
+@         p = cv2.flip(p, 1)
+Mirror only half of them. Careful with writing and with left/right: a mirrored 'b' is a 'd'.
+অর্ধেককে আয়না। লেখা আর বাম/ডানে সাবধান: আয়নার 'b' হয় 'd'।
+@ cv2.getRotationMatrix2D((48, 48), rng.uniform(-25, 25), rng.uniform(0.8, 1.2))
+A random turn and size, only as much as could happen in real life.
+Random ঘোরানো আর মাপ, আসল জীবনে যতটা হতে পারে ততটাই।
+# 16
+A detector often shouts the same orange three times with slightly different boxes. NMS says: you three mean the same thing, only the surest one may speak.
+Detector প্রায়ই একই কমলা তিনবার বলে, একটু আলাদা বাক্সে। NMS বলে: তোমরা তিনজন একই জিনিস বলছ, সবচেয়ে নিশ্চিতজনই বলবে।
+@ both = max(w, 0) * max(h, 0)
+The area which both share. max(…, 0) because boxes may lie far apart.
+দুজনের ভাগের জায়গা। max(…, 0), কারণ বাক্স দূরে থাকতে পারে।
+@ return both / (size(a) + size(b) - both)
+Shared part divided by the whole. 1 is the same box, 0 is no contact.
+ভাগের অংশ ভাগ পুরোটা। 1 মানে একই বাক্স, 0 মানে ছোঁয়াই নেই।
+@ if all(iou(b, k) < limit for k in keep):
+Keep a box only if it does not lie on top of one that was already chosen.
+আগে বাছা কোনো বাক্সের উপর না পড়লেই রাখো।
+# 17
+Older methods looked at a thousand cut-outs, one after another. YOLO (You Only Look Once) looks once and names everything. Before you use it for a company, read its licence.
+আগের পদ্ধতি একের পর এক হাজার টুকরো দেখত। YOLO (You Only Look Once) একবার দেখেই সব বলে। Company-তে ব্যবহারের আগে licence পড়ুন।
+@ results = model("street.jpg", conf=0.4)
+Show only what it is at least 40% sure of. Higher: fewer false ones, more missed.
+অন্তত 40% নিশ্চিত হলে দেখাও। বাড়ালে: মিথ্যা কম, বাদ বেশি।
+@ name = model.names[int(box.cls)]
+The model says a number; the list makes a name out of it.
+Model একটা সংখ্যা বলে; তালিকা সেটাকে নাম বানায়।
+@ model.train(data="fruits.yaml", epochs=50, imgsz=640)
+The small yaml says where your pictures lie and what the classes are called. 100 to 300 good pictures for each class are a start.
+ছোট yaml বলে আপনার ছবি কোথায়, class-এর নাম কী। প্রতি class-এ 100 থেকে 300 ভালো ছবি দিয়ে শুরু হয়।
+# 18
+A box around a lake contains much land. If you want to know how big the lake is, you must colour it in exactly. That is segmentation: for tumours, fields, roads.
+হ্রদের চারপাশের বাক্সে অনেক জমিও থাকে। হ্রদ কত বড় জানতে ঠিকমতো রং করতে হয়। এটাই segmentation: টিউমার, জমি, রাস্তার জন্য।
+@ both = (real & said).sum()
+Dots which are coloured in both pictures.
+দুই ছবিতেই রং করা বিন্দু।
+@ print("accuracy if it finds nothing:", round((empty == real).mean(), 2))
+It finds nothing and still gets a good mark, because most of the picture is background. So use IoU or Dice.
+কিছুই না পেয়ে ভালো নম্বর, কারণ ছবির বেশির ভাগ background। তাই IoU বা Dice।
+# 19
+OCR reads like somebody without glasses: big, straight and clear letters are no problem. So put your work into the photo, not into the OCR program.
+OCR চশমা ছাড়া মানুষের মতো পড়ে: বড়, সোজা, পরিষ্কার অক্ষরে সমস্যা নেই। তাই খাটুন ছবিতে, OCR program-এ নয়।
+@ gray = cv2.resize(gray, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC)
+Twice as big. Letters should be about 30 dots high.
+দ্বিগুণ বড়। অক্ষর প্রায় 30 বিন্দু উঁচু হওয়া চাই।
+@ lang="ben+eng", config="--psm 6"
+Bangla and English together. psm 6: one block of text, as on a receipt.
+বাংলা আর English একসাথে। psm 6: এক block লেখা, receipt-এর মতো।
+@ if float(c) > 60]
+Throw away words of which it is not sure. Show those to a person.
+যে শব্দে নিশ্চিত নয় তা বাদ। সেগুলো মানুষকে দেখান।
+# 20
+A flip book: each page is a photo. Without tracking you would count the same man on every page as a new one. Tracking says: this is still number 1, he has only taken a step.
+Flip book: প্রতি পাতা একটা ছবি। Tracking না থাকলে একই মানুষকে প্রতি পাতায় নতুন গুনতেন। Tracking বলে: এ এখনো 1 নম্বর, শুধু এক পা এগিয়েছে।
+@ near = min(free, key=lambda i: math.dist(free[i], p), default=None)
+Which known one was nearest to this point just now?
+একটু আগে চেনা কে এই বিন্দুর সবচেয়ে কাছে ছিল?
+@ if near is not None and math.dist(free[near], p) < 20:
+Nobody jumps 20 steps from one picture to the next. Farther means somebody new.
+এক ছবি থেকে পরেরটায় কেউ 20 ঘর লাফায় না। বেশি দূর মানে নতুন কেউ।
+@ new[next_id] = p
+A new face gets the next number.
+নতুন মুখ পরের number পায়।
+# 21
+A teacher with wrong answers in his book teaches wrong things, however clever the pupil is. A day spent on labels often brings more than a week spent on the model.
+যে শিক্ষকের বইয়ে ভুল উত্তর, ছাত্র যত মেধাবীই হোক ভুল শেখে। Label-এ এক দিন প্রায়ই model-এ এক সপ্তাহের চেয়ে বেশি দেয়।
+@ print(Counter(p["label"] for p in photos))
+Count first: is one class far too rare?
+আগে গুনুন: কোনো class কি খুব কম?
+@ train = [p for p in photos if p["shop"] not in test_shops]
+Cut by shop. Otherwise the model knows the shelf and not the fruit.
+দোকান ধরে ভাগ। না হলে model তাক চেনে, ফল নয়।
+@ sum(a == b for a, b in zip(one, two)) / len(one)
+If two people agree in only 80%, no model can reach 99%. Make the rules clearer first.
+দুজন মানুষ 80%-এ একমত হলে কোনো model 99% পায় না। আগে নিয়ম পরিষ্কার করুন।
+# 22
+Go down the list from the surest box to the least sure. At each step: how many were right so far, and how many of the real ones do I have? AP puts this whole walk into one number.
+সবচেয়ে নিশ্চিত বাক্স থেকে নিচে নামুন। প্রতি ধাপে: এ পর্যন্ত কয়টা ঠিক, আসলগুলোর কয়টা পেয়েছি? AP পুরো হাঁটাটা এক সংখ্যায় রাখে।
+@ tp = np.cumsum(hit)
+The running number of hits: 1, 2, 2, 3, 3, 4.
+চলতি ঠিকের সংখ্যা: 1, 2, 2, 3, 3, 4।
+@ recall = tp / real_objects
+There are 5 real ones. We found 4, so recall ends at 0.8.
+আসল 5টা। পেয়েছি 4টা, তাই recall শেষ 0.8-এ।
+@ print("AP", round(float((best_after * steps).sum()), 3))
+The area under the curve. mAP is the average over all classes.
+বাঁকের নিচের জায়গা। mAP হলো সব class-এর গড়।
+# 23
+The best cook is useless if the food comes tomorrow. Four cameras with 5 pictures a second are 20 pictures each second, day and night. First calculate, then choose the model.
+সেরা রাঁধুনিও বৃথা, খাবার কাল এলে। চার camera, সেকেন্ডে 5 ছবি: প্রতি সেকেন্ডে 20 ছবি, দিনরাত। আগে হিসাব, পরে model বাছা।
+@ can = 1000 / ms
+A second has 1000 ms. With 90 ms for one picture, only 11 fit in.
+এক সেকেন্ডে 1000 ms। এক ছবিতে 90 ms হলে মাত্র 11টা ধরে।
+@ "OK" if can >= need * 1.2 else "too slow"
+20% spare, because no computer runs at full power all the time.
+20% বাড়তি, কারণ কোনো computer সবসময় পুরো শক্তিতে চলে না।
+# 24
+No neural network and still a finished product. Many tasks in factories are like this: fixed camera, fixed light. Then the simple way is quicker, cheaper and easy to explain.
+Neural network নেই, তবু শেষ করা product। কারখানার অনেক কাজ এমন: বাঁধা camera, বাঁধা আলো। তখন সহজ পথ দ্রুত, সস্তা, বোঝানো সহজ।
+@ gray = cv2.GaussianBlur(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY), (7, 7), 0)
+Grey and calm, so the grain does not become coins.
+ধূসর আর শান্ত, যাতে দানা মুদ্রা না হয়।
+@ (x, y), rad = cv2.minEnclosingCircle(c)
+The smallest circle around each island gives the size.
+প্রতি দ্বীপ ঘিরে সবচেয়ে ছোট বৃত্ত মাপ দেয়।
+@ value = lambda r: 1 if r < 26 else 2 if r < 34 else 5
+Small is 1 taka, middle 2, big 5. Measure the limits with real coins and a fixed camera.
+ছোট 1 টাকা, মাঝারি 2, বড় 5। সীমা আসল মুদ্রা আর বাঁধা camera দিয়ে মাপুন।
+# 25
+Bring the ten worst photos of your project along. Whoever can explain why his model fails there is hired sooner than the one who only shows 95%.
+Project-এর সবচেয়ে খারাপ দশটা ছবি সাথে নিন। Model সেখানে কেন ফেল করে যে বোঝাতে পারে, শুধু 95% দেখানো লোকের আগে তার চাকরি হয়।
+@ "Works in the lab, fails at night?": "Look at the bad photos, add night photos, change the light in training.",
+The order is the answer: first look, then collect, then train.
+ক্রমটাই উত্তর: আগে দেখা, তারপর সংগ্রহ, তারপর train।
+@ "Few photos?": "Transfer learning and augmentation.",
+Use a trained model and make more out of each photo.
+শেখা model নিন আর প্রতি ছবি থেকে বেশি বানান।

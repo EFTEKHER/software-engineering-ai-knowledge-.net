@@ -1,0 +1,250 @@
+# 1
+A tailor in a factory sews 1,000 equal shirts. An FDE goes into the customer's house, takes the measures, sews one that fits, and tells the factory which size is missing. The word comes from "forward": in front, with the customer.
+কারখানার দর্জি 1,000 একই জামা সেলাই করে। FDE customer-এর বাড়ি যায়, মাপ নেয়, গায়ে লাগা একটা বানায়, আর কারখানাকে বলে কোন মাপ নেই। "Forward" মানে সামনে, customer-এর কাছে।
+@ 6 Feed back  tell the product team what every customer needs
+This separates an FDE from a hired programmer: the next customer should get it ready-made.
+ভাড়া করা programmer-এর সাথে পার্থক্য এখানেই: পরের customer যেন তৈরি পায়।
+# 2
+A patient says: "Give me antibiotics." A good doctor asks: "Where does it hurt?" The wish is not the illness.
+রোগী বলে: "Antibiotic দিন।" ভালো ডাক্তার জিজ্ঞেস করেন: "কোথায় ব্যথা?" চাওয়াটা রোগ নয়।
+@ Show me the last time this was a problem.        "Yesterday. 40 people waited on the phone."
+"Show me" and "the last time": now you hear what happened, not what somebody thinks.
+"দেখান" আর "শেষবার": এখন শুনবেন কী ঘটেছে, কে কী ভাবে তা নয়।
+@ How long? How many a day?                        "6 minutes, about 200 calls."
+With two numbers you know what it costs: 20 hours of work, every day.
+দুই সংখ্যায় খরচ জানা যায়: রোজ 20 ঘণ্টার কাজ।
+@ Bad question:  "Would you like a faster system?"   Everybody says yes. You learn nothing.
+A question to which everybody says yes is no question.
+যে প্রশ্নে সবাই হ্যাঁ বলে সেটা প্রশ্ন নয়।
+# 3
+Four weeks later everybody remembers something different. The page is not for the office shelf; it is for this day.
+চার সপ্তাহ পরে সবার মনে আলাদা কথা থাকে। পাতাটা office-এর তাকের জন্য নয়, সেই দিনের জন্য।
+@ GOAL         Under 1 minute for 8 of 10 calls, in 4 weeks
+A number, a share and a date. So nobody can argue whether it is reached.
+একটা সংখ্যা, একটা ভাগ, একটা তারিখ। হয়েছে কি না, তর্ক থাকে না।
+@ NOT NOW      Chatbot, blocking a card, mobile app
+The most important line. Wishes keep growing if you do not write down the border.
+সবচেয়ে জরুরি লাইন। সীমা না লিখলে চাওয়া বাড়তেই থাকে।
+@ STOP IF      After 2 weeks the time is still over 4 minutes
+It takes courage to write this, and it brings trust.
+এটা লিখতে সাহস লাগে, আর এতে বিশ্বাস আসে।
+# 4
+"Our data is clean," says every customer. It never is. That is no fault: people typed it in over ten years, on the phone, in a hurry.
+"আমাদের data পরিষ্কার," সব customer বলে। কখনো হয় না। দোষ নয়: দশ বছর ধরে মানুষ phone-এ, তাড়াহুড়ায় লিখেছে।
+@ df = pd.read_csv(file, dtype=str)                       # read all as text, or 017 becomes 17
+Text first. pandas would think a phone is a number and throw away the 0.
+আগে text। pandas phone-কে সংখ্যা ভেবে 0 ফেলে দিত।
+@ pd.to_datetime(df.opened, format="%Y-%m-%d", errors="coerce").isna()
+What is no real date becomes empty. So the 30th of February is found.
+সত্যি তারিখ না হলে খালি হয়। তাই 30 ফেব্রুয়ারি ধরা পড়ে।
+@ print("Ask the customer: is an empty balance 0, or not known?")
+Do not guess here. 0 taka and "unknown" are two completely different customers.
+এখানে আন্দাজ নয়। 0 টাকা আর "জানা নেই" পুরো আলাদা দুই customer।
+# 5
+"What do you want?" gives shrugged shoulders. A wrong screen gives ten clear sentences in one minute. So let them see something as early as possible, even if it is ugly.
+"কী চান?" জিজ্ঞেস করলে কাঁধ ঝাঁকায়। ভুল screen দেখালে এক মিনিটে দশটা পরিষ্কার বাক্য। তাই যত আগে পারেন কিছু দেখান, দেখতে খারাপ হলেও।
+@ if phone in courier: return "{} on {}".format(*courier[phone])
+The newest news first: courier, then printer, then core. The order of the lines is the logic.
+সবচেয়ে নতুন খবর আগে: courier, তারপর printer, তারপর core। লাইনের ক্রমই logic।
+@ - "The name must be hidden until we ask the security question."
+Nobody had written this rule down. You learn it only by showing something.
+এই নিয়ম কেউ লেখেনি। দেখালেই শুধু জানা যায়।
+# 6
+Each listener has another question in his head. The manager: how bad is it? The clerk: what do I say now? IT: what must I repair? Answer that one.
+প্রতি শ্রোতার মাথায় আলাদা প্রশ্ন। Manager: কতটা খারাপ? Clerk: এখন কী বলব? IT: কী ঠিক করব? সেটারই উত্তর দিন।
+@ To the clerk     "If you see a yellow line, the courier data is late.
+What he sees and what he should say. No word about SFTP.
+সে কী দেখে আর কী বলবে। SFTP-র কোনো কথা নেই।
+@ Number    6.0 -> 2.5 minutes a call (goal 1.0)
+One number each week, always the same one. That is the whole progress report.
+প্রতি সপ্তাহে এক সংখ্যা, সবসময় একই। এটাই পুরো অগ্রগতির খবর।
+# 7
+Three people talk about the same man: "Ali with the number +880…", "customer 1711…", "the one from Khulna". Before you can join their stories you need one common name.
+তিনজন একই মানুষের কথা বলে: "+880… নম্বরের আলী", "customer 1711…", "Khulna-র ওই লোক"। গল্প জোড়ার আগে একটা সাধারণ নাম লাগে।
+@ d = "".join(c for c in p if c.isdigit())
+@     return "0" + d[-10:]
+Only the digits, the last ten, a 0 in front. All forms become the same key.
+শুধু অঙ্ক, শেষ দশটা, সামনে 0। সব রূপ একই key হয়।
+@ else: lost.append((source, p))
+Never throw away quietly what does not fit. Put it on a list and ask.
+যা মেলে না চুপচাপ ফেলবেন না। তালিকায় রেখে জিজ্ঞেস করুন।
+@ last = max(v["history"], default=None)
+The day stands first in each entry, so max finds the newest news.
+প্রতি entry-তে দিন আগে, তাই max সবচেয়ে নতুন খবর পায়।
+# 8
+A bad API is like a moody official. Come back in a minute, one form at a time, sometimes the window is closed. You do not shout; you come back with patience and remember where you were.
+খারাপ API মেজাজি অফিসারের মতো। এক মিনিট পরে আসুন, এক বারে এক form, কখনো জানালা বন্ধ। চেঁচান না; ধৈর্য ধরে ফেরেন, কোথায় ছিলেন মনে রাখেন।
+@ if e.code < 500 and e.code != 429: raise                    # our own mistake: a retry will not help
+4xx: my form is wrong, so it will be wrong the second time as well. 5xx: his problem, so try again.
+4xx: আমার form ভুল, দ্বিতীয়বারও ভুলই। 5xx: তার সমস্যা, আবার চেষ্টা।
+@ wait = float(e.headers.get("Retry-After") or 0.1 * 2 ** t)
+If he says when to come back, obey. If not, wait longer each time.
+কখন ফিরতে হবে বললে মানো। না বললে প্রতিবার বেশি অপেক্ষা।
+@ while page:
+@     a = get(page); rows += a["rows"]; page = a["next"]
+Page after page until there is no next one.
+পরের পাতা না থাকা পর্যন্ত পাতার পর পাতা।
+# 9
+The loudest wish is rarely the most useful one. A small table with four numbers takes the noise out of the meeting.
+সবচেয়ে জোরে চাওয়াটা কমই সবচেয়ে কাজের। চার সংখ্যার ছোট table meeting-এর গোলমাল কমায়।
+@ def score(w): return w[1] * w[3] / w[2]
+Hours saved, times the chance that it works, divided by the days. The chatbot saves most but falls far down.
+বাঁচানো ঘণ্টা, গুণ সফলতার সম্ভাবনা, ভাগ দিন। Chatbot সবচেয়ে বেশি বাঁচায়, তবু অনেক নিচে নামে।
+@ print(f"{left} days are free: use them for tests, training and surprises")
+Never plan all the days. The surprise always comes.
+সব দিন plan করবেন না। চমক সবসময় আসে।
+# 10
+Do not let the model talk from memory. Give it the right page and say: answer from this, and name the page. If there is no page, the honest answer is "I do not know".
+Model-কে স্মৃতি থেকে বলতে দেবেন না। ঠিক পাতাটা দিয়ে বলুন: এখান থেকে উত্তর দাও, পাতার নাম বলো। পাতা না থাকলে সৎ উত্তর "জানি না"।
+@ return [(n, x) for n, x in sorted(s.items(), key=lambda p: -p[1])[:k] if x > 1.0]
+Best two, and only if they fit well enough.
+সেরা দুইটা, আর যথেষ্ট মিললে তবেই।
+@ if not parts: return "I do not know. Please ask the help desk."      # decided by code, not by the model
+A model likes to invent something. An if-line never does.
+Model বানিয়ে বলতে ভালোবাসে। একটা if কখনো নয়।
+@ return f"{model(q, parts)}  [{parts[0][0]}]"
+Always with the source, so a person can look it up.
+সবসময় উৎসসহ, যাতে মানুষ মিলিয়ে দেখতে পারে।
+# 11
+"It feels better now" is no proof. The customer knows the right answers, so his questions are your exam. Fifty of them are worth more than any opinion.
+"এখন ভালো লাগছে" প্রমাণ নয়। ঠিক উত্তর customer জানে, তাই তার প্রশ্নই আপনার পরীক্ষা। পঞ্চাশটা প্রশ্ন যেকোনো মতের চেয়ে দামি।
+@ ("my friend's balance", ["cannot"], ["taka"]),
+Test the forbidden things too. Here an answer with "taka" would be a scandal.
+নিষিদ্ধ জিনিসও test করুন। এখানে "taka" থাকা উত্তর কেলেঙ্কারি হতো।
+@ worse = [cases[i][0] for i in range(len(ok)) if last[i] and not ok[i]]
+What was right before and is wrong now? The total hides this, so ask for it.
+আগে ঠিক ছিল, এখন ভুল কোনটা? মোট নম্বর এটা লুকায়, তাই আলাদা করে দেখুন।
+# 12
+You arrive with your tools and the door is locked: no internet, no Docker, old Python. Permits take weeks in a bank. So check on day one, not on the day of the release.
+যন্ত্রপাতি নিয়ে এসে দেখেন দরজা বন্ধ: internet নেই, Docker নেই, পুরোনো Python। ব্যাংকে অনুমতি সপ্তাহ লাগে। তাই প্রথম দিনেই দেখুন, release-এর দিনে নয়।
+@ try: socket.create_connection((host, port), timeout=2).close(); return True
+Knocks at the door and goes away again. Two seconds, no harm done.
+দরজায় টোকা দিয়ে চলে যায়। দুই সেকেন্ড, ক্ষতি নেই।
+@ ("Customer's database", can_reach("127.0.0.1", 59999), "firewall request: from, to, port, reason"),
+Each check already knows what to do when it fails.
+প্রতি যাচাই জানে ব্যর্থ হলে কী করতে হবে।
+@ docker save shop:1.0 | gzip > shop-1.0.tar.gz        on your side
+The entire app as one file on a stick.
+পুরো app এক file-এ, একটা stick-এ।
+# 13
+In a hospital the tubes carry numbers, not names. The lab can work with them, and only the ward knows who number 17 is. Do the same before a text goes to a model.
+হাসপাতালে শিশিতে number থাকে, নাম নয়। Lab তা দিয়ে কাজ করে, শুধু ward জানে 17 কে। Text model-এ যাওয়ার আগে একই করুন।
+@ if kind == "CARD" and not luhn(m[0]): return m[0]
+Real card numbers follow a small sum. An order number does not, so it may stay.
+আসল card number একটা ছোট হিসাব মানে। Order number মানে না, তাই থাকতে পারে।
+@ safe, box = hide(message)
+safe goes out. box, the list of who is who, stays at home.
+safe বাইরে যায়। box, মানে কে কোনটা, ঘরেই থাকে।
+@ print("To the user: ", show(reply, box))
+When the answer is back, the real numbers are put in again.
+উত্তর ফিরলে আসল নম্বর আবার বসে।
+# 14
+One copy for each customer: with ten customers you repair the same bug ten times. One kitchen, and each guest chooses from the menu: that scales.
+প্রতি customer-এ এক copy: দশ customer মানে একই bug দশবার সারানো। এক রান্নাঘর, অতিথি menu থেকে বাছে: এটা বাড়ে।
+@ s = {**defaults, **json.loads(text)}
+Take the standard and lay the customer's wishes on top.
+মান নিয়ে তার উপর customer-এর চাওয়া বসাও।
+@ def loyalty(x, s): x["points"] = 120; return x                    # only customer B asked for it
+A special wish becomes an extra step, not an "if customer == B" in the middle of the code.
+বিশেষ চাওয়া আলাদা ধাপ হয়, code-এর মাঝে "if customer == B" নয়।
+@ if wrong: raise SystemExit(f"{name}: " + "; ".join(wrong))
+'langage' is a typing error. Better to stop at the start than to behave strangely later.
+'langage' বানান ভুল। পরে অদ্ভুত আচরণের চেয়ে শুরুতেই থামা ভালো।
+# 15
+At night the phone rings: "It does not work." You cannot log in. If the app keeps a diary, somebody there can send you one file, and you know more than he does.
+রাতে phone: "চলছে না।" আপনি login করতে পারেন না। App diary রাখলে ওখানকার কেউ একটা file পাঠায়, আর আপনি তার চেয়ে বেশি জানেন।
+@ collections.deque(maxlen=200)
+@ re.sub(r"\d{6,}", "[number]", text)
+Only the last 200 events, so the disk never fills. And no phone numbers in the diary.
+শুধু শেষ 200 ঘটনা, তাই disk ভরে না। আর diary-তে phone number নয়।
+@ bad = sum(not e["ok"] for e in last) / len(last)
+Look at the last 20 only: how is it now, not how was it last week.
+শুধু শেষ 20 দেখো: এখন কেমন, গত সপ্তাহে কেমন ছিল নয়।
+@ safe = {k: "***" if re.search("password|key|token", k, re.I) else v for k, v in settings.items()}
+Settings yes, secrets no.
+Setting হ্যাঁ, গোপন জিনিস না।
+# 16
+Crossing a river, you test each stone before you put your weight on it. And you know how to step back.
+নদী পার হতে ওজন দেওয়ার আগে প্রতি পাথর পরখ করেন। আর জানেন কীভাবে পা ফেরাতে হয়।
+@ stages = [("silent, compare only", 0), ("5 friendly users", 5), ("one branch", 60), ("everyone", 500)]
+First nobody sees it: it only runs beside the old way and we compare.
+প্রথমে কেউ দেখে না: পুরোনোর পাশে চলে, আমরা মেলাই।
+@ rule = {"wrong_answers": 0.02, "minutes": 2.0}
+Fixed before the start. In the middle of the trouble everybody finds an excuse.
+শুরুর আগেই বাঁধা। ঝামেলার মাঝে সবাই অজুহাত পায়।
+@ at = max(at - 1, 0)
+One stone back, not back to the bank.
+এক পাথর পেছনে, পুরো পাড়ে নয়।
+# 17
+The software was paid for and works, and Rohan writes on paper again. No error message tells you this. Only counting and asking does.
+Software-এর টাকা দেওয়া, চলছেও, আর Rohan আবার কাগজে লেখে। কোনো error এটা বলে না। শুধু গোনা আর জিজ্ঞেস করায় জানা যায়।
+@ stopped = [n for n, u in use.items() if max(u[:2]) >= 10 and u[-1] < 10]
+Used it at the beginning, does not use it now. He knows what is wrong. Go to him.
+শুরুতে ব্যবহার করত, এখন না। সমস্যা সে জানে। তার কাছে যান।
+@ hours = calls * (before - after) / 60 * 52
+Minutes saved for each call, times the calls, for a year.
+প্রতি call-এ বাঁচা মিনিট, গুণ call, এক বছরে।
+@ print(f"Worth it: {hours * cost_hour > running}.
+The only sentence that the finance manager reads.
+অর্থ manager শুধু এই বাক্যটাই পড়েন।
+# 18
+In an emergency people do not forgive silence. "We see it, we are back on the old way, news at 10:30" calms more than a quick but wrong explanation.
+বিপদে মানুষ চুপ থাকা ক্ষমা করে না। "দেখেছি, পুরোনো পথে ফিরেছি, 10:30-এ খবর দেব": দ্রুত কিন্তু ভুল ব্যাখ্যার চেয়ে বেশি শান্ত করে।
+@ 10:05  STOP THE HARM   switch to the old way (one setting), 5 minutes
+Three minutes after the call and before anybody knows the cause. Possible only because the switch was built in earlier.
+Call-এর তিন মিনিট পরে, কারণ জানার আগেই। সম্ভব, কারণ switch আগেই বানানো ছিল।
+@ Why not seen      No check on the shape of the file
+The best question of the whole page. The answer becomes the next task.
+পুরো পাতার সেরা প্রশ্ন। উত্তরটাই পরের কাজ।
+# 19
+If they call you each week, you have not finished. The test: you are on holiday, something breaks, and nobody notices that you are away.
+প্রতি সপ্তাহে আপনাকে ডাকলে কাজ শেষ হয়নি। পরীক্ষা: আপনি ছুটিতে, কিছু ভাঙল, আর কেউ টের পেল না আপনি নেই।
+@ RUNBOOK (one page, tested by someone new)
+Give it to somebody who has never seen the system. Where he stops, the page is wrong.
+System না দেখা কাউকে দিন। সে যেখানে আটকায় সেখানেই পাতা ভুল।
+@ Seen at 4 of 6 customers   phone numbers in 3 formats -> build it in
+Four times the same work: this belongs in the product.
+চারবার একই কাজ: এটা product-এ থাকা উচিত।
+# 20
+Here the lessons come together: one phone key, no silent losses, the newest news wins, and an honest answer when nothing is known.
+এখানে পাঠগুলো মেলে: এক phone key, চুপচাপ হারানো নেই, নতুন খবর জেতে, কিছু জানা না থাকলে সৎ উত্তর।
+@ missing = set(need) - set(rows.fieldnames)
+@ if missing: self.problems.append(f"{source}: column {sorted(missing)} is gone, file not used"); return
+The lesson from the breakdown: with an unknown header, do not even begin.
+ভাঙার দিনের শিক্ষা: অচেনা header হলে শুরুই কোরো না।
+@ if len(found) > 1: return f"{len(found)} people have this ending. Please give the full number."
+Never guess between two people. The wrong card status is worse than a question back.
+দুজনের মধ্যে আন্দাজ নয়। ভুল card status উল্টো প্রশ্নের চেয়ে খারাপ।
+@ when, what, source = news[-1]
+The list is sorted by day, so the last one is the newest.
+তালিকা দিন ধরে সাজানো, তাই শেষটাই সবচেয়ে নতুন।
+# 21
+Part 1 answers questions. Part 2 makes sure that you may sleep: who may ask, is it healthy, does it pass the customer's exam?
+Part 1 প্রশ্নের উত্তর দেয়। Part 2-র কারণে আপনি ঘুমাতে পারেন: কে জিজ্ঞেস করতে পারে, সুস্থ আছে কি, customer-এর পরীক্ষায় পাস?
+@ if not hmac.compare_digest(x_key, KEY): raise HTTPException(401, "Wrong key")
+compare_digest always takes the same time. A normal == would tell an attacker how many letters were right.
+compare_digest-এ সবসময় একই সময় লাগে। সাধারণ == আক্রমণকারীকে বলে দিত কয়টা অক্ষর ঠিক।
+@ seen.append((time.perf_counter() - start) * 1000)        # count and time, never the question
+Measure the speed but do not keep what was asked.
+গতি মাপো, কিন্তু কী জিজ্ঞেস করা হয়েছে রেখো না।
+@ print("GO LIVE with 5 users" if ok == len(cases) and not leak else "NOT YET")
+The computer decides by a rule that was agreed upon. No discussion on Friday evening.
+আগে ঠিক করা নিয়মে computer সিদ্ধান্ত নেয়। শুক্রবার সন্ধ্যায় তর্ক নেই।
+# 22
+They do not want the right solution; there is none. They want to see whether you ask first, look for the biggest wait, and begin small.
+তারা ঠিক সমাধান চায় না; সেটা নেইও। দেখতে চায় আগে জিজ্ঞেস করেন কি না, সবচেয়ে বড় অপেক্ষা খোঁজেন কি না, ছোট করে শুরু করেন কি না।
+@ The biggest wait is the signature: 100 minutes. So look there first.
+A faster machine would have saved 10 minutes. Whoever does not measure repairs the wrong place.
+দ্রুত machine 10 মিনিট বাঁচাত। যে মাপে না সে ভুল জায়গা সারায়।
+@ 5 min  RISK       Wrong patient -> show name and age before signing. Privacy -> no result in the SMS
+Name the dangers yourself before they ask.
+তারা জিজ্ঞেসের আগে বিপদ নিজে বলুন।
+# 23
+Collect stories while you work: the problem, what you did, the number at the end. Five good ones answer nearly each question.
+কাজ করতে করতে গল্প জমান: সমস্যা, আপনি কী করেছেন, শেষে সংখ্যা। পাঁচটা ভালো গল্পে প্রায় সব প্রশ্নের উত্তর হয়।
+@ DAYS 1-30    Join a running project. Watch 10 users work. Ship one small fix
+Ten users, not ten documents. And one small thing that really goes live.
+দশটা document নয়, দশজন user। আর একটা ছোট জিনিস যা সত্যি live হয়।
+@ You have 3 days and 10 days of work               what you cut, and who agreed
+"I worked at night" is the wrong answer. Cutting together with the customer is the right one.
+"রাতে কাজ করেছি" ভুল উত্তর। Customer-এর সাথে মিলে কমানোই ঠিক।

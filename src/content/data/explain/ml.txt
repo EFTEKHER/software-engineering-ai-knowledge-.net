@@ -1,0 +1,336 @@
+# 1
+How would you write a rule for "orange"? Skin, weight, colour... you would never finish. So you do it as with a child: show some fruits, say the names, and let it find the rule.
+"কমলা"-র নিয়ম কীভাবে লিখবেন? খোসা, ওজন, রং... শেষ হবে না। তাই শিশুর মতো শেখান: কিছু ফল দেখান, নাম বলুন, নিয়ম সে খুঁজে নিক।
+@ fruits = [[140, 0], [130, 0], [150, 1], [170, 1]]
+Each fruit is a row of numbers. The model never sees a real fruit.
+প্রতিটা ফল এক সারি সংখ্যা। Model কখনো আসল ফল দেখে না।
+@ model.fit(fruits, names)
+fit is learning: here are the examples, here are the answers.
+fit মানে শেখা: এই নাও উদাহরণ, এই নাও উত্তর।
+@ model.predict([[160, 1], [135, 0]])
+predict is the exam: new fruits, no answers. In all of scikit-learn it is always fit and predict.
+predict মানে পরীক্ষা: নতুন ফল, উত্তর নেই। পুরো scikit-learn-এ সবসময় fit আর predict।
+# 2
+Look at what you have, not at what sounds modern. Do you have old cases with the right answer? Then supervised. That is nine of ten projects in companies.
+কোনটা আধুনিক শোনায় তা নয়, আপনার কাছে কী আছে দেখুন। উত্তরসহ পুরোনো ঘটনা আছে? তাহলে supervised। Company-র দশটার নয়টা project এটাই।
+@ "Price of a flat": "supervised, regression (a number)",
+The answer is a number: regression.
+উত্তর সংখ্যা: regression।
+@ "Customer groups": "unsupervised, clustering",
+Nobody knows the right groups. You look at the result and give the names yourself.
+ঠিক দল কেউ জানে না। ফল দেখে নাম আপনি দেন।
+# 3
+X is the question, y is the answer. The most dangerous mistake starts here: putting something into X that you will not know at the moment of guessing.
+X প্রশ্ন, y উত্তর। সবচেয়ে বিপজ্জনক ভুল এখানেই শুরু: X-এ এমন কিছু রাখা যা আন্দাজের সময় জানা থাকবে না।
+@ X = df[["size", "rooms"]]   # flat_id teaches nothing
+An id is only a name tag. A model could learn it by heart and look clever for no reason.
+Id শুধু নামের ফিতা। Model সেটা মুখস্থ করে বিনা কারণে চালাক দেখাতে পারে।
+@ print("X shape", X.shape, "| y shape", y.shape)
+3 rows, 2 features. Look at the shapes first when something fails.
+3 row, 2 feature। কিছু না চললে আগে shape দেখুন।
+# 4
+A student who has seen the exam questions gets full marks and has learned nothing. So lock some questions away before the learning starts.
+যে ছাত্র প্রশ্ন আগে দেখেছে সে পুরো নম্বর পায়, কিছু না শিখে। তাই শেখার আগেই কিছু প্রশ্ন তালাবন্ধ করুন।
+@ X, y, test_size=0.2, stratify=y, random_state=42)
+20 percent for the exam. stratify keeps the same mix of classes on both sides.
+20 শতাংশ পরীক্ষার জন্য। stratify দুই পাশে class-এর একই মিশ্রণ রাখে।
+@ print("train", model.score(X_train, y_train))
+1.0 on what it has seen. Only the second number, on the hidden part, is worth something.
+দেখা জিনিসে 1.0। শুধু দ্বিতীয় সংখ্যাটা, লুকানো অংশের, দামি।
+# 5
+You know this from a CNG or taxi: a start price plus a price for each kilometre. The model finds both numbers from old bills.
+CNG বা taxi থেকে চেনা: শুরুর ভাড়া আর প্রতি কিলোমিটারের দাম। পুরোনো ভাড়া দেখে model দুই সংখ্যা বের করে।
+@ print("start price", round(model.intercept_, 1))
+intercept: the price at 0 km.
+intercept: 0 km-এর দাম।
+@ print("per km", round(model.coef_[0], 1))
+coef: what one more kilometre costs. You can explain this model to anybody, and that is its strength.
+coef: আরও এক কিলোমিটারের দাম। এই model যে কাউকে বোঝানো যায়, এটাই তার শক্তি।
+# 6
+A straight line would give chances such as 1.4 or -0.2. So the line is bent into an S between 0 and 1. In spite of its name it is for yes/no questions.
+সোজা রেখা 1.4 বা -0.2-র মতো সম্ভাবনা দিত। তাই রেখাটা 0 আর 1-এর মাঝে S-এর মতো বাঁকানো হয়। নামে regression, কাজ হ্যাঁ/না প্রশ্নের।
+@ model.predict_proba([[h]])[0, 1]
+The chance of passing. More useful than a plain yes: at 0.52 you would look again.
+পাসের সম্ভাবনা। শুধু "হ্যাঁ"-র চেয়ে কাজের: 0.52 হলে আবার দেখতেন।
+@ print(model.predict([[7]]))
+Cuts at 0.5 and gives only 0 or 1.
+0.5-এ কেটে শুধু 0 বা 1 দেয়।
+# 7
+"Tell me who your friends are." A new flower is compared with all known ones, and the nearest neighbours vote. There is no real learning, only remembering.
+"তোমার বন্ধু কারা বলো।" নতুন ফুল সব চেনা ফুলের সাথে মেলানো হয়, কাছের প্রতিবেশীরা ভোট দেয়। আসল শেখা নেই, শুধু মনে রাখা।
+@ for k in [1, 5, 50]:
+One neighbour can be a strange one. Fifty neighbours come from the next town. A few is best.
+এক প্রতিবেশী অদ্ভুত হতে পারে। পঞ্চাশ প্রতিবেশী আসে পাশের শহর থেকে। কয়েকজনই ভালো।
+@ KNeighborsClassifier(k).fit(X_train, y_train)
+fit only stores the data. The work comes later, so it is slow with a million rows.
+fit শুধু data রাখে। কাজ হয় পরে, তাই দশ লাখ row-তে ধীর।
+# 8
+Of 1,000 payments 10 are fraud. A lazy model that always says "fine" has 99% accuracy and catches nobody. So ask two better questions.
+1,000 payment-এর 10টা fraud। অলস model সবসময় "ঠিক আছে" বললে 99% accuracy, ধরে কাউকে না। তাই দুইটা ভালো প্রশ্ন করুন।
+@ print(confusion_matrix(real, said))
+Rows: the truth. Columns: what the model said. The four numbers tell the whole story.
+Row: সত্য। Column: model যা বলেছে। চার সংখ্যায় পুরো গল্প।
+@ precision_score(real, said)
+Of those it accused, how many were guilty? Low means many innocent customers are blocked.
+যাদের দোষ দিয়েছে তাদের কতজন দোষী? কম মানে অনেক নির্দোষ customer আটকায়।
+@ recall_score(real, said)
+Of all guilty ones, how many were caught? Low means the thief gets away.
+সব দোষীর কতজন ধরা পড়েছে? কম মানে চোর পালায়।
+# 9
+The threshold is a door that you set yourself. Open it wide: you catch nearly all thieves, and many guests are searched. Make it narrow: quiet guests, more thieves inside.
+Threshold একটা দরজা, আপনি ঠিক করেন। চওড়া খুললে প্রায় সব চোর ধরা পড়ে, অনেক অতিথিও তল্লাশি হয়। সরু করলে অতিথি শান্ত, ভেতরে চোর বেশি।
+@ chance = LogisticRegression().fit(X_train, y_train).predict_proba(X_test)[:, 1]
+Take the chances, not the ready yes/no.
+তৈরি হ্যাঁ/না নয়, সম্ভাবনা নাও।
+@ for cut in [0.5, 0.2]:
+The same model, two doors. Watch precision go down and recall go up.
+একই model, দুই দরজা। Precision কমতে আর recall বাড়তে দেখুন।
+@ roc_auc_score(y_test, chance)
+If you take one guilty and one innocent, how often does the guilty one have the higher score? 0.5 is guessing, 1 is perfect.
+একজন দোষী আর একজন নির্দোষ নিলে কতবার দোষীর score বেশি? 0.5 মানে আন্দাজ, 1 নিখুঁত।
+# 10
+"On average we are wrong by 7 taka": that is MAE, and every boss understands it. RMSE is for the case where one huge mistake is worse than ten small ones.
+"গড়ে 7 টাকা ভুল হয়": এটাই MAE, সব boss বোঝেন। একটা বিশাল ভুল দশটা ছোটর চেয়ে খারাপ হলে RMSE।
+@ one_big_miss = [100, 150, 200, 190]
+Three perfect guesses and one bad one. Compare how much more RMSE complains than MAE.
+তিনটা নিখুঁত, একটা খারাপ। MAE-র চেয়ে RMSE কতটা বেশি অভিযোগ করে দেখুন।
+@ r2_score(real, guess)
+1 is perfect, 0 is as good as always saying the mean, below 0 is worse than that.
+1 নিখুঁত, 0 মানে সবসময় গড় বলার সমান, 0-র নিচে তার চেয়েও খারাপ।
+# 11
+One student learns the answers by heart, another did not study at all. Both fail in the exam. You look for the one in the middle, who has understood.
+এক ছাত্র উত্তর মুখস্থ করে, আরেকজন পড়েইনি। দুজনেই পরীক্ষায় ফেল। আপনি খোঁজেন মাঝেরজনকে, যে বুঝেছে।
+@ for depth in [1, 4, None]:
+How many questions may the tree ask? 1: too few. None: as many as it wants.
+Tree কয়টা প্রশ্ন করতে পারে? 1: খুব কম। None: যত খুশি।
+@ "| test", round(m.score(X_test, y_test), 2))
+Look at the gap between train and test. A big gap is the sign of learning by heart.
+Train আর test-এর ফারাক দেখুন। বড় ফারাক মানে মুখস্থ।
+# 12
+One exam can be easy by luck. Five exams with other questions show what the student really knows, and how much the marks jump.
+এক পরীক্ষা ভাগ্যে সহজ হতে পারে। আলাদা প্রশ্নে পাঁচ পরীক্ষায় বোঝা যায় ছাত্র সত্যি কী জানে, আর নম্বর কতটা নড়ে।
+@ folds = StratifiedKFold(5, shuffle=True, random_state=0)
+Five parts. Each is the exam once and learning material four times.
+পাঁচ ভাগ। প্রতিটা একবার পরীক্ষা, চারবার পড়ার জিনিস।
+@ print("mean", round(scores.mean(), 3), "+/-", round(scores.std(), 3))
+Always give both. A difference smaller than the +/- is no difference.
+সবসময় দুটোই দিন। +/- -এর চেয়ে ছোট পার্থক্য কোনো পার্থক্য নয়।
+# 13
+Age goes from 0 to 100, income to 100,000. For a model that measures distance, age then does not exist. Scaling gives both the same voice.
+বয়স 0 থেকে 100, আয় 100,000 পর্যন্ত। দূরত্ব মাপা model-এর কাছে তখন বয়স বলে কিছু নেই। Scaling দুজনকে সমান গলা দেয়।
+@ make_pipeline(StandardScaler(), KNeighborsClassifier())
+First scale, then compare. Inside a pipeline the scaler learns only from the training part.
+আগে scale, পরে তুলনা। Pipeline-এ scaler শুধু train অংশ থেকে শেখে।
+@ print("with scaling   ", round(scaled, 3))
+The same model and the same data. Only the ruler was wrong before.
+একই model, একই data। আগে শুধু মাপকাঠি ভুল ছিল।
+# 14
+If you write Dhaka = 1, Khulna = 2, Sylhet = 3, the model believes that Sylhet is three times Dhaka. One-hot asks instead: is it Dhaka? yes/no.
+Dhaka = 1, Khulna = 2, Sylhet = 3 লিখলে model ভাবে Sylhet তিন গুণ Dhaka। One-hot তার বদলে জিজ্ঞেস করে: এটা কি Dhaka? হ্যাঁ/না।
+@ handle_unknown="ignore"
+Bogura was never seen: all zeros, and no crash in the middle of the night.
+Bogura আগে দেখেনি: সব শূন্য, মাঝরাতে crash নয়।
+@ OrdinalEncoder(categories=[["S", "M", "L"]])
+Sizes do have an order, so here numbers are right. Say the order yourself.
+Size-এর সত্যি ক্রম আছে, তাই এখানে সংখ্যা ঠিক। ক্রমটা নিজে বলুন।
+# 15
+In training you fill gaps, scale and encode. Half a year later a colleague calls the model and forgets one step. With a pipeline this cannot happen: it is one machine.
+শেখানোর সময় ফাঁক ভরেন, scale আর encode করেন। ছয় মাস পরে সহকর্মী model ডাকার সময় এক ধাপ ভোলে। Pipeline হলে এটা হয় না: পুরোটা এক যন্ত্র।
+@ ("num", make_pipeline(SimpleImputer(strategy="median"), StandardScaler()), ["age"]),
+For number columns: fill the gap, then scale.
+সংখ্যার column: ফাঁক ভরো, তারপর scale।
+@ ("cat", OneHotEncoder(handle_unknown="ignore"), ["city"]),
+For label columns another road.
+Label-এর column-এর আলাদা রাস্তা।
+@ model.predict(pd.DataFrame({"age": [58, np.nan], "city": ["D", "New"]}))
+A missing age and an unknown city, and it still works.
+বয়স নেই, শহর অচেনা, তবু চলে।
+# 16
+A model with little data believes every rumour. Ridge says: do not speak so loud. Lasso says: if you have nothing to say, be quiet.
+কম data পেলে model সব গুজব বিশ্বাস করে। Ridge বলে: এত জোরে নয়। Lasso বলে: বলার কিছু না থাকলে চুপ।
+@ y = 3 * X[:, 0] - 2 * X[:, 1] + rng.normal(0, 1, 40)   # only two features matter
+We know the truth here: 3, -2 and four zeros.
+এখানে সত্য জানা: 3, -2 আর চারটা শূন্য।
+@ Lasso(alpha=0.3)
+Look at the exact zeros in its line. alpha is the strength of the brake.
+তার লাইনে ঠিক শূন্যগুলো দেখুন। alpha হলো brake-এর জোর।
+# 17
+The game of twenty questions. The tree chooses the question that separates best, then the next one. You can print it and show it to somebody who knows no maths.
+বিশ প্রশ্নের খেলা। Tree সবচেয়ে ভালো ভাগ করে এমন প্রশ্ন বাছে, তারপর পরেরটা। Print করে গণিত না জানা কাউকেও দেখানো যায়।
+@ DecisionTreeClassifier(max_depth=2, random_state=0)
+At most two questions, one after the other. Without a limit it learns by heart.
+পরপর সর্বোচ্চ দুই প্রশ্ন। সীমা না দিলে মুখস্থ করে।
+@ print(export_text(tree, feature_names=iris.feature_names))
+Read it from the left: if this, then look at that, then the answer.
+বাম থেকে পড়ুন: এটা হলে ওটা দেখো, তারপর উত্তর।
+# 18
+Ask one friend about a film, and you get his mood. Ask two hundred, and the moods cancel out. It works only if they do not all think the same, so each tree sees other data.
+এক বন্ধুকে film-এর কথা জিজ্ঞেস করলে তার মেজাজ পান। দুইশকে করলে মেজাজ কাটাকাটি হয়। সবাই এক রকম ভাবলে হয় না, তাই প্রতি tree আলাদা data দেখে।
+@ RandomForestClassifier(200, random_state=0)
+200 trees. More never hurts, it only takes longer.
+200 tree। বেশি হলে ক্ষতি নেই, শুধু সময় বেশি।
+@ print("200 trees ", round(forest, 3))
+Often the best first try for a table: good without much tuning.
+Table-এর জন্য প্রায়ই সেরা প্রথম চেষ্টা: বেশি tuning ছাড়াই ভালো।
+# 19
+The forest asks many at the same time. Boosting is a chain: the second tree looks only at what the first got wrong, the third at what is still wrong. This wins most competitions with tables.
+Forest একসাথে অনেককে জিজ্ঞেস করে। Boosting একটা শিকল: দ্বিতীয় tree শুধু প্রথমের ভুল দেখে, তৃতীয়টা বাকি ভুল। Table-এর বেশির ভাগ প্রতিযোগিতা এটা জেতে।
+@ learning_rate=0.1
+Each new tree may correct only a little. Slow is safer.
+প্রতি নতুন tree শুধু একটু ঠিক করতে পারে। ধীরে নিরাপদ।
+@ early_stopping=True
+Stop when new trees do not help any more. Otherwise it begins to learn the noise.
+নতুন tree আর সাহায্য না করলে থামো। না হলে গোলমাল শিখতে শুরু করে।
+# 20
+Two villages, and you build a road between them: as wide as possible. The few houses at the edge of the road decide where it goes; all others do not matter.
+দুই গ্রামের মাঝে রাস্তা বানাবেন: যত চওড়া সম্ভব। রাস্তার ধারের কয়েকটা বাড়িই ঠিক করে কোথায় যাবে; বাকিগুলোয় কিছু আসে যায় না।
+@ X, y = make_moons(400, noise=0.2, random_state=0)
+Two half moons that hold each other. No straight road fits between them.
+একে অন্যকে জড়ানো দুই আধখানা চাঁদ। মাঝে সোজা রাস্তা হয় না।
+@ for kernel in ["linear", "rbf"]:
+rbf lets the road bend.
+rbf রাস্তাকে বাঁকতে দেয়।
+# 21
+Every word votes for spam or not spam, and it does not care about the other words. That is naive, but for short texts it works surprisingly well and is very quick.
+প্রতিটা শব্দ spam বা না-তে ভোট দেয়, অন্য শব্দের কথা ভাবে না। এটা সরল (naive), কিন্তু ছোট লেখায় আশ্চর্য ভালো আর খুব দ্রুত।
+@ TfidfVectorizer()
+"the" stands everywhere, so it counts little. "prize" is rare, so it counts much.
+"the" সবখানে, তাই ওজন কম। "prize" বিরল, তাই ওজন বেশি।
+@ model.predict_proba([t]).max()
+How sure is it? With six examples not very sure, and that is honest.
+কতটা নিশ্চিত? ছয় উদাহরণে খুব নয়, আর সেটা সৎ।
+# 22
+Put K flags on a field. Everybody runs to the nearest flag. Then move each flag into the middle of its people. Again. After some rounds nobody moves any more.
+মাঠে K-টা পতাকা রাখুন। সবাই কাছের পতাকায় দৌড়ায়। তারপর প্রতি পতাকা নিজের লোকদের মাঝখানে সরান। আবার। কয়েকবার পরে কেউ আর নড়ে না।
+@ KMeans(k, n_init=10, random_state=0).fit_predict(X)
+n_init=10: begin ten times with other places for the flags and take the best.
+n_init=10: পতাকার আলাদা জায়গা দিয়ে দশবার শুরু, সেরাটা নাও।
+@ silhouette_score(X, labels)
+Are the points near their own people and far from others? The highest value shows a good K.
+বিন্দুগুলো কি নিজের দলের কাছে আর অন্যদের থেকে দূরে? সবচেয়ে বেশি মান ভালো K দেখায়।
+# 23
+K-means likes round groups. DBSCAN thinks like a crowd: whoever stands within an arm's length belongs together, whatever shape the crowd has.
+K-means গোল দল পছন্দ করে। DBSCAN ভিড়ের মতো ভাবে: হাতের নাগালে যে আছে সে-ই দলে, ভিড়ের আকার যা-ই হোক।
+@ DBSCAN(eps=0.2)
+eps is the length of the arm. Too long and all are one group, too short and all are alone.
+eps হাতের দৈর্ঘ্য। বেশি লম্বা হলে সবাই এক দল, বেশি ছোট হলে সবাই একা।
+@ adjusted_rand_score(real,
+1 means the same groups as the truth. Possible here only because we made the data.
+1 মানে সত্যের সাথে একই দল। এখানে সম্ভব, কারণ data আমরা বানিয়েছি।
+# 24
+Take a photo of a cup: three dimensions become two, and you still recognise it, if you choose a good side. PCA looks for the side from which you see the most.
+কাপের ছবি তুলুন: তিন মাত্রা দুই হয়, ভালো দিক বাছলে তবু চেনা যায়। PCA সেই দিক খোঁজে যেখান থেকে সবচেয়ে বেশি দেখা যায়।
+@ pca = PCA(0.9).fit(X)
+Keep as many new columns as needed for 90% of the differences.
+পার্থক্যের 90% রাখতে যত নতুন column লাগে রাখো।
+@ two = PCA(2).fit_transform(X)
+Only two, so that a person can see them on paper.
+মাত্র দুইটা, যাতে মানুষ কাগজে দেখতে পারে।
+# 25
+Like the knobs of a radio: the model cannot turn them itself. You could try all positions, but a few random ones often come nearly as close in much less time.
+Radio-র knob-এর মতো: model নিজে ঘোরাতে পারে না। সব জায়গা চেষ্টা করা যায়, কিন্তু অল্প কয়টা random চেষ্টাই অনেক কম সময়ে প্রায় একই ফল দেয়।
+@ {"max_depth": randint(2, 12), "min_samples_leaf": randint(1, 10)},
+From which range may it draw?
+কোন সীমা থেকে তুলবে?
+@ n_iter=8, cv=3
+8 settings, each tested 3 times: 24 models.
+8 রকম setting, প্রতিটা 3 বার: 24টা model।
+@ print("test", round(search.score(X_test, y_test), 3))
+The hidden part is used only now, and only once.
+লুকানো অংশ শুধু এখন, আর একবারই ব্যবহার হয়।
+# 26
+If only 2 of 100 are fraud, silence pays off for the model. "balanced" makes each missed fraud as expensive as many false alarms, so it begins to look.
+100-র 2টা fraud হলে model-এর চুপ থাকাই লাভ। "balanced" প্রতিটা বাদ পড়া fraud-কে অনেক মিথ্যা alarm-এর সমান দামি করে, তাই সে খুঁজতে শুরু করে।
+@ class_weight=weight
+One word, no new data.
+এক শব্দ, নতুন data নেই।
+@ print(weight, "| accuracy"
+Accuracy gets worse and the model gets better. Do you see why accuracy is the wrong judge?
+Accuracy কমে, model ভালো হয়। Accuracy কেন ভুল বিচারক, দেখলেন?
+# 27
+Take away the salt from a soup: if nobody notices it, it was not important. Here a column is shuffled, so it is still there but means nothing.
+Soup থেকে লবণ সরান: কেউ টের না পেলে জরুরি ছিল না। এখানে একটা column এলোমেলো করা হয়, আছে কিন্তু অর্থ নেই।
+@ permutation_importance(model, X_test, y_test, n_repeats=10, random_state=0)
+On the test part, ten times for each column, to be fair.
+Test অংশে, প্রতি column দশবার, যাতে ন্যায্য হয়।
+@ order = result.importances_mean.argsort()[::-1]
+From the most important to the least. "Important for the model" does not mean "the cause".
+সবচেয়ে জরুরি থেকে কম জরুরি। "Model-এর জন্য জরুরি" মানে "কারণ" নয়।
+# 28
+You may never learn from tomorrow. If you mix the days at random, the model knows Wednesday when it guesses Tuesday. In real life Wednesday does not exist yet.
+আগামীকাল থেকে শেখা যায় না। দিনগুলো random মেশালে model মঙ্গলবার আন্দাজের সময় বুধবার জানে। আসলে বুধবার তখনো আসেনি।
+@ "yesterday": s.shift(1), "last_week": s.shift(7)
+shift moves the past beside today, so it can be used as a feature.
+shift অতীতকে আজকের পাশে আনে, তাই feature হয়।
+@ train, test = df[:-30], df[-30:]
+Cut at one day: before it learning, after it the exam.
+এক দিনে কাটা: আগে শেখা, পরে পরীক্ষা।
+@ print("same as last week:", round(mean_absolute_error(test["y"], test["last_week"]), 2))
+The simplest guess of all. A model that does not beat it is thrown away.
+সবচেয়ে সহজ আন্দাজ। একে হারাতে না পারলে model ফেলে দিন।
+# 29
+The shopkeeper knows: who buys tea also takes biscuits. He never asked why. The table of likes shows it to the computer.
+দোকানি জানে: যে চা কেনে সে বিস্কুটও নেয়। কেন, কখনো জিজ্ঞেস করেনি। পছন্দের table computer-কে এটা দেখায়।
+@ cosine_similarity(likes.T)
+.T turns the table, so we compare the products and not the people.
+.T table উল্টায়, তাই মানুষ নয়, product তুলনা হয়।
+@ score = sim.dot(mim)[mim == 0].sort_values(ascending=False)
+What is similar to what Mim likes, and not yet known to her?
+Mim যা পছন্দ করে তার মতো, কিন্তু তার অজানা, কোনটা?
+# 30
+Cut a field again and again with random lines. Somebody who stands alone is soon alone in his piece. Somebody in the crowd needs many cuts. Few cuts means strange.
+মাঠে বারবার random রেখা টানুন। যে একা দাঁড়িয়ে, সে তাড়াতাড়ি নিজের টুকরোয় একা। ভিড়ের মানুষের অনেক কাট লাগে। কম কাট মানে অদ্ভুত।
+@ odd = np.array([[5000, 3], [450, 3], [4000, 15]])
+Much money at night, little money at night, much money by day.
+রাতে অনেক টাকা, রাতে অল্প টাকা, দিনে অনেক টাকা।
+@ IsolationForest(contamination=0.01, random_state=0)
+How many do you expect to be odd: about 1 in 100. This decides how strict it is.
+কত ভাগ অদ্ভুত আশা করেন: প্রায় 100-তে 1। এতেই ঠিক হয় কতটা কড়া।
+# 31
+Before you build a rocket, look how far you get by bicycle. If boosting brings one percent more than logistic regression, perhaps the simple one is the better choice: quick, and you can explain it.
+Rocket বানানোর আগে দেখুন সাইকেলে কতদূর যাওয়া যায়। Boosting logistic regression-এর চেয়ে এক শতাংশ বেশি দিলে হয়তো সহজটাই ভালো: দ্রুত, আর বোঝানো যায়।
+@ "always the most common": DummyClassifier(),
+The zero line. Everything must be clearly better than this one.
+শূন্য রেখা। সবকিছু এর চেয়ে পরিষ্কার ভালো হতে হবে।
+@ cross_validate(m, X, y, cv=5)["test_score"].mean()
+All candidates in the same exam.
+সব প্রার্থী একই পরীক্ষায়।
+# 32
+Pure noise, and yet a wonderful score. How? The columns were chosen while looking at the exam answers. This trap has caught professors too.
+পুরো গোলমাল data, তবু দারুণ score। কীভাবে? Column বাছা হয়েছে পরীক্ষার উত্তর দেখে। এই ফাঁদে অধ্যাপকও পড়েছেন।
+@ SelectKBest(k=20).fit_transform(X, y), y, cv=5
+Here the choice sees all rows, also the later test rows.
+এখানে বাছাই সব row দেখে, পরের test row-ও।
+@ make_pipeline(SelectKBest(k=20), LogisticRegression())
+Here the choice happens inside each fold, only from the training part. The truth: about 0.5, a coin.
+এখানে বাছাই হয় প্রতি fold-এর ভেতরে, শুধু train অংশ থেকে। সত্য: প্রায় 0.5, মুদ্রা।
+# 33
+A trained model is only an object in memory. Save it like a photo: open it next month on another computer, and it still knows everything. Use the same library version, and only open files that you trust.
+শেখা model memory-র একটা object মাত্র। ছবির মতো save করুন: আগামী মাসে অন্য computer-এ খুললেও সব জানে। একই library version রাখুন, আর শুধু বিশ্বস্ত file খুলুন।
+@ joblib.dump({"model": model, "names": list(iris.target_names), "version": "1.0"}, "iris.joblib")
+Save the names and a version too. In a year you will be thankful.
+নাম আর version-ও রাখুন। এক বছর পরে কৃতজ্ঞ হবেন।
+@ saved["model"].predict([[5.1, 3.5, 1.4, 0.2]])[0]
+The answer is a number; the saved names make a word out of it.
+উত্তর একটা সংখ্যা; রাখা নাম সেটাকে শব্দ বানায়।
+# 34
+The boss does not ask for AUC. He asks: how much money does it bring? So the last step turns the model into taka, and suddenly everybody listens.
+Boss AUC চান না। জিজ্ঞেস করেন: কত টাকা আনে? তাই শেষ ধাপে model-কে টাকায় বদলান, তখন সবাই শোনে।
+@ return (call & real).sum() * 400 * 0.3 - call.sum() * 50
+A call costs 50. If the person really wanted to leave, in 3 of 10 cases we keep him and earn 400.
+এক call-এ খরচ 50। মানুষটা সত্যি যেতে চাইলে 10-এ 3 বার ধরে রাখি আর 400 আয় হয়।
+@ cut = max(np.arange(0.1, 0.9, 0.05), key=lambda c: money(y_train, inside, c))
+Try all doors and take the one that brings the most money, only on training data.
+সব দরজা চেষ্টা করে সবচেয়ে বেশি টাকারটা নাও, শুধু train data-তে।
+@ print("call everyone:", money(y_test, chance, 0), "taka")
+The way without a model, for comparison.
+তুলনার জন্য model ছাড়া উপায়।
+# 35
+They want to know if you can explain it to your grandmother. If yes, you have understood it. Practise aloud, with a friend who is no programmer.
+তারা জানতে চায় দাদিকে বোঝাতে পারবেন কি না। পারলে আপনি বুঝেছেন। Programmer নয় এমন বন্ধুর সামনে জোরে অনুশীলন করুন।
+@ "Bias and variance?": "Bias: too simple. Variance: changes too much with new data.",
+Bias: always shoots past on the same side. Variance: shoots all over the place.
+Bias: সবসময় একই পাশে লক্ষ্যভ্রষ্ট। Variance: এদিক-ওদিক ছড়িয়ে।
+@ "Great offline, bad live?": "Look for leakage, data drift, or different cleaning steps.",
+The question from real life. Tell of a check that you would do first.
+আসল জীবনের প্রশ্ন। প্রথমে কোন যাচাই করতেন বলুন।

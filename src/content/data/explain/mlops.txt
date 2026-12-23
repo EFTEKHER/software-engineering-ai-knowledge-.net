@@ -1,0 +1,207 @@
+# 1
+Cooking a good meal once is easy. Running a restaurant is another matter: fresh food each day, the same taste, no one gets ill. The notebook is the meal, MLOps is the restaurant.
+একবার ভালো রান্না সহজ। Restaurant চালানো আলাদা ব্যাপার: রোজ টাটকা জিনিস, একই স্বাদ, কেউ অসুস্থ নয়। Notebook হলো রান্না, MLOps হলো restaurant।
+@ print(step, "->", cycle[(i + 1) % len(cycle)])
+% makes a circle: after the last step comes the first again. The work never ends, and that is the message.
+% একটা চক্র বানায়: শেষের পরে আবার প্রথম। কাজ কখনো শেষ হয় না, এটাই কথা।
+# 2
+In a notebook you can run cell 7 before cell 3, and nobody knows afterwards how the result came about. A script always goes from top to bottom.
+Notebook-এ 3-এর আগে 7 নম্বর cell চালানো যায়, পরে কেউ জানে না ফল কীভাবে এলো। Script সবসময় উপর থেকে নিচে চলে।
+@ p.add_argument("--trees", type=int, default=100)
+A knob that you can turn from outside, without opening the code.
+Code না খুলে বাইরে থেকে ঘোরানোর knob।
+@ def load():
+@ def train(X, y, trees):
+One job, one function. Now each part can be tested alone.
+এক কাজ, এক function। এখন প্রতি অংশ আলাদা test হয়।
+# 3
+"It was 91% last week and now it is 88, and I changed nothing." With these three notes you can find out in five minutes what is different.
+"গত সপ্তাহে 91% ছিল, এখন 88, কিছুই বদলাইনি।" এই তিনটা নোট থাকলে পাঁচ মিনিটে পার্থক্য বের হয়।
+@ np.random.default_rng(seed)
+The computer's chance is a list. The seed says where the list begins.
+Computer-এর random একটা তালিকা। Seed বলে তালিকা কোথা থেকে শুরু।
+@ hashlib.sha256(data.encode()).hexdigest()[:10]
+A fingerprint of the data. One changed digit, and it is completely different.
+Data-র আঙুলের ছাপ। এক অঙ্ক বদলালেই পুরো আলাদা।
+# 4
+The number 200 stands in five places in the code, you change four of them. One file for all settings ends this.
+200 সংখ্যাটা code-এর পাঁচ জায়গায়, আপনি চারটা বদলান। সব setting এক file-এ রাখলে এটা শেষ।
+@ trees: int = Field(gt=0, le=1000)
+gt: greater than 0. le: at most 1000. The rule stands beside the name.
+gt: 0-র বেশি। le: সর্বোচ্চ 1000। নিয়ম নামের পাশেই।
+@ Config(trees=-5, test_size=0.2, data_path="x.csv")
+Stops in the first second, not after three hours of training.
+প্রথম সেকেন্ডেই থামে, তিন ঘণ্টা train-এর পরে নয়।
+# 5
+Bad vegetables make a bad soup, whoever cooks. A model takes everything you give it and never complains. So somebody must stand at the kitchen door.
+পচা সবজিতে soup খারাপই হয়, যে-ই রাঁধুক। Model যা দেন সব নেয়, কখনো অভিযোগ করে না। তাই রান্নাঘরের দরজায় কাউকে দাঁড়াতে হয়।
+@ rules = {"age": (0, 120), "income": (0, 10_000_000)}
+What is possible? Write it with somebody who knows the business.
+কী সম্ভব? ব্যবসা জানে এমন কারও সাথে লিখুন।
+@ bad = int((~df[col].dropna().between(low, high)).sum())
+~ means "not": count what is not between the limits. An age of 230 is caught.
+~ মানে "নয়": সীমার বাইরে কয়টা গোনো। 230 বছর ধরা পড়ে।
+@ if empty > 0.1:
+A few gaps are normal, more than 10% is a sign that something broke.
+কিছু ফাঁক স্বাভাবিক, 10%-এর বেশি মানে কোথাও ভেঙেছে।
+# 6
+After twenty tries you no longer know which one gave 0.93. MLflow is the notebook that writes itself.
+বিশটা চেষ্টার পরে মনে থাকে না কোনটায় 0.93 এসেছিল। MLflow এমন খাতা যা নিজেই লেখে।
+@ with mlflow.start_run(run_name=f"depth-{depth}"):
+Opens a page for this one try. At the end it closes by itself.
+এই চেষ্টার জন্য একটা পাতা খোলে। শেষে নিজে বন্ধ হয়।
+@ mlflow.log_params({"max_depth": depth, "data": "wine-v1"})
+@ mlflow.log_metric("accuracy", score)
+What did I set? What came out?
+কী দিয়েছিলাম? কী পেলাম?
+@ mlflow.sklearn.log_model(model.fit(X, y), name="model")
+The model itself is kept too, so the best one is only a click away.
+Model-ও রাখা হয়, তাই সেরাটা এক click দূরে।
+# 7
+"model_final_new2.pkl" on somebody's laptop: which one do the customers use? The registry is the official shelf with one place marked "live".
+কারও laptop-এ "model_final_new2.pkl": customer কোনটা ব্যবহার করছে? Registry হলো সরকারি তাক, এক জায়গায় "live" লেখা।
+@ if self.models[version] < old + min_gain:
+Only clearly better ones may in. 0.812 against 0.81 could be luck.
+পরিষ্কার ভালো হলেই ঢুকবে। 0.81-এর পাশে 0.812 ভাগ্যও হতে পারে।
+@ self.live = self.history.pop()
+Back to the previous one, in one second. Prepare this way before you need it.
+এক সেকেন্ডে আগেরটায় ফেরা। দরকারের আগেই এই পথ তৈরি রাখুন।
+# 8
+You cannot test that a model is always right. But you can test common sense: a bigger flat must not be cheaper.
+Model সবসময় ঠিক কি না test করা যায় না। কিন্তু সাধারণ বুদ্ধি test করা যায়: বড় flat সস্তা হতে পারে না।
+@ assert model.predict([[600, 2], [900, 3]]).shape == (2,)
+Two questions, two answers. Finds many silly mistakes.
+দুই প্রশ্ন, দুই উত্তর। অনেক বোকা ভুল ধরে।
+@ assert big > small
+Common sense as code. Ask the experts for such rules.
+Code-এ সাধারণ বুদ্ধি। এমন নিয়ম বিশেষজ্ঞদের কাছে চান।
+# 9
+The model sits in Python, the app in a phone. The API is the counter between them: a form goes in, an answer comes out.
+Model Python-এ, app ফোনে। API মাঝের কাউন্টার: form ঢোকে, উত্তর বের হয়।
+@ values: list[float] = Field(min_length=4, max_length=4)
+Exactly four numbers. Anything else is sent back with 422 before it reaches the model.
+ঠিক চারটা সংখ্যা। বাকি সব model-এ যাওয়ার আগেই 422 দিয়ে ফেরত।
+@ model = LogisticRegression(max_iter=500).fit(iris.data, iris.target)   # load once, not per request
+Fetch the book once from the shelf, not for each customer.
+বই তাক থেকে একবার আনুন, প্রতি customer-এ নয়।
+@ @app.get("/health")
+Other programs ask here every few seconds: are you still alive?
+অন্য program এখানে কয়েক সেকেন্ড পরপর জিজ্ঞেস করে: বেঁচে আছ?
+# 10
+"But it runs on my computer." Then send your computer: that is about what Docker does, only small and clean.
+"আমার computer-এ তো চলে।" তাহলে computer-টাই পাঠান: Docker প্রায় এটাই করে, শুধু ছোট আর পরিষ্কার।
+@ COPY requirements.txt .
+@ RUN pip install --no-cache-dir -r requirements.txt
+First the libraries, then your code. If only the code changes, this slow step is not repeated.
+আগে library, পরে code। শুধু code বদলালে এই ধীর ধাপ আবার হয় না।
+@ USER runner
+Not as administrator. If somebody breaks in, he can do little.
+Administrator হয়ে নয়। কেউ ঢুকে পড়লেও কম ক্ষতি পারে।
+@ "--host", "0.0.0.0"
+Listen to the outside as well. Without it the container hears only itself.
+বাইরের কথাও শোনো। না দিলে container শুধু নিজেকে শোনে।
+# 11
+People forget tests on Friday evening. A robot does not. No green tick, no release, for everybody, for the boss as well.
+শুক্রবার সন্ধ্যায় মানুষ test ভোলে। Robot ভোলে না। সবুজ টিক নেই তো release নেই, সবার জন্য, boss-এর জন্যও।
+@ on: [push]
+Starts with each push.
+প্রতি push-এ শুরু।
+@ - run: python train.py --sample 2000 --out metrics.json
+Only 2000 rows: enough to see if the training still works, and it takes a minute.
+মাত্র 2000 row: train চলে কি না দেখতে যথেষ্ট, এক মিনিট লাগে।
+@ assert score >= 0.75, f"AUC {score} is too low"
+A model exam as a gate. This is the part that normal software does not have.
+দরজায় model-এর পরীক্ষা। সাধারণ software-এ এই অংশ নেই।
+# 12
+At 3 at night the network drops for ten seconds. Without a second try there would be no new numbers in the morning. But with bad data a second try helps nothing: then stop.
+রাত 3টায় দশ সেকেন্ড network নেই। দ্বিতীয় চেষ্টা না থাকলে সকালে নতুন সংখ্যা নেই। কিন্তু খারাপ data-য় আবার চেষ্টা বৃথা: তখন থামো।
+@ if not all(done.get(n) for n in needs):
+Only start when everything before it has worked. So no bad model is released.
+আগের সব ঠিক হলেই শুরু। তাই খারাপ model release হয় না।
+@ for attempt in range(1, retries + 2):
+Up to three tries. In real work: Airflow, Prefect or simply cron.
+সর্বোচ্চ তিনবার। আসল কাজে: Airflow, Prefect বা শুধু cron।
+# 13
+The model learned in winter that people buy jackets. In summer it still recommends jackets. It is not broken; the world has moved on.
+Model শীতে শিখেছে মানুষ jacket কেনে। গরমেও jacket বলে। নষ্ট হয়নি; পৃথিবী বদলেছে।
+@ edges = np.quantile(old, np.linspace(0, 1, bins + 1))[1:-1]
+Make ten boxes so that each holds 10% of the old data.
+দশটা বাক্স বানাও, প্রতিটায় পুরোনো data-র 10%।
+@ return float(((b - a) * np.log(b / a)).sum())
+Now put the new data in. Still 10% each? Then about 0. The more unequal, the bigger the number.
+এবার নতুন data রাখো। এখনো 10% করে? তাহলে প্রায় 0। যত অসমান, সংখ্যা তত বড়।
+# 14
+The average is a liar: 99 answers in 50 ms and one in 5 seconds look fine on average. So look at the slowest 5%. Those are the users who leave.
+গড় মিথ্যা বলে: 99 উত্তর 50 ms-এ আর একটা 5 সেকেন্ডে, গড়ে ভালোই। তাই সবচেয়ে ধীর 5% দেখুন। সেই user-রাই চলে যায়।
+@ p50, p95 = np.percentile(ms, [50, 95])
+p50 is the normal user, p95 the unlucky one.
+p50 সাধারণ user, p95 দুর্ভাগা।
+@ if errors > 0.02:
+Alarm only when somebody must get up. Too many alarms, and soon nobody looks.
+কাউকে উঠতে হলে তবেই alarm। বেশি alarm হলে কেউ আর তাকায় না।
+# 15
+You taste the soup with a spoon before you give it to a hundred guests. 5% of the users are the spoon.
+একশ অতিথিকে দেওয়ার আগে চামচে soup চাখেন। 5% user সেই চামচ।
+@ number = int(hashlib.md5(str(user_id).encode()).hexdigest(), 16) % 100
+From the user id always the same number from 0 to 99. No list to store.
+User id থেকে সবসময় একই সংখ্যা, 0 থেকে 99। তালিকা রাখতে হয় না।
+@ return "new" if number < percent_new else "old"
+5 becomes 50: the first users stay with the new one and others join them.
+5 থেকে 50 হলে: প্রথম user-রা নতুনেই থাকে, বাকিরা যোগ হয়।
+# 16
+Training again costs money and brings risk. Never doing it also brings risk. So write the rule down once, in peace, and not in the middle of trouble.
+আবার train-এ খরচ আর ঝুঁকি আছে। কখনো না করাতেও ঝুঁকি। তাই নিয়মটা একবার শান্ত মাথায় লিখে রাখুন, ঝামেলার মাঝে নয়।
+@ if new_rows < 1000:
+The first question: is there anything new to learn at all?
+প্রথম প্রশ্ন: শেখার মতো নতুন কিছু আছে কি?
+@ if score < start_score - 0.03:
+3 points lost: now.
+3 পয়েন্ট কমেছে: এখনই।
+@ print("release the new one?", new > live)
+Newly trained is not automatically better. Both take the same exam.
+নতুন train মানেই ভালো নয়। দুজনেই একই পরীক্ষা দেয়।
+# 17
+The training team counts orders of 30 days, the app team counts one month. Nearly the same, and the model is wrong without any error. One recipe for both ends this.
+Training দল 30 দিনের order গোনে, app দল এক মাসের। প্রায় একই, অথচ model চুপচাপ ভুল। দুজনের এক recipe হলে শেষ।
+@ pd.merge_asof(labels.sort_values("at"), features.sort_values("at"), on="at", by="user")
+"as of": which value was known on that day? For 20 January it takes the one of 1 January, not that of February.
+"as of": সেদিন কোন মান জানা ছিল? 20 জানুয়ারির জন্য 1 জানুয়ারির মান নেয়, ফেব্রুয়ারির নয়।
+@ features.sort_values("at").iloc[-1]["orders_30d"]
+The live app takes the newest one from the same table.
+Live app একই table থেকে সবচেয়ে নতুনটা নেয়।
+# 18
+Look at the folder as a map of all lessons before: check, train, serve, watch. If you can build this once from an empty folder, you are ready for a junior role.
+Folder-টা আগের সব পাঠের মানচিত্র: যাচাই, train, serve, নজর। খালি folder থেকে একবার বানাতে পারলে junior কাজের জন্য তৈরি।
+@ data/                 kept by DVC, not in Git
+Git is for text. Big files get only a small note with a fingerprint there.
+Git লেখার জন্য। বড় file-এর জন্য সেখানে শুধু ছোট নোট আর আঙুলের ছাপ।
+@ README.md             problem, result, picture, how to run
+The first thing (and often the only one) that a recruiter reads.
+Recruiter প্রথম (আর প্রায়ই একমাত্র) এটাই পড়ে।
+# 19
+When the kitchen burns you do not first ask who left the stove on. First put out the fire, then ask, then buy a smoke alarm.
+রান্নাঘরে আগুন লাগলে আগে জিজ্ঞেস করেন না চুলা কে জ্বালিয়ে রেখেছে। আগে নেভান, তারপর জিজ্ঞেস, তারপর smoke alarm।
+@ ("5-15 min", "Go back to the last good model"),
+Before you know the cause. Users do not care about the cause.
+কারণ জানার আগেই। User কারণ নিয়ে ভাবে না।
+@ ("this week", "Write what happened and add one new check"),
+So the same thing cannot happen a second time.
+যাতে একই জিনিস দ্বিতীয়বার না হয়।
+# 20
+A taxi that waits in front of the door day and night is comfortable and expensive. If the answer can wait until morning, take the bus: one run each night.
+দরজায় দিনরাত দাঁড়ানো taxi আরামের আর দামি। উত্তর সকাল পর্যন্ত অপেক্ষা করতে পারলে bus নিন: রাতে একবার চালানো।
+@ machines = max(2, math.ceil(per_second * 1.3 / per_machine))   # 30% spare, at least 2
+At least two, because one can fail. ceil always rounds up: 3.1 machines are 4.
+অন্তত দুইটা, একটা নষ্ট হতে পারে। ceil সবসময় উপরে নেয়: 3.1 মানে 4 machine।
+@ night = 2 * 60 * 30          # 2 hours a night at 60 taka an hour
+Compare both sums. This one question often saves more than any tuning.
+দুই যোগফল মেলান। এই এক প্রশ্ন প্রায়ই যেকোনো tuning-এর চেয়ে বেশি বাঁচায়।
+# 21
+They look for somebody who has had a live system in his hands. Even a small one of your own counts: "Here is the link, here is the alarm that went off last week."
+তারা এমন কাউকে খোঁজে যার হাতে live system ছিল। নিজের ছোট একটাও চলে: "এই link, এই alarm গত সপ্তাহে বেজেছিল।"
+@ "What do you monitor?": "Errors, speed, input drift, then real results.",
+In this order, because the first ones are known at once and the last one only after weeks.
+এই ক্রমে, কারণ প্রথমগুলো সাথে সাথে জানা যায়, শেষটা কয়েক সপ্তাহ পরে।
+@ "CI for ML is different because?": "Code, data and model can all change.",
+Give an example: the code is unchanged, but the data was new, and the model was worse.
+উদাহরণ দিন: code একই, data নতুন ছিল, model খারাপ হলো।
