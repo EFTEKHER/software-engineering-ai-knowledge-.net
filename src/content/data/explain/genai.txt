@@ -1,0 +1,230 @@
+# 1
+Imagine a judge and a painter. Older AI is the judge: it looks and says yes or no. Generative AI is the painter: it starts with an empty sheet. Both learned from many examples, but only the second makes new things.
+বিচারক আর চিত্রকর ভাবুন। আগের AI বিচারক: দেখে হ্যাঁ বা না বলে। Generative AI চিত্রকর: খালি কাগজ দিয়ে শুরু করে। দুজনেই অনেক উদাহরণ থেকে শিখেছে, কিন্তু নতুন কিছু বানায় শুধু দ্বিতীয়জন।
+@ "text":  ("language model", "write, summarise, translate, answer"),
+Behind text and code stands the same kind of model, because a program is also only text.
+লেখা আর code-এর পেছনে একই ধরনের model, কারণ program-ও তো শুধু লেখা।
+@ "image": ("diffusion or flow model", "pictures, design ideas"),
+Pictures are made in another way: from noise, step by step. Lesson 12 shows it.
+ছবি তৈরি হয় অন্যভাবে: এলোমেলো দাগ থেকে, ধাপে ধাপে। Lesson 12-এ আছে।
+# 2
+Your phone keyboard does the same: it offers the next word. A big model is that idea with much more memory: it looks at thousands of words before, not only at one.
+Phone-এর keyboard-ও তাই করে: পরের শব্দ দেখায়। বড় model একই ধারণা, অনেক বেশি স্মৃতিসহ: আগের একটা নয়, হাজার শব্দ দেখে।
+@ for now, following in zip(words, words[1:]):
+@     after[now][following] += 1
+Go through the text in pairs and count: after this word, how often came that word?
+লেখাটা জোড়ায় জোড়ায় পড়ো আর গোনো: এই শব্দের পরে ওই শব্দ কতবার এসেছে?
+@ word = random.choices(list(options), options.values())[0]
+Throw a dice, but a loaded one: words that came more often win more often.
+ছক্কা ফেলো, তবে ভারী ছক্কা: যে শব্দ বেশিবার এসেছে সে বেশি জেতে।
+@ while word != "।" and len(line) < 8:
+Go on until the full stop, or stop after 8 words, so that it never runs forever.
+দাঁড়ি পর্যন্ত চলো, অথবা 8 শব্দে থামো, যাতে অনন্তকাল না চলে।
+# 3
+Whole words are too many, single letters are too small. Tokens are the middle: common pieces such as "low" and "est". That is why a model can also read a word it has never seen.
+পুরো শব্দ অনেক বেশি, একটা অক্ষর খুব ছোট। Token মাঝামাঝি: "low", "est"-এর মতো পরিচিত টুকরো। তাই না দেখা শব্দও model পড়তে পারে।
+@ a, b = pairs.most_common(1)[0][0]
+Which two neighbours stand together most often? Glue them to one piece, and count again.
+কোন দুই প্রতিবেশী সবচেয়ে বেশি একসাথে? জুড়ে এক টুকরো করো, আবার গোনো।
+@ print(word, "->", tokens(word))
+"bangla" was not in the text, so it falls into single letters. More pieces cost more money.
+"bangla" লেখায় ছিল না, তাই একেকটা অক্ষরে ভাঙে। বেশি টুকরো মানে বেশি খরচ।
+@ len("চা".encode()))
+Bangla letters need three bytes each. So Bangla text often costs more tokens than English.
+বাংলা অক্ষরে তিন byte লাগে। তাই বাংলা লেখায় প্রায়ই English-এর চেয়ে বেশি token।
+# 4
+The model does not give one word; it gives a list with chances. You decide how brave the choice is. For bank answers: low. For a poem or names of a shop: higher.
+Model একটা শব্দ দেয় না; সম্ভাবনাসহ তালিকা দেয়। কতটা সাহসী পছন্দ হবে আপনি ঠিক করেন। ব্যাংকের উত্তরে: কম। কবিতা বা দোকানের নামে: বেশি।
+@ x = score / temperature
+A small number makes the differences bigger, so the first word wins nearly always. A big number makes all more equal.
+ছোট সংখ্যায় পার্থক্য বড় হয়, প্রথম শব্দ প্রায় সবসময় জেতে। বড় সংখ্যায় সব কাছাকাছি।
+@ x = np.exp(x - x.max())
+@     return x / x.sum()
+Softmax: makes chances out of scores that together are 100 percent.
+Softmax: score থেকে এমন সম্ভাবনা বানায় যা মিলে 100 শতাংশ।
+@ def top_p(p, limit=0.9):
+Keep the best words until together they have 90 percent, throw the rest away. "a car" has no chance any more.
+সেরা শব্দগুলো রাখো যতক্ষণ মিলে 90 শতাংশ হয়, বাকি ফেলে দাও। "a car"-এর আর সুযোগ নেই।
+# 5
+A model is like a very quick new colleague on his first day. He knows a lot of the world and nothing about your office. Tell him what you would tell a person.
+Model হলো প্রথম দিনের খুব দ্রুত নতুন সহকর্মী। দুনিয়ার অনেক জানে, আপনার office-এর কিছুই না। একজন মানুষকে যা বলতেন তাকেও বলুন।
+@ Readers are first-time customers, many on a phone.
+Say who reads it. From this the model chooses easy words and short sentences by itself.
+কে পড়বে বলুন। এতে model নিজেই সহজ শব্দ আর ছোট বাক্য বাছে।
+@ Use only the facts between the lines:
+Give the facts and mark where they begin and end. Then it has less reason to invent.
+তথ্য দিন আর শুরু-শেষ চিহ্ন দিন। তাহলে বানিয়ে বলার কারণ কমে।
+@ If a fact is missing, write:
+Allow it to say "I do not know". Without a way out it will fill the gap.
+"জানি না" বলার অনুমতি দিন। পথ না থাকলে ফাঁকটা বানিয়ে ভরবে।
+# 6
+You can explain football rules for an hour, or show two minutes of a game. Examples show the form, the length and the tone at the same time.
+Football-এর নিয়ম এক ঘণ্টা বোঝানো যায়, আবার দুই মিনিট খেলা দেখানো যায়। উদাহরণ একসাথে গঠন, দৈর্ঘ্য আর সুর দেখায়।
+@ ("নতুন চেক বই লাগবে", "cheque, low"),
+Choose different cases, also an easy one and a low one. If all examples say "high", the model learns that.
+আলাদা আলাদা উদাহরণ নিন, একটা সহজ আর একটা low-ও। সব "high" হলে model সেটাই শেখে।
+@ lines += [f"Message: {text}", f"Answer: {label}", ""]
+Always exactly the same form. The model continues the pattern.
+সবসময় হুবহু একই গঠন। Model সেই ছাঁচ চালিয়ে যায়।
+@ [f"Message: {message}", "Answer:"]
+Stop right after "Answer:". The next words are what you want.
+"Answer:" লিখেই থামুন। এর পরের শব্দগুলোই আপনার দরকার।
+# 7
+A model forgets everything after each call. The chat feels like a memory only because you send the whole talk again each time.
+প্রতিটা call-এর পরে model সব ভুলে যায়। Chat মনে রাখে বলে মনে হয়, কারণ প্রতিবার পুরো কথাবার্তা আবার পাঠান।
+@ {"role": "system", "content": "Answer in easy Bangla, at most 2 sentences."},
+system: the rules of the house. user: the person. assistant: what the model said before.
+system: বাড়ির নিয়ম। user: মানুষটা। assistant: model আগে যা বলেছে।
+@ urllib.request.Request("http://localhost:11434/api/chat", body,
+The model runs on your own computer. Nothing leaves your room and nothing costs money.
+Model চলে আপনার নিজের computer-এ। কিছু বাইরে যায় না, টাকাও লাগে না।
+@ messages += [{"role": "assistant", "content": reply},
+Add its answer and the new question to the list. Only so does it know what "an example" refers to.
+তার উত্তর আর নতুন প্রশ্ন তালিকায় যোগ করো। তবেই সে বোঝে "উদাহরণ" কিসের।
+# 8
+Think of a map where words live. "tea" and "coffee" are neighbours, "loan" lives in another city. Embeddings are the addresses on this map.
+এমন map ভাবুন যেখানে শব্দ থাকে। "tea" আর "coffee" প্রতিবেশী, "loan" অন্য শহরে। Embedding হলো সেই map-এর ঠিকানা।
+@ together = (table.T @ table).toarray()           # which words come together
+Words that appear in the same sentences get a high count. The old idea: you know a word by its friends.
+একই বাক্যে আসা শব্দের গণনা বেশি। পুরোনো কথা: বন্ধু দেখে শব্দ চেনা যায়।
+@ TruncatedSVD(4, random_state=0)
+Press the big table down to 4 numbers for each word. Real models use hundreds.
+বড় table চেপে প্রতি শব্দে 4টা সংখ্যা। আসল model-এ কয়েকশ।
+@ return vectors[index[a]] @ vectors[index[b]]
+Multiply and add: near 1 means the same direction, near 0 means nothing in common.
+গুণ করে যোগ: 1-এর কাছে মানে একই দিক, 0-র কাছে মানে মিল নেই।
+# 9
+The context window is the desk of the model. What is not on the desk does not exist for it. A bigger desk helps, but a full desk also makes it slower and dearer.
+Context window হলো model-এর টেবিল। টেবিলে যা নেই তা তার কাছে নেই। বড় টেবিল ভালো, কিন্তু ভরা টেবিল ধীর আর দামি।
+@ rules = [m for m in messages if m["role"] == "system"]
+The rules always stay on the desk. If you cut them, the bot suddenly becomes rude or free with secrets.
+নিয়ম সবসময় টেবিলে থাকে। কেটে ফেললে bot হঠাৎ অভদ্র হয় বা গোপন কথা বলে।
+@ for m in reversed([m for m in messages if m["role"] != "system"]):
+Go from the newest backwards, because the last sentences matter most.
+নতুন থেকে পেছনে যাও, কারণ শেষের কথাই বেশি জরুরি।
+@ if count(m) > left: break
+No room any more: stop here and drop the older ones.
+আর জায়গা নেই: এখানেই থামো, পুরোনোগুলো বাদ।
+# 10
+A program cannot work with "Sure! Here is your answer". It needs fields. But a model is a talker, so always check, as you would check a form filled in by a stranger.
+Program "Sure! Here is your answer" দিয়ে কাজ করতে পারে না। তার field লাগে। কিন্তু model গল্পবাজ, তাই সবসময় যাচাই করুন, অচেনা লোকের ভরা form-এর মতো।
+@ topic: str = Field(pattern="^(card|payment|loan|other)$")
+Only these four words are allowed. "money" is refused.
+শুধু এই চার শব্দ চলে। "money" ফেরত যায়।
+@ return Ticket.model_validate(json.loads(text[text.find("{"):]))
+Skip the friendly words, read from the first bracket, then check all fields.
+ভদ্র কথা বাদ, প্রথম bracket থেকে পড়ো, তারপর সব field দেখো।
+@ print(f"try {n}: wrong in {where}, ask again")
+Tell the model what was wrong. The second try is usually right. Many providers can also force the schema for you.
+কী ভুল ছিল model-কে বলুন। দ্বিতীয়বার সাধারণত ঠিক হয়। অনেক provider schema জোর করেও মানাতে পারে।
+# 11
+It does not lie. It writes the most likely sentence, and a likely sentence can be false. It sounds just as sure when it is wrong. So never judge by the tone.
+সে মিথ্যা বলে না। সবচেয়ে সম্ভাব্য বাক্য লেখে, আর সম্ভাব্য বাক্যও ভুল হতে পারে। ভুলের সময়ও একই রকম নিশ্চিত শোনায়। তাই সুর দেখে বিচার করবেন না।
+@ return set(re.findall(r"\d+", text))
+Take all numbers out of a text. Numbers are where invented facts hurt most.
+লেখা থেকে সব সংখ্যা নাও। বানানো সংখ্যাই সবচেয়ে ক্ষতি করে।
+@ invented = numbers(answer) - numbers(source)
+Numbers in the answer that are not in the source. In B this is 7: nobody ever said it.
+উত্তরে আছে কিন্তু উৎসে নেই এমন সংখ্যা। B-তে সেটা 7: কেউ কখনো বলেনি।
+# 12
+Take a drawing in sand and blow on it until only noise is left. The network watches this many times and learns the way back. Then you give it fresh noise and it "finds" a picture that never existed.
+বালিতে আঁকা ছবিতে ফুঁ দিন, শেষে শুধু এলোমেলো দানা। Network এটা বহুবার দেখে ফেরার পথ শেখে। তারপর নতুন এলোমেলো দানা দিলে এমন ছবি "খুঁজে পায়" যা কখনো ছিল না।
+@ x = (1 - t) * x0 + t * x1                   # a point between noise and picture
+t goes from 0 (noise) to 1 (picture). We stand somewhere on the way.
+t যায় 0 (noise) থেকে 1 (ছবি)। আমরা পথের কোথাও দাঁড়াই।
+@ - (x1 - x0)) ** 2).mean()     # learn the direction
+The right answer is the arrow from noise to picture. The network learns to point along it.
+ঠিক উত্তর হলো noise থেকে ছবির দিকের তীর। Network সেই দিক দেখাতে শেখে।
+@ x = x + net(torch.cat([x, t], 1)) / 50
+Making a picture: 50 small steps along the arrows.
+ছবি বানানো: তীর ধরে 50টা ছোট ধাপ।
+# 13
+Always climb the stairs from the bottom. A better prompt costs an hour, RAG costs weeks, fine-tuning costs months of care. Many teams start at the top and regret it.
+সবসময় নিচ থেকে সিঁড়ি উঠুন। ভালো prompt-এ এক ঘণ্টা, RAG-এ কয়েক সপ্তাহ, fine-tuning-এ মাসের পর মাস যত্ন। অনেকে উপর থেকে শুরু করে পস্তায়।
+@ if need_own_facts:
+Facts that are yours or that change: give them to the model at the moment of the question.
+নিজের বা বদলাতে থাকা তথ্য: প্রশ্নের সময় model-কে হাতে দিন।
+@ "fine-tune" if examples >= 500 else "few-shot now, collect examples for fine-tuning"
+Without hundreds of good examples fine-tuning teaches nothing. Start collecting today.
+কয়েকশ ভালো উদাহরণ ছাড়া fine-tuning কিছু শেখায় না। আজ থেকেই জমান।
+# 14
+A finished book of 1,000 pages: you do not print it again for a correction. You put a thin sheet with changes beside it. LoRA is this sheet.
+1,000 পাতার ছাপা বই: সংশোধনের জন্য আবার ছাপেন না। পাশে পাতলা একটা সংশোধনের কাগজ দেন। LoRA সেই কাগজ।
+@ big.weight.requires_grad_(False)
+Frozen: the old knowledge cannot be damaged.
+জমাট: পুরোনো জ্ঞান নষ্ট হতে পারে না।
+@ return self.layer(x) + x @ self.a @ self.b
+The old answer plus a small correction from the two thin tables.
+পুরোনো উত্তর, সাথে দুই পাতলা table থেকে ছোট সংশোধন।
+@ print(f"trained {small:,} numbers beside {big.weight.numel():,}: {small / big.weight.numel():.0%}")
+Only a few percent of the numbers are trained. So it fits on a normal graphics card.
+মাত্র কয়েক শতাংশ সংখ্যা শেখানো হয়। তাই সাধারণ graphics card-এ চলে।
+# 15
+Do you write the price as 19.98347 or as 20? For most purposes 20 is enough and shorter. Quantization rounds each number of the model in this way.
+দাম 19.98347 লেখেন, না 20? বেশির ভাগ কাজে 20-ই যথেষ্ট, ছোটও। Quantization model-এর প্রতিটা সংখ্যা এভাবে round করে।
+@ top = 2 ** (bits - 1) - 1
+How many steps does the ruler have? 8 bits: 127 on each side. 4 bits: only 7.
+স্কেলে কয়টা দাগ? 8 bit: দুই পাশে 127। 4 bit: মাত্র 7।
+@ return np.round(w / scale) * scale
+Put each number on the nearest mark of the ruler.
+প্রতিটা সংখ্যা স্কেলের সবচেয়ে কাছের দাগে বসাও।
+@ error = np.linalg.norm(out - right) / np.linalg.norm(right)
+How far off is the output? Compare 8 and 2 bits: there is a point where it is too much.
+ফল কতটা সরে গেছে? 8 আর 2 bit মেলান: এক জায়গায় গিয়ে বেশি হয়ে যায়।
+# 16
+A language model reads a row of tokens. So cut the picture like a chocolate bar, and put the pieces in a row. Now the model can read it like a sentence.
+Language model token-এর সারি পড়ে। তাই ছবিটা চকলেট বারের মতো কেটে টুকরোগুলো সারি করুন। এখন model বাক্যের মতো পড়তে পারে।
+@ patch = 14
+Each piece is 14 x 14 points.
+প্রতিটা টুকরো 14 x 14 বিন্দু।
+@ .reshape(rows * cols, -1))
+From a table of pieces to one long row: 256 pieces.
+টুকরোর table থেকে এক লম্বা সারি: 256 টুকরো।
+@ print(f"{side} x {side} picture = {(side // patch) ** 2:>4} tokens")
+Twice as wide means four times as many tokens. So make a picture smaller before you send it.
+দ্বিগুণ চওড়া মানে চার গুণ token। তাই পাঠানোর আগে ছবি ছোট করুন।
+# 17
+"It looks good to me" after three tries is not a test. Models change, prompts change, and an improvement in one place breaks another. A fixed list tells you the truth in a minute.
+তিনবার দেখে "ভালোই তো" বলা test নয়। Model বদলায়, prompt বদলায়, এক জায়গা ভালো হলে আরেকটা ভাঙে। বাঁধা একটা তালিকা এক মিনিটে সত্য বলে।
+@ {"ask": "card fee?", "must": ["460"], "never": []},
+The answer may use any words, but 460 must be there.
+উত্তরের শব্দ যা-ই হোক, 460 থাকতেই হবে।
+@ {"ask": "who will win the match?", "must": ["cannot"], "never": ["win"]},
+Test also what it should refuse.
+কী ফেরত দেওয়া উচিত সেটাও test করুন।
+@ if not ok: print(f"  {name} failed: {test['ask']} -> {answer}")
+Show the failures, not only the score. You learn from these lines.
+শুধু score নয়, ব্যর্থগুলোও দেখান। শেখা হয় এই লাইন থেকে।
+# 18
+One question costs almost nothing, a hundred thousand cost a salary. Most of it can be saved without anybody noticing.
+একটা প্রশ্নে প্রায় কিছুই লাগে না, এক লাখ প্রশ্নে একজনের বেতন। এর বেশির ভাগ কেউ টের না পেতেই বাঁচানো যায়।
+@ return chats * (1 - saved) * (tokens_in * a + tokens_out * b) / 1e6
+Number of chats, times tokens, times price for a million. That is the whole bill.
+Chat-এর সংখ্যা, গুণ token, গুণ প্রতি মিলিয়নের দাম। পুরো bill এটাই।
+@ month(chats * 0.8, 900, 150, "small")
+Most questions are easy. Send 80 percent to the small model, the hard ones to the big one.
+বেশির ভাগ প্রশ্ন সহজ। 80 শতাংশ ছোট model-এ, কঠিনগুলো বড়টায়।
+@ "small", 0.3)
+Three of ten questions were asked before. Give the saved answer.
+দশটার তিনটা আগেও জিজ্ঞেস করা হয়েছে। রাখা উত্তরটা দিন।
+# 19
+What you type into a public AI service leaves your office. For a bank that can be against the law. So take the names and numbers out first, or run the model in your own house.
+Public AI service-এ যা লেখেন তা office-এর বাইরে যায়। ব্যাংকের জন্য এটা আইনের বিরুদ্ধে হতে পারে। তাই আগে নাম আর number সরান, অথবা model নিজের ঘরে চালান।
+@ re.sub(r"\b01\d{9}\b", "[phone]", text)
+Search for the form of a phone number and put a word in its place. The meaning of the sentence stays.
+Phone number-এর গঠন খুঁজে তার জায়গায় একটা শব্দ বসাও। বাক্যের অর্থ থাকে।
+@ \b\d{10}\b|\b\d{13}\b|\b\d{17}\b
+NID numbers in Bangladesh have 10, 13 or 17 digits. The name "Asha" is not caught: names need another method.
+বাংলাদেশের NID 10, 13 বা 17 অঙ্কের। "Asha" নামটা ধরা পড়ে না: নামের জন্য অন্য উপায় লাগে।
+# 20
+An employer opens your link for one minute. In this minute he must be able to type something and get an answer. Then he reads the README: problem, picture, numbers, what you would do next.
+চাকরিদাতা আপনার link এক মিনিট দেখে। সেই মিনিটে যেন কিছু লিখে উত্তর পায়। তারপর README পড়ে: সমস্যা, ছবি, সংখ্যা, এরপর কী করতেন।
+# 21
+They do not test if you know the newest names. They test if you stay calm when it gives a wrong answer. Bring one story: "It failed here, I measured it, then I changed this."
+নতুন নাম জানেন কি না তারা দেখে না। দেখে ভুল উত্তর এলে আপনি শান্ত থাকেন কি না। একটা গল্প আনুন: "এখানে fail করেছিল, মেপেছি, তারপর এটা বদলেছি।"
+@ ("RAG or fine-tuning?", "RAG for facts that change. Fine-tuning for style and form."),
+The most asked question of all. Learn this one sentence by heart.
+সবচেয়ে বেশি জিজ্ঞেস করা প্রশ্ন। এই এক বাক্য মুখস্থ রাখুন।
+@ ("How do you know it is good?", "A fixed test set, a score, and real user feedback."),
+Many candidates have no answer here. You do: lesson 17.
+অনেকে এখানে উত্তর দিতে পারে না। আপনার আছে: lesson 17।

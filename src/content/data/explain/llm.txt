@@ -1,0 +1,274 @@
+# 1
+Everything that looks clever, answers, poems, code, comes out of this one small game: which piece comes next? To play it well one must understand a lot, and that is the secret.
+যা চালাক মনে হয়, উত্তর, কবিতা, code, সব আসে এই ছোট্ট খেলা থেকে: এরপর কোন টুকরো? ভালো খেলতে হলে অনেক কিছু বুঝতে হয়, এটাই রহস্য।
+@ after[a][b] += 1
+Learning here is only counting: after "drink" came "tea" three times.
+এখানে শেখা মানে শুধু গোনা: "drink"-এর পরে "tea" এসেছে তিনবার।
+@ text.append(after[text[-1]].most_common(1)[0][0])
+Writing is taking the best guess and going on from there.
+লেখা মানে সেরা আন্দাজটা নিয়ে সেখান থেকে এগোনো।
+@ it sees only ONE word back.
+That is its weakness. The rest of this section gives it a longer memory.
+এটাই তার দুর্বলতা। এই section-এর বাকিটা তাকে লম্বা স্মৃতি দেয়।
+# 2
+Keep this map open while you read. When you get lost, ask: am I in building, in training, or in using?
+পড়ার সময় এই map খোলা রাখুন। হারিয়ে গেলে ভাবুন: আমি কি বানাচ্ছি, শেখাচ্ছি, না ব্যবহার করছি?
+@ 4 Pre-training                  read all stories       train.py    -> base.pt
+The long part: the model reads and learns the language. The result is a file full of numbers.
+লম্বা অংশ: model পড়ে আর ভাষা শেখে। ফল হলো সংখ্যায় ভরা একটা file।
+@ 5 Full fine-tuning (SFT)        learn to answer        sft.py      -> chat.pt
+School is over, now comes job training.
+স্কুল শেষ, এবার চাকরির প্রশিক্ষণ।
+# 3
+A child that hears only about tea can talk only about tea. We use tiny stories on purpose: the world in them is small, so a small model can really understand it.
+যে শিশু শুধু চায়ের কথা শোনে সে শুধু চায়ের কথাই বলে। ইচ্ছা করে ছোট গল্প নিয়েছি: সেখানকার দুনিয়া ছোট, তাই ছোট model সত্যি বুঝতে পারে।
+@ who = rng.choice(GIRLS + BOYS); she = "She" if who in GIRLS else "He"
+There are hidden rules in the text: Asha is always "she". Later we check if the model found them.
+লেখায় লুকানো নিয়ম আছে: Asha সবসময় "she"। পরে দেখব model সেটা পেয়েছে কি না।
+@ stories = [story(rng, bangla=i % 4 == 0)["text"] for i in range(20_000)]
+Every fourth story is in Bangla. So one model learns two languages.
+প্রতি চতুর্থ গল্প বাংলায়। তাই এক model দুই ভাষা শেখে।
+@ rng = random.Random(1)
+The same start number gives the same stories, so your result can be compared with mine.
+একই শুরুর সংখ্যায় একই গল্প, তাই আপনার ফল আমারটার সাথে মেলানো যায়।
+# 4
+The model works only with numbers. We need a list that says: this sign is number 17. And the list must work backwards too, otherwise we cannot read what it writes.
+Model শুধু সংখ্যা নিয়ে কাজ করে। এমন তালিকা লাগে যা বলে: এই চিহ্ন 17 নম্বর। তালিকা উল্টো দিকেও চলতে হবে, না হলে সে কী লিখল পড়া যাবে না।
+@ to_number = {c: i for i, c in enumerate(letters)}
+Each different letter gets a number, in order.
+প্রতিটা আলাদা অক্ষর ক্রমে একটা number পায়।
+@ print("".join(letters[n] for n in numbers))
+The way back. What comes out must be exactly what went in.
+উল্টো পথ। যা ঢুকেছে ঠিক তা-ই বের হতে হবে।
+@ list("চ".encode("utf8"))
+To the computer one Bangla letter is three small numbers.
+Computer-এর কাছে একটা বাংলা অক্ষর তিনটা ছোট সংখ্যা।
+# 5
+Like writing "ASAP" for four words: what comes often gets a short sign. BPE finds these short signs by itself, only by counting. GPT does the same with 50,000 or more pieces.
+চার শব্দের বদলে "ASAP" লেখার মতো: যা বারবার আসে তার ছোট চিহ্ন হয়। BPE শুধু গুনে নিজেই এগুলো খুঁজে নেয়। GPT একই কাজ করে 50,000 বা বেশি টুকরো দিয়ে।
+@ best = max(pairs, key=pairs.get); merges.append(best)
+The most common pair of neighbours. Write it down, because later the same order must be used.
+সবচেয়ে বেশি আসা প্রতিবেশী জোড়া। লিখে রাখো, কারণ পরে একই ক্রম লাগবে।
+@ if tuple(ids[i:i + 2]) == pair: out.append(new); i += 2
+Glue: wherever the pair stands, put one new number.
+জোড়া লাগানো: যেখানে জোড়াটা আছে সেখানে একটা নতুন number।
+@ assert tok.decode(ids) == s                                # nothing may get lost
+The most important test of a tokenizer: there and back again without a loss.
+Tokenizer-এর সবচেয়ে জরুরি test: গিয়ে ফিরে আসা, কিছু না হারিয়ে।
+# 6
+Learning is a game of hot and cold. The model guesses, the loss says how cold it is, the gradient says in which direction it gets warmer, and we take one small step. Then again, a million times.
+শেখা মানে "গরম-ঠান্ডা" খেলা। Model আন্দাজ করে, loss বলে কত ঠান্ডা, gradient বলে কোন দিকে গরম, আর আমরা ছোট একটা পা ফেলি। তারপর আবার, লাখবার।
+@ loss = F.cross_entropy(scores[None], right)   # = -log(chance of the right word)
+If the right word had a high chance, the loss is small. A surprise makes it big.
+ঠিক শব্দের সম্ভাবনা বেশি হলে loss ছোট। অবাক হলে বড়।
+@ loss.backward()                               # which way should each number move?
+PyTorch calculates the direction for every number. You never do this by hand.
+PyTorch প্রতিটা সংখ্যার দিক হিসাব করে। হাতে কখনো করতে হয় না।
+@ scores -= 0.5 * scores.grad               # one small step (0.5 is the learning rate)
+Too big a step jumps over the goal, too small takes forever.
+পা বেশি বড় হলে লক্ষ্য টপকে যায়, বেশি ছোট হলে শেষ হয় না।
+# 7
+Number 300 is not "more" than number 20; they are only names. So each token gets a row of numbers that can hold a meaning. Together with the place in the sentence that is all the model knows at the start.
+300 নম্বর 20 নম্বরের চেয়ে "বেশি" নয়; এগুলো শুধু নাম। তাই প্রতিটা token অর্থ রাখার মতো এক সারি সংখ্যা পায়। বাক্যে তার জায়গাসহ, শুরুতে model এটুকুই জানে।
+@ meaning = nn.Embedding(tok.size, 8)               # 688 tokens, 8 numbers each (real models: thousands)
+A big table: one row for each token of the dictionary.
+বড় একটা table: অভিধানের প্রতিটা token-এর এক সারি।
+@ x = meaning(ids) + place(torch.arange(ids.shape[1]))
+What it is plus where it stands. Without the place "dog bites man" and "man bites dog" would be the same.
+কী, আর কোথায় আছে। জায়গা না থাকলে "dog bites man" আর "man bites dog" একই হতো।
+@ print("At the start these numbers are random. Training gives them a meaning.")
+Nobody writes the meaning in. It grows by itself, because it helps with guessing.
+অর্থ কেউ লিখে দেয় না। আন্দাজে সাহায্য করে বলে নিজেই গড়ে ওঠে।
+# 8
+In a meeting you do not listen to everybody the same. You have a question, you look at the name tags, and you listen to the right person. Query, key, value: question, name tag, what he says.
+Meeting-এ সবার কথা সমান শোনেন না। একটা প্রশ্ন থাকে, নামের ফিতা দেখেন, ঠিক মানুষের কথা শোনেন। Query, key, value: প্রশ্ন, নামের ফিতা, সে যা বলে।
+@ score = query @ key.T / 2 ** 0.5                                   # how good is each match?
+Compare the question of each word with the tag of each other word. A big number is a good match.
+প্রতিটা শব্দের প্রশ্ন বাকি প্রতিটা শব্দের ফিতার সাথে মেলাও। বড় সংখ্যা মানে ভালো মিল।
+@ score[future] = float("-inf")                                      # nobody may look ahead
+In training the next word is already there. Looking at it would be cheating.
+শেখার সময় পরের শব্দ সামনেই থাকে। দেখে ফেললে নকল হয়।
+@ answer = weight @ value                                            # a mix of the values
+"she" listens almost only to "Asha" and now knows that it is about a person.
+"she" প্রায় শুধু "Asha"-র কথা শোনে, আর জানে এটা একজন মানুষ।
+# 9
+Now comes the whole model, and it is surprisingly short. Each block does two things: the tokens talk to each other (attention), then each one thinks alone (the small network). Four blocks, and that is all.
+এবার পুরো model, আশ্চর্য রকম ছোট। প্রতিটা block দুইটা কাজ করে: token-রা নিজেদের মধ্যে কথা বলে (attention), তারপর প্রত্যেকে একা ভাবে (ছোট network)। চারটা block, ব্যস।
+@ F.scaled_dot_product_attention(q, k, v, is_causal=True)
+The same as in the last lesson, with the mask, but quick. is_causal means: do not look ahead.
+আগের lesson-এর মতোই, mask-সহ, তবে দ্রুত। is_causal মানে সামনে দেখো না।
+@ x = x + self.attention(self.norm1(x))                # listen to the other tokens
+x + ... : keep what you had and add something new. Without this plus deep models do not learn.
+x + ... : যা ছিল রাখো, নতুন কিছু যোগ করো। এই যোগ না থাকলে গভীর model শেখে না।
+@ self.head.weight = self.token.weight                 # one table for reading and writing
+The same table turns tokens into meaning and meaning back into tokens. That saves many numbers.
+একই table token থেকে অর্থ আর অর্থ থেকে token বানায়। অনেক সংখ্যা বাঁচে।
+@ print(f"loss {loss:.2f}, expected about log({tok.size}) = {math.log(tok.size):.2f}")
+A good check before training: a model that knows nothing must be exactly this bad.
+শেখানোর আগে ভালো যাচাই: কিছু না জানা model ঠিক এতটাই খারাপ হওয়ার কথা।
+# 10
+No new idea any more, only patience: take a piece of text, guess, compare, correct a little. 2,500 times. Watch the examples in the result: first noise, then words, then sentences.
+আর নতুন ধারণা নেই, শুধু ধৈর্য: লেখার টুকরো নাও, আন্দাজ করো, মেলাও, একটু ঠিক করো। 2,500 বার। ফলের উদাহরণ দেখুন: আগে এলোমেলো, তারপর শব্দ, তারপর বাক্য।
+@ cut = int(len(ids) * 0.95); train, hidden = ids[:cut], ids[cut:]
+Five percent are locked away. On them we see if it learned or only memorised.
+পাঁচ শতাংশ তালাবন্ধ। সেগুলোতে দেখি শিখেছে, না মুখস্থ করেছে।
+@ return x[:, :-1], x[:, 1:]                             # the answer is the next token
+Question and answer are the same text, moved by one place. No teacher has to write answers.
+প্রশ্ন আর উত্তর একই লেখা, এক ঘর সরানো। কোনো শিক্ষককে উত্তর লিখতে হয় না।
+@ opt.zero_grad(); loss.backward()
+@ opt.step()
+Forget the old directions, find the new ones, take one step.
+পুরোনো দিক ভোলো, নতুন দিক বের করো, এক পা ফেলো।
+@ torch.save(m.state_dict(), "base.pt")
+The whole knowledge is one file of numbers.
+পুরো জ্ঞান হলো সংখ্যার একটা file।
+# 11
+Now you use what you built. Read the three heats one after the other and you feel it: 0 is a clerk, 0.8 a story teller, 2.0 somebody with fever.
+এবার নিজের বানানোটা চালান। তিনটা heat পরপর পড়লেই বুঝবেন: 0 হলো কেরানি, 0.8 গল্পকার, 2.0 জ্বরে ভোগা কেউ।
+@ m.write(tok.encode(s), heat=heat, top=200, end=tok.end)
+Start text in, new tokens out, until the end sign.
+শুরুর লেখা ঢোকে, নতুন token বের হয়, শেষের চিহ্ন পর্যন্ত।
+@ s = "রাফি সকালে"
+The same model writes Bangla when the start is Bangla. Nobody told it that these are two languages.
+শুরু বাংলা হলে একই model বাংলা লেখে। এরা দুই ভাষা, কেউ তাকে বলেনি।
+@ score.topk(6).indices.tolist()
+Look into its head: the six best guesses. After "went to the" only places appear.
+তার মাথার ভেতর দেখুন: ছয়টা সেরা আন্দাজ। "went to the"-এর পরে শুধু জায়গার নাম আসে।
+# 12
+A low loss is a number; you want to know if it understands. So ask two real questions: does the story keep the same person to the end, and is it new or copied?
+কম loss শুধু একটা সংখ্যা; জানতে চান সে বোঝে কি না। তাই দুইটা আসল প্রশ্ন: গল্পে শেষ পর্যন্ত একই মানুষ থাকে? আর গল্পটা নতুন, না নকল?
+@ return len(who) == 1 and len(thing) == 1 and text.count(who[0]) >= 2
+One person and one thing in the whole story, and named again at the end.
+পুরো গল্পে একজন মানুষ, একটা জিনিস, আর শেষে আবার নাম আসে।
+@ sum(s not in old for s in new) / 200
+How many stories are not in the training text? This shows that it does more than copy.
+কতগুলো গল্প শেখার লেখায় নেই? দেখায় সে নকলের বেশি কিছু করে।
+@ if w[h, first] > best[0]: best = (float(w[h, first]), n, h, w[h])
+Search all heads for the one that looks back at the first name. Nobody built it for that; it grew in training.
+প্রথম নামের দিকে ফিরে তাকায় এমন head খোঁজো। কেউ এজন্য বানায়নি; শেখার সময় গড়ে উঠেছে।
+# 13
+The base model is well read but has no manners: ask a question and it just goes on telling. Fine-tuning shows it thousands of questions with the right answers, until it knows its job.
+Base model অনেক পড়েছে, কিন্তু ভদ্রতা জানে না: প্রশ্ন করলে গল্পই বলে যায়। Fine-tuning তাকে হাজারো প্রশ্ন আর ঠিক উত্তর দেখায়, যতক্ষণ না কাজ বোঝে।
+@ return f"{s['text']}\nQuestion: {q}\nAnswer:", " " + (a
+Always exactly the same form. In use you must write it the same way too.
+সবসময় হুবহু একই গঠন। ব্যবহারের সময়ও একইভাবে লিখতে হবে।
+@ # -1 = do not count: only the answer teaches
+We do not want it to learn to write questions. So only the answer part counts.
+প্রশ্ন লেখা শেখাতে চাই না। তাই শুধু উত্তরের অংশ গোনা হয়।
+@ rng = random.Random(999)
+New stories for the test, never seen in training.
+Test-এর জন্য নতুন গল্প, শেখার সময় দেখেনি।
+@ print(f"Few examples, short tuning:  pre-trained
+The best line of the lesson: the same little training helps a model that has read before, and does nothing for an empty one.
+Lesson-এর সেরা লাইন: একই অল্প শিক্ষা আগে পড়া model-কে সাহায্য করে, খালি model-কে নয়।
+# 14
+The model can answer, now it must learn one job more, without forgetting the old one and without copying the whole file. Two thin tables beside it are enough, and you can switch them off again.
+Model উত্তর দিতে পারে, এবার আরেকটা কাজ শিখবে, পুরোনোটা না ভুলে, পুরো file copy না করে। পাশে দুইটা পাতলা table-ই যথেষ্ট, আবার বন্ধও করা যায়।
+@ self.B = nn.Parameter(torch.zeros(rank, old.out_features))       # zero: at the start nothing changes
+Because B is zero, the first answer is exactly the old one. The change grows slowly.
+B শূন্য, তাই প্রথম উত্তর হুবহু পুরোনোটা। বদল ধীরে বাড়ে।
+@ for p in m.parameters(): p.requires_grad = False                     # freeze
+All old numbers are locked.
+সব পুরোনো সংখ্যা তালাবন্ধ।
+@ b.attention.qkv.on = b.attention.out.on = False
+Switched off: the old skill is there, untouched. So one big model can carry many small skills.
+বন্ধ করলে পুরোনো দক্ষতা অক্ষত। তাই এক বড় model অনেক ছোট দক্ষতা বইতে পারে।
+# 15
+Some things cannot be written as "the right answer": politeness, tone, a good ending. But people can easily say which of two they like more. DPO learns from this.
+কিছু জিনিস "ঠিক উত্তর" হিসেবে লেখা যায় না: ভদ্রতা, সুর, ভালো সমাপ্তি। কিন্তু দুইটার কোনটা ভালো লাগে মানুষ সহজেই বলে। DPO তা থেকে শেখে।
+@ frozen = copy.deepcopy(m)
+A copy of the model as it was. It is the rope that stops us from running too far away.
+আগের model-এর copy। এটা দড়ি, যা বেশি দূরে যেতে দেয় না।
+@ loss = -F.logsigmoid(0.1 * ((good - good0) - (bad - bad0))).mean()       # the whole idea of DPO
+Read the inside: the good ending should rise compared to before, and the bad one should fall.
+ভেতরটা পড়ুন: আগের তুলনায় ভালো সমাপ্তির সম্ভাবনা বাড়ুক, খারাপটার কমুক।
+@ # very small steps: 5e-5 broke the language
+A real experience: too much of it, and the model speaks nonsense, only very happily.
+আসল অভিজ্ঞতা: বেশি হলে model আবোলতাবোল বলে, শুধু খুব খুশিমনে।
+# 16
+Without a cache the model is like somebody who reads the whole letter from the beginning before each new word. The notes about the old words never change, so keep them.
+Cache না থাকলে model এমন কেউ, যে প্রতিটা নতুন শব্দের আগে পুরো চিঠি শুরু থেকে পড়ে। পুরোনো শব্দের নোট বদলায় না, তাই রেখে দিন।
+@ if memory[n]: k, v = torch.cat([memory[n][0], k], 2), torch.cat([memory[n][1], v], 2)
+Old keys and values from the memory, the new one behind them.
+স্মৃতি থেকে পুরোনো key আর value, পেছনে নতুনটা।
+@ print("Same text:", fast == slow)
+Quicker, but not one letter different. Always check this when you speed something up.
+দ্রুত, কিন্তু এক অক্ষরও আলাদা নয়। কিছু দ্রুত করলে সবসময় এটা দেখুন।
+@ print(f"Price: {size / 1024:,.0f} KB of memory for one chat of {place} tokens")
+Speed is paid with memory. That is why long chats need big graphics cards.
+গতির দাম memory। এজন্য লম্বা chat-এ বড় graphics card লাগে।
+# 17
+The question is not "how exact are the numbers?" but "are the answers still right?". So we shrink the file and let it take its exam again.
+প্রশ্ন "সংখ্যা কতটা নিখুঁত?" নয়, "উত্তর এখনো ঠিক?"। তাই file ছোট করে আবার পরীক্ষা নিই।
+@ step = p.data.abs().amax(1, keepdim=True) / big              # one ruler for each row
+Each row has its own ruler, because some rows have big numbers and others tiny ones.
+প্রতি সারির নিজের স্কেল, কারণ কোনো সারিতে বড় সংখ্যা, কোনোটায় ছোট।
+@ p.data = (p.data / step).round().clamp(-big, big) * step     # whole numbers only, then back
+Round to a whole number of steps. Only this small number must be saved.
+পুরো সংখ্যক ধাপে round। শুধু এই ছোট সংখ্যাটাই রাখতে হয়।
+@ for bits in (8, 4, 3, 2):
+Go down until it breaks. In the result you see where this model gives up.
+ভাঙা পর্যন্ত নিচে যান। ফলে দেখবেন এই model কোথায় হার মানে।
+# 18
+The big models are your model with more floors. A few parts were improved, but you would recognise the house. The real difference is money.
+বড় model মানে আপনার model-ই, বেশি তলা। কিছু অংশ উন্নত, কিন্তু বাড়িটা চিনবেন। আসল পার্থক্য টাকায়।
+@ def rope(x, place):
+Turns the numbers like the hand of a clock. Two words then "feel" only how far apart they are.
+সংখ্যাগুলো ঘড়ির কাঁটার মতো ঘোরায়। দুই শব্দ তখন শুধু দূরত্ব "টের পায়"।
+@ tokens = 20 * n                                       # an old rule: 20 tokens of text for each number
+More numbers need more text, otherwise it learns by heart.
+বেশি সংখ্যা মানে বেশি লেখা লাগে, না হলে মুখস্থ করে।
+@ plan("70 billion", 80, 8192, 128_000, heads_kv=1 / 8, wide=3.5)
+Compare the hours in the last column with "ours". That is why nobody trains such a model at home.
+শেষ column-এর ঘণ্টা "ours"-এর সাথে মেলান। এজন্য কেউ বাড়িতে এমন model শেখায় না।
+# 19
+Most people who ask for fine-tuning need a better prompt or a search. Fine-tuning changes how it speaks, not what it knows. Yesterday's price will still be unknown to it.
+যারা fine-tuning চায় তাদের বেশির ভাগের ভালো prompt বা search দরকার। Fine-tuning বদলায় কীভাবে বলে, কী জানে তা নয়। গতকালের দাম তবু তার অজানা।
+@ It does not know our new prices              RAG: give it the text
+A closed-book exam against an open book. Give it the book.
+বই বন্ধ পরীক্ষা আর বই খোলা পরীক্ষা। তাকে বইটা দিন।
+@ Keep 10-20% hidden. Take them out FIRST, before you look at anything
+Once you have seen them, they are not hidden any more.
+একবার দেখে ফেললে সেগুলো আর লুকানো থাকে না।
+@ Remove doubles, private data and wrong answers. Read 100 of them yourself
+Boring, and worth more than any setting.
+একঘেয়ে, কিন্তু যেকোনো setting-এর চেয়ে দামি।
+# 20
+Until now it was our toy. Here a real open model gets a real job, with the same ideas and a library (PEFT) that writes the LoRA for you.
+এতদিন ছিল নিজের খেলনা। এখানে আসল open model আসল কাজ পায়, একই ধারণায়, আর একটা library (PEFT) LoRA লিখে দেয়।
+@ # hidden texts use sentences that are never in training
+Not only new words but new sentences. Otherwise the test would be too kind.
+শুধু নতুন শব্দ নয়, নতুন বাক্য। না হলে test বেশি দয়ালু হতো।
+@ tok.apply_chat_template(
+Each model was trained with its own form of chat. This writes exactly that form. A wrong form is a common reason for bad results.
+প্রতিটা model নিজের chat-এর গঠনে শিখেছে। এটা হুবহু সেই গঠন লেখে। ভুল গঠন খারাপ ফলের সাধারণ কারণ।
+@ LoraConfig(r=8, lora_alpha=16, target_modules=["q_proj", "v_proj"], task_type="CAUSAL_LM")
+Thin tables of width 8, only beside query and value.
+8 চওড়া পাতলা table, শুধু query আর value-র পাশে।
+@ print(f"Before: {right():.0%} right on {len(hidden)} hidden messages")
+Measure before you start. Without this number you can never say that it became better.
+শুরুর আগে মাপুন। এই সংখ্যা না থাকলে কখনো বলতে পারবেন না ভালো হয়েছে।
+# 21
+A model in a file helps nobody. Now it gets doors: an address to ask, an address to write, a health page. And it says honestly what it cannot do.
+File-এ থাকা model কারও কাজে লাগে না। এবার তার দরজা হলো: প্রশ্নের address, লেখার address, health page। আর কী পারে না সৎভাবে বলে।
+@ class Start(BaseModel): start: str = Field(min_length=1, max_length=60); heat: float = Field(0.8, ge=0, le=1.5)
+Limits on every input. Somebody will try heat 9, and in the result he gets 422.
+প্রতিটা input-এ সীমা। কেউ heat 9 দেবেই, ফলে সে 422 পায়।
+@ if q.question not in [*ASK, MOOD]: return {"answer": None, "I can answer": [*ASK, MOOD]}
+The model knows five questions. For everything else say so, and do not let it guess.
+Model পাঁচটা প্রশ্ন জানে। বাকি সবের জন্য সেটা বলো, আন্দাজ করতে দিও না।
+@ with one:                                                           # one at a time: the LoRA switch is shared
+Two users at once would turn the switch against each other. The lock lets one in at a time.
+একসাথে দুই user একে অন্যের switch ঘুরিয়ে দিত। Lock একজন করে ঢোকায়।
+@ "RELEASE" if ok >= 95 else "NOT YET"
+The computer decides by a number, not by a feeling.
+Computer অনুভূতি নয়, সংখ্যা দেখে ঠিক করে।
+# 22
+You have built each of these parts with your own hands. So do not recite; tell what you saw: "When I set the step too big, the model began to talk nonsense."
+প্রতিটা অংশ নিজের হাতে বানিয়েছেন। তাই মুখস্থ বলবেন না; যা দেখেছেন বলুন: "ধাপ বেশি বড় দিতেই model আবোলতাবোল বলা শুরু করল।"
+@ Loss 6.5 at the start: is it fine?     Yes, log of the dictionary size
+A little question that shows at once who has really trained something.
+ছোট্ট প্রশ্ন, কে সত্যি কিছু শিখিয়েছে সাথে সাথে বোঝা যায়।
+@ Why does it make things up?            It is trained to sound right, not to know
+Give this answer calmly; it is honest and complete.
+শান্তভাবে এই উত্তর দিন; সৎ আর পুরো।
