@@ -15,6 +15,9 @@ const load = {
   dl: () => import("./dl.js"),
   cv: () => import("./cv.js"),
   mlops: () => import("./mlops.js"),
+  powerbi: () => import("./powerbi.js"),
+  banking: () => import("./banking.js"),
+  frontend: () => import("./frontend.js"),
 };
 export const isSection = (id) => Object.hasOwn(load, id);
 export function shapeSection(id, raw, outputs) {
@@ -42,7 +45,14 @@ export function shapeSection(id, raw, outputs) {
         answerBn: x[11],
         lang: o.lang || "python",
         canRun: !o.lang && !o.norun && Boolean(x[5]),
+        canRunJs: ["javascript", "typescript"].includes(o.lang) && !o.norun,
         noTry: o.noTry,
+        // DAX and M cannot run here, so the same sum in Python makes the result.
+        check: o.check,
+        // "html" is shown as a page, "react" is compiled and shown as an app.
+        live: o.live,
+        height: o.h,
+        compiled: result.js,
         grid: o.grid,
         formulas: (o.f || []).map(([cell, formula, fixed]) => ({
           cell,

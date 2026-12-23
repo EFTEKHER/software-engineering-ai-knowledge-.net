@@ -13,7 +13,7 @@ charts = root / "public/data"
 charts.mkdir(parents=True, exist_ok=True)
 lessons = json.loads(subprocess.check_output(["node", str(root / "scripts/dump-data.mjs")]))
 only = set(sys.argv[1:])
-results = json.loads(out_file.read_text()) if only else {}
+results = {k: v for k, v in json.loads(out_file.read_text()).items() if k in {l["id"] for l in lessons}}
 
 PRELUDE = """
 import matplotlib as _m; _m.use("Agg")
@@ -31,11 +31,12 @@ def plain(v):
 for l in lessons:
     if only and l["id"] not in only:
         continue
-    if l["canRun"]:
+    code = l.get("check") or l["code"]
+    if l["canRun"] or l.get("check"):
         with tempfile.TemporaryDirectory() as d:
             chart = pathlib.Path(d) / "c.webp"
-            pre = PRELUDE if "plt" in l["code"] else "import warnings; warnings.filterwarnings('ignore')\n"
-            pathlib.Path(d, "main.py").write_text(pre + l["code"])
+            pre = PRELUDE if "plt" in code else "import warnings; warnings.filterwarnings('ignore')\n"
+            pathlib.Path(d, "main.py").write_text(pre + code)
             p = subprocess.run([sys.executable, "main.py"], cwd=d, capture_output=True, text=True, timeout=300,
                                env={**os.environ, "CHART": str(chart), "OMP_NUM_THREADS": "2", "PYTHONWARNINGS": "ignore"})
             if p.returncode:

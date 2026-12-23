@@ -64,4 +64,28 @@ export const dataSections = [
     en: "Release a model and keep it working.",
     bn: "Model চালু করুন ও চালু রাখুন।",
   },
+  {
+    id: "powerbi",
+    name: "Power BI",
+    icon: "📈",
+    count: 24,
+    en: "Clean, model and show data in reports.",
+    bn: "Data পরিষ্কার, সাজানো ও report বানানো।",
+  },
+  {
+    id: "banking",
+    name: "Banking Systems",
+    icon: "💳",
+    count: 27,
+    en: "Ledger, transfers, cards and clearing.",
+    bn: "Ledger, transfer, card ও clearing।",
+  },
+  {
+    id: "frontend",
+    name: "Frontend",
+    icon: "🎨",
+    count: 31,
+    en: "HTML, CSS, JavaScript, TypeScript and React.",
+    bn: "HTML, CSS, JavaScript, TypeScript ও React।",
+  },
 ].map((s) => ({ ...s, hash: "#learn/" + s.id }));

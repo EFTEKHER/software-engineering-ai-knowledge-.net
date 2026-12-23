@@ -14,7 +14,8 @@
     "predev": "node scripts/copy-wasm.mjs",
     "test:dsa": "node scripts/check-dsa.mjs",
     "test:sql-server": "node scripts/check-sql-mastery.mjs",
-    "test:data": "node scripts/check-data.mjs"
+    "test:data": "node scripts/check-data.mjs",
+    "lessons:run": "python3 scripts/run-data-code.py && node scripts/run-web-code.mjs"
   },
   "dependencies": {
     "@fontsource/dm-sans": "^5.3.0",

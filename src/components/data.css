@@ -603,3 +603,9 @@ aside nav .nav-group-title {
     transition: none;
   }
 }
+.live-preview {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: #fff;
+}

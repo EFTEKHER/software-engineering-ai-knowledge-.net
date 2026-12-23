@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -126,6 +126,56 @@ export default function DataTrack({ hash, lang }) {
     </div>
   );
 }
+const langNames = {
+  python: "Python",
+  javascript: "JavaScript",
+  typescript: "TypeScript",
+  tsx: "React (TSX)",
+  html: "HTML",
+  csharp: "C#",
+  dax: "DAX",
+  powerquery: "Power Query (M)",
+  text: "Notes",
+};
+/* The lesson's own page or React app, running in a closed frame. */
+function LivePreview({ lesson: l }) {
+  const frame = useRef(null),
+    [height, setHeight] = useState(l.height);
+  useEffect(() => {
+    const fit = (e) => {
+      if (e.source === frame.current?.contentWindow && e.data > 0)
+        setHeight(Math.min(Math.max(+e.data, l.height), 900));
+    };
+    window.addEventListener("message", fit);
+    return () => window.removeEventListener("message", fit);
+  }, [l.height]);
+  // The observer sleeps while the frame is off screen, so measure once after loading too.
+  const tellHeight =
+    "<script>{const tell=()=>parent.postMessage(document.documentElement.offsetHeight,'*');new ResizeObserver(tell).observe(document.documentElement);addEventListener('load',()=>[60,500].forEach(t=>setTimeout(tell,t)))}</script>";
+  const style =
+    "<style>body{font:16px/1.5 system-ui,sans-serif;margin:14px;color:#14202b;background:#fff}button,input{font:inherit;padding:7px 12px}input{max-width:100%;box-sizing:border-box}.card{padding:12px;margin:0 0 10px;border:1px solid #cbd6dd;border-radius:8px}</style>";
+  // A closed frame has no localStorage, so the lesson gets a small one in memory.
+  const memory =
+    "<script>try{localStorage.length}catch{const m=new Map();Object.defineProperty(window,'localStorage',{value:{getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>void m.set(k,String(v)),removeItem:k=>void m.delete(k)}})}</script>";
+  const app = `<div id="root"></div><script src="${window.location.origin}/data/react-live.js"></script><script>const module={exports:{}},exports=module.exports,require=()=>React;${l.compiled}
+createRoot(document.getElementById("root")).render(React.createElement(module.exports.default));</script>`;
+  const doc =
+    "<!doctype html>" +
+    style +
+    memory +
+    tellHeight +
+    (l.live === "react" ? app : l.code);
+  return (
+    <iframe
+      ref={frame}
+      className="live-preview"
+      title={"Result: " + l.title.split(" · ")[0]}
+      sandbox="allow-scripts allow-forms"
+      srcDoc={doc}
+      style={{ height }}
+    />
+  );
+}
 function Sheet({ grid, formulas }) {
   const at = Object.fromEntries(formulas.map((f) => [f.cell, f]));
   const letters = "ABCDEFGHIJ".split("");
@@ -184,7 +234,9 @@ function Lesson({ section, lesson: l, lessons, lang, mark, done }) {
       .catch(() => {});
   const steps = lang === "বাংলা" ? l.stepsBn : l.steps;
   // PyTorch does not run in the browser, so those lessons have no Run button.
-  const canTry = l.canRun && !l.noTry && !/import torch|openpyxl/.test(l.code);
+  const canTry =
+    l.lang === "javascript" ||
+    (l.canRun && !l.noTry && !/import torch|openpyxl/.test(l.code));
   return (
     <article className="data-lesson">
       <a className="back-link" href={section.hash}>
@@ -245,38 +297,43 @@ function Lesson({ section, lesson: l, lessons, lang, mark, done }) {
           </ol>
         </section>
       )}
-      {l.code && (
+      {(l.code || l.output || l.image) && (
         <section className="code-card">
-          <div className="code-card-bar">
-            <span>{l.lang}</span>
-            <button onClick={copy}>
-              <Copy size={14} />
-              <T>{copied ? "Copied · কপি হয়েছে" : "Copy · কপি"}</T>
-            </button>
-            {canTry && (
-              <button
-                className="primary"
-                onClick={() => sendToSandbox("python", l.code)}
-              >
-                <Play size={14} />
-                <T>Run it · চালান</T>
-              </button>
-            )}
-          </div>
-          <pre tabIndex={0}>
-            <code>{l.code}</code>
-          </pre>
-          {l.output && (
+          {l.code && (
             <>
-              <div className="code-card-bar result">
-                <span>
-                  <T>Result · ফল</T>
-                </span>
+              <div className="code-card-bar">
+                <span>{langNames[l.lang] || l.lang}</span>
+                <button onClick={copy}>
+                  <Copy size={14} />
+                  <T>{copied ? "Copied · কপি হয়েছে" : "Copy · কপি"}</T>
+                </button>
+                {canTry && (
+                  <button
+                    className="primary"
+                    onClick={() => sendToSandbox(l.lang, l.code)}
+                  >
+                    <Play size={14} />
+                    <T>Run it · চালান</T>
+                  </button>
+                )}
               </div>
-              <pre tabIndex={0} className="code-output">
-                {l.output}
+              <pre tabIndex={0}>
+                <code>{l.code}</code>
               </pre>
             </>
+          )}
+          {(l.output || l.image || l.live) && (
+            <div className="code-card-bar result">
+              <span>
+                <T>Result · ফল</T>
+              </span>
+            </div>
+          )}
+          {l.live && <LivePreview lesson={l} />}
+          {l.output && (
+            <pre tabIndex={0} className="code-output">
+              {l.output}
+            </pre>
           )}
           {l.image && (
             <img

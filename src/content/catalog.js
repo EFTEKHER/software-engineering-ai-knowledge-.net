@@ -25,7 +25,13 @@ export const groups = [
     id: "data",
     page: "Data & AI",
     name: "Data · ডেটা",
-    items: [data("python"), data("excel"), data("statistics"), data("analyst")],
+    items: [
+      data("python"),
+      data("excel"),
+      data("statistics"),
+      data("analyst"),
+      data("powerbi"),
+    ],
   },
   {
     id: "ai",
@@ -73,7 +79,7 @@ export const groups = [
   {
     id: "csharp",
     page: "Learning path",
-    name: "C# and .NET · C# ও .NET",
+    name: "C#, .NET and web · C#, .NET ও web",
     items: [
       {
         name: "Start here",
@@ -141,6 +147,7 @@ export const groups = [
           [29, "Login and security · Login ও নিরাপত্তা"],
         ],
       ),
+      data("frontend"),
       topic(
         "microservices",
         20,
@@ -163,6 +170,14 @@ export const groups = [
         "আসল user-এর জন্য API নির্ভরযোগ্য করুন।",
         [[0, "All lessons · সব পাঠ"]],
       ),
+    ],
+  },
+  {
+    id: "banking",
+    page: "Learning path",
+    name: "Banking · ব্যাংকিং",
+    items: [
+      data("banking"),
       {
         name: "Banking .NET",
         page: "Banking .NET",
@@ -467,6 +482,7 @@ export const goals = [
     "Python",
     "SQL basics",
     "Data Analyst",
+    "Power BI",
   ),
   path(
     "Machine learning engineer · Machine learning engineer",
@@ -495,10 +511,20 @@ export const goals = [
     "ASP.NET Core in full",
   ),
   path(
+    "Full-stack web developer · Full-stack web developer",
+    "Frontend",
+    "C# lessons",
+    "SQL basics",
+    "Web API basics",
+    "Git",
+    "Docker",
+  ),
+  path(
     "Bank software job · Bank-এর software চাকরি",
     "C# lessons",
     "SQL Server Mastery",
     "ASP.NET Core in full",
+    "Banking Systems",
     "Cyber Security",
     "Banking .NET",
   ),

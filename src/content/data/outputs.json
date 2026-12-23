@@ -607,5 +607,181 @@
  },
  "mlops-20": {
   "out": "Q: Good offline, bad live?\nA: Different cleaning steps, leakage, or drift.\nQ: Batch or live?\nA: Batch if the answer can wait. Live if it cannot.\nQ: How do you test a model?\nA: Data checks, unit tests, score per group, then canary.\nQ: What do you monitor?\nA: Errors, speed, input drift, then real results.\nQ: CI for ML is different because?\nA: Code, data and model can all change."
+ },
+ "frontend-9": {
+  "out": "total: 80\nwith VAT: 84\n4 cups cost 80 taka\nfalse true"
+ },
+ "frontend-10": {
+  "out": "[ 'Tea', 'Coffee', 'Cake' ]\n2 costly items\n240 taka in total\n20\nTea 3 -> 10"
+ },
+ "frontend-14": {
+  "out": "1. ask\n2. the page keeps working\n3. [ 'Tea 20', 'Cake 50' ]"
+ },
+ "frontend-15": {
+  "out": "small milk tea: 20 taka\nlarge green tea: 40 taka (no sugar)"
+ },
+ "frontend-16": {
+  "out": "Please wait\nProblem: no internet\nAsha: 500\n10 a undefined"
+ },
+ "frontend-17": {
+  "js": "var __defProp = Object.defineProperty;\nvar __getOwnPropDesc = Object.getOwnPropertyDescriptor;\nvar __getOwnPropNames = Object.getOwnPropertyNames;\nvar __hasOwnProp = Object.prototype.hasOwnProperty;\nvar __export = (target, all) => {\n  for (var name in all)\n    __defProp(target, name, { get: all[name], enumerable: !0 });\n}, __copyProps = (to, from, except, desc) => {\n  if (from && typeof from == \"object\" || typeof from == \"function\")\n    for (let key of __getOwnPropNames(from))\n      !__hasOwnProp.call(to, key) && key !== except && __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });\n  return to;\n};\nvar __toCommonJS = (mod) => __copyProps(__defProp({}, \"__esModule\", { value: !0 }), mod);\nvar stdin_exports = {};\n__export(stdin_exports, {\n  default: () => App\n});\nmodule.exports = __toCommonJS(stdin_exports);\nfunction Header() {\n  return /* @__PURE__ */ React.createElement(\"h2\", null, \"Asha Tea Shop\");\n}\nfunction Hours() {\n  return /* @__PURE__ */ React.createElement(\"p\", null, \"Open \", 8, \" to \", 22, \". That is \", /* @__PURE__ */ React.createElement(\"b\", null, 14, \" hours\"), \".\");\n}\nfunction App() {\n  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Header, null), /* @__PURE__ */ React.createElement(Hours, null));\n}\n"
+ },
+ "frontend-18": {
+  "js": "var __defProp = Object.defineProperty;\nvar __getOwnPropDesc = Object.getOwnPropertyDescriptor;\nvar __getOwnPropNames = Object.getOwnPropertyNames;\nvar __hasOwnProp = Object.prototype.hasOwnProperty;\nvar __export = (target, all) => {\n  for (var name in all)\n    __defProp(target, name, { get: all[name], enumerable: !0 });\n}, __copyProps = (to, from, except, desc) => {\n  if (from && typeof from == \"object\" || typeof from == \"function\")\n    for (let key of __getOwnPropNames(from))\n      !__hasOwnProp.call(to, key) && key !== except && __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });\n  return to;\n};\nvar __toCommonJS = (mod) => __copyProps(__defProp({}, \"__esModule\", { value: !0 }), mod);\nvar stdin_exports = {};\n__export(stdin_exports, {\n  default: () => App\n});\nmodule.exports = __toCommonJS(stdin_exports);\nfunction Card({ name, price, hot = !1 }) {\n  return /* @__PURE__ */ React.createElement(\"div\", { className: \"card\" }, /* @__PURE__ */ React.createElement(\"b\", null, name), \" \", hot && /* @__PURE__ */ React.createElement(\"span\", null, \"(hot)\"), /* @__PURE__ */ React.createElement(\"br\", null), price, \" taka\");\n}\nfunction App() {\n  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Card, { name: \"Milk tea\", price: 20, hot: !0 }), /* @__PURE__ */ React.createElement(Card, { name: \"Cake\", price: 50 }));\n}\n"
+ },
+ "frontend-19": {
+  "js": "var __defProp = Object.defineProperty;\nvar __getOwnPropDesc = Object.getOwnPropertyDescriptor;\nvar __getOwnPropNames = Object.getOwnPropertyNames;\nvar __hasOwnProp = Object.prototype.hasOwnProperty;\nvar __export = (target, all) => {\n  for (var name in all)\n    __defProp(target, name, { get: all[name], enumerable: !0 });\n}, __copyProps = (to, from, except, desc) => {\n  if (from && typeof from == \"object\" || typeof from == \"function\")\n    for (let key of __getOwnPropNames(from))\n      !__hasOwnProp.call(to, key) && key !== except && __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });\n  return to;\n};\nvar __toCommonJS = (mod) => __copyProps(__defProp({}, \"__esModule\", { value: !0 }), mod);\nvar stdin_exports = {};\n__export(stdin_exports, {\n  default: () => App\n});\nmodule.exports = __toCommonJS(stdin_exports);\nvar import_react = require(\"react\");\nfunction App() {\n  const [cups, setCups] = (0, import_react.useState)(1);\n  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(\"p\", null, cups, \" cups = \", /* @__PURE__ */ React.createElement(\"b\", null, cups * 20, \" taka\")), /* @__PURE__ */ React.createElement(\"button\", { disabled: cups === 1, onClick: () => setCups((c) => c - 1) }, \"Less\"), \" \", /* @__PURE__ */ React.createElement(\"button\", { onClick: () => setCups((c) => c + 1) }, \"More\"));\n}\n"
+ },
+ "frontend-20": {
+  "js": "var __defProp = Object.defineProperty;\nvar __getOwnPropDesc = Object.getOwnPropertyDescriptor;\nvar __getOwnPropNames = Object.getOwnPropertyNames;\nvar __hasOwnProp = Object.prototype.hasOwnProperty;\nvar __export = (target, all) => {\n  for (var name in all)\n    __defProp(target, name, { get: all[name], enumerable: !0 });\n}, __copyProps = (to, from, except, desc) => {\n  if (from && typeof from == \"object\" || typeof from == \"function\")\n    for (let key of __getOwnPropNames(from))\n      !__hasOwnProp.call(to, key) && key !== except && __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });\n  return to;\n};\nvar __toCommonJS = (mod) => __copyProps(__defProp({}, \"__esModule\", { value: !0 }), mod);\nvar stdin_exports = {};\n__export(stdin_exports, {\n  default: () => App\n});\nmodule.exports = __toCommonJS(stdin_exports);\nvar import_react = require(\"react\");\nconst start = [\n  { id: 1, text: \"Buy milk\" },\n  { id: 2, text: \"Call the bank\" },\n  { id: 3, text: \"Learn React\" }\n];\nfunction App() {\n  const [todos, setTodos] = (0, import_react.useState)(start), remove = (id) => setTodos(todos.filter((t) => t.id !== id));\n  return todos.length === 0 ? /* @__PURE__ */ React.createElement(\"p\", null, \"All done. Well done!\") : /* @__PURE__ */ React.createElement(\"ul\", null, todos.map((t) => /* @__PURE__ */ React.createElement(\"li\", { key: t.id }, t.text, \" \", /* @__PURE__ */ React.createElement(\"button\", { onClick: () => remove(t.id) }, \"Done\"))));\n}\n"
+ },
+ "frontend-21": {
+  "js": "var __defProp = Object.defineProperty;\nvar __getOwnPropDesc = Object.getOwnPropertyDescriptor;\nvar __getOwnPropNames = Object.getOwnPropertyNames;\nvar __hasOwnProp = Object.prototype.hasOwnProperty;\nvar __export = (target, all) => {\n  for (var name in all)\n    __defProp(target, name, { get: all[name], enumerable: !0 });\n}, __copyProps = (to, from, except, desc) => {\n  if (from && typeof from == \"object\" || typeof from == \"function\")\n    for (let key of __getOwnPropNames(from))\n      !__hasOwnProp.call(to, key) && key !== except && __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });\n  return to;\n};\nvar __toCommonJS = (mod) => __copyProps(__defProp({}, \"__esModule\", { value: !0 }), mod);\nvar stdin_exports = {};\n__export(stdin_exports, {\n  default: () => App\n});\nmodule.exports = __toCommonJS(stdin_exports);\nvar import_react = require(\"react\");\nfunction App() {\n  const [amount, setAmount] = (0, import_react.useState)(\"\"), [sent, setSent] = (0, import_react.useState)([]), value = Number(amount), error = amount === \"\" ? \"\" : value > 0 ? value > 5e3 ? \"Limit is 5000\" : \"\" : \"Write a number above 0\";\n  return /* @__PURE__ */ React.createElement(\n    \"form\",\n    {\n      onSubmit: (e) => {\n        e.preventDefault(), !(!amount || error) && (setSent([...sent, `Sent ${value} taka`]), setAmount(\"\"));\n      }\n    },\n    /* @__PURE__ */ React.createElement(\"label\", null, \"Amount\", \" \", /* @__PURE__ */ React.createElement(\"input\", { inputMode: \"numeric\", value: amount, onChange: (e) => setAmount(e.target.value) })),\n    \" \",\n    /* @__PURE__ */ React.createElement(\"button\", { disabled: !amount || error !== \"\" }, \"Send\"),\n    /* @__PURE__ */ React.createElement(\"p\", { role: \"alert\" }, error),\n    /* @__PURE__ */ React.createElement(\"ul\", null, sent.map((s, i) => /* @__PURE__ */ React.createElement(\"li\", { key: i }, s)))\n  );\n}\n"
+ },
+ "frontend-22": {
+  "js": "var __defProp = Object.defineProperty;\nvar __getOwnPropDesc = Object.getOwnPropertyDescriptor;\nvar __getOwnPropNames = Object.getOwnPropertyNames;\nvar __hasOwnProp = Object.prototype.hasOwnProperty;\nvar __export = (target, all) => {\n  for (var name in all)\n    __defProp(target, name, { get: all[name], enumerable: !0 });\n}, __copyProps = (to, from, except, desc) => {\n  if (from && typeof from == \"object\" || typeof from == \"function\")\n    for (let key of __getOwnPropNames(from))\n      !__hasOwnProp.call(to, key) && key !== except && __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });\n  return to;\n};\nvar __toCommonJS = (mod) => __copyProps(__defProp({}, \"__esModule\", { value: !0 }), mod);\nvar stdin_exports = {};\n__export(stdin_exports, {\n  default: () => App\n});\nmodule.exports = __toCommonJS(stdin_exports);\nvar import_react = require(\"react\");\nconst address = 'data:application/json,[{\"id\":1,\"name\":\"Tea\",\"price\":20},{\"id\":2,\"name\":\"Cake\",\"price\":50}]';\nfunction App() {\n  const [items, setItems] = (0, import_react.useState)(null), [error, setError] = (0, import_react.useState)(\"\");\n  return (0, import_react.useEffect)(() => {\n    const stop = new AbortController();\n    return fetch(address, { signal: stop.signal }).then((r) => r.ok ? r.json() : Promise.reject(new Error(\"Server problem\"))).then(setItems).catch((e) => {\n      e.name !== \"AbortError\" && setError(\"Could not load. Try again.\");\n    }), () => stop.abort();\n  }, []), error ? /* @__PURE__ */ React.createElement(\"p\", { role: \"alert\" }, error) : items ? /* @__PURE__ */ React.createElement(\"ul\", null, items.map((i) => /* @__PURE__ */ React.createElement(\"li\", { key: i.id }, i.name, \": \", i.price, \" taka\"))) : /* @__PURE__ */ React.createElement(\"p\", null, \"Loading...\");\n}\n"
+ },
+ "frontend-23": {
+  "js": "var __defProp = Object.defineProperty;\nvar __getOwnPropDesc = Object.getOwnPropertyDescriptor;\nvar __getOwnPropNames = Object.getOwnPropertyNames;\nvar __hasOwnProp = Object.prototype.hasOwnProperty;\nvar __export = (target, all) => {\n  for (var name in all)\n    __defProp(target, name, { get: all[name], enumerable: !0 });\n}, __copyProps = (to, from, except, desc) => {\n  if (from && typeof from == \"object\" || typeof from == \"function\")\n    for (let key of __getOwnPropNames(from))\n      !__hasOwnProp.call(to, key) && key !== except && __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });\n  return to;\n};\nvar __toCommonJS = (mod) => __copyProps(__defProp({}, \"__esModule\", { value: !0 }), mod);\nvar stdin_exports = {};\n__export(stdin_exports, {\n  default: () => App\n});\nmodule.exports = __toCommonJS(stdin_exports);\nvar import_react = require(\"react\");\nfunction useSaved(name, start) {\n  const [value, setValue] = (0, import_react.useState)(() => localStorage.getItem(name) ?? start);\n  return (0, import_react.useEffect)(() => {\n    localStorage.setItem(name, value);\n  }, [name, value]), [value, setValue];\n}\nfunction App() {\n  const [shop, setShop] = useSaved(\"shop-name\", \"Asha Tea\"), [city, setCity] = useSaved(\"shop-city\", \"Dhaka\");\n  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(\"p\", null, /* @__PURE__ */ React.createElement(\"input\", { \"aria-label\": \"Shop\", value: shop, onChange: (e) => setShop(e.target.value) })), /* @__PURE__ */ React.createElement(\"p\", null, /* @__PURE__ */ React.createElement(\"input\", { \"aria-label\": \"City\", value: city, onChange: (e) => setCity(e.target.value) })), /* @__PURE__ */ React.createElement(\"p\", null, /* @__PURE__ */ React.createElement(\"b\", null, shop), \" in \", city));\n}\n"
+ },
+ "frontend-27": {
+  "js": "var __defProp = Object.defineProperty;\nvar __getOwnPropDesc = Object.getOwnPropertyDescriptor;\nvar __getOwnPropNames = Object.getOwnPropertyNames;\nvar __hasOwnProp = Object.prototype.hasOwnProperty;\nvar __export = (target, all) => {\n  for (var name in all)\n    __defProp(target, name, { get: all[name], enumerable: !0 });\n}, __copyProps = (to, from, except, desc) => {\n  if (from && typeof from == \"object\" || typeof from == \"function\")\n    for (let key of __getOwnPropNames(from))\n      !__hasOwnProp.call(to, key) && key !== except && __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });\n  return to;\n};\nvar __toCommonJS = (mod) => __copyProps(__defProp({}, \"__esModule\", { value: !0 }), mod);\nvar stdin_exports = {};\n__export(stdin_exports, {\n  default: () => App\n});\nmodule.exports = __toCommonJS(stdin_exports);\nvar import_react = require(\"react\");\nconst Report = (0, import_react.lazy)(\n  () => new Promise(\n    (done) => setTimeout(() => done({ default: () => /* @__PURE__ */ React.createElement(\"p\", null, \"The big report is here.\") }), 1200)\n  )\n);\nfunction App() {\n  const [open, setOpen] = (0, import_react.useState)(!1);\n  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(\"button\", { onClick: () => setOpen(!0) }, \"Open the report\"), open && /* @__PURE__ */ React.createElement(import_react.Suspense, { fallback: /* @__PURE__ */ React.createElement(\"p\", null, \"Loading the report...\") }, /* @__PURE__ */ React.createElement(Report, null)));\n}\n"
+ },
+ "frontend-29": {
+  "js": "var __defProp = Object.defineProperty;\nvar __getOwnPropDesc = Object.getOwnPropertyDescriptor;\nvar __getOwnPropNames = Object.getOwnPropertyNames;\nvar __hasOwnProp = Object.prototype.hasOwnProperty;\nvar __export = (target, all) => {\n  for (var name in all)\n    __defProp(target, name, { get: all[name], enumerable: !0 });\n}, __copyProps = (to, from, except, desc) => {\n  if (from && typeof from == \"object\" || typeof from == \"function\")\n    for (let key of __getOwnPropNames(from))\n      !__hasOwnProp.call(to, key) && key !== except && __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });\n  return to;\n};\nvar __toCommonJS = (mod) => __copyProps(__defProp({}, \"__esModule\", { value: !0 }), mod);\nvar stdin_exports = {};\n__export(stdin_exports, {\n  default: () => App\n});\nmodule.exports = __toCommonJS(stdin_exports);\nvar import_react = require(\"react\");\nconst load = () => {\n  try {\n    return JSON.parse(localStorage.getItem(\"costs\") ?? \"[]\");\n  } catch {\n    return [];\n  }\n};\nfunction App() {\n  const [costs, setCosts] = (0, import_react.useState)(load), [name, setName] = (0, import_react.useState)(\"\"), [taka, setTaka] = (0, import_react.useState)(\"\");\n  (0, import_react.useEffect)(() => localStorage.setItem(\"costs\", JSON.stringify(costs)), [costs]);\n  const total = costs.reduce((sum, c) => sum + c.taka, 0), ready = name.trim() !== \"\" && Number(taka) > 0;\n  function add(event) {\n    event.preventDefault(), ready && (setCosts([{ id: String(Date.now()), name: name.trim(), taka: Number(taka) }, ...costs]), setName(\"\"), setTaka(\"\"));\n  }\n  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(\"form\", { onSubmit: add }, /* @__PURE__ */ React.createElement(\"input\", { \"aria-label\": \"What\", placeholder: \"What\", value: name, onChange: (e) => setName(e.target.value) }), \" \", /* @__PURE__ */ React.createElement(\"input\", { \"aria-label\": \"Taka\", placeholder: \"Taka\", inputMode: \"numeric\", value: taka, onChange: (e) => setTaka(e.target.value) }), \" \", /* @__PURE__ */ React.createElement(\"button\", { disabled: !ready }, \"Add\")), /* @__PURE__ */ React.createElement(\"h3\", null, \"Total: \", total.toLocaleString(), \" taka\"), costs.length === 0 && /* @__PURE__ */ React.createElement(\"p\", null, \"No costs yet. Add your first one.\"), /* @__PURE__ */ React.createElement(\"ul\", null, costs.map((c) => /* @__PURE__ */ React.createElement(\"li\", { key: c.id }, c.name, \": \", c.taka, \" \", /* @__PURE__ */ React.createElement(\"button\", { \"aria-label\": \"Remove \" + c.name, onClick: () => setCosts(costs.filter((x) => x.id !== c.id)) }, \"\\xD7\")))));\n}\n"
+ },
+ "frontend-30": {
+  "out": "1. first line\n2. last line\nclosure: 3 1\n3. promise\n4. timer\nsearch for: dhaka"
+ },
+ "banking-0": {
+  "out": "Core banking (CBS)        customers, accounts, ledger\nInternet and mobile app   the customer's own window\nCard and ATM system       cards, PIN, ATM and POS\nPayment gateway           BEFTN, RTGS, NPSB, cheques\nLoan system               apply, approve, collect\nReports                   daily reports for managers and Bangladesh Bank"
+ },
+ "banking-1": {
+  "out": "Cash in hand    debit    5000\nAsha's savings  credit   5000\nbalanced: True"
+ },
+ "banking-2": {
+  "out": "Cash in hand       asset        2150 debit\nCustomer deposits  liability    5000 credit\nLoans given        asset        3000 debit\nInterest income    income        150 credit\ntrial balance difference: 0"
+ },
+ "banking-3": {
+  "out": "float:   0.30000000000000004\nDecimal: 0.3\na million times 0.1: 100000.00000133288\nrounded: 1234.57"
+ },
+ "banking-4": {
+  "out": "Asha -> ACTIVE\nTanim -> ['NID is missing', 'needs a guardian']\n{'ACTIVE': True, 'DORMANT': False, 'FROZEN': False, 'CLOSED': False}"
+ },
+ "banking-5": {
+  "out": "done {'Asha': 3500, 'Rafi': 1700}\nnot enough balance {'Asha': 3500, 'Rafi': 1700}\nno such receiver {'Asha': 3500, 'Rafi': 1700}\namount must be more than 0 {'Asha': 3500, 'Rafi': 1700}"
+ },
+ "banking-6": {
+  "out": "refused: entry is not balanced\nasha     3500.00\ncash    -5000.00\nrafi     1500.00"
+ },
+ "banking-7": {
+  "out": "wrong way: paid out 1600 from 1000\nright way: first -> paid\nright way: second -> refused"
+ },
+ "banking-8": {
+  "out": "paid 700 | balance 4300\npaid 700 (repeat) | balance 4300\nerror: same key, other amount | balance 4300\npaid 700 | balance 3600"
+ },
+ "banking-9": {
+  "out": "saved up each day, then rounded: 162.19\ntax cut at 10%:                  16.22\npaid to the customer:            145.97\nif rounded every day:            150"
+ },
+ "banking-10": {
+  "out": "EMI: 23,536.74\nmonth  1: interest 5,000.00  loan part 18,536.74  left 481,463.26\nmonth  2: interest 4,814.63  loan part 18,722.10  left 462,741.16\nmonth 12: interest 2,855.89  loan part 20,680.85  left 264,907.79\nmonth 24: interest   233.04  loan part 23,303.70  left       0.00\ntotal interest: 64,881.67"
+ },
+ "banking-11": {
+  "out": "{'bank': '999', 'district': '26', 'branch': '123', 'check digit': '4'}\nmust be 9 digits\n  25,000 -> Regular Value\n 499,999 -> Regular Value\n 500,000 -> High Value"
+ },
+ "banking-12": {
+  "out": "rent 20,000 now        -> NPSB\nland 25,00,000 now     -> RTGS\nland, at night         -> BEFTN\nsalary of 500 people   -> BEFTN\ndaily limit is used up -> BEFTN"
+ },
+ "banking-13": {
+  "out": "refused: maker cannot be checker\nrefused: over the officer limit\napproved by asha\nalready APPROVED"
+ },
+ "banking-14": {
+  "out": "02003020000000808000010000000000250000000123ATM00001050\n0200 {'processing code': '010000', 'amount': '000000250000', 'trace number': '000123', 'terminal': 'ATM00001', 'currency': '050'}\ntaka: 2500.0\n('0210', {'trace number': '000123', 'response code': '00'})"
+ },
+ "banking-15": {
+  "out": "from:   Asha Traders\nto:     Blue Paper Ltd\namount: 1500.00 USD\nref:    INV-2026-77\nfor:    Paper order 77"
+ },
+ "banking-16": {
+  "out": "00020153030505406120.005802BD5908Asha Tea6005Dhaka63047B5E\n{'00': '01', '53': '050', '54': '120.00', '58': 'BD', '59': 'Asha Tea', '60': 'Dhaka', '63': '7B5E'}\ndamaged or changed"
+ },
+ "banking-17": {
+  "out": "correct:        True\none digit wrong: False\non the screen:  **** **** **** 1111\ntoken length:   32"
+ },
+ "banking-18": {
+  "out": "first run\n  ok    stop new postings\n  ok    count interest\n  ok    collect loan payments\n  FAIL  check trial balance -> stop and call support\nsecond run, after the fix\n  skip  stop new postings\n  skip  count interest\n  skip  collect loan payments\n  ok    check trial balance\n  ok    make reports\n  ok    open next date\nday closed: True"
+ },
+ "banking-19": {
+  "out": "ref  amount_ours  amount_switch             result\n A1        500.0          500.0              match\n A2       1200.0         1250.0   different amount\n A3         80.0            NaN  only in our books\n A4        300.0          300.0              match\n A5          NaN           60.0 only at the switch\nresult\nmatch                 2\ndifferent amount      1\nonly in our books     1\nonly at the switch    1"
+ },
+ "banking-20": {
+  "out": "Asha      0 months  Standard           1%      4,000\nRafi    2.5 months  Special Mention    5%     12,500\nNila      4 months  Sub-standard      20%    180,000\nTanim     8 months  Doubtful          50%     60,000\nMitu     15 months  Bad / Loss       100%    300,000\nmoney to put aside: 556,500\nclassified loans: 67%"
+ },
+ "banking-21": {
+  "out": "report large cash:\n who   day  amount\nNila 12-02 1100000\nRafi 12-01 1200000\ncheck, often just under the limit: ['Tanim']"
+ },
+ "banking-22": {
+  "out": "all good\nline 1 was changed"
+ },
+ "banking-24": {
+  "out": "SUCCESS    try 1 -> mark as paid\nFAILED     try 1 -> post a reversal, tell the customer\nNO ANSWER  try 1 -> ask the status again later\nNO ANSWER  try 3 -> keep on hold, send to the reconciliation team\nasha: 0 | suspense: 0"
+ },
+ "banking-25": {
+  "out": "deposit:  ok\nsend 600: ok\nrepeat:   already done\nsend 600: not enough balance\ncust:asha      395.00\ncust:rafi      600.00\nfee income       5.00\ncash         -1000.00\ntrial balance: 0"
+ },
+ "banking-26": {
+  "out": "1. Why double entry?\n   Money cannot appear or vanish. Both sides must be equal.\n2. Same request comes twice?\n   A unique key. The second one returns the first answer.\n3. Timeout from the switch?\n   Unknown, not failed. Ask the status, then reverse or confirm.\n4. How do you fix a wrong posting?\n   A reversal entry. Never update or delete.\n5. BEFTN or RTGS?\n   Groups a few times a day, or one large payment at once.\n6. Why decimal, not float?\n   Float cannot hold 0.10 exactly.\n7. What is maker-checker?\n   Two different people for one payment.\n8. Books do not match the switch?\n   Compare by reference, find each row, then post the fix."
+ },
+ "powerbi-2": {
+  "out": "Item   City  Qty\n Tea  Dhaka   10\nCake Khulna    4"
+ },
+ "powerbi-3": {
+  "out": "",
+  "img": "/data/powerbi-3.webp"
+ },
+ "powerbi-4": {
+  "out": "Slicer  Total Sales\n   All         3100\n Dhaka         1800\nKhulna         1300"
+ },
+ "powerbi-7": {
+  "out": "Total Sales by City\n  City  Total Sales\n Dhaka         1800\nKhulna         1300\nTotal 3100"
+ },
+ "powerbi-8": {
+  "out": "  Item  Sales  Orders  Cups  Cities  Per Order\n  Cake    500       2    10       2      250.0\nCoffee   1200       2    15       2      600.0\n   Tea   1400       4    70       2      350.0\nTotal: 3100 sales, 8 orders, 387.5 per order"
+ },
+ "powerbi-9": {
+  "out": "  Item  Total Sales  Dhaka Sales Dhaka %  Big Orders\n  Cake          500          300     60%           0\nCoffee         1200          400     33%           2\n   Tea         1400         1100     79%           2\n Total         3100         1800     58%           4"
+ },
+ "powerbi-10": {
+  "out": "      Date  Year  Month No Month Quarter\n2026-01-01  2026         1   Jan      Q1\n2026-01-02  2026         1   Jan      Q1\n2026-04-01  2026         4   Apr      Q2\n2026-12-31  2026        12   Dec      Q4\n365 rows"
+ },
+ "powerbi-11": {
+  "out": "Month  Total Sales  Sales YTD  Sales LY Growth %\n  Jan          400        400       350    14.3%\n  Feb         1100       1500      1000    10.0%\n  Mar         1600       3100      1250    28.0%"
+ },
+ "powerbi-12": {
+  "out": "City    Dhaka  Khulna  Total\nItem                        \nCake      300     200    500\nCoffee    400     800   1200\nTea      1100     300   1400\nTotal    1800    1300   3100"
+ },
+ "powerbi-13": {
+  "out": "  Item  Total Sales  Bonus\n  Cake          500    0.0\nCoffee         1200   10.0\n   Tea         1400   20.0"
+ },
+ "powerbi-14": {
+  "out": "Sales No Column: 3100\nWith Discount:   3010\nwrong way, SUM(Qty) * SUM(Price): 32300"
+ },
+ "powerbi-15": {
+  "out": "  Item  Total Sales % of All\n  Cake          500    16.1%\nCoffee         1200    38.7%\n   Tea         1400    45.2%"
+ },
+ "powerbi-16": {
+  "out": "  Item  Total Sales  Item Rank\n   Tea         1400          1\nCoffee         1200          2\n  Cake          500          3\nTop 2 Sales: 2600"
+ },
+ "powerbi-17": {
+  "out": "Month  Total Sales  Running Total  Change  Average of 2\n  Jan          400            400     400         400.0\n  Feb         1100           1500     700         750.0\n  Mar         1600           3100     500        1350.0"
+ },
+ "powerbi-18": {
+  "out": "asha@bank.test sees {'Dhaka': 1800}\nrafi@bank.test sees {'Khulna': 1300}\nnila@bank.test sees nothing"
+ },
+ "powerbi-20": {
+  "out": "",
+  "img": "/data/powerbi-20.webp"
+ },
+ "powerbi-22": {
+  "out": "Month  Total Sales Target Met Best Item\n  Jan          400         No Cake, Tea\n  Feb         1100         No       Tea\n  Mar         1600        Yes    Coffee"
  }
 }

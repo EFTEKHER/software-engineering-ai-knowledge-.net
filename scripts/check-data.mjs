@@ -1,4 +1,4 @@
-// Checks that every Data & AI lesson is complete, bilingual and has a real result.
+// Checks that every short lesson is complete, bilingual and has a real result.
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { levels, shapeSection } from "../src/content/data/index.js";
@@ -18,7 +18,8 @@ for (const s of dataSections) {
       assert.ok(!bangla.test(l[k]), `${l.id} ${k} has Bangla`);
     }
     for (const k of ["bn", "storyBn", "mistakeBn"]) assert.match(l[k], bangla, `${l.id} ${k}`);
-    if (l.canRun) assert.ok(l.output, l.id + " needs a real output");
+    if (l.canRun || l.canRunJs || l.check) assert.ok(l.output || l.image, l.id + " needs a real output");
+    if (l.live === "react") assert.ok(l.compiled, l.id + " needs compiling: node scripts/run-web-code.mjs");
     if (l.image) assert.ok(existsSync("public" + l.image), l.image);
     for (const f of l.formulas) assert.ok(f.value !== undefined && f.value !== null, `${l.id} ${f.cell}`);
     if (l.steps) assert.equal(l.steps.length, l.stepsBn.length, l.id);
@@ -26,4 +27,4 @@ for (const s of dataSections) {
   }
   total += lessons.length;
 }
-console.log(`PASS: ${total} Data & AI lessons in ${dataSections.length} sections, all bilingual with real results.`);
+console.log(`PASS: ${total} short lessons in ${dataSections.length} sections, all bilingual with real results.`);

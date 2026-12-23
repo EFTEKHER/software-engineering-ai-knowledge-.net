@@ -56,8 +56,8 @@ test("Search finds data lessons and Run opens the sandbox with the code", async 
 test("Every section is one tap from Home and every lesson is listed", async ({ page }) => {
   await page.goto("/");
   const links = await page.locator(".tile").evaluateAll((a) => a.map((x) => x.getAttribute("href")));
-  expect(links.length).toBe(38);
-  expect(new Set(links).size).toBe(38);
+  expect(links.length).toBe(41);
+  expect(new Set(links).size).toBe(41);
   let lessons = 0;
   for (const hash of links.filter((x) => x.startsWith("#topic/"))) {
     await page.goto("/" + hash);
@@ -85,4 +85,56 @@ test("Search finds a section by name", async ({ page }) => {
   await page.getByPlaceholder(/Search \d+/).fill("kuber");
   await page.locator(".search-results button").first().click();
   await expect(page).toHaveURL(/#topic\/kubernetes$/);
+});
+
+test("Live previews show every page and React app without errors", async ({ page }) => {
+  test.setTimeout(120000);
+  await page.setViewportSize({ width: 360, height: 740 });
+  const problems = [];
+  page.on("pageerror", (e) => problems.push(page.url() + " " + e.message));
+  page.on("console", (m) => m.type() === "error" && problems.push(page.url() + " " + m.text()));
+  let live = 0;
+  for (let n = 1; n <= 31; n++) {
+    await page.goto("/#learn/frontend/" + n);
+    await expect(page.locator(".lesson-place")).toContainText(`${n} / 31`);
+    if (!(await page.locator(".live-preview").count())) continue;
+    live++;
+    const body = page.frameLocator(".live-preview").locator("body");
+    await expect(body, "lesson " + n).toContainText(/\w/);
+    await expect
+      .poll(() => body.evaluate((b) => b.ownerDocument.documentElement.scrollHeight - b.ownerDocument.documentElement.clientHeight), { message: `lesson ${n} is cut` })
+      .toBeLessThan(5);
+  }
+  expect(live).toBe(22);
+  expect(problems).toEqual([]);
+});
+
+test("Frontend previews react to the user", async ({ page }) => {
+  const frame = page.frameLocator(".live-preview");
+  await page.goto("/#learn/frontend/13");
+  await frame.getByLabel("Phone").fill("017");
+  await frame.getByRole("button", { name: "Send" }).click();
+  await expect(frame.getByRole("status")).toContainText("11 digits");
+  await page.goto("/#learn/frontend/14");
+  await frame.getByRole("button", { name: "Press me" }).click();
+  await expect(frame.locator("#count")).toHaveText("1");
+  await page.goto("/#learn/frontend/20");
+  await frame.getByRole("button", { name: "More" }).click();
+  await expect(frame.getByText("40 taka")).toBeVisible();
+  await page.goto("/#learn/frontend/22");
+  await frame.getByLabel("Amount").fill("50");
+  await frame.getByRole("button", { name: "Send" }).click();
+  await expect(frame.getByText("Sent 50 taka")).toBeVisible();
+  await page.goto("/#learn/frontend/30");
+  await frame.getByLabel("What").fill("Rice");
+  await frame.getByLabel("Taka").fill("90");
+  await frame.getByRole("button", { name: "Add" }).click();
+  await expect(frame.getByText("Total: 90 taka")).toBeVisible();
+});
+
+test("JavaScript lessons run in the sandbox", async ({ page }) => {
+  await page.goto("/#learn/frontend/15");
+  await page.getByRole("button", { name: /^Run it/ }).click();
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(page.locator(".sandbox")).toContainText("Tea 20");
 });
