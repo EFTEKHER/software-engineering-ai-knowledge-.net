@@ -227,6 +227,11 @@ export const projectMap = {
   ],
   "#learn/spring": ["bus", 0, "The task and the plan · কাজ ও plan"],
   "#learn/bus": ["bus", 0, "The task and the plan · কাজ ও plan"],
+  "#learn/mlnet": [
+    "mlnet",
+    16,
+    "Loan project 1: the trainer · Loan project ১: trainer",
+  ],
   "#learn/architecture": [
     "architecture",
     26,

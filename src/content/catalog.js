@@ -80,6 +80,7 @@ export const groups = [
           [15, "More skills and final project · আরও দক্ষতা ও শেষ project"],
         ],
       ),
+      data("mlnet"),
     ],
   },
   {

@@ -241,6 +241,14 @@ export const dataSections = [
     bn: "পুরো Spring Boot দোকান: এক সিট কখনো দুইবার বিক্রি হয় না।",
   },
   {
+    id: "mlnet",
+    name: "ML.NET",
+    icon: "🧮",
+    count: 20,
+    en: "Machine learning inside C#: from the first guess to a live API.",
+    bn: "C#-এর ভেতরে machine learning: প্রথম আন্দাজ থেকে live API।",
+  },
+  {
     id: "projects",
     name: "Real Projects",
     icon: "🏆",

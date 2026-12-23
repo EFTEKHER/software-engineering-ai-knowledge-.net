@@ -1,0 +1,249 @@
+# 1
+Nobody told the program "50 taka at the start and 20 for each km". It found this in the six rides. That is the whole idea; everything after this is more columns, better learners and honest testing.
+কেউ program-কে বলেনি "শুরুতে 50 টাকা, প্রতি km-এ 20"। ছয়টা ride থেকে সে খুঁজে পেয়েছে। পুরো ধারণা এটাই; এরপর শুধু বেশি column, ভালো learner আর সৎ পরীক্ষা।
+@ var ml = new MLContext(seed: 0);
+The toolbox. All tools hang on it. The seed gives the same result on each run.
+যন্ত্রের বাক্স। সব tool এতে ঝোলে। seed দিলে প্রতিবার একই ফল।
+@ ml.Transforms.Concatenate("Features", nameof(Ride.Km))
+The learner wants all inputs in one column with the name Features, even if there is only one.
+Learner সব input এক column-এ চায়, নাম Features, একটা হলেও।
+@ OnlineGradientDescent(nameof(Ride.Fare), learningRate: 0.5f, decreaseLearningRate: false, numberOfIterations: 500)
+The learner. It guesses, sees how wrong it is, corrects its numbers a little, 500 rounds long.
+Learner। আন্দাজ করে, কতটা ভুল দেখে, সংখ্যা একটু ঠিক করে, 500 চক্র ধরে।
+@ var model = steps.Fit(data);                                    // learn
+Until here it was only a plan. Fit does the work.
+এ পর্যন্ত শুধু plan ছিল। Fit কাজটা করে।
+@ [ColumnName("Score")]
+The answer always comes in the column Score. Here we give it a nicer name.
+উত্তর সবসময় Score column-এ আসে। এখানে সুন্দর নাম দিই।
+# 2
+Look at the data before you learn from it. Here you see two problems at once: a flat without a size and one for 9,999 lakh. A model would believe both.
+শেখার আগে data দেখুন। এখানে সাথে সাথে দুই সমস্যা: একটা flat-এর মাপ নেই, আরেকটা 9,999 লাখের। Model দুটোই বিশ্বাস করত।
+@ [LoadColumn(1)] public float Size { get; set; }
+Column number 1, counted from 0. If the number is wrong, a city is read as a size, and no error warns you.
+1 নম্বর column, 0 থেকে গোনা। Number ভুল হলে শহরকে মাপ হিসেবে পড়ে, কোনো error সাবধান করে না।
+@ MissingRealsAsNaNs = true,                           // without it an empty cell becomes 0
+NaN means "not a number": now we can see and count the gaps.
+NaN মানে "সংখ্যা নয়": এখন ফাঁকগুলো দেখা আর গোনা যায়।
+@ ml.Data.CreateEnumerable<Flat>(data, reuseRowObject: false)
+From the belt into normal C# objects, so that LINQ works. Only for small data.
+Belt থেকে সাধারণ C# object, যাতে LINQ চলে। শুধু ছোট data-য়।
+@ ml.Data.FilterRowsByColumn(clean, nameof(Flat.Price), lowerBound: 1, upperBound: 1000);
+Let only prices from 1 to 1000 pass. The original stays untouched.
+শুধু 1 থেকে 1000 দাম যেতে দাও। মূল data একই থাকে।
+# 3
+We made the data ourselves, so we know the truth: Dhaka is dearer, and each year costs 1%. Compare the three guesses at the end: the model has found both without being told.
+Data নিজেরা বানিয়েছি, তাই সত্য জানি: Dhaka দামি, প্রতি বছরে 1% কমে। শেষের তিন আন্দাজ মেলান: না বলতেই model দুটোই পেয়েছে।
+@ var parts = ml.Data.TrainTestSplit(data, testFraction: 0.2);
+800 rows to learn, 200 for the exam.
+800 row শেখার, 200 পরীক্ষার।
+@ ml.Transforms.Categorical.OneHotEncoding("CityCode", nameof(Flat.City))
+Text becomes numbers: is it Dhaka? Khulna? Sylhet? One 1 and two 0.
+Text হয় সংখ্যা: Dhaka? Khulna? Sylhet? একটা 1, দুইটা 0।
+@ ml.Regression.Trainers.FastTree(labelColumnName: nameof(Flat.Price), numberOfTrees: 200)
+200 small decision trees, each correcting the ones before. The best first choice for tables.
+200টা ছোট decision tree, প্রতিটা আগেরগুলোর ভুল ঠিক করে। Table-এর সেরা প্রথম পছন্দ।
+@ Console.WriteLine($"Always saying the average: {lazy:N1} lakh off");
+The lazy guess for comparison. A model must beat it clearly.
+তুলনার জন্য অলস আন্দাজ। Model-কে একে পরিষ্কার হারাতে হবে।
+# 4
+The learner gives each column a weight: many logins push down, complaints push up. The sum is bent into a chance between 0 and 1.
+Learner প্রতি column-কে ওজন দেয়: বেশি login নিচে টানে, অভিযোগ উপরে। যোগফল বাঁকিয়ে 0 থেকে 1-এর সম্ভাবনা হয়।
+@ .Append(ml.Transforms.NormalizeMinMax("Features"))
+Months go to 60, complaints only to 4. This brings all to the same scale of 0 to 1.
+মাস 60 পর্যন্ত, অভিযোগ মাত্র 4। এটা সবাইকে 0 থেকে 1-এর একই মাপে আনে।
+@ $"precision {m.PositivePrecision:P0}, recall {m.PositiveRecall:P0}"
+Precision: of those we phone, how many really wanted to go? Recall: of all who go, how many did we phone?
+Precision: যাদের phone করি তাদের কতজন সত্যি যেত? Recall: যারা যায় তাদের কতজনকে phone করেছি?
+@ [ColumnName("PredictedLabel")] public bool Leaves { get; set; }
+Yes or no at 0.5. Next to it Probability, if you want to draw the line elsewhere.
+0.5-এ হ্যাঁ বা না। পাশে Probability, রেখা অন্য জায়গায় টানতে চাইলে।
+# 5
+Learning needs much data and time, using needs neither. So separate them from the beginning. Put the version into the file name; then you can always go back.
+শিখতে অনেক data আর সময় লাগে, ব্যবহারে কোনোটাই না। তাই শুরু থেকেই আলাদা রাখুন। File-এর নামে version দিন; তাহলে সবসময় ফেরা যায়।
+@ ml.Model.Save(model, data.Schema, file);
+Saves everything: the preparation, the learner's numbers, and which columns come in.
+সব রাখে: প্রস্তুতি, learner-এর সংখ্যা, আর কোন column ঢোকে।
+@ var model = ml.Model.Load(file, out DataViewSchema schema);
+A fresh program without any training data. It asks the file what it needs.
+কোনো training data ছাড়া নতুন program। কী লাগবে file-কেই জিজ্ঞেস করে।
+@ ml.Transforms.Conversion.ConvertType("NightNumber", nameof(Ride.Night), DataKind.Single)
+Yes/no becomes 1/0, because learners know only numbers.
+হ্যাঁ/না হয় 1/0, কারণ learner শুধু সংখ্যা চেনে।
+# 6
+Read a row of the result from left to right: income, was it missing?, wish divided by income, wish between 0 and 1, then the city, then the work. This is what the learner sees; the words are gone.
+ফলের এক সারি বাম থেকে পড়ুন: আয়, ছিল না?, চাওয়া ভাগ আয়, 0 থেকে 1-এ চাওয়া, তারপর শহর, তারপর কাজ। Learner এটাই দেখে; শব্দগুলো আর নেই।
+@ MissingValueReplacingEstimator.ReplacementMode.Mean
+The gap gets the average of the others: 40.
+ফাঁকে বাকিদের গড় বসে: 40।
+@ ml.Transforms.IndicateMissingValues("IncomeGap", nameof(Loan.Income))
+"Did not want to tell his income" can itself be a hint. So we keep it as a column.
+"আয় বলতে চাননি" নিজেই একটা ইঙ্গিত হতে পারে। তাই column হিসেবে রাখি।
+@ s.PerIncome = float.IsNaN(l.Income) ? 0 : l.Wants / l.Income
+Your own knowledge: 400 is much for one person and little for another. Such columns often help more than a better learner.
+আপনার নিজের জ্ঞান: একজনের জন্য 400 অনেক, আরেকজনের জন্য কম। ভালো learner-এর চেয়ে এমন column প্রায়ই বেশি কাজে লাগে।
+@ Show("a new city", ml.Data.LoadFromEnumerable([new Loan("Bogura", "farm", 30, 100)]));
+The scale and the lists of the training are used again. Bogura has three zeros.
+Training-এর মাপ আর তালিকাই আবার ব্যবহার হয়। Bogura-র তিনটা শূন্য।
+# 7
+A bank gets a thousand messages a day. Nobody can read all of them at once. The model sorts: angry ones to the top, and a person answers those first.
+ব্যাংক দিনে হাজার বার্তা পায়। একসাথে কেউ সব পড়তে পারে না। Model সাজায়: রাগেরগুলো উপরে, মানুষ আগে সেগুলোর উত্তর দেয়।
+@ ml.Transforms.Text.FeaturizeText("Features", nameof(Review.Text))
+Small letters, cut into words, count single words and groups of three letters. All in one call.
+ছোট হাতের অক্ষর, শব্দে কাটা, শব্দ আর তিন অক্ষরের দল গোনা। সব এক call-এ।
+@ m.Probability > 0.6 ? "happy " : m.Probability < 0.4 ? "angry " : "unsure"
+Three answers in place of two. "table" is neither: it is honest to say unsure.
+দুইয়ের বদলে তিন উত্তর। "table" কোনোটাই নয়: unsure বলাই সৎ।
+# 8
+The machine need not decide everything. If it takes over 70% of the letters and gives the rest to people, everyone has more time for the difficult ones.
+যন্ত্রকে সব ঠিক করতে হয় না। 70% চিঠি সে নিলে আর বাকি মানুষকে দিলে কঠিনগুলোর জন্য সবার বেশি সময় থাকে।
+@ ml.Transforms.Conversion.MapValueToKey("Label", nameof(Message.Desk))
+card = 1, loan = 2, account = 3. The learner knows only numbers, MapKeyToValue turns them back at the end.
+card = 1, loan = 2, account = 3। Learner শুধু সংখ্যা চেনে, শেষে MapKeyToValue আবার শব্দ বানায়।
+@ a.Score.Max() >= 0.7 ? a.Desk : "a person"
+Below this limit the machine keeps silent. You set the limit: stricter means more work for people, fewer mistakes.
+এই সীমার নিচে যন্ত্র চুপ। সীমা আপনি ঠিক করেন: কড়া মানে মানুষের বেশি কাজ, কম ভুল।
+# 9
+The table at the end is the result, not the group number. Read it and find names: the loyal ones who spend much, the normal ones, and those who have not come for two months. Each group gets another letter.
+ফল হলো শেষের table, দলের number নয়। পড়ে নাম দিন: বেশি খরচ করা বিশ্বস্তরা, সাধারণরা, আর যারা দুই মাস আসেনি। প্রতি দল আলাদা চিঠি পায়।
+@ foreach (int k in new[] { 2, 3, 4, 5 })
+More groups always means a smaller distance. Look for the place where it suddenly falls only a little: here after 3.
+দল বাড়লে দূরত্ব সবসময় কমে। খুঁজুন কোথায় হঠাৎ অল্পই কমে: এখানে 3-এর পরে।
+@ model.Transform(data).GetColumn<uint>("PredictedLabel")
+For each customer the number of his group. The number itself has no meaning.
+প্রতি customer-এর দলের number। Number-টার নিজের কোনো অর্থ নেই।
+# 10
+This time the truth has a step in it: only the first six months are dangerous. A straight line cannot draw a step, trees can. So the best learner depends on the data, and only trying shows it.
+এবার সত্যে একটা ধাপ আছে: শুধু প্রথম ছয় মাস বিপজ্জনক। সরল রেখা ধাপ আঁকতে পারে না, tree পারে। তাই সেরা learner data-র উপর নির্ভর করে, চেষ্টা করলেই জানা যায়।
+@ ml.BinaryClassification.CrossValidateNonCalibrated(data, prepare.Append(learner), numberOfFolds: 5)
+The preparation is inside. So in each round it learns only from the four training parts.
+প্রস্তুতি ভেতরেই। তাই প্রতি চক্রে শুধু চার শেখার অংশ থেকেই শেখে।
+@ Console.WriteLine($"{name,-20} AUC {mean:N3} +/- {spread:N3}");
+Always both numbers. Two learners whose ranges overlap are equally good.
+সবসময় দুই সংখ্যা। যাদের সীমা মিশে যায় তারা সমান ভালো।
+# 11
+Nobody told the model that there are tea lovers and sports fans. It found it out because the same people like the same things. This is how shops, films and music apps make their lists.
+কেউ model-কে বলেনি চা-প্রেমী আর খেলা-প্রেমী আছে। একই মানুষ একই জিনিস পছন্দ করে বলে সে নিজেই বের করেছে। দোকান, film, গানের app এভাবেই তালিকা বানায়।
+@ ApproximationRank = 4
+Each customer gets 4 numbers, each product as well. Multiplied together they give the stars.
+প্রতি customer 4টা সংখ্যা পায়, প্রতি product-ও। গুণ করলে star পাওয়া যায়।
+@ .Where(p => !has.Contains(p))
+Only new things.
+শুধু নতুন জিনিস।
+@ Lambda = 0.05
+The brake against learning by heart.
+মুখস্থ করার বিরুদ্ধে brake।
+# 12
+How much milk do we order for next Friday? The shop asks this each week. A good answer has three parts: a number, a range, and proof that it beats the simple rule "as last week".
+আগামী শুক্রবারের জন্য কত দুধ? দোকান প্রতি সপ্তাহে জিজ্ঞেস করে। ভালো উত্তরের তিন অংশ: সংখ্যা, সীমা, আর প্রমাণ যে "গত সপ্তাহের মতো" নিয়মকে হারায়।
+@ windowSize: 14, seriesLength: 60, trainSize: past.Length, horizon: 14,
+Look for patterns up to 14 days long (two weeks), and guess 14 days ahead.
+14 দিন পর্যন্ত লম্বা নকশা খোঁজো (দুই সপ্তাহ), 14 দিন সামনে আন্দাজ করো।
+@ var past = days[..^14]; var future = days[^14..];                       // hide the last two weeks
+Cut in time, never mixed. The model may not see tomorrow.
+সময় ধরে কাটা, কখনো মেশানো নয়। Model আগামীকাল দেখতে পারে না।
+@ past[^(7 - i % 7)].Cups
+The rule of the old shopkeeper. Always compare with it.
+পুরোনো দোকানির নিয়ম। সবসময় এর সাথে মেলান।
+# 13
+For the first one you call the guard: at hour 40 somebody took 110,000 at once. For the second one you call the boss: from hour 80 people simply withdraw more, perhaps because the machine next door is broken.
+প্রথমটায় পাহারাদারকে ডাকেন: 40 নম্বর ঘণ্টায় কেউ একসাথে 110,000 তুলেছে। দ্বিতীয়টায় boss-কে: 80 নম্বর ঘণ্টা থেকে মানুষ বেশি তুলছে, হয়তো পাশের machine নষ্ট।
+@ confidence: 99.0, pvalueHistoryLength: 30
+Compare with the last 30 hours. Alarm only if this would happen by chance less than once in 100 times.
+শেষ 30 ঘণ্টার সাথে মেলাও। ভাগ্যে 100-তে একবারেরও কম হলে তবেই alarm।
+@ if (changes[i][0] == 1)
+The change detector also shouts at hour 40, because one giant number disturbs it for a moment. So look at both together: a spike and then quiet again is no change.
+40 নম্বর ঘণ্টায় change-ও চেঁচায়, কারণ এক বিশাল সংখ্যা একটু সময় তাকে ঘাঁটায়। তাই দুটো একসাথে দেখুন: spike, তারপর আবার শান্ত মানে change নয়।
+@ if (spikes[i][0] == 1)
+Three values for each point: alarm 0 or 1, the number itself, and the chance.
+প্রতি বিন্দুতে তিন মান: alarm 0 বা 1, সংখ্যাটা, আর সম্ভাবনা।
+# 14
+We smuggled in the shoe size as a test. It must come out as useless, and it does. If such a column were at the top, you would know that something in the data is wrong.
+পরীক্ষার জন্য জুতার মাপ ঢুকিয়েছি। এটা অকেজো হওয়া উচিত, হয়েছেও। এমন column উপরে থাকলে জানতেন data-য় গোলমাল।
+@ ml.BinaryClassification.PermutationFeatureImportance(learner, ready.Transform(parts.TestSet)
+Mix up one column so that it means nothing, and measure again. A big loss: the column was important.
+এক column এলোমেলো করে অর্থহীন করো, আবার মাপো। বেশি ক্ষতি: column-টা জরুরি ছিল।
+@ ml.Transforms.CalculateFeatureContribution(learner, numberOfPositiveContributions: 4, numberOfNegativeContributions: 4, normalize: false)
+For one person: which column pulls the answer in which direction, and how strongly?
+একজনের জন্য: কোন column উত্তরকে কোন দিকে, কত জোরে টানে?
+@ names.Zip(push).OrderBy(x => x.Second)
+The first line is the main reason against him. Say it in human words: "four late payments".
+প্রথম লাইনটাই তার বিপক্ষের মূল কারণ। মানুষের ভাষায় বলুন: "চারবার দেরিতে শোধ"।
+# 15
+A good order of work: first your own simple model, so that you understand the data. Then AutoML over lunch. If it is much better, look what it has chosen and learn from it.
+ভালো ক্রম: আগে নিজের সহজ model, যাতে data বোঝেন। তারপর দুপুরের খাবারের সময় AutoML। অনেক ভালো হলে দেখুন কী বেছেছে, আর শিখুন।
+@ ml.Auto().Featurizer(parts.TrainSet, outputColumnName: "Features", excludeColumns: [nameof(Flat.Price)])
+Looks at each column and prepares it: text to numbers, gaps filled. The answer must be excluded, or it would cheat.
+প্রতি column দেখে তৈরি করে: text থেকে সংখ্যা, ফাঁক ভরা। উত্তরটা বাদ দিতেই হবে, না হলে নকল করত।
+@ Console.WriteLine($"Our own simple model: {ml.Regression.Evaluate(own.Transform(parts.TestSet), nameof(Flat.Price)).MeanAbsoluteError:N1} lakh off");
+A surprise: forty quick tries did not beat the model that we wrote by hand. AutoML needs hours, not minutes. So always put your own simple model beside it.
+চমক: চল্লিশটা দ্রুত চেষ্টা হাতে লেখা model-কে হারাতে পারেনি। AutoML-এর মিনিট নয়, ঘণ্টা লাগে। তাই সবসময় পাশে নিজের সহজ model রাখুন।
+@ .SetMaxModelToExplore(40)
+Stop after 40. In real work rather a time: SetTrainingTimeInSeconds(3600).
+40টার পরে থামো। আসল কাজে বরং সময়: SetTrainingTimeInSeconds(3600)।
+@ Console.WriteLine($"On the hidden rows: {hidden.MeanAbsoluteError:N1} lakh off");
+After many tries the best one was also a bit lucky. Only the hidden rows tell the truth.
+অনেক চেষ্টার পরে সেরাটা একটু ভাগ্যবানও। শুধু লুকানো row সত্য বলে।
+# 16
+So you need not choose between two worlds. Python for learning and trying, .NET for the app that must run for years. The same way works for big networks from PyTorch.
+তাই দুই জগতের একটা বাছতে হয় না। শেখা আর চেষ্টার জন্য Python, বছরের পর বছর চলা app-এর জন্য .NET। PyTorch-এর বড় network-এও একই পথ।
+@ onnx = to_onnx(model, X[:1], options={"zipmap": False})          # scaler and model in one file
+X[:1] shows the form of the input: three float numbers.
+X[:1] input-এর গঠন দেখায়: তিনটা float সংখ্যা।
+@ ml.Transforms.ApplyOnnxModel(outputColumnNames: ["label", "probabilities"], inputColumnNames: ["X"], modelFile: "loan.onnx")
+The names must be those of the file. The free tool Netron shows them.
+নামগুলো file-এর মতোই হতে হবে। Free tool Netron সেগুলো দেখায়।
+@ [VectorType(3)] public float[] X
+Say how long the array is. ML.NET wants to know this in advance.
+Array কত লম্বা বলুন। ML.NET আগে থেকে জানতে চায়।
+# 17
+Four small projects: Shared (the common words), Trainer (learns at night), Api (answers by day), Tests. Read the trainer from top to bottom; the three numbered comments are the three gates that every model must pass.
+চারটা ছোট project: Shared (সবার শব্দ), Trainer (রাতে শেখে), Api (দিনে উত্তর দেয়), Tests। Trainer উপর থেকে নিচে পড়ুন; number দেওয়া তিন comment হলো তিন দরজা, প্রতি model-কে পার হতে হয়।
+@ if (problems.Count > 0) { Console.WriteLine("STOP: " + string.Join("; ", problems)); return 1; }
+Gate 1. In the last run somebody sent the income in taka in place of thousands. Without this gate the model would believe that all are rich.
+দরজা ১। শেষবার কেউ হাজারের বদলে টাকায় আয় পাঠিয়েছে। দরজা না থাকলে model ভাবত সবাই ধনী।
+@ double cut = Enumerable.Range(2, 60).Select(i => i / 100.0).MaxBy(c => Money(inner.TestSet, c));
+Gate 2. Try each limit from 2% to 61% and keep the one with the most money at the end.
+দরজা ২। 2% থেকে 61% প্রতি সীমা চেষ্টা করে শেষে সবচেয়ে বেশি টাকারটা রাখো।
+@ if (auc < old + 0.002) { Console.WriteLine($"REFUSED: the live model has {old:N3} on the same rows"); return 2; }
+Gate 3. The second run learned from the same data, so it is not better, and nothing changes.
+দরজা ৩। দ্বিতীয়বার একই data থেকে শিখেছে, তাই ভালো নয়, কিছু বদলায় না।
+@ File.Move(Path.Combine(folder, "loan.tmp"), Path.Combine(folder, "loan.zip"), overwrite: true);       // in one step
+The API never sees a half-written file.
+API কখনো আধা লেখা file দেখে না।
+# 18
+The model gives only one number. All around it is normal web development: check the input, decide in three steps, give a reason, write a log without names, watch. This frame is what makes a toy into a product.
+Model শুধু একটা সংখ্যা দেয়। চারপাশে সাধারণ web development: input যাচাই, তিন ধাপে সিদ্ধান্ত, কারণ, নাম ছাড়া log, নজর। এই কাঠামোই খেলনাকে product বানায়।
+@ .FromFile(Path.Combine(folder, "loan.zip"), watchForChanges: true);        // a new file is taken over by itself
+The pool keeps several engines ready, one for each request at the same time.
+Pool কয়েকটা engine তৈরি রাখে, একসাথে আসা প্রতি request-এর জন্য একটা।
+@ risk < card.Cut * 0.8 ? "yes" : risk < card.Cut * 1.5 ? "a person decides" : "no"
+Clear cases by machine, the grey area by a person.
+পরিষ্কারগুলো যন্ত্র, মাঝেরগুলো মানুষ।
+@ ("smaller sum", l => l.Wants *= 0.6f), ("no late payments", l => l.LatePayments = 0), ("less old debt", l => l.OldDebt *= 0.3f),
+"What if?" We ask the model three more times with one change each and name the best way.
+"যদি এমন হতো?" প্রতিবার এক বদল করে model-কে আরও তিনবার জিজ্ঞেস করে সেরা পথটা বলি।
+@ psi.Values.Max() > 0.2 ? "ALARM: train again" : "ok"
+In the last command the people suddenly earn double. The model has never seen such people, so the alarm goes off.
+শেষ command-এ মানুষের আয় হঠাৎ দ্বিগুণ। Model এমন মানুষ দেখেনি, তাই alarm বাজে।
+# 19
+These tests run each night after the training, before the model may go live. If one is red, yesterday's model stays. Nobody has to get up for that.
+এই test রোজ রাতে training-এর পরে চলে, model live হওয়ার আগে। একটা লাল হলে গতকালের model থাকে। এর জন্য কাউকে উঠতে হয় না।
+@ foreach (var l in rows.Take(100)) l.Income = 40_000;
+We break the data on purpose and want to hear the alarm.
+ইচ্ছা করে data ভেঙে alarm শুনতে চাই।
+@ Assert.True(Risk(l => l.LatePayments = 6) > Risk(l => l.LatePayments = 0) + 0.1)
+The same person, only one thing different. The direction must be right, the exact number may change.
+একই মানুষ, শুধু এক জিনিস আলাদা। দিক ঠিক হতে হবে, ঠিক সংখ্যা বদলাতে পারে।
+@ Assert.Single(answers.Distinct());                      // the pool never mixes two people
+200 equal questions at the same time, and only one answer among them.
+একসাথে 200 একই প্রশ্ন, তাদের মধ্যে একটাই উত্তর।
+# 20
+The question about fairness comes more and more often, above all in banks. A model learns the old decisions, with all their injustice. Say that you test for it, and how.
+ন্যায্যতার প্রশ্ন দিন দিন বেশি আসে, বিশেষ করে ব্যাংকে। Model পুরোনো সিদ্ধান্ত শেখে, সব অন্যায়সহ। বলুন যে আপনি এটা test করেন, আর কীভাবে।
+@ First question: how often is the answer yes? With 5% fraud "always no" is 95% right as well.
+This sentence shows at once that you have understood it.
+এই বাক্যেই বোঝা যায় আপনি বুঝেছেন।
+@ By money: what does a false yes cost, what a false no?
+Bring your own numbers from the project: 12% profit against 60% loss.
+Project-এর নিজের সংখ্যা বলুন: 12% লাভ বনাম 60% ক্ষতি।

@@ -2093,5 +2093,62 @@
  "bus-12": {
   "out": "chosen: 2 seats, 1400 taka\nkept:   A1, B1 are yours for 4:59. To pay: 1400 taka\nticket: Dhaka to Sylhet, 10 Jan 2030, 08:00, seat A1, B1. Code: <code>",
   "img": "/data/bus-12.webp"
+ },
+ "mlnet-1": {
+  "out": "$ dotnet run\n7 flats, 1 without a size\n  Dhaka   3 flats, average 81.7 lakh\n  Khulna  2 flats, average 43.5 lakh\n  Sylhet  2 flats, average 5,029.5 lakh\n5 rows are left for learning"
+ },
+ "mlnet-2": {
+  "out": "$ dotnet run\nMAE 3.8 lakh, RMSE 4.6, R2 0.98\nAlways saying the average: 27.0 lakh off\nDhaka  1200 sqft,  2 years -> 99 lakh\nDhaka  1200 sqft, 30 years -> 73 lakh\nKhulna 1200 sqft,  2 years -> 52 lakh"
+ },
+ "mlnet-3": {
+  "out": "$ dotnet run\naccuracy 78 %, AUC 0.84\nprecision 72 %, recall 57 %\npositive ||      191 |      146 | 0.5668\n48 months, 20 logins, 0 complaints -> stays (1 %)\n3 months, 1 logins, 4 complaints -> will leave (94 %)"
+ },
+ "mlnet-0": {
+  "out": "$ dotnet run\n7 km -> 190 taka\n20 km -> 449 taka"
+ },
+ "mlnet-4": {
+  "out": "$ dotnet run\nSaved, 3 kB\nThe file expects: Km (Single), Night (Boolean), Fare (Single)\n10 km by day   -> 250 taka\n10 km at night -> 290 taka"
+ },
+ "mlnet-6": {
+  "out": "$ dotnet run\nhappy  78 %  সেবাটা ভালো ছিল\nangry  7 %  আবার দেরি করেছে\nunsure 55 %  the food was cold\nhappy  95 %  quick and good, thanks\nunsure 45 %  table"
+ },
+ "mlnet-7": {
+  "out": "$ dotnet run\nChecked three times: 97 % right\ncard     98 %  somebody stole my card\nloan     99 %  interest rate for a house loan\na person 66 %  please close it\na person 41 %  good morning"
+ },
+ "mlnet-8": {
+  "out": "$ dotnet run\n2 groups: average distance 0.114\n3 groups: average distance 0.012\n4 groups: average distance 0.008\n5 groups: average distance 0.007\n\ngroup  people  visits   spent  days away\n    1      40      20   8,890          5\n    2     100       8   2,438         10\n    3      60       4   2,065         60"
+ },
+ "mlnet-9": {
+  "out": "$ dotnet run\nLogistic regression  AUC 0.806 +/- 0.009\nFast tree            AUC 0.825 +/- 0.005\nFast forest          AUC 0.845 +/- 0.007\nGam                  AUC 0.847 +/- 0.008"
+ },
+ "mlnet-10": {
+  "out": "$ dotnet run\n400 ratings, 240 places in the table are empty\nHidden ratings: 0.9 stars off on average\nu5 rated shoes, black tea, bottle, football, green tea\n   -> next: biscuits (4.7)\nu70 rated green tea, shoes, jersey, football, black tea\n   -> next: bottle (4.5)"
+ },
+ "mlnet-12": {
+  "out": "$ dotnet run\nhour  40: 108 thousand, spike (chance 0.0000)\nhour  40: 108 thousand, something is different from about here\nhour  80: 78 thousand, spike (chance 0.0000)\nhour  80: 78 thousand, something is different from about here"
+ },
+ "mlnet-14": {
+  "out": "$ dotnet run\n40 models tried, best in the search: 5.4 lakh off\nWinner: LbfgsPoissonRegressionRegression\nOn the hidden rows: 4.8 lakh off\nOur own simple model: 3.6 lakh off"
+ },
+ "mlnet-15": {
+  "out": "$ python learn.py\nPython says: [0.9737 0.0575]\n$ dotnet run\nC# says: 0.9737  -> pays back\nC# says: 0.0575  -> ask a person"
+ },
+ "mlnet-5": {
+  "out": "$ dotnet run\nColumns inside Features: Vector<Single, 10>\nrows of the training\n     60     0  3.33   0.5     1     0     0     1     0     0\n     40     1     0  0.25     0     1     0     0     1     0\n     40     0    10     1     1     0     0     0     1     0\n     20     0   2.5  0.13     0     0     1     0     0     1\na new city\n     30     0  3.33  0.25     0     0     0     0     0     1"
+ },
+ "mlnet-13": {
+  "out": "$ dotnet run\nIn general: how much AUC is lost if one column is mixed up?\n  Income        0.159\n  LatePayments  0.144\n  Debt          0.075\n  ShoeSize     -0.000\nThis one customer: what pushes up, what pushes down?\n  chance to pay back: 6 %\n  LatePayments  -2.64\n  Debt          -2.12\n  ShoeSize      +0.13\n  Income        +1.18"
+ },
+ "mlnet-11": {
+  "out": "$ dotnet run\nday 1:  247  (235 to 260)   really  253\nday 2:  292  (280 to 304)   really  294\nday 3:  282  (270 to 294)   really  284\nday 4:  282  (270 to 294)   really  280\nday 5:  290  (278 to 302)   really  292\nday 6:  381  (369 to 393)   really  384\nday 7:  341  (327 to 356)   really  344\n\nOff by, on average: model 5 cups\n  'like last week'   6 cups\n  'like yesterday'   50 cups"
+ },
+ "mlnet-16": {
+  "out": "$ python make_data.py 20000 1 > loans.csv\n$ dotnet run --project Trainer -- loans.csv models 1.0\n20000 loans, 26 % failed\nAUC 0.875, say no from a risk of 23 %\nExam rows: give to all -171,150 thousand taka, with the model 39,234\nVersion 1.0 is live\n$ dotnet run --project Trainer -- loans.csv models 1.1      # the same data once more\n20000 loans, 26 % failed\nAUC 0.875, say no from a risk of 23 %\nExam rows: give to all -171,150 thousand taka, with the model 39,234\nREFUSED: the live model has 0.875 on the same rows\n$ dotnet run --project Trainer -- wrong.csv models 1.2      # somebody sent taka, not thousands\nSTOP: Income: 20000 bad rows"
+ },
+ "mlnet-17": {
+  "out": "$ curl -s localhost:5000/score -H \"$J\" -d '{\"work\":\"job\",\"income\":60,\"wants\":200,\"months\":24,\"oldDebt\":20,\"latePayments\":0}'\n{\"answer\":\"yes\",\"risk\":0.041,\"whatWouldHelp\":null,\"model\":\"1.0\"}\n  log: score 0.041 yes model 1.0\n$ curl -s localhost:5000/score -H \"$J\" -d '{\"work\":\"shop\",\"income\":30,\"wants\":400,\"months\":12,\"oldDebt\":90,\"latePayments\":4}'\n{\"answer\":\"no\",\"risk\":0.861,\"whatWouldHelp\":\"no late payments: risk 42 %\",\"model\":\"1.0\"}\n  log: score 0.861 no model 1.0\n$ curl -s localhost:5000/score -H \"$J\" -d '{\"work\":\"pirate\",\"income\":-5,\"wants\":200,\"months\":24,\"oldDebt\":0,\"latePayments\":0}'\n\"errors\":{\"Work\":[\"The Work field does not equal any of the values specified in AllowedValuesAttribute.\"],\"Income\":[\"The field Income must be between 1 and 5000.\"]}\n$ 300 questions like in the training, then curl -s localhost:5000/drift\n{\"questions\":300,\"state\":\"ok\",\"psi\":{\"Income\":0.06,\"Wants\":0.02,\"Months\":0.02,\"OldDebt\":0.02,\"LatePayments\":0.01}}\n$ 1000 questions from people with double income, then /drift\n{\"questions\":1000,\"state\":\"ALARM: train again\",\"psi\":{\"Income\":1.72,\"Wants\":0.01,\"Months\":0.01,\"OldDebt\":0.01,\"LatePayments\":0}}"
+ },
+ "mlnet-18": {
+  "out": "$ MODELS=../models dotnet test\n  Passed DataTests.Income_in_taka_and_not_in_thousands_is_noticed\n  Passed DataTests.A_file_without_failures_is_noticed\n  Passed DataTests.Good_data_passes\n  Passed ModelTests.More_income_lowers_the_risk\n  Passed ModelTests.Late_payments_raise_the_risk\n  Passed ModelTests.An_unknown_income_does_not_crash\n  Passed ApiTests.Wrong_input_is_refused\n  Passed ApiTests.A_careful_customer_gets_a_yes\n  Passed ApiTests.Two_hundred_at_once\nTotal tests: 9\n     Passed: 9"
  }
 }
