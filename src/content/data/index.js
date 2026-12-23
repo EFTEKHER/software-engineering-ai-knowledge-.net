@@ -89,12 +89,39 @@ export function shapeSection(id, raw, outputs) {
       };
     });
 }
+/* explain/<section>.txt: "# 3" starts lesson 3 (counted from 1), "@ code" is a piece of its code,
+   and the next two lines explain it in English and in Bangla. */
+export function readExplain(text) {
+  const all = {};
+  let steps = null;
+  for (const line of text.split("\n")) {
+    if (/^# \d+$/.test(line)) steps = all[+line.slice(2) - 1] = [];
+    else if (line.startsWith("@ ")) {
+      const last = steps.at(-1);
+      if (last && !last.en) last.code += "\n" + line.slice(2);
+      else steps.push({ code: line.slice(2), en: "", bn: "" });
+    } else if (line.trim()) {
+      const last = steps.at(-1);
+      last[last.en ? "bn" : "en"] = line.trim();
+    }
+  }
+  return all;
+}
 export async function loadSection(id) {
-  const [raw, outputs] = await Promise.all([
+  const explain = import.meta.glob("./explain/*.txt", {
+    query: "?raw",
+    import: "default",
+  })[`./explain/${id}.txt`];
+  const [raw, outputs, text] = await Promise.all([
     load[id](),
     import("./outputs.json"),
+    explain ? explain() : "",
   ]);
-  return shapeSection(id, raw.default, outputs.default);
+  const steps = readExplain(text);
+  return shapeSection(id, raw.default, outputs.default).map((l) => ({
+    ...l,
+    explain: steps[l.index],
+  }));
 }
 export async function loadTitles() {
   const all = await Promise.all(dataSections.map((s) => loadSection(s.id)));

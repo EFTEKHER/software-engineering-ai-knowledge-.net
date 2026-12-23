@@ -1,0 +1,252 @@
+# 1
+@ Routing      "Products" -> ProductsController, "Details" -> method, 5 -> id
+Routing cuts the address into pieces. Each piece has a job: which class, which method, which number.
+Routing address-টা টুকরো করে। প্রতিটা টুকরোর কাজ আছে: কোন class, কোন method, কোন number।
+@ Controller   asks for product 5
+The controller is like a waiter. It takes the order, gets the data, and chooses the page. It cooks nothing itself.
+Controller waiter-এর মতো। Order নেয়, data আনে, page ঠিক করে। নিজে রান্না করে না।
+@ Model        Product { Id = 5, Name = "Pen", Price = 10 }
+The model is only the data that the page needs.
+Model হলো শুধু সেই data যা page-এর দরকার।
+@ View         Views/Products/Details.cshtml  =  HTML + a little C#
+The view puts the data into HTML. The browser gets only finished HTML and never sees your C#.
+View data-টা HTML-এ বসায়। Browser শুধু তৈরি HTML পায়, আপনার C# কখনো দেখে না।
+# 2
+@ builder.Services.AddControllersWithViews();
+Turns on MVC: controllers and also .cshtml pages. For a pure API, AddControllers is enough.
+MVC চালু করে: controller আর .cshtml page দুটোই। শুধু API হলে AddControllers-ই যথেষ্ট।
+@ app.MapControllerRoute("default", "{controller=Products}/{action=Index}/{id?}");
+The pattern of all addresses. = gives a value when nothing is written, so / opens Products/Index. The ? means that id may be missing.
+সব address-এর ছাঁচ। কিছু না লিখলে = এর মান বসে, তাই / দিলে Products/Index খোলে। ? মানে id না থাকলেও চলে।
+@ public IActionResult Index() => View(all);
+View(all) looks for the file Views/Products/Index.cshtml by name and gives it the list.
+View(all) নাম দেখে Views/Products/Index.cshtml file খোঁজে আর তাকে list-টা দেয়।
+@ return product is null ? NotFound() : View(product);
+No such product: a 404 page. Otherwise the Details page with this product.
+এমন product নেই: 404 page। থাকলে এই product নিয়ে Details page।
+@ @model List<Product>
+The first line of a view says which type of data comes. After that, Model is that list.
+View-এর প্রথম লাইন বলে কোন type-এর data আসছে। এরপর Model মানেই সেই list।
+@ <a asp-action="Details" asp-route-id="@p.Id">@p.Name</a>
+asp-action makes the link by itself: /Products/Details/2. Change the route later and all links still work.
+asp-action নিজেই link বানায়: /Products/Details/2। পরে route বদলালেও সব link ঠিক থাকে।
+# 3
+@ wwwroot/            css, js, pictures. The ONLY folder the world can open
+Never put a file with secrets here. Everything in wwwroot can be opened by its address.
+গোপন কিছু আছে এমন file এখানে রাখবেন না। wwwroot-এর সবকিছু address দিয়ে খোলা যায়।
+@ shop = config["Shop:Name"],
+The : goes one step inside the JSON: Shop, then Name.
+: মানে JSON-এর এক ধাপ ভেতরে: আগে Shop, তারপর Name।
+@ tax = config.GetValue<int>("Shop:TaxPercent"),
+Settings are text. GetValue<int> turns the text into a number.
+Setting আসলে লেখা। GetValue<int> সেটাকে সংখ্যা বানায়।
+@ { "Shop": { "TaxPercent": 0 } }
+On your own computer this file is read after the first one and wins. So tax is 0 there and 5 on the live server.
+নিজের computer-এ এই file পরে পড়া হয়, তাই এটাই জেতে। সেখানে tax 0, live server-এ 5।
+# 4
+@ @RenderBody()
+The layout is the frame of all pages. The content of each page comes in at this place.
+Layout হলো সব page-এর frame। প্রতিটা page-এর নিজের লেখা এই জায়গায় বসে।
+@ @{ ViewData["Title"] = "Home"; }
+The page gives its title to the layout, and the layout shows it in the title tag.
+Page নিজের title layout-কে দেয়, layout সেটা title tag-এ দেখায়।
+@ <partial name="_Card" model="name" />
+A partial is a small piece of HTML that you use again and again. Here it runs once for each product name.
+Partial হলো ছোট HTML টুকরো, বারবার ব্যবহার করা যায়। এখানে প্রতিটা product নামের জন্য একবার চলে।
+@ public class CartCountViewComponent : ViewComponent
+A partial only shows what you give it. A view component gets its own data. So the cart number can stand on every page.
+Partial শুধু দেওয়া data দেখায়। View component নিজের data নিজে আনে। তাই cart-এর সংখ্যা সব page-এ থাকতে পারে।
+@ @await RenderSectionAsync("Scripts", required: false)
+A second place that a page may fill, here for its own JavaScript. required: false means that a page can leave it empty.
+আরেকটা জায়গা যা page ভরতে পারে, এখানে নিজের JavaScript-এর জন্য। required: false মানে খালি রাখলেও চলে।
+# 5
+@ [Required(ErrorMessage = "Write your name"), StringLength(50)] public string Name
+The rules stand on the property. The same rules give the error text to the page.
+নিয়মগুলো property-র উপরে লেখা। এখান থেকেই page error-এর লেখা পায়।
+@ [Compare(nameof(Password), ErrorMessage = "The two passwords are different")
+Again must be the same as Password. This catches a typing mistake.
+Again আর Password এক হতে হবে। টাইপের ভুল এতে ধরা পড়ে।
+@ [HttpGet] public IActionResult Register() => View(new RegisterDto());
+GET shows the empty form. POST, just below, gets the filled form. Same name, two different jobs.
+GET খালি form দেখায়। ঠিক নিচের POST ভরা form নেয়। নাম এক, কাজ দুইটা।
+@ if (!ModelState.IsValid) return View(dto);
+Something is wrong: show the same form again with what the user typed and the red messages. Nothing is saved.
+কিছু ভুল আছে: user যা লিখেছে সেটা আর লাল বার্তা নিয়ে একই form আবার দেখাও। কিছু save হয় না।
+@ <span asp-validation-for="Email"></span>
+The error of the Email box appears here. No error, empty span.
+Email ঘরের error এখানে আসে। Error না থাকলে ফাঁকা।
+@ new AutoValidateAntiforgeryTokenAttribute()
+Each form gets a hidden secret number. A fake form on another site does not have it, so it is refused.
+প্রতিটা form-এ একটা লুকানো গোপন number থাকে। অন্য site-এর নকল form-এ সেটা নেই, তাই ফেরত যায়।
+# 6
+@ ViewBag.Count = orders.Count; return View();
+ViewBag carries small things from controller to page. It lives for this one page only.
+ViewBag controller থেকে page-এ ছোট জিনিস নেয়। শুধু এই একটা page-এর জন্য বাঁচে।
+@ orders.Add(item); ViewBag.Count = orders.Count; return View("Index");
+Bad: the browser still remembers the POST. The user presses refresh and orders again.
+খারাপ: browser POST-টা মনে রাখে। User refresh চাপলে আবার order হয়।
+@ return RedirectToAction(nameof(Index));
+Good: we send the browser to a normal GET page. Refresh now only loads that page.
+ভালো: browser-কে সাধারণ GET page-এ পাঠাই। Refresh করলে শুধু সেই page আসে।
+@ TempData["Message"] = item + " is ordered";
+A redirect is a new request, so ViewBag would be lost. TempData waits for the next page and then disappears.
+Redirect মানে নতুন request, তাই ViewBag হারিয়ে যেত। TempData পরের page পর্যন্ত থাকে, তারপর মুছে যায়।
+# 7
+@ public class ShopDb(DbContextOptions<ShopDb> options) : DbContext(options)
+The DbContext is your door to the database. Each DbSet in it is one table.
+DbContext হলো database-এ ঢোকার দরজা। এর প্রতিটা DbSet একটা table।
+@ public int CategoryId { get; set; }                 // foreign key
+@     public Category? Category { get; set; }
+CategoryId is the number in the table. Category is the whole object, so you can write p.Category.Name.
+CategoryId হলো table-এর number। Category পুরো object, তাই p.Category.Name লেখা যায়।
+@ db.Add(new Product { Name = "Pen", Price = 10, Category = new Category { Name = "Office" } });
+Two new objects, one Add. EF saves the category first, takes its Id and writes it into the product.
+দুইটা নতুন object, একটা Add। EF আগে category save করে, তার Id নিয়ে product-এ লেখে।
+@ await db.SaveChangesAsync();
+Until this line nothing is in the database. This line sends the SQL, all in one transaction.
+এই লাইনের আগে database-এ কিছুই যায় না। এই লাইন সব SQL এক transaction-এ পাঠায়।
+@ b.Entity<Product>().Property(p => p.Price).HasPrecision(10, 2);
+Ten digits, two of them after the point. Without this SQL Server gives a warning and may cut your money.
+মোট দশ অঙ্ক, দশমিকের পরে দুইটা। না দিলে SQL Server সতর্ক করে আর টাকার অংশ কেটে যেতে পারে।
+@ b.Entity<Category>().HasIndex(c => c.Name).IsUnique();
+Two categories with the same name are impossible. The database itself guards this.
+একই নামের দুই category হতে পারে না। Database নিজেই এটা পাহারা দেয়।
+# 8
+@ public interface IProductRepository { Task<List<Product>> CheaperThan(decimal price); }
+The interface says what can be asked, not how it is done. The controller needs to know nothing more.
+Interface বলে কী চাওয়া যায়, কীভাবে হবে তা নয়। Controller-এর এর বেশি জানার দরকার নেই।
+@ builder.Services.AddScoped<IProductRepository, MemoryProducts>();
+Read it: whoever asks for IProductRepository gets a MemoryProducts. Write SqlProducts here one day, and the controller stays the same.
+এভাবে পড়ুন: কেউ IProductRepository চাইলে MemoryProducts পাবে। একদিন এখানে SqlProducts লিখলেও controller একই থাকবে।
+@ public class ProductsController(IProductRepository products) : Controller
+We never write new. The controller only says what it needs, and DI gives it.
+আমরা কখনো new লিখি না। Controller শুধু বলে কী লাগবে, DI সেটা দেয়।
+@ public class LifeController(Transient t1, Transient t2, Scoped s1, Scoped s2, Single one)
+We ask for each kind two times. Transient: two different objects. Scoped: the same one inside a request. Singleton: one for the whole app.
+প্রতিটা দুইবার করে চাই। Transient: দুইটা আলাদা object। Scoped: এক request-এ একটাই। Singleton: পুরো app-এ একটা।
+# 9
+@ o.LoginPath = "/Account/Login";
+Somebody without a login opens a closed page: he is sent here.
+Login ছাড়া কেউ বন্ধ page খুললে তাকে এখানে পাঠানো হয়।
+@ o.Cookie.HttpOnly = true;
+JavaScript cannot read this cookie. So a bad script on the page cannot steal the login.
+JavaScript এই cookie পড়তে পারে না। তাই page-এর খারাপ script login চুরি করতে পারে না।
+@ app.UseAuthentication();                    // who are you?
+@ app.UseAuthorization();                     // may you?
+The order matters: first find out who it is, then decide what he may do.
+ক্রমটা জরুরি: আগে জানা কে, তারপর ঠিক করা কী করতে পারে।
+@ await HttpContext.SignInAsync(new ClaimsPrincipal(id));
+Writes name and role into a locked cookie and sends it to the browser. The browser brings it back with each request.
+নাম আর role একটা তালাবন্ধ cookie-তে লিখে browser-কে দেয়। Browser প্রতি request-এ সেটা ফেরত আনে।
+@ return LocalRedirect(Url.IsLocalUrl(returnUrl) ? returnUrl! : "/");
+After login go back to the page he wanted, but only on our own site. Otherwise a thief could send him to a copy of our site.
+Login-এর পরে আগের page-এ ফেরত, তবে শুধু নিজের site-এ। না হলে চোর তাকে নকল site-এ পাঠাতে পারত।
+@ [Authorize(Roles = "Admin")] public IActionResult Reports()
+[Authorize] on the class: login needed. This line adds: only the role Admin.
+Class-এর উপরে [Authorize] মানে login লাগবে। এই লাইন যোগ করে: শুধু Admin role।
+# 10
+@ [Required(ErrorMessage = "Choose a picture")] public IFormFile? Picture { get; set; }
+IFormFile is the uploaded file: its size, its name and its content.
+IFormFile হলো upload করা file: তার size, নাম আর ভেতরের data।
+@ enctype="multipart/form-data"
+Without this word in the form only the file name is sent, not the file. The most common upload mistake.
+Form-এ এটা না থাকলে শুধু file-এর নাম যায়, file যায় না। Upload-এর সবচেয়ে সাধারণ ভুল।
+@ var kind = kinds.FirstOrDefault(k => start.AsSpan().StartsWith(k.Start));
+Every PNG starts with the same few bytes, and so does every JPG. We look at the bytes, because anybody can write .png in a name.
+সব PNG একই কয়েকটা byte দিয়ে শুরু, JPG-ও তাই। আমরা byte দেখি, কারণ নামে .png যে কেউ লিখতে পারে।
+@ string name = Guid.NewGuid() + kind.Ending;
+Our own new name. Two people can upload pen.png, and a dangerous name like ../../web.config never touches the disk.
+নিজেদের নতুন নাম। দুইজন pen.png দিলেও সমস্যা নেই, আর ../../web.config-এর মতো বিপজ্জনক নাম disk-এ যায় না।
+@ if (address is null) { ModelState.AddModelError(nameof(form.Picture),
+Not a real picture: show the form again with a message under it.
+আসল ছবি না: একটা বার্তা নিয়ে form আবার দেখাও।
+# 11
+@ PartialView("_Edit", p)
+Gives only the small form, without menu and footer. That is what we want inside a popup.
+Menu আর footer ছাড়া শুধু ছোট form দেয়। Popup-এর ভেতরে এটাই দরকার।
+@ box.innerHTML = await (await fetch("/Products/Edit/" + b.dataset.id)).text();
+JavaScript asks the server for the form, puts it into the dialog and opens it. The page itself does not reload.
+JavaScript server থেকে form আনে, dialog-এ বসায় আর খোলে। Page reload হয় না।
+@ e.preventDefault();
+Stop the normal sending of the form. We send it ourselves with fetch.
+Form-এর সাধারণ পাঠানো থামাও। আমরা নিজে fetch দিয়ে পাঠাব।
+@ if (answer.status === 400) box.innerHTML = await answer.text(); else location.reload();
+400: the server sent the form back with red messages, so show it in the popup. Otherwise it is saved, so load the list again.
+400: server লাল বার্তাসহ form ফেরত দিয়েছে, সেটা popup-এ দেখাও। না হলে save হয়েছে, list আবার আনো।
+@ [HttpPost] public IActionResult Delete(int id)
+Delete is POST, never GET. A link that deletes could be opened by a search robot, and your products are gone.
+Delete সবসময় POST, কখনো GET নয়। Delete-এর link search robot খুলে ফেললে সব product শেষ।
+# 12
+@ builder.Services.AddDistributedMemoryCache();
+The place where sessions are kept, here the memory of one server. With two servers use Redis, or users lose their cart.
+Session কোথায় থাকবে, এখানে এক server-এর memory-তে। দুই server হলে Redis লাগবে, না হলে user-এর cart হারাবে।
+@ o.IdleTimeout = TimeSpan.FromMinutes(20);
+Twenty minutes without a click and the session is gone.
+বিশ মিনিট কোনো click না হলে session শেষ।
+@ var cart = http.Session.Read<Dictionary<string, int>>("cart") ?? [];
+@     cart[item] = cart.GetValueOrDefault(item) + 1;
+@     http.Session.Write("cart", cart);
+Three steps: read the cart (or start an empty one), add one, write it back. Without the last step nothing is saved.
+তিন ধাপ: cart পড়ো (না থাকলে খালি), একটা বাড়াও, আবার লেখো। শেষ ধাপ না দিলে কিছুই থাকে না।
+@ s.SetString(key, System.Text.Json.JsonSerializer.Serialize(value));
+A session cannot hold objects. So we turn the object into JSON text, and back when we read.
+Session object রাখতে পারে না। তাই object-কে JSON লেখা বানাই, পড়ার সময় আবার object।
+# 13
+@ if (app.Environment.IsDevelopment())
+All this help is only for your own computer. A live site must not show its inside.
+এই সব সাহায্য শুধু নিজের computer-এ। Live site নিজের ভেতরটা দেখাবে না।
+@ sources.SelectMany(s => s.Endpoints).OfType<RouteEndpoint>()
+.NET keeps a list of all addresses. We read this list and print it: method, address, controller.
+.NET সব address-এর তালিকা রাখে। আমরা সেটা পড়ে ছাপাই: method, address, controller।
+@ http.Response.Headers["X-Action"] = $"{a.ControllerName}Controller.{a.MethodInfo.Name}";
+Each answer now carries the name of its method. Open F12, Network, and you know at once which code to open.
+প্রতিটা উত্তরে এখন method-এর নাম থাকে। F12 > Network খুললেই জানবেন কোন code খুলতে হবে।
+@ [HttpGet("/customers/{phone}/loans")] public string ByPhone(string phone)
+This method has its own address, so the controller name is not in it. For such pages search the text of the address in the code.
+এই method-এর নিজের address, তাতে controller-এর নাম নেই। এমন page-এর জন্য address-এর লেখা code-এ খুঁজুন।
+# 14
+@ if (!string.IsNullOrWhiteSpace(search)) query = query.Where(p => p.Name.Contains(search));
+query is only a plan, not yet data. We add the filter only when something was typed.
+query এখনো শুধু পরিকল্পনা, data নয়। কিছু লেখা থাকলেই filter যোগ করি।
+@ page = Math.Clamp(page, 1, pages);
+Somebody writes ?page=999 in the address. Clamp brings it back to the last real page.
+কেউ address-এ ?page=999 লিখলে Clamp সেটাকে শেষ আসল page-এ আনে।
+@ var list = await query.OrderBy(p => p.Id).Skip((page - 1) * Size).Take(Size).ToListAsync();
+ToListAsync runs the plan. The database sends five rows, not all of them.
+ToListAsync পরিকল্পনাটা চালায়। Database সব নয়, পাঁচটা row পাঠায়।
+@ if (form.Id == 0) db.Add(form);
+One form for two jobs. Id 0 is a new product, any other Id is a change.
+এক form-এ দুই কাজ। Id 0 মানে নতুন product, অন্য Id মানে বদলানো।
+@ TempData["Message"] = form.Name + " is saved";
+@         return RedirectToAction(nameof(Index)
+Post, Redirect, Get again: save, go to the list, show one message there.
+আবার Post, Redirect, Get: save করো, list-এ যাও, সেখানে একটা বার্তা দেখাও।
+@ await db.Products.Where(p => p.Id == id).ExecuteDeleteAsync();
+Sends one DELETE directly, without loading the product first.
+Product আগে না এনে সরাসরি একটা DELETE পাঠায়।
+# 15
+@ class Fake : IProducts
+A small pretend store in memory. The test needs no database, so it takes milliseconds.
+Memory-তে ছোট একটা নকল store। Test-এ database লাগে না, তাই মুহূর্তে শেষ হয়।
+@ var view = Assert.IsType<ViewResult>(Controller.Details(1));
+We call the action like a normal method and look at what it returns. ViewResult means: it wants to show a page.
+Action-কে সাধারণ method-এর মতো ডাকি আর কী ফেরত দেয় দেখি। ViewResult মানে সে page দেখাতে চায়।
+@ Assert.Empty(fake.Saved);
+The important half of the test: with a bad price nothing was saved.
+Test-এর জরুরি অংশ: দাম ভুল হলে কিছুই save হয়নি।
+@ var to = Assert.IsType<RedirectToActionResult>(Controller.Edit(new(1, "Pen", 12)));
+A good price: the controller must redirect, and exactly one product is saved.
+দাম ঠিক হলে controller redirect করবে, আর ঠিক একটা product save হবে।
+# 16
+@ Middleware or filter?      middleware: every request.
+Say an example: logging all requests is middleware. Checking the model before one action is a filter.
+উদাহরণ দিন: সব request-এর log রাখা middleware। একটা action-এর আগে model দেখা filter।
+@ CSRF?                      another site sends your form.
+You are logged in to the bank and open a bad site. It sends a transfer form with your cookie. The hidden token stops it.
+আপনি ব্যাংকে login করা, আর একটা খারাপ site খুললেন। সে আপনার cookie দিয়ে transfer form পাঠায়। লুকানো token এটা থামায়।
+@ Over-posting?              extra fields like IsAdmin.
+A thief adds IsAdmin=true to the form. If your action takes the whole entity, he is an admin now. A DTO has no such field.
+চোর form-এ IsAdmin=true জুড়ে দেয়। Action পুরো entity নিলে সে এখন admin। DTO-তে এই ঘরই নেই।
+@ N+1 problem?               one query per row in a loop.
+100 orders and one more query for each customer make 101 queries. Include makes it one.
+100টা order আর প্রতিটা customer-এর জন্য আলাদা query মানে 101টা query। Include দিলে একটা।

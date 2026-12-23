@@ -352,6 +352,48 @@ aside nav button {
   border-left: 3px solid var(--d-accent);
   background: var(--d-card);
 }
+.explain-card ol {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.explain-card li {
+  counter-increment: step;
+  position: relative;
+  padding: 0 0 18px 40px;
+}
+.explain-card li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 5px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--d-tint);
+  color: var(--d-accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+.explain-card pre {
+  margin-bottom: 8px;
+  padding: 8px 12px;
+  border-radius: 7px;
+  background: var(--d-code);
+  border: 1px solid var(--d-line);
+  font-size: 13px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.data-lesson .explain-card p {
+  color: var(--d-ink);
+  font-size: 15px;
+  line-height: 1.7;
+  margin: 0;
+}
 .mistake-card,
 .ask-card {
   padding: 16px 18px;

@@ -354,6 +354,23 @@ function Lesson({ section, lesson: l, lessons, lang, mark, done }) {
           )}
         </section>
       )}
+      {l.explain && (
+        <section className="explain-card">
+          <h2>
+            <T>Code explained · কোড বুঝে নিন</T>
+          </h2>
+          <ol>
+            {l.explain.map((s, i) => (
+              <li key={i}>
+                <pre tabIndex={0}>
+                  <code>{s.code}</code>
+                </pre>
+                <Pair en={s.en} bn={s.bn} lang={lang} />
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
       {l.note && (
         <div className="lesson-note">
           <Pair en={l.note[0]} bn={l.note[1]} lang={lang} />

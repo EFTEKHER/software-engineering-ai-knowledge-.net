@@ -1,15 +1,24 @@
 // Checks that every short lesson is complete, bilingual and has a real result.
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { levels, shapeSection } from "../src/content/data/index.js";
+import { levels, readExplain, shapeSection } from "../src/content/data/index.js";
 import { dataSections } from "../src/content/data/sections.js";
 const outputs = JSON.parse(readFileSync("src/content/data/outputs.json", "utf8"));
 const bangla = /[\u0980-\u09ff]/;
-let total = 0;
+let total = 0, explained = 0;
 for (const s of dataSections) {
   const raw = (await import(`../src/content/data/${s.id}.js`)).default;
   const lessons = shapeSection(s.id, raw, outputs);
   assert.equal(lessons.length, s.count, s.id + " count");
+  if (existsSync(`src/content/data/explain/${s.id}.txt`))
+    for (const [i, steps] of Object.entries(readExplain(readFileSync(`src/content/data/explain/${s.id}.txt`, "utf8")))) {
+      const flat = (t) => t.replace(/\s+/g, " ").trim();
+      for (const x of steps) {
+        assert.ok(flat(lessons[i].code).includes(flat(x.code)), `${s.id} ${+i + 1}: this code is not in the lesson: ${x.code}`);
+        assert.ok(x.en && !bangla.test(x.en) && bangla.test(x.bn), `${s.id} ${+i + 1}: needs English and Bangla: ${x.code}`);
+      }
+      explained++;
+    }
   for (const [level] of levels.slice(0, 4)) assert.ok(lessons.filter((l) => l.level === level).length >= 4, `${s.id} ${level}`);
   assert.equal(new Set(lessons.map((l) => l.title)).size, lessons.length, s.id + " repeated title");
   for (const l of lessons) {
@@ -35,4 +44,4 @@ for (const [hash, [id, index, title]] of Object.entries(projectMap))
     const raw = (await import(`../src/content/data/${id}.js`)).default;
     assert.equal(shapeSection(id, raw, outputs)[index].title, title, hash + " points to another lesson");
   }
-console.log(`PASS: ${total} short lessons in ${dataSections.length} sections, all bilingual with real results.`);
+console.log(`PASS: ${total} short lessons in ${dataSections.length} sections, all bilingual with real results. ${explained} have the code explained.`);

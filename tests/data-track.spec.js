@@ -391,3 +391,12 @@ test("Every learning section leads to a real project", async ({ page }) => {
     "Work in a team with Git",
   );
 });
+
+test("a lesson explains its code piece by piece", async ({ page }) => {
+  await page.goto("/#learn/webapi/4");
+  const steps = page.locator(".explain-card li");
+  await expect(steps.first()).toBeVisible();
+  expect(await steps.count()).toBeGreaterThan(4);
+  await expect(steps.first()).toContainText("AddOpenApi");
+  await expect(steps.first()).toContainText("তালিকা");
+});

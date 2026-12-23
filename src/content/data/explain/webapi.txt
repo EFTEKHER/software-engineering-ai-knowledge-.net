@@ -1,0 +1,561 @@
+# 1
+@ Mobile app --+
+The phone app, the website and the ATM never touch the database. All three ask the Web API, so the rules live in one place.
+Phone app, website আর ATM কেউ সরাসরি database ধরে না। তিনটাই Web API-কে বলে, তাই সব নিয়ম এক জায়গায় থাকে।
+@ POST /api/accounts/101/transfers           201 Created
+The first line of a request is the method (what to do) and the address (on what). The first line of the answer is a number that tells how it went.
+Request-এর প্রথম লাইনে থাকে method (কী করব) আর address (কিসের উপর)। উত্তরের প্রথম লাইনের number বলে দেয় কাজ হলো কি না।
+@ Authorization: Bearer eyJhbGci...
+A header is extra information. This one carries the login token, so the API knows who is asking.
+Header মানে বাড়তি তথ্য। এটাতে login token যায়, তাই API বোঝে কে চাইছে।
+@ POST    make new                 no  (send an Idempotency-Key)
+Send the same POST two times and you may pay two times. The key lets the server see that it is the same request again.
+একই POST দুইবার গেলে টাকা দুইবার কাটতে পারে। এই key দেখে server বোঝে যে এটা আগেরটাই।
+@ 401 who are you?  403 you may not
+401: you are not logged in. 403: you are logged in, but you have no permission. Many people mix up these two.
+401: login করেননি। 403: login করেছেন, কিন্তু অনুমতি নেই। এই দুইটা অনেকে গুলিয়ে ফেলে।
+# 2
+@ AddCopy(balance);
+A normal int is given as a copy. The method adds 50 to its own copy, so our balance is still 100.
+সাধারণ int copy হয়ে যায়। Method নিজের copy-তে 50 যোগ করে, আমাদের balance 100-ই থাকে।
+@ AddRef(ref balance);
+With ref the method gets the real variable, not a copy. So balance becomes 150.
+ref দিলে method copy নয়, আসল variable পায়। তাই balance 150 হয়ে যায়।
+@ if (TryTax("500", out decimal tax))
+out gives a second answer back. The method returns true or false, and puts the tax into the variable tax.
+out দিয়ে method দ্বিতীয় একটা উত্তর দেয়। Return করে true বা false, আর tax variable-এ হিসাবটা রাখে।
+@ static void Replace(Account a) => a = new Account { Balance = 1 };
+a is only a local name for the object. Pointing it to a new object does not change the caller's object. Changing a property inside (see Change) does.
+a শুধু method-এর ভেতরের নাম। তাকে নতুন object দিলে বাইরের object বদলায় না। কিন্তু ভেতরের property বদলালে (Change দেখুন) বাইরেও বদলায়।
+@ string level = balance >= 100 ? "gold" : "normal";
+Read it as a question: is balance 100 or more? Yes gives "gold", no gives "normal".
+প্রশ্নের মতো পড়ুন: balance কি 100 বা বেশি? হ্যাঁ হলে "gold", না হলে "normal"।
+@ do { tries++; } while (tries < 3 && !Login(tries));
+do-while works first and checks after. So the body always runs at least once.
+do-while আগে কাজ করে, পরে যাচাই করে। তাই ভেতরের কাজ অন্তত একবার হবেই।
+@ Func<int, int, int> add = (a, b) => a + b;
+A method kept in a variable. Two ints go in, and the last int is the type of the answer.
+একটা method variable-এ রাখা। দুইটা int ঢোকে, আর শেষের int হলো উত্তরের type।
+# 3
+@ builder.Services.AddControllers();
+@ var app = builder.Build();
+@ app.MapControllers();
+First we tell the app that we use controllers. MapControllers then reads their addresses, so each request finds its method.
+আগে app-কে বলি যে controller ব্যবহার করব। তারপর MapControllers তাদের address পড়ে, তাই প্রতিটা request ঠিক method খুঁজে পায়।
+@ public record SaveEmployee([Required, StringLength(100)] string Name,
+This is what the user may send. There is no Id here, because the server gives the Id. The marks in [ ] are the rules.
+User এটুকুই পাঠাতে পারে। এখানে Id নেই, কারণ Id দেয় server। [ ]-এর ভেতরে নিয়ম লেখা।
+@ [ApiController, Route("api/employees")]
+Route is the first part of the address for the whole class. ApiController answers 400 by itself when the rules are broken.
+Route পুরো class-এর address-এর প্রথম অংশ। নিয়ম ভাঙলে ApiController নিজেই 400 দেয়।
+@ [HttpGet("{id:int}")] public ActionResult<Employee> One(int id)
+{id:int} takes the number from the address: /api/employees/2 gives id = 2. If nobody has that id, NotFound() sends 404.
+{id:int} address থেকে সংখ্যা নেয়: /api/employees/2 হলে id = 2। ওই id না থাকলে NotFound() 404 পাঠায়।
+@ return CreatedAtAction(nameof(One), new { id = e.Id }, e);
+The answer after making something: 201, the new employee, and a Location header with the address of the new employee.
+নতুন কিছু বানানোর পরের উত্তর: 201, নতুন employee, আর Location header-এ তার address।
+@ all[i] = new(id, body.Name, body.Department, body.Salary); return NoContent();
+PUT replaces the whole employee. NoContent is 204: done, nothing more to say.
+PUT পুরো employee বদলে দেয়। NoContent মানে 204: কাজ শেষ, আর কিছু বলার নেই।
+# 4
+@ builder.Services.AddOpenApi();
+This makes a list of all your addresses, with what goes in and what comes out. Test tools read this list.
+এটা আপনার সব address-এর একটা তালিকা বানায়: কী ঢোকে, কী বের হয়। Test tool এই তালিকা পড়ে।
+@ if (app.Environment.IsDevelopment()) app.MapOpenApi();
+The list is open only on your own computer. On the live server strangers should not get a map of your API.
+তালিকাটা শুধু নিজের computer-এ খোলা। Live server-এ অচেনা লোককে আপনার API-র মানচিত্র দেবেন না।
+@ app.MapPost("/api/login", (Login l) => new { token = "abc-" + l.Email })
+The JSON body becomes a Login object. We answer with a fake token, only to practise testing. A real token comes in the JWT lesson.
+JSON body থেকে Login object হয়। উত্তরে একটা নকল token দিই, শুধু test শেখার জন্য। আসল token আছে JWT lesson-এ।
+@ r.Headers.Authorization == "Bearer abc-rahim@mail.com" ? Results.Ok("Rahim") : Results.Unauthorized()
+This address looks at the header. The right token gives 200 and the name. No token or a wrong one gives 401.
+এই address header দেখে। ঠিক token হলে 200 আর নাম। Token না থাকলে বা ভুল হলে 401।
+@ # @name login
+In the .http file this gives request 1 a name, so request 2 can use its answer.
+.http file-এ এটা request 1-এর একটা নাম দেয়, যাতে request 2 তার উত্তর ব্যবহার করতে পারে।
+@ Authorization: Bearer {{login.response.body.$.token}}
+Take the token out of the answer of "login" and send it. You do not copy and paste by hand.
+"login"-এর উত্তর থেকে token নিয়ে পাঠায়। হাতে copy-paste করতে হয় না।
+@ pm.environment.set("token", pm.response.json().token)
+The same in Postman: after login, save the token in a variable. Every next request uses {{token}}.
+Postman-এ একই কাজ: login-এর পরে token একটা variable-এ রাখে। পরের সব request {{token}} ব্যবহার করে।
+# 5
+@ Console.WriteLine($"record equal: {a == b}");
+Two records with the same values are equal. A record compares what is inside.
+একই মান থাকলে দুইটা record সমান। Record ভেতরের মান মেলায়।
+@ Console.WriteLine($"class equal:  {c == d}");
+Two objects of a class are different, even with the same values. A class asks "is it the same object in memory?"
+একই মান থাকলেও class-এর দুইটা object আলাদা। Class দেখে memory-তে একই object কি না।
+@ var more = a with { Amount = 250 };
+with makes a copy and changes one value. The old record a stays as it was.
+with একটা copy বানায় আর একটা মান বদলায়। পুরোনো a আগের মতোই থাকে।
+@ var (amount, currency) = more;
+Take the record apart into two variables, in the same order as in the record.
+Record ভেঙে দুইটা variable-এ নেওয়া, record-এ যে ক্রমে লেখা সেই ক্রমে।
+@ copy.Members.Add("Salma");
+with copies only the outside. Both teams share the same list, so Salma appears in both. Make a new list if you do not want this.
+with শুধু বাইরেরটা copy করে। দুই team একই list ভাগ করে, তাই Salma দুটোতেই আসে। না চাইলে নতুন list বানান।
+# 6
+@ o.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+Without this line Gold is written as 1. With it the JSON says "Gold", and people can read it.
+এই লাইন না থাকলে Gold লেখা হয় 1। থাকলে JSON-এ "Gold" আসে, মানুষ পড়তে পারে।
+@ o.SerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
+Properties that are null are left out, so the answer is shorter. That is why Note does not appear.
+যেগুলো null সেগুলো বাদ যায়, তাই উত্তর ছোট হয়। এজন্য Note দেখা যায় না।
+@ [JsonPropertyName("nid_no")] public string NationalId
+In C# the name is NationalId, in JSON it is nid_no. It works in both directions, reading and writing.
+C#-এ নাম NationalId, JSON-এ nid_no। পড়া আর লেখা দুই দিকেই কাজ করে।
+@ [JsonIgnore] public string Pin
+The PIN is never written to JSON. Safer still: use a DTO that has no Pin at all.
+PIN কখনো JSON-এ লেখা হয় না। আরও নিরাপদ: এমন DTO যেখানে Pin-ই নেই।
+# 7
+@ dotnet new sln -n Ems
+A solution is a box that holds several projects. Ems is its name.
+Solution হলো একটা বাক্স যেখানে কয়েকটা project থাকে। Ems তার নাম।
+@ dotnet new classlib -o Ems.Domain
+classlib is a project that cannot start alone. It only holds classes that other projects use.
+classlib একা চলে না। এতে শুধু class থাকে, যা অন্য project ব্যবহার করে।
+@ dotnet add Ems.Application reference Ems.Domain
+Now Application can use the classes of Domain. Domain knows nobody, so the most important rules depend on nothing.
+এখন Application Domain-এর class ব্যবহার করতে পারে। Domain কাউকে চেনে না, তাই সবচেয়ে জরুরি নিয়ম কারও উপর নির্ভর করে না।
+@ dotnet add Ems.Infrastructure reference Ems.Application
+Infrastructure (database, email) fills in the interfaces that Application wrote. So you can change the database without touching the rules.
+Application যে interface লিখেছে, Infrastructure (database, email) সেগুলোর কাজ করে দেয়। তাই নিয়ম না ছুঁয়ে database বদলানো যায়।
+@ dotnet list Ems.Application reference
+Check your work: this must show only Ems.Domain. If Infrastructure appears here, an arrow points the wrong way.
+নিজের কাজ যাচাই করুন: এখানে শুধু Ems.Domain থাকার কথা। Infrastructure দেখা গেলে একটা তীর উল্টো দিকে গেছে।
+# 8
+@ DepartmentId INT NOT NULL REFERENCES Departments(Id)
+Each employee belongs to one department. SQL Server refuses a department number that does not exist.
+প্রতিটা employee একটা department-এর। যে department নেই সেই number দিলে SQL Server নেয় না।
+@ dotnet add package Microsoft.EntityFrameworkCore.Design
+This package has the tool that reads a database and writes C# classes. You need it only while building.
+এই package-এর tool database পড়ে C# class লেখে। এটা শুধু বানানোর সময় লাগে।
+@ dotnet ef dbcontext scaffold "Name=ConnectionStrings:Db"
+scaffold looks at the tables and makes one class for each table. The address of the database is read from settings.
+scaffold table দেখে প্রতিটা table-এর জন্য একটা class বানায়। Database-এর address settings থেকে নেয়।
+@ --output-dir Data --context EmsDb --no-onconfiguring --force
+Put the files in the folder Data, name the context EmsDb, write no address into the code, and replace old files. Run it again whenever the tables change.
+File যাবে Data folder-এ, context-এর নাম EmsDb, code-এ address লেখা হবে না, পুরোনো file বদলে যাবে। Table বদলালে আবার চালান।
+# 9
+@ builder.Services.AddScoped<IDbConnection>(sp => new SqlConnection(
+Each request gets its own connection, and .NET closes it when the request ends.
+প্রতিটা request নিজের connection পায়, আর request শেষে .NET সেটা বন্ধ করে।
+@ await db.QueryAsync<Employee>("SELECT Id, FullName, Salary FROM Employees WHERE Salary >= @min ORDER BY Id", new { min = 50000 })
+You write the SQL, Dapper runs it. Each row becomes an Employee, because the column names are the same as the property names.
+SQL আপনি লেখেন, Dapper চালায়। প্রতিটা row একটা Employee হয়, কারণ column আর property-র নাম এক।
+@ QuerySingleOrDefaultAsync<Employee>
+One row or nothing. No row gives null. Two rows is an error.
+একটা row, না হয় কিছু না। Row না থাকলে null। দুইটা থাকলে error।
+@ OUTPUT INSERTED.Id VALUES (@FullName, @Salary)
+The INSERT gives back the new Id at once, so no second question to the database is needed.
+INSERT সাথে সাথে নতুন Id ফেরত দেয়, তাই database-কে আবার জিজ্ঞেস করতে হয় না।
+@ db.ExecuteAsync("UPDATE
+ExecuteAsync is for INSERT, UPDATE and DELETE. The answer is the number of rows that changed.
+INSERT, UPDATE, DELETE-এর জন্য ExecuteAsync। উত্তর হলো কয়টা row বদলেছে।
+@ $"SELECT FullName FROM Employees WHERE FullName = '{name}'"
+Dangerous. The user's text becomes part of the SQL, so ' OR 1=1 -- reads the whole table. This is SQL injection.
+বিপজ্জনক। User-এর লেখা SQL-এর অংশ হয়ে যায়, তাই ' OR 1=1 -- দিলে পুরো table পড়া যায়। এটাই SQL injection।
+@ WHERE FullName = @name", new { name })
+Safe. The text goes separately as a value. SQL Server never runs it as a command.
+নিরাপদ। লেখাটা আলাদা মান হিসেবে যায়। SQL Server সেটাকে command হিসেবে চালায় না।
+# 10
+@ "dbo.EmployeesByDepartment", new { department }, commandType: CommandType.StoredProcedure
+Give the name of the procedure instead of SQL, and say that it is a stored procedure. department goes to @department.
+SQL-এর বদলে procedure-এর নাম দিন, আর বলুন যে এটা stored procedure। department যায় @department-এ।
+@ p.Add("newSalary", dbType: DbType.Decimal, direction: ParameterDirection.Output, precision: 10, scale: 2);
+An output parameter is an empty box that we send. The procedure puts the new salary into it.
+Output parameter হলো একটা খালি বাক্স। আমরা পাঠাই, procedure তাতে নতুন বেতন ভরে দেয়।
+@ p.Add("result", dbType: DbType.Int32, direction: ParameterDirection.ReturnValue);
+This catches the number after RETURN in the procedure: 0, 1 or 2.
+Procedure-এর RETURN-এর number এখানে ধরা পড়ে: 0, 1 বা 2।
+@ return p.Get<int>("result") switch
+We translate the number to web language: 0 is 200, 1 is 404, everything else is 409.
+Number-টাকে web-এর ভাষায় বদলাই: 0 মানে 200, 1 মানে 404, বাকি সব 409।
+@ IF @percent > 20 RETURN 2;
+The rule lives inside the database. So nobody can break it, not even another program.
+নিয়মটা database-এর ভেতরে। তাই অন্য program-ও এটা ভাঙতে পারে না।
+@ UPDATE Employees SET @newSalary = Salary = Salary * (1 + @percent / 100) WHERE Id = @id;
+Two jobs in one step: raise the salary, and put the new number into @newSalary.
+এক ধাপে দুই কাজ: বেতন বাড়ানো, আর নতুন সংখ্যাটা @newSalary-তে রাখা।
+# 11
+@ db.QueryAsync<Account, Branch, Account>(
+Read it like this: each row has an Account and a Branch, and the result is an Account.
+এভাবে পড়ুন: প্রতিটা row-তে একটা Account আর একটা Branch আছে, ফল হবে একটা Account।
+@ (account, branch) => { account.Branch = branch; return account; }, splitOn: "Id"
+splitOn shows where the second object starts: at the second column named Id. Then we put the branch into the account.
+splitOn বলে দ্বিতীয় object কোথায় শুরু: দ্বিতীয় Id column থেকে। তারপর branch-টা account-এর ভেতরে রাখি।
+@ await using var tx = await db.BeginTransactionAsync();
+From here all steps belong together: all of them happen, or none.
+এখান থেকে সব ধাপ একসাথে: হয় সব হবে, না হয় কোনোটাই হবে না।
+@ WHERE Id = @From AND Balance >= @Amount", t, tx);
+Checking and taking the money is one step. Two transfers at the same moment cannot spend the same money. Give tx to every command.
+টাকা আছে কি না দেখা আর কাটা একই ধাপে। একই মুহূর্তে দুই transfer একই টাকা খরচ করতে পারে না। প্রতিটা command-এ tx দিন।
+@ if (gave == 0) return Results.NotFound(
+We leave without Commit. The transaction closes and the money goes back to the first account.
+Commit ছাড়াই বের হই। Transaction বন্ধ হয় আর টাকা প্রথম account-এ ফিরে যায়।
+@ await tx.CommitAsync();
+Only now is everything saved for real.
+শুধু এখনই সবকিছু সত্যি save হলো।
+# 12
+@ public record ApiResponse<T>(bool Success, string Message, T? Data)
+A box for each answer: did it work, a message, and the data. T can be any type: text, an employee, a list.
+প্রতিটা উত্তরের জন্য একটা বাক্স: কাজ হলো কি না, একটা বার্তা, আর data। T যেকোনো type: লেখা, employee, list।
+@ Results.Json(ApiResponse<string>.Bad("No such employee"), statusCode: 404)
+The box says that it failed, and the status is 404 too. Never send an error with 200: tools and phones look at the number first.
+বাক্স বলে কাজ হয়নি, আর status-ও 404। Error কখনো 200 দিয়ে পাঠাবেন না: tool আর phone আগে number দেখে।
+@ names.Skip((page - 1) * size).Take(size).ToList(), page, size, names.Length
+Page 2 with size 2: skip the first 2, take the next 2. The total is sent too, so the screen can draw the page buttons.
+Page 2, size 2: প্রথম 2টা বাদ, পরের 2টা নাও। মোট সংখ্যাও যায়, যাতে screen page-এর button আঁকতে পারে।
+@ Results.Problem(title: "No such employee", statusCode: 404,
+ProblemDetails is the world standard for errors. Many tools understand it already, so new projects should start with it.
+ProblemDetails হলো error-এর আন্তর্জাতিক নিয়ম। অনেক tool এটা আগে থেকেই বোঝে, তাই নতুন project এটা দিয়ে শুরু করুন।
+# 13
+@ builder.Services.AddExceptionHandler<ErrorHandler>();
+@ var app = builder.Build();
+@ app.UseExceptionHandler();
+One class now catches every error of the whole API. No try/catch in each method.
+পুরো API-র সব error একটা class ধরে। প্রতিটা method-এ try/catch লাগে না।
+@ > 500_000 => throw new RuleException("Your limit is 500,000 taka"),
+The business code only says what is wrong. It does not think about HTTP.
+কাজের code শুধু বলে কী ভুল। HTTP নিয়ে ভাবে না।
+@ public class RuleException(string m) : AppException(m, 409);
+Each kind of error knows its own number: input 400, missing 404, rule 409.
+প্রতিটা error নিজের number জানে: input 400, নেই 404, নিয়ম 409।
+@ var known = error as AppException;
+Is it one of our own errors? If not, known is null: something really broke.
+এটা কি আমাদের নিজের error? না হলে known হয় null: সত্যিই কিছু ভেঙেছে।
+@ Title = known?.Message ?? $"Something went wrong. Tell the help desk number {number}"
+Our own message is safe to show. For an unknown error the user gets only a number. The secret details stay in the log under the same number.
+নিজেদের বার্তা দেখানো নিরাপদ। অজানা error হলে user শুধু একটা number পায়। গোপন তথ্য থাকে log-এ, একই number-এ।
+# 14
+@ if (string.IsNullOrWhiteSpace(l.Name)) errors["name"] = ["Write a name"];
+By hand: check each field and collect all errors. The user then sees all mistakes at once, not one by one.
+হাতে লেখা: প্রতিটা ঘর দেখে সব error জমাই। User সব ভুল একবারে দেখে, একটা একটা করে নয়।
+@ builder.Services.AddValidatorsFromAssemblyContaining<Program>();
+Finds every validator class in the project by itself. A new validator needs no extra line.
+Project-এর সব validator class নিজে খুঁজে নেয়। নতুন validator লিখলে বাড়তি লাইন লাগে না।
+@ RuleFor(x => x.Name).NotEmpty().MaximumLength(100);
+Read it like a sentence: the name is not empty and has at most 100 letters.
+বাক্যের মতো পড়ুন: name খালি নয় আর সর্বোচ্চ 100 অক্ষর।
+@ .Cascade(CascadeMode.Stop).EmailAddress()
+Stop at the first error of this field. If it is not even an email, we do not ask the database.
+এই ঘরের প্রথম ভুলেই থামো। Email-ই না হলে database-কে জিজ্ঞেস করি না।
+@ .When(x => x.Amount > 100_000)
+The rule counts only for big loans. One field decides whether another one is needed.
+নিয়মটা শুধু বড় loan-এর জন্য। এক ঘরের মান ঠিক করে আরেক ঘর লাগবে কি না।
+@ return result.IsValid ? await next(c) : Results.ValidationProblem(result.ToDictionary());
+The filter stands before the endpoint. All good: next(c) lets the request in. Bad: 400 goes back and the endpoint never runs.
+Filter endpoint-এর আগে দাঁড়ায়। সব ঠিক হলে next(c) ভেতরে যেতে দেয়। ভুল হলে 400 যায়, endpoint চলেই না।
+# 15
+@ var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!));
+The secret key signs each token. Whoever has it can make a token for anybody, so it stays outside the code.
+এই গোপন key প্রতিটা token-এ সই করে। যার কাছে এটা আছে সে যে কারও token বানাতে পারে, তাই এটা code-এর বাইরে থাকে।
+@ ValidIssuer = "ems", ValidAudience = "ems-app", IssuerSigningKey = key
+The three checks on each request: who made the token, for which app, and is the signature right.
+প্রতিটা request-এ তিন যাচাই: token কে বানিয়েছে, কোন app-এর জন্য, আর সই ঠিক কি না।
+@ u.Hash = hasher.HashPassword(u, l.Password);
+We never save the password. A hash cannot be turned back, so a thief with the table still has no passwords.
+Password কখনো save করি না। Hash থেকে উল্টো ফেরা যায় না, তাই table চুরি হলেও password যায় না।
+@ hasher.VerifyHashedPassword(u, u.Hash, l.Password) == PasswordVerificationResult.Failed)
+@         return Results.Problem("Wrong email or password", statusCode: 401);
+Unknown email and wrong password give the same words. So a thief cannot find out who has an account.
+অচেনা email আর ভুল password-এ একই কথা বলি। তাই চোর জানতে পারে না কার account আছে।
+@ Subject = new ClaimsIdentity([new("sub", u.Email), new("role", "staff")])
+What is written inside the token: who it is and which role. Anyone can read it, so put no secret there.
+Token-এর ভেতরে লেখা: কে, আর কোন role। যে কেউ এটা পড়তে পারে, তাই গোপন কিছু রাখবেন না।
+@ .RequireAuthorization();
+Without this the address is open for everybody. With it a request without a good token gets 401.
+এটা না থাকলে address সবার জন্য খোলা। থাকলে ভালো token ছাড়া request 401 পায়।
+# 16
+@ ValidateLifetime = true, ClockSkew = TimeSpan.Zero
+Look at the end time of the token. .NET normally forgives 5 extra minutes; here we turn that off so that you can see it.
+Token-এর শেষ সময় দেখে। .NET সাধারণত 5 মিনিট ছাড় দেয়; বোঝার জন্য এখানে সেটা বন্ধ।
+@ c.Token ??= c.Request.Cookies["token"];
+No token in the header? Then look in the cookie. This is good for websites.
+Header-এ token নেই? তাহলে cookie-তে দেখো। Website-এর জন্য এটা ভালো।
+@ if (c.Principal!.FindFirstValue("version") != "2") c.Fail("old version");
+The signature is fine, but we refuse the token anyway because its version is old. This is how "log out everywhere" works.
+সই ঠিক, তবু token ফেরত দিই, কারণ version পুরোনো। "সব জায়গা থেকে logout" এভাবেই কাজ করে।
+@ c.AuthenticateFailure switch { null => "missing", SecurityTokenExpiredException => "expired", _ => "invalid" }
+We tell the app why: missing, expired or invalid. On "expired" the app can get a new token quietly.
+App-কে কারণ বলি: নেই, মেয়াদ শেষ, না ভুল। "expired" হলে app চুপচাপ নতুন token নিতে পারে।
+# 17
+@ .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build())
+Every address needs a login unless you say otherwise. If you forget to protect a page, it is still closed.
+আলাদা করে না বললে প্রতিটা address-এ login লাগে। কোনো page বন্ধ করতে ভুলে গেলেও সেটা বন্ধই থাকে।
+@ .AddPolicy("HeadOffice", p => p.RequireRole("manager").RequireClaim("branch", "head-office"))
+A policy is a rule with a name. This one needs two things: the role manager and the branch head-office.
+Policy হলো নাম দেওয়া নিয়ম। এটাতে দুইটা জিনিস লাগে: role manager আর branch head-office।
+@ app.MapGet("/public", () => "rates").AllowAnonymous();
+This one page is open for everybody on purpose.
+এই একটা page ইচ্ছা করেই সবার জন্য খোলা।
+@ (await auth.AuthorizeAsync(me, loan, "SameBranch")).Succeeded ? Results.Ok(loan) : Results.NotFound()
+First read the loan, then ask: may this person see this loan? No gives 404, so he does not even learn that the loan exists.
+আগে loan পড়ি, তারপর জিজ্ঞেস করি: এই লোক কি এই loan দেখতে পারে? না হলে 404, তাই loan যে আছে সেটাও জানে না।
+@ if (c.User.HasClaim("branch", loan.Branch) || c.User.HasClaim("branch", "head-office")) c.Succeed(need);
+The rule itself: the same branch, or head office. If nobody calls Succeed, the answer is no.
+আসল নিয়ম: একই branch, অথবা head office। কেউ Succeed না ডাকলে উত্তর "না"।
+# 18
+@ builder.Services.AddOptions<SmtpOptions>().BindConfiguration("Smtp")
+Takes the part "Smtp" of appsettings.json and fills the class SmtpOptions. No more loose text keys in the code.
+appsettings.json-এর "Smtp" অংশ নিয়ে SmtpOptions class ভরে। Code-এ আর ছড়ানো text key থাকে না।
+@ .Validate(o => o.Port != 25 || !o.UseLogin, "Port 25 has no safe login. Use 587")
+Your own rule about two settings together. [Required] and [Range] look at only one.
+দুইটা setting মিলিয়ে নিজের নিয়ম। [Required] আর [Range] শুধু একটাকে দেখে।
+@ .ValidateOnStart();
+With a wrong setting the app does not start. You see it now, not at night when the first email fails.
+Setting ভুল হলে app চালুই হয় না। এখনই দেখবেন, রাতে প্রথম email fail করার সময় নয়।
+@ (IOptions<SmtpOptions> fix, IOptionsSnapshot<SmtpOptions> perRequest)
+IOptions is read one time. IOptionsSnapshot is read again for each request, so a change in the file works without a restart.
+IOptions একবার পড়া হয়। IOptionsSnapshot প্রতি request-এ আবার পড়া হয়, তাই file বদলালে restart লাগে না।
+# 19
+@ builder.Services.AddHttpClient<RateClient>(c =>
+.NET makes the HttpClient and gives it to RateClient. Do not write new HttpClient() for each call: then the server runs out of ports.
+.NET HttpClient বানিয়ে RateClient-কে দেয়। প্রতি call-এ new HttpClient() লিখবেন না: server-এর port শেষ হয়ে যায়।
+@ .AddHttpMessageHandler<AddKey>()
+Each call that goes out passes through AddKey first, and it adds the API key. The other code does not know the key.
+বাইরে যাওয়া প্রতিটা call আগে AddKey দিয়ে যায়, সে API key যোগ করে। বাকি code key জানে না।
+@ o.Retry.MaxRetryAttempts = 3; o.Retry.Delay = TimeSpan.FromMilliseconds(200); o.Retry.BackoffType = DelayBackoffType.Exponential;
+If it fails, try up to 3 more times and wait longer each time. The other server gets time to recover.
+Fail করলে আরও 3 বার পর্যন্ত চেষ্টা, প্রতিবার একটু বেশি অপেক্ষা। অন্য server সামলে ওঠার সময় পায়।
+@ o.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(8);
+All tries together may take 8 seconds. Then we stop, so our user does not wait forever.
+সব চেষ্টা মিলে 8 সেকেন্ড। তারপর থামি, যাতে আমাদের user অনন্তকাল না বসে থাকে।
+@ return calls <= 2 ? Results.StatusCode(503) : Results.Ok(new { code, rate = 122.5 });
+Our pretend company fails two times on purpose. In the result you see 3 calls, but the user sees only a good answer.
+আমাদের নকল company ইচ্ছা করে দুইবার fail করে। ফলে 3টা call দেখবেন, কিন্তু user শুধু ভালো উত্তর পায়।
+# 20
+@ "wrong" => Results.Json(new { status = "ERROR", error = "INVALID_MSISDN" }),
+A bad habit of many companies: status 200, but the body says error. So never trust only the number.
+অনেক company-র খারাপ অভ্যাস: status 200, কিন্তু body-তে error। তাই শুধু number বিশ্বাস করবেন না।
+@ (int)response.StatusCode >= 500) return Later(
+Too busy or their server is broken: this can work later, so we mark it "can retry".
+ব্যস্ত বা তাদের server নষ্ট: পরে কাজ হতে পারে, তাই "আবার চেষ্টা করা যায়" লিখে রাখি।
+@ catch (JsonException) { return Later("not JSON: "
+Sometimes an HTML page "Maintenance" comes back. Without this catch our own API would crash with 500.
+মাঝে মাঝে HTML page "Maintenance" ফেরত আসে। এই catch না থাকলে আমাদের API-ই 500 দিয়ে ভেঙে পড়ত।
+@ { Error: "INVALID_MSISDN" } => new(false, Problem: "The phone number is not valid"),
+Their code becomes our own clear words. If you change the company tomorrow, only this class changes.
+তাদের code আমাদের সহজ কথায় বদলে যায়। কাল company বদলালে শুধু এই class বদলাবে।
+@ catch (TaskCanceledException) when (!stop.IsCancellationRequested)
+A timeout arrives as TaskCanceledException. The when part asks: was it really too slow, or did our own user leave?
+Timeout আসে TaskCanceledException হয়ে। when অংশ দেখে: সত্যিই দেরি, না আমাদের user নিজে চলে গেছে?
+# 21
+@ [ServiceContract(Namespace = "http://bank.local/")]
+The contract: the list of methods that others may call. SOAP writes this list as a WSDL file, and tools read it.
+চুক্তি: অন্যরা কোন কোন method ডাকতে পারে তার তালিকা। SOAP এটাকে WSDL file বানায়, tool সেটা পড়ে।
+@ [DataContract(Namespace = "http://bank.local/")]
+@ public class Balance { [DataMember] public int Account
+DataMember marks what goes into the XML. A property without it stays out.
+যেগুলো XML-এ যাবে সেগুলোতে DataMember। এটা না থাকলে property যায় না।
+@ .UseSoapEndpoint<IBankService>("/Bank.asmx"
+Opens the SOAP address. All methods use this one address; the XML inside says which method.
+SOAP address খোলে। সব method এই একটা address-ই ব্যবহার করে; কোন method তা ভেতরের XML-এ লেখা।
+@ var bank = factory.CreateChannel();
+@     try { var b = await bank.GetBalance(account);
+bank looks like a normal C# object. Behind it, an XML letter goes out and an XML letter comes back.
+bank দেখতে সাধারণ C# object। ভেতরে একটা XML চিঠি যায়, আরেকটা XML চিঠি ফেরে।
+@ catch (FaultException e) { return Results.Problem(e.Message, statusCode: 404); }
+A SOAP error is called a Fault. Our REST API turns it into a clean 404, so the phone app never sees XML.
+SOAP-এর error-এর নাম Fault। আমাদের REST API সেটাকে পরিষ্কার 404 বানায়, তাই phone app কখনো XML দেখে না।
+# 22
+@ await request.Body.CopyToAsync(copy);
+Keep the exact bytes that came. The signature was made from these bytes, and one different space would break it.
+যে byte এসেছে ঠিক সেটাই রাখি। সই এই byte থেকে বানানো, একটা space আলাদা হলেও মিলবে না।
+@ Math.Abs(DateTimeOffset.UtcNow.ToUnixTimeSeconds() - t) > 300
+Older than 5 minutes is refused. So a thief cannot save a real message and send it again next week.
+5 মিনিটের পুরোনো হলে নেব না। তাই চোর আসল message রেখে পরের সপ্তাহে আবার পাঠাতে পারে না।
+@ CryptographicOperations.FixedTimeEquals(
+We make the signature ourselves and compare. Only the company and we know the secret, so a match proves who sent it. FixedTimeEquals always takes the same time and gives no hints.
+সই আমরা নিজেরা বানিয়ে মেলাই। গোপন key শুধু company আর আমরা জানি, তাই মিললে বোঝা যায় কে পাঠিয়েছে। FixedTimeEquals সবসময় সমান সময় নেয়, কোনো ইঙ্গিত দেয় না।
+@ if (!seen.TryAdd(e.Id, true)) return Results.Ok("seen before");
+The same event can come two times. The Id is already known, so we say OK but do nothing.
+একই event দুইবার আসতে পারে। Id আগে থেকেই চেনা, তাই OK বলি কিন্তু কিছু করি না।
+@ await queue.Writer.WriteAsync(e);
+Put the work in a queue and answer at once. The Worker does it later. If you are slow, the company thinks you failed.
+কাজটা queue-তে রেখে সাথে সাথে উত্তর দিই। Worker পরে করে। দেরি করলে company ভাবে আপনি fail করেছেন।
+# 23
+@ app.MapEmployees();
+Our own method that adds all employee addresses. Program.cs stays short even with 100 addresses.
+নিজের বানানো method, employee-র সব address যোগ করে। 100টা address হলেও Program.cs ছোট থাকে।
+@ public static void MapEmployees(this IEndpointRouteBuilder app)
+The word this makes it an extension method. That is why we can write app.MapEmployees().
+this শব্দটা এটাকে extension method বানায়। তাই app.MapEmployees() লেখা যায়।
+@ var g = app.MapGroup("/api/employees")
+Everything in the group starts with this address and shares the same filter. Write it one time.
+Group-এর সবকিছু এই address দিয়ে শুরু হয় আর একই filter পায়। একবার লিখলেই হয়।
+@ public static Results<Ok<Employee>, NotFound> One(int id, Staff staff)
+The type says exactly which two answers are possible. OpenAPI reads it, and a unit test can check it without a server.
+Type-ই বলে দেয় কোন দুইটা উত্তর সম্ভব। OpenAPI এটা পড়ে, আর server ছাড়াই unit test করা যায়।
+@ public record Paging([Range(1, int.MaxValue)] int Page = 1, [Range(1, 100)] int Size = 2);
+With [AsParameters] the values ?page=2&size=10 land here. The limit of 100 stops somebody from asking for a million rows.
+[AsParameters] থাকলে ?page=2&size=10 এখানে আসে। 100-এর সীমা থাকায় কেউ দশ লাখ row চাইতে পারে না।
+# 24
+@ o.ReturnHttpNotAcceptable = true;
+The client writes in the Accept header which format it wants. If we cannot make that format, we say 406 honestly.
+Client Accept header-এ লেখে কোন format চায়। আমরা সেটা না পারলে সৎভাবে 406 বলি।
+@ o.OutputFormatters.Add(new CsvFormatter());
+@ }).AddXmlSerializerFormatters();
+JSON is there already. We add our own CSV and the ready XML. The controller does not change at all.
+JSON আগে থেকেই আছে। নিজের CSV আর তৈরি XML যোগ করি। Controller একটুও বদলায় না।
+@ SupportedMediaTypes.Add("text/csv");
+This formatter works only when the client asks for text/csv.
+Client text/csv চাইলেই শুধু এই formatter কাজ করে।
+@ foreach (var e in (IEnumerable<Employee>)c.Object!)
+c.Object is what the controller returned. We write one line of text for each employee.
+Controller যা return করেছে সেটাই c.Object। প্রতিটা employee-র জন্য এক লাইন লেখা হয়।
+@ if (s.Length > 0 && "=+-@".Contains(s[0])) s = "'" + s;
+Excel runs text that starts with = as a formula. A thief could write one as his name. The small ' in front makes it plain text.
+= দিয়ে শুরু লেখা Excel formula হিসেবে চালায়। চোর নিজের নামে formula লিখতে পারে। সামনে ' দিলে সেটা সাধারণ লেখা হয়।
+# 25
+@ var c = new char[card.Length]; Fill(card, c); return c;
+Normal way: each new array lives on the heap. One million calls make one million arrays that the garbage collector must clean.
+সাধারণ উপায়: প্রতিটা নতুন array heap-এ থাকে। দশ লাখ call মানে দশ লাখ array, যা garbage collector-কে পরিষ্কার করতে হয়।
+@ Span<char> c = stackalloc char[16];
+Here the 16 letters live on the stack. They disappear by themselves when the method ends. Nothing to clean.
+এখানে 16টা অক্ষর stack-এ থাকে। Method শেষে নিজেই মুছে যায়। পরিষ্কার করার কিছু নেই।
+@ card.Length <= limit ? stackalloc char[card.Length] : new char[card.Length]
+The stack is small, about 1 MB. So small text uses the stack and big text uses the heap.
+Stack ছোট, প্রায় 1 MB। তাই ছোট লেখা stack-এ, বড় লেখা heap-এ।
+@ to[4..^4].Fill('*');
+From position 4 up to 4 before the end: write stars. The first four and the last four numbers stay.
+4 নম্বর ঘর থেকে শেষের 4টার আগ পর্যন্ত তারা বসে। প্রথম চার আর শেষ চার সংখ্যা থাকে।
+# 26
+@ builder.Services.AddSingleton(Channel.CreateBounded<Mail>(1000));
+A Channel is a small queue in memory. It holds at most 1000 mails, so the memory cannot fill up.
+Channel হলো memory-র একটা ছোট queue। সর্বোচ্চ 1000 mail থাকে, তাই memory ভরে যায় না।
+@ string safe = WebUtility.HtmlEncode(name);
+The name goes into an HTML mail. This makes sure that nobody can put his own HTML or a link in it.
+নামটা HTML mail-এ যায়। এটা দিলে কেউ সেখানে নিজের HTML বা link ঢোকাতে পারে না।
+@ return Results.Accepted();
+202: we have it, we will do it. The user gets his answer in a moment and does not wait for the mail server.
+202: পেয়েছি, করে দেব। User মুহূর্তে উত্তর পায়, mail server-এর জন্য বসে থাকে না।
+@ catch (Exception e) when (attempt < 3 && e is not OperationCanceledException)
+The first two failures: wait a little and try again. After the third we write it in the log and go to the next mail.
+প্রথম দুইবার fail করলে একটু থেমে আবার চেষ্টা। তৃতীয়বারের পরে log-এ লিখে পরের mail-এ যাই।
+@ new BodyBuilder { TextBody = mail.Text, HtmlBody = mail.Html }.ToMessageBody()
+Send both plain text and HTML. Simple mail programs show the text, and spam filters like it too.
+সাধারণ লেখা আর HTML দুটোই পাঠান। সরল mail program লেখাটা দেখায়, spam filter-ও এটা পছন্দ করে।
+@ await smtp.ConnectAsync(
+The four steps of SMTP: connect, log in, send, say goodbye.
+SMTP-র চার ধাপ: connect, login, পাঠানো, বিদায়।
+# 27
+@ RandomNumberGenerator.GetInt32(1_000_000).ToString("D6")
+A real random number from 0 to 999999. D6 fills with zeros in front, so 42 becomes 000042.
+0 থেকে 999999 পর্যন্ত আসল random সংখ্যা। D6 সামনে শূন্য বসায়, তাই 42 হয় 000042।
+@ string key = user + "|" + purpose;
+The code belongs to one person and one job. A code for "send 500 to 202" does not work for another transfer.
+Code একজন মানুষ আর একটা কাজের জন্য। "202-কে 500 পাঠাও"-এর code অন্য transfer-এ চলে না।
+@ now - old.MadeAt < TimeSpan.FromSeconds(60)) return null;
+A new code only once a minute. Otherwise somebody can send your user 1000 SMS, and you pay the bill.
+মিনিটে একবারই নতুন code। না হলে কেউ আপনার user-কে 1000 SMS পাঠাবে, bill দেবেন আপনি।
+@ rows[key] = new Row { Hash = Hash(key, code), MadeAt = now };
+We save only the hash, never the code. Whoever sees the table cannot use it.
+Code নয়, শুধু hash save করি। কেউ table দেখলেও কাজে লাগাতে পারে না।
+@ if (row.Tries >= 5) return OtpResult.TooManyTries;
+Six digits can be guessed by a program with a million tries. Five tries make that impossible.
+Program দশ লাখ চেষ্টায় ছয় অঙ্ক বের করতে পারে। পাঁচবারের সীমা থাকলে সেটা আর হয় না।
+@ return rows.TryRemove(key, out _) ? OtpResult.Ok : OtpResult.Wrong;
+Right code: delete it at once. It works only one time.
+Code ঠিক: সাথে সাথে মুছে দিই। একবারই কাজ করে।
+# 28
+@ string token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+A long random text for the link. It is not made from the email or the time, because those can be guessed.
+Link-এর জন্য লম্বা random লেখা। Email বা সময় থেকে বানাই না, কারণ সেগুলো আন্দাজ করা যায়।
+@ (u.ResetHash, u.ResetUntil) = (SHA256.HashData(Encoding.UTF8.GetBytes(token)), DateTime.UtcNow.AddMinutes(15));
+In the database we keep only the hash and the end time. The real token exists only in the email.
+Database-এ শুধু hash আর শেষ সময় রাখি। আসল token থাকে শুধু email-এ।
+@ return "If this email has an account, we sent a link.";
+Always the same sentence. A stranger cannot use this page to test which emails are customers.
+সবসময় একই বাক্য। অচেনা লোক এই page দিয়ে পরীক্ষা করতে পারে না কোন email গ্রাহকের।
+@ u.ResetHash is null || u.ResetUntil < DateTime.UtcNow || !CryptographicOperations.FixedTimeEquals(u.ResetHash, hash)
+Three reasons to say no: no reset was asked, too late, or the token does not match.
+তিন কারণে না বলি: reset চাওয়া হয়নি, দেরি হয়ে গেছে, অথবা token মেলে না।
+@ u.TokenVersion++;
+Old login tokens carry the old number, so they stop working. If a thief was logged in, he is out now.
+পুরোনো login token-এ পুরোনো number, তাই আর চলে না। চোর login করা থাকলে এখন বের হয়ে গেল।
+# 29
+@ var user = new User { Email = "rahim@mail.com", Secret = RandomNumberGenerator.GetBytes(20) };
+The phone and the server share one secret. It travels only once, inside the QR picture.
+Phone আর server একটা গোপন সংখ্যা ভাগ করে। সেটা একবারই যায়, QR ছবির ভেতরে।
+@ string onPhone = Totp.Code(user.Secret, now / 30);
+Secret + time = code. now / 30 is a new number every 30 seconds, so the code changes too. No internet needed on the phone.
+গোপন সংখ্যা + সময় = code। now / 30 প্রতি 30 সেকেন্ডে নতুন হয়, তাই code-ও বদলায়। Phone-এ internet লাগে না।
+@ for (long step = now / 30 - 1; step <= now / 30 + 1; step++)
+We also accept the code just before and just after, because phone clocks are a little wrong.
+আগের আর পরের code-ও নিই, কারণ phone-এর ঘড়ি একটু এদিক-ওদিক থাকে।
+@ { lastStep = step; return true; }
+Remember which code was used. The same code does not work again, even if somebody looked over your shoulder.
+কোন code ব্যবহার হলো মনে রাখি। কেউ পেছন থেকে দেখলেও একই code আর চলে না।
+@ int number = BinaryPrimitives.ReadInt32BigEndian(hash[at..]) & 0x7FFFFFFF;
+@         return (number % 1_000_000).ToString("D6");
+From the long hash we take 4 bytes as a number, and keep the last six digits. All authenticator apps do exactly this.
+লম্বা hash থেকে 4 byte নিয়ে একটা সংখ্যা, তার শেষ ছয় অঙ্ক রাখি। সব authenticator app ঠিক এটাই করে।
+# 30
+@ REST      you ask            JSON
+Start with REST. Everybody knows it, and every language can use it.
+REST দিয়ে শুরু করুন। সবাই চেনে, সব ভাষায় চলে।
+@ WEBHOOK   THEY call you
+The direction is turned around. You do not ask "is it paid?" each minute; they tell you when it is.
+এখানে দিক উল্টো। প্রতি মিনিটে "টাকা এসেছে?" জিজ্ঞেস করেন না; এলে তারাই জানায়।
+@ [McpServerTool, Description("Get the balance of an account")]
+The AI reads this description to decide when to use the method. Write it clearly, like for a new colleague.
+কখন method-টা ব্যবহার করবে, AI এই বর্ণনা পড়ে ঠিক করে। নতুন সহকর্মীকে বোঝানোর মতো পরিষ্কার লিখুন।
+@ tools/list
+The AI app first asks: what can you do? Then it calls the right tool with tools/call.
+AI app আগে জিজ্ঞেস করে: তুমি কী কী পারো? তারপর tools/call দিয়ে ঠিক tool ডাকে।
+@ phone --REST--> your API --SOAP--> old core banking
+In a real bank these work together. Each one does the job that it is good at.
+আসল ব্যাংকে এগুলো একসাথে চলে। যে যেটা ভালো পারে সেটাই করে।
+# 31
+@ dotnet publish -c Release -o out
+Makes a fast build with everything the server needs, in the folder out. You copy this folder, not your source code.
+Server-এর যা লাগে সব নিয়ে দ্রুত build বানায়, out folder-এ। এই folder copy করবেন, source code নয়।
+@ -t:PublishContainer -p:ContainerRepository=ems-api -p:ContainerImageTag=1.0
+The SDK makes a Docker image by itself. The name is ems-api, the version is 1.0.
+SDK নিজেই Docker image বানায়। নাম ems-api, version 1.0।
+@ docker run -d -p 8080:8080 -e ConnectionStrings__Db="..." ems-api:1.0
+-d runs it in the background, -p opens the port, -e gives a setting. Two underscores __ mean : in settings.
+-d পেছনে চালায়, -p port খোলে, -e setting দেয়। Settings-এ : এর বদলে দুইটা underscore __।
+@ new pool, ".NET CLR version" = No Managed Code
+IIS only passes the request on. Your app brings its own .NET, so IIS must not load the old one.
+IIS শুধু request এগিয়ে দেয়। App নিজের .NET আনে, তাই IIS যেন পুরোনোটা load না করে।
+@ put app_offline.htm in the folder, copy the files, remove it
+While this file is there, visitors see "back soon" and the app releases its files. So copying works.
+এই file থাকলে visitor "একটু পরে আসুন" দেখে আর app নিজের file ছেড়ে দেয়। তাই copy করা যায়।
+# 32
+@ builder.Services.AddScoped<IEmployees, SqlEmployees>()
+The endpoints know only the interface IEmployees. SqlEmployees does the real SQL. In a test you can put a fake one here.
+Endpoint শুধু IEmployees interface চেনে। আসল SQL করে SqlEmployees। Test-এ এখানে নকল একটা দেওয়া যায়।
+@ var g = app.MapGroup("/api/employees").RequireAuthorization();
+Every address in this group needs a login. Only the dangerous ones get the extra rule "hr".
+এই group-এর সব address-এ login লাগে। শুধু বিপজ্জনকগুলোতে বাড়তি নিয়ম "hr"।
+@ public record Employee(int Id, string FullName, string Department);
+There is no salary in this record. So a normal user can never see salaries, even by accident.
+এই record-এ বেতন নেই। তাই সাধারণ user ভুল করেও বেতন দেখতে পারে না।
+@ ORDER BY Id OFFSET (@page - 1) * @size ROWS FETCH NEXT @size ROWS ONLY;
+Paging inside the database: jump over the earlier pages, take one page. Only 10 rows travel over the network.
+Database-এর ভেতরেই paging: আগের page-গুলো টপকে এক page নাও। Network দিয়ে শুধু 10টা row আসে।
+@ catch (SqlException e) when (e.Number == 50001) { throw new Missing("Employee " + id); }
+Our procedure throws its own error numbers. Here 50001 becomes "missing", and the class Errors makes 404 out of it.
+Procedure নিজের error number দেয়। এখানে 50001 হয় "নেই", তারপর Errors class সেটাকে 404 বানায়।
+@ INSERT INTO SalaryHistory (EmployeeId, OldSalary, NewSalary, ChangedBy) VALUES (@id, @old, @newSalary, @by);
+Who raised which salary, from what to what. It is in the same transaction, so a raise without history cannot exist.
+কে কার বেতন কত থেকে কত করল। একই transaction-এ আছে, তাই ইতিহাস ছাড়া বেতন বাড়া সম্ভব নয়।
+@ .AddPolicy("hr", p => p.RequireRole("hr"));
+Only a token with the role hr can add people or raise salaries. Everybody else gets 403.
+শুধু hr role-এর token নতুন লোক যোগ বা বেতন বাড়াতে পারে। বাকিরা 403 পায়।
+# 33
+@ Idempotent?                   again and again = the same result.
+Example to say: deleting employee 5 two times leaves the same result, he is gone. Posting two times makes two employees.
+উদাহরণ বলুন: employee 5-কে দুইবার delete করলেও ফল একই, সে নেই। দুইবার POST করলে দুইজন তৈরি হয়।
+@ JWT parts?                    header.payload.signature. Signed, NOT secret
+Say this clearly: everybody can read a JWT, but nobody can change it without breaking the signature.
+পরিষ্কার করে বলুন: JWT সবাই পড়তে পারে, কিন্তু সই না ভেঙে কেউ বদলাতে পারে না।
+@ CORS?                         a browser rule
+A favourite trap. Postman ignores CORS. So CORS protects the user's browser, not your API. The API needs a login.
+প্রিয় ফাঁদ। Postman CORS মানে না। তাই CORS user-এর browser-কে বাঁচায়, API-কে নয়। API-র জন্য login লাগে।
+@ async why?                    the thread is free while waiting.
+Think of a waiter: he does not stand in the kitchen until the food is ready, he serves other tables. The food is not cooked faster.
+Waiter-এর কথা ভাবুন: খাবার হওয়া পর্যন্ত রান্নাঘরে দাঁড়ায় না, অন্য table দেখে। খাবার কিন্তু তাড়াতাড়ি রান্না হয় না।
