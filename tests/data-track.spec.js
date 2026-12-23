@@ -95,8 +95,8 @@ test("Every section is one tap from Home and every lesson is listed", async ({
   const links = await page
     .locator(".tile")
     .evaluateAll((a) => a.map((x) => x.getAttribute("href")));
-  expect(links.length).toBe(51);
-  expect(new Set(links).size).toBe(51);
+  expect(links.length).toBe(52);
+  expect(new Set(links).size).toBe(52);
   let lessons = 0;
   for (const hash of links.filter((x) => x.startsWith("#topic/"))) {
     await page.goto("/" + hash);
@@ -377,7 +377,7 @@ test("Every learning section leads to a real project", async ({ page }) => {
     .locator(".tile")
     .evaluateAll((a) => [...new Set(a.map((x) => x.getAttribute("href")))]);
   const free = ["#sandbox", "#lab", "#notes", "#learn/projects"];
-  expect(hashes.length).toBe(51);
+  expect(hashes.length).toBe(52);
   const missing = [];
   for (const hash of hashes.filter((h) => !free.includes(h))) {
     await page.goto("/" + hash);

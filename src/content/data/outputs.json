@@ -1432,5 +1432,64 @@
  },
  "fde-20": {
   "out": "no key:    401\ntoo short: 422\ncustomer's cases: 6/6, full phone shown: False, slowest 0.3 ms\nhealth: {'state': 'look', 'problems': 2, 'asked': 12, 'newest': {'core': '2026-12-20', 'printer': '2026-12-04', 'courier': '2026-12-07'}}\nGO LIVE with 5 users"
+ },
+ "llm-0": {
+  "out": "after 'drink': {'tea': 3, 'milk': 1}\nyou drink tea .\nThis is a language model with 8 words of memory: it sees only ONE word back."
+ },
+ "llm-2": {
+  "out": "One morning Rafi went to the park. He found a blue ring on the road. Rafi showed the blue ring to a friend. They laughed and played. \nরিমা সকালে বাগানে গেল। সেখানে সে একটি সবুজ বই পেল। রিমা বইটি মালিককে ফেরত দিল। সবাই খুশি হলো।\n20,000 stories, 2,498,803 letters, 16,870 different"
+ },
+ "llm-3": {
+  "out": "[8, 4, 1, 0, 1, 6, 3, 0, 7, 5, 2, 4, 0, 9, 10]\ntea and rice চা\nOne Bangla letter is 3 bytes: [224, 166, 154]\nThe word 'unbelievable' needs 12 numbers with letters, but only 1 to 3 with a good tokenizer"
+ },
+ "llm-4": {
+  "out": "First glued pieces: ['�', ' �', ' t', '�', 'he', 'া', ' the', 'ে', 'en', ' a', 'া�', ' w']\n 23 bytes ->  8 tokens ['A', 's', 'ha', ' found', ' a', ' blue', ' kite', '.']\n 61 bytes ->  5 tokens ['আশা', ' একটি', ' নীল', ' ঘুড়ি', ' পেল।']\n 13 bytes -> 12 tokens ['u', 'n', 'k', 'n', 'ow', 'n', ' ', 'z', 'e', 'b', 'r', 'a']\nSize of the dictionary: 688"
+ },
+ "llm-5": {
+  "out": "A model that knows nothing: loss 1.386 (= log of 4 choices)\nstep  1  loss 1.386  tea 35%  rice 22%  milk 22%  . 22%\nstep  5  loss 0.476  tea 68%  rice 11%  milk 11%  . 11%\nstep 20  loss 0.093  tea 92%  rice 3%  milk 3%  . 3%\nstep 60  loss 0.027  tea 97%  rice 1%  milk 1%  . 1%"
+ },
+ "llm-6": {
+  "out": "ids    (1, 11) = 1 text, 11 tokens\nx      (1, 11, 8) = each token is now 8 numbers\n' Asha' stands at place [8] | 'Asha' at the start is another token: True\nAt the start these numbers are random. Training gives them a meaning."
+ },
+ "llm-7": {
+  "out": "          Asha    has    tea    she\nAsha      100%     0%     0%     0%\nhas        50%    50%     0%     0%\ntea        33%    33%    33%     0%\nshe        98%     0%     0%     1%\n'she' now knows: {'person': 0.98, 'thing': 0.0} -> she is Asha"
+ },
+ "llm-8": {
+  "out": "in (2, 16) -> out (2, 16, 688)\nloss 6.56, expected about log(688) = 6.53\n895,744 numbers to learn\nBefore training it writes: ' crie co� ভাম� Raf��F show�'"
+ },
+ "llm-9": {
+  "out": "521,425 tokens\nstep    0  hidden loss 6.53   '� ন� water খার owner.6� ঘু\\u09ba� রিমা�6 owner.�6� Bon� gav� স্টেশন�'\nstep  100  hidden loss 1.16   ' Asha went to the park. She found a white bag fell into the water. Asha cried.'\nstep  300  hidden loss 0.67   ' Asha went to the station. He found a white coin under a bench. Tuli gave the cup back to its owner. Everybody in the'\nstep 1000  hidden loss 0.52   ' Babu went to the school. He found a blue coin near a tree. Babu gave the kite back to its owner. Everybody in the'\nstep 2500  hidden loss 0.44   ' Rima went to the park. She found a red cup near a tree. Rima showed the red cup to a friend. They laughed and'\nDone in 8 minutes on 2 CPU cores. Saved base.pt",
+  "img": "/data/llm-9.webp"
+ },
+ "llm-10": {
+  "out": "heat 0: One day Asha went to the school. She found a green book on the road. Asha showed the green book to a friend. They laughed and played.\nheat 0.8: One day Asha went to the river. She found a white bag on the road. Asha showed the white bag to a friend. They laughed and played.\nheat 0.8: One day Asha went to the park. She found a red coin on the road. Asha showed the red coin to a friend. They laughed and played.\nheat 2.0: One day Asha went to the market. near a সকালে স্কুলে br পেল। কিন্তু Rima showed the white coin to a friend. They sad tre মালিককে ফেরত দিল। সবাই খুশি হলো। তমাল Karim ফেরত দিল। সবাই খুশি played. একটি লাল ব্যাগ She found a yellow He found a red bag under a bench. Asha gave in the station was happy. Babu gave redতমাল\nheat 2.0: One day Asha went to the school. She found Tomal showed ben She found a bench. showed the blue ring ব্যাগ She found a friend. They laughed তুলি ব্যাগটি মালিককে ফেরত দিল। সবাই আংটি পেল। কিন্তু আংটিটিne� আংin She found a দিল। সবাই খুশি cup under a bench. Then মিনা মন খারাপ করে বাড়ি ফিরল।\nBangla:   রাফি সকালে বাগানে গেল। সেখানে সে একটি নীল কাপ পেল। রাফি কাপটি মালিককে ফেরত দিল। সবাই খুশি হলো।\nAfter 'Mina went to the': {' school.': '18%', ' market.': '17%', ' station.': '17%', ' river.': '17%', ' garden.': '16%', ' park.': '16%'}"
+ },
+ "llm-11": {
+  "out": "Right to the end: 98%\nNot in the training text: 76%\nJust before writing the name again, layer 2 head 2 looks 98% at the first ' Karim'",
+  "img": "/data/llm-11.webp"
+ },
+ "llm-12": {
+  "out": "One evening Mina went to the garden. She found a yellow cup on the road. Mina gave the cup back to its owner. Everybody in the garden was happy.\nQuestion: Where was it?\nAnswer:\n\nBase model says:   ' was happy.'   right: 0%\nTuned model says:  ' garden'   right: 100%  (89 s)\nFew examples, short tuning:  pre-trained 74%, empty model 42%"
+ },
+ "llm-13": {
+  "out": "New job before: 0%   old job: 100%\nTraining 12,288 numbers of 895,744 (1.4%)\nNew job with LoRA: 100%   (14 s)\nLoRA switched off, old job: 100%\nFiles: chat.pt 3511 KB, mood.pt 52 KB"
+ },
+ "llm-14": {
+  "out": "Before: 58% happy endings, 100% make sense\nAfter:  92% happy endings, 99% make sense\nOne morning Tuli went to the school. She found a red key on the road. Tuli showed the red key to a friend. They laughed and played."
+ },
+ "llm-15": {
+  "out": "Same text: True\nWithout cache 447 tokens a second, with cache 1,669\nPrice: 444 KB of memory for one chat of 111 tokens"
+ },
+ "llm-16": {
+  "out": "32 bits   3,499 KB   right answers 100%\n 8 bits     910 KB   right answers 100%\n 4 bits     475 KB   right answers 100%\n 3 bits     366 KB   right answers 90%\n 2 bits     258 KB   right answers 0%"
+ },
+ "llm-17": {
+  "out": "Match of two words 3 places apart, at place 5 and at place 500: -5.107 -5.107 -> only the distance counts\nours                 1 M numbers      0.02 B tokens     0.0 GB          0.0 GPU hours\nsmall              123 M numbers      2.47 B tokens     0.2 GB          1.3 GPU hours\n7 billion        6,574 M numbers    131.47 B tokens    13.1 GB      3,600.9 GPU hours\n70 billion      69,500 M numbers  1,389.99 B tokens   139.0 GB    402,516.4 GPU hours\nSo companies pre-train once, and you fine-tune."
+ },
+ "llm-19": {
+  "out": "Before it says: 'The error \"403 Forbidden\" occurs when you'\nBefore: 0% right on 80 hidden messages\nTraining 460,800 of 134,975,808 numbers (0.34%)\n  step  0  loss 7.177\n  step 20  loss 0.485\n  step 40  loss 0.026\n  step 60  loss 0.008\n  step 79  loss 0.002\nAfter:  99% right   (2 minutes on 2 CPU cores)\nNow it says: 'login' for 'Hi, no code comes to my phone, error 403 since yesterday.'\nSaved bank-lora: 1.9 MB, the big model stays as it was"
+ },
+ "llm-20": {
+  "out": "{'ok': True, 'numbers': 908032, 'tokens': 688}\nIt writes: One evening Tuli went to the market. She found a white coin on the road. Tuli gave the coin back to its owner. Everybody in the market was happy.\n  Who is in the story?   {'answer': 'Tuli'}\n  Where was it?          {'answer': 'market'}\n  What was found?        {'answer': 'coin'}\n  Which colour was it?   {'answer': 'white'}\n  How does it end?       {'answer': 'happy'}\n  What is 2 + 2?         {'answer': None, 'I can answer': ['Who is in the story?', 'Where was it?', 'What was found?', 'Which colour was it?', 'How does it end?']}\nToo much heat: 422\n100 new stories: 100 right, 11 ms each -> RELEASE"
  }
 }

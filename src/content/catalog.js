@@ -40,6 +40,7 @@ export const groups = [
     name: "AI · এআই",
     items: [
       data("genai"),
+      data("llm"),
       data("agents"),
       data("langgraph"),
       data("ml"),
@@ -529,6 +530,7 @@ export const goals = [
     "Generative AI",
     "Build Agents and RAG",
     "LangChain and LangGraph",
+    "Build an LLM from Scratch",
     "Docker",
   ),
   path(

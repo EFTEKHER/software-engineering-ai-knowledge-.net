@@ -164,6 +164,11 @@ export const projectMap = {
     29,
     "Full project: expense tracker · পুরো project: খরচের হিসাব",
   ],
+  "#learn/llm": [
+    "llm",
+    20,
+    "Project: your own LLM as a web service · Project: নিজের LLM, web service হিসেবে",
+  ],
   "#learn/agents": [
     "agents",
     21,

@@ -105,6 +105,14 @@ export const dataSections = [
     bn: "AI কীভাবে লেখে ও ছবি বানায়।",
   },
   {
+    id: "llm",
+    name: "Build an LLM from Scratch",
+    icon: "🧬",
+    count: 22,
+    en: "Code, train and fine-tune your own small GPT.",
+    bn: "নিজের ছোট GPT লিখুন, train ও fine-tune করুন।",
+  },
+  {
     id: "agents",
     name: "Build Agents and RAG",
     icon: "🛠️",

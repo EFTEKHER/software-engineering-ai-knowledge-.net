@@ -27,6 +27,7 @@ const load = {
   middleware: () => import("./middleware.js"),
   angular: () => import("./angular.js"),
   testing: () => import("./testing.js"),
+  llm: () => import("./llm.js"),
   architecture: () => import("./architecture.js"),
   fde: () => import("./fde.js"),
   projects: () => import("./projects.js"),
