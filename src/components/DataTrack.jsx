@@ -246,8 +246,9 @@ function Lesson({ section, lesson: l, lessons, lang, mark, done }) {
       .catch(() => {});
   const steps = lang === "বাংলা" ? l.stepsBn : l.steps;
   // PyTorch does not run in the browser, so those lessons have no Run button.
+  // Server code needs Node, so it has no Run button either.
   const canTry =
-    l.lang === "javascript" ||
+    (l.lang === "javascript" && !l.check) ||
     (l.canRun && !l.noTry && !/import torch|openpyxl/.test(l.code));
   return (
     <article className="data-lesson">
@@ -360,11 +361,18 @@ function Lesson({ section, lesson: l, lessons, lang, mark, done }) {
             </pre>
           )}
           {l.image && (
-            <img
-              src={l.image}
-              alt={"Chart: " + l.title.split(" · ")[0]}
-              loading="lazy"
-            />
+            <div
+              className={
+                /^(flutter|parcelapp)-/.test(l.id) ? "phones" : undefined
+              }
+              tabIndex={/^(flutter|parcelapp)-/.test(l.id) ? 0 : undefined}
+            >
+              <img
+                src={l.image}
+                alt={"Chart: " + l.title.split(" · ")[0]}
+                loading="lazy"
+              />
+            </div>
           )}
         </section>
       )}

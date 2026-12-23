@@ -684,3 +684,13 @@ aside nav .nav-group-title {
   font-weight: 400;
   opacity: 0.8;
 }
+
+/* Photos of phones side by side: big enough to read, swipe to see the next one. */
+.phones {
+  overflow-x: auto;
+}
+.code-card .phones img {
+  height: 440px;
+  width: auto;
+  max-width: none;
+}
