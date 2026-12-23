@@ -27,7 +27,7 @@ for block in re.split(r"^=== ", pathlib.Path(src).read_text(), flags=re.M)[1:]:
         if l.startswith(": "):
             k, _, v = l[2:].partition(" "); options[k] = eval(v) if v[:1] in "[{'\"(0123456789" else True if not v else v
     if "lab" in options:
-        module, _, call = options.pop("lab").partition(" "); options["check"] = f"from {module} import *\n{call}"
+        module, _, call = options.pop("lab").partition(" "); options["check"] = f"from {module} import *\n{call.replace(chr(92)+"NEXT", chr(10))}"
     en, bn, sen, sbn, men, mbn, qen, qbn, aen, abn = text
     j = lambda s: json.dumps(s, ensure_ascii=False)
     levels[level].append("[" + ",".join([j(title), j(en), j(bn), j(sen), j(sbn), raw(code.strip("\n")), *(j(x) for x in (men, mbn, qen, qbn, aen, abn)), j(options)]) + "]")

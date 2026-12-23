@@ -9,6 +9,7 @@ export const levels = [
   ["phd", "Research project, PhD level · গবেষণা project, PhD মান"],
 ];
 const load = {
+  spring: () => import("./spring.js"),
   java: () => import("./java.js"),
   python: () => import("./python.js"),
   statistics: () => import("./statistics.js"),

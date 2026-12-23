@@ -225,6 +225,14 @@ export const dataSections = [
     bn: "প্রথম লাইন থেকে Java 25, stream, thread ও test।",
   },
   {
+    id: "spring",
+    name: "Spring Boot",
+    icon: "🍃",
+    count: 7,
+    en: "Web services in Java: REST, database, middleware, security and AI.",
+    bn: "Java-য় web service: REST, database, middleware, security ও AI।",
+  },
+  {
     id: "projects",
     name: "Real Projects",
     icon: "🏆",

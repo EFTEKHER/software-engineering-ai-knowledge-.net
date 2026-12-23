@@ -205,6 +205,7 @@ export const groups = [
         en: "For your first bank job.",
         bn: "Bank-এর প্রথম চাকরির জন্য।",
       },
+      data("spring"),
     ],
   },
   {

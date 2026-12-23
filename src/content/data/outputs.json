@@ -1966,5 +1966,71 @@
  },
  "java-28": {
   "out": "$ java Main.java\nw false\ntrue false\ntrue\ntrue false true"
+ },
+ "spring-0": {
+  "out": "$ curl -s localhost:8080/hello\nHello friend\n$ curl -s 'localhost:8080/hello?name=Asha'\nHello Asha\n$ curl -s localhost:8080/today\n{\"shop\":\"Asha Store\",\"orders\":12,\"open\":true}\n$ curl -s -o /dev/null -w '%{http_code}' localhost:8080/nothing\n404"
+ },
+ "spring-1": {
+  "out": "  app: Asha pays 680 (2 rules checked)\n  app: Rohan pays 1330 (2 rules checked)"
+ },
+ "spring-2": {
+  "out": "$ curl -s localhost:8080/products\n[{\"id\":1,\"name\":\"Rice\",\"price\":70},{\"id\":2,\"name\":\"Oil\",\"price\":190},{\"id\":3,\"name\":\"Tea\",\"price\":80}]\n$ curl -s 'localhost:8080/products?max=100&sort=price'\n[{\"id\":3,\"name\":\"Tea\",\"price\":80},{\"id\":1,\"name\":\"Rice\",\"price\":70}]\n$ curl -s localhost:8080/products/2\n{\"id\":2,\"name\":\"Oil\",\"price\":190}\n$ curl -s -w '%{http_code}' localhost:8080/products/9\n404\n$ curl -s localhost:8080/products/abc\n{\"timestamp\":\"2026-12-23T19:19:59.798Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/products/abc\"}"
+ },
+ "spring-3": {
+  "out": "$ curl -s -i localhost:8080/orders -H 'Content-Type: application/json' -d '{\"item\":\"Rice\",\"count\":2,\"phone\":\"01711111111\"}' | grep -E 'HTTP|Location|item'\nHTTP/1.1 201 \nLocation: /orders/1\n{\"id\":1,\"item\":\"Rice\",\"count\":2}\n$ curl -s localhost:8080/orders -H 'Content-Type: application/json' -d '{\"item\":\"\",\"count\":500,\"phone\":\"123\"}'\n{\"detail\":\"Please correct the form\",\"status\":400,\"title\":\"Bad Request\",\"fields\":{\"count\":\"must be less than or equal to 100\",\"item\":\"write the item\",\"phone\":\"11 digits, starts with 01\"}}\n$ curl -s localhost:8080/orders -H 'Content-Type: application/json' -d 'hello'\n{\"timestamp\":\"2026-12-23T19:20:10.208Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/orders\"}"
+ },
+ "spring-4": {
+  "out": "$ curl -s -X POST 'localhost:8080/orders?item=Tea'\n{\"id\":1,\"item\":\"Tea\",\"state\":\"NEW\"}\n$ curl -s -X PUT localhost:8080/orders/1/ship\n{\"id\":1,\"item\":\"Tea\",\"state\":\"SHIPPED\"}\n$ curl -s -X PUT localhost:8080/orders/1/cancel\n{\"detail\":\"SHIPPED cannot become CANCELLED\",\"status\":409,\"title\":\"Conflict\"}\n$ curl -s -X PUT localhost:8080/orders/7/cancel\n{\"detail\":\"No order 7\",\"status\":404,\"title\":\"Not Found\"}\n$ curl -s localhost:8080/orders\n[{\"id\":1,\"item\":\"Tea\",\"state\":\"SHIPPED\"}]"
+ },
+ "spring-5": {
+  "out": "-- no extra settings\n$ curl -s localhost:8080/settings\nAsha Store (my laptop), max 10, until 20:00, [Dhaka, Khulna], wait 2000 ms\n-- {'SPRING_PROFILES_ACTIVE': 'live', 'SHOP_MAX_ITEMS': '80'}\n$ curl -s localhost:8080/settings\nAsha Store, max 80, until 20:00, [Dhaka, Khulna], wait 500 ms"
+ },
+ "spring-6": {
+  "out": "$ curl -s -X POST 'localhost:8080/customers?name=Asha&city=Dhaka'\n{\"id\":1,\"name\":\"Asha\"}\n  log: Hibernate: insert into customer (city,name,id) values (?,?,default)\n$ curl -s -X POST 'localhost:8080/customers?name=Rohan&city=Khulna'\n{\"id\":2,\"name\":\"Rohan\"}\n  log: Hibernate: insert into customer (city,name,id) values (?,?,default)\n$ curl -s -X POST 'localhost:8080/customers?name=Mina&city=Dhaka'\n{\"id\":3,\"name\":\"Mina\"}\n  log: Hibernate: insert into customer (city,name,id) values (?,?,default)\n$ curl -s 'localhost:8080/customers?city=Dhaka'\n[{\"id\":1,\"name\":\"Asha\"},{\"id\":3,\"name\":\"Mina\"}]\n  log: Hibernate: select c1_0.id,c1_0.city,c1_0.name from customer c1_0 where c1_0.city=? order by c1_0.name\n$ curl -s localhost:8080/customers/cities\n[{\"city\":\"Dhaka\",\"people\":2},{\"city\":\"Khulna\",\"people\":1}]\n  log: Hibernate: select c1_0.city,count(c1_0.id) from customer c1_0 group by c1_0.city order by c1_0.city"
+ },
+ "spring-8": {
+  "out": "$ curl -s -X POST 'localhost:8080/pay?from=1&to=2&taka=200'\n[Row[name=Asha, taka=300], Row[name=Rohan, taka=300]]\n$ curl -s -X POST 'localhost:8080/pay?from=1&to=9&taka=100'\nNo account 9 | [Row[name=Asha, taka=300], Row[name=Rohan, taka=300]]\n$ curl -s -X POST 'localhost:8080/pay?from=2&to=1&taka=9000'\nNot enough money | [Row[name=Asha, taka=300], Row[name=Rohan, taka=300]]\n$ seq 60 | xargs -P 20 -I{} curl -s -o /dev/null -X POST 'localhost:8080/pay?from=1&to=2&taka=5'; curl -s localhost:8080/accounts\n[Row[name=Asha, taka=0], Row[name=Rohan, taka=600]]"
+ },
+ "spring-9": {
+  "out": "$ curl -s localhost:8080/orders/7\n{\"detail\":\"Order 7 was not found\",\"status\":404,\"title\":\"Not Found\"}\n$ curl -s localhost:8080/orders/1/cancel\n{\"detail\":\"Order 1 is already on the way\",\"status\":409,\"title\":\"Conflict\"}\n$ curl -s localhost:8080/crash | sed -E 's/[0-9a-f]{8}\"/<number>\"/'\n{\"detail\":\"Something went wrong on our side\",\"status\":500,\"title\":\"Internal Server Error\",\"number\":\"<number>\"}\n  log: 2026-12-24T01:23:28.082+06:00 ERROR 18587 --- [nio-8080-exec-5] shop.Errors                              : Error ced72109\n$ curl -s -X DELETE localhost:8080/orders/7 -w '%{http_code}'\n{\"detail\":\"Method 'DELETE' is not supported.\",\"status\":405,\"title\":\"Method Not Allowed\"}405"
+ },
+ "spring-10": {
+  "out": "$ curl -s localhost:8080/tea\ntea\n  app: 1 filter in: /tea\n  app:   2 interceptor in: tea\n  app:     controller\n  app:       3 aspect in: make\n  app:         service makes tea\n  app:       3 aspect out\n  app:   2 interceptor out\n  app: 1 filter out: 200\n$ curl -s -o /dev/null -w '%{http_code}' localhost:8080/nothing\n404\n  app: 1 filter in: /nothing\n  app:   2 interceptor in: no method\n  app:   2 interceptor out\n  app: 1 filter out: 404\n  app:   2 interceptor in: error\n  app:   2 interceptor out"
+ },
+ "spring-11": {
+  "out": "$ curl -s -i localhost:8080/orders | grep -iE 'x-request-id|^[a-z ]+$'\nX-Request-Id: aea1ad29\ntwo orders\n  log: [aea1ad29] INFO  OrderController - reading orders\n  log: [aea1ad29] INFO  RequestLog - GET /orders -> 200 quick\n$ curl -s -i -H 'X-Request-Id: phone-42' localhost:8080/orders | grep -i x-request-id\nX-Request-Id: phone-42\n  log: [phone-42] INFO  OrderController - reading orders\n  log: [phone-42] INFO  RequestLog - GET /orders -> 200 quick\n$ curl -s -X POST localhost:8080/orders --data-binary @<(head -c 3000 /dev/zero) -w '%{http_code}'\nToo big 413\n  log: [db99c68c] INFO  RequestLog - POST /orders -> 413 quick"
+ },
+ "spring-12": {
+  "out": "$ for i in 1 2 3 4; do curl -s -w ' %{http_code}\\n' -H 'X-User: asha' localhost:8080/report; done\na heavy report 200\na heavy report 200\na heavy report 200\nPlease wait a minute 429\n$ curl -s -w ' %{http_code}' -H 'X-User: rohan' localhost:8080/report\na heavy report 200\n$ for i in 1 2 3 4; do curl -s -H 'X-User: asha' localhost:8080/hello; echo; done\nhello\nhello\nhello\nhello"
+ },
+ "spring-13": {
+  "out": "$ curl -s -X POST 'localhost:8080/refund?order=7&taka=300' -H 'X-User: mina'\nRefunded 300 for order 7\n$ curl -s -X POST 'localhost:8080/refund?order=8&taka=9000' -H 'X-User: mina'\nAsk the manager\n$ curl -s localhost:8080/audit\nmina refund {order=7, taka=300} ok\nmina refund {order=8, taka=9000} refused: Ask the manager"
+ },
+ "spring-14": {
+  "out": "$ mvn test\nok   zeroIsRefused\nok   ruleBecomes409\nok   multipliesPriceAndCount\nok   ordersThroughRealHttp\nTests run: 4, Failures: 0, Errors: 0, Skipped: 0"
+ },
+ "spring-15": {
+  "out": "$ curl -s localhost:8080/products\n[{\"name\":\"Rice\",\"price\":70,\"inStock\":true},{\"name\":\"Tea\",\"price\":80,\"inStock\":false}]\nlesson=> select version, description, success from flyway_schema_history;\n version | description | success\n---------+-------------+---------\n 1       | products    | t\n 2       | add stock   | t"
+ },
+ "spring-7": {
+  "out": "$ curl -s localhost:8080/slow\n50 lines, 51 queries\n$ curl -s localhost:8080/fast\n50 lines, 1 queries"
+ },
+ "spring-16": {
+  "out": "$ curl -s -w '%{http_code}' localhost:8080/prices\ntea 80 200\n$ curl -s -w '%{http_code}' localhost:8080/orders\n401\n$ curl -s -w '%{http_code}' -u asha:wrong localhost:8080/orders\n401\n$ curl -s -u asha:tea-2026 localhost:8080/orders\nOrders of asha\n$ curl -s -w '%{http_code}' -u asha:tea-2026 localhost:8080/admin/report\n{\"timestamp\":\"2026-12-23T19:26:55.998Z\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/admin/report\"}403\n$ curl -s -u boss:rice-2026 localhost:8080/admin/report\nSold for 9,000 taka\n$ curl -s -u asha:tea-2026 localhost:8080/orders/9\n{\"id\":9,\"owner\":\"asha\",\"item\":\"tea\"}\n$ curl -s -w '%{http_code}' -u asha:tea-2026 localhost:8080/orders/7\n{\"timestamp\":\"2026-12-23T19:26:57.307Z\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/orders/7\"}403"
+ },
+ "spring-17": {
+  "out": "$ curl -s -o /dev/null -w '%{http_code}' localhost:8080/me\n401\n$ T=$(curl -s -X POST 'localhost:8080/login?name=asha&password=tea-2026'); echo ${T:0:20}...\neyJhbGciOiJIUzI1NiJ9...\n$ echo $T | cut -d. -f2 | base64 -d\n{\"iss\":\"shop\",\"sub\":\"asha\",\"exp\":<time>,\"iat\":<time>,\"scope\":[\"orders\"]}\n$ curl -s -H \"Authorization: Bearer $T\" localhost:8080/me\nYou are asha, you may: [orders]\n$ curl -s -o /dev/null -w '%{http_code}' -H \"Authorization: Bearer ${T}x\" localhost:8080/me\n401\n$ curl -s -o /dev/null -w '%{http_code}' -H \"Authorization: Bearer $T\" localhost:8080/admin\n403"
+ },
+ "spring-18": {
+  "out": "$ curl -s localhost:8080/buy/tea\nBought, left: 4\n  app: asking for tea\n  app: asking for tea\n  app: asking for tea\n$ curl -s localhost:8080/buy/gold\nWe do not have gold\n  app: asking for gold\n$ curl -s localhost:8080/buy/oil\nWe will tell you later (InternalServerError)\n  app: asking for oil\n  app: asking for oil\n  app: asking for oil\n  app: asking for oil"
+ },
+ "spring-19": {
+  "out": "$ curl -s localhost:8080/price/tea; curl -s localhost:8080/price/tea\ntea 80\ntea 80\n  app: reading the slow table\n$ curl -s -X PUT localhost:8080/price/tea/90; curl -s localhost:8080/price/tea\ntea 90\n  app: reading the slow table\n$ curl -s -X POST localhost:8080/order/tea\nThank you\n  app: report: 1 orders today\n  app: mail sent for tea\n$ sleep 1"
+ },
+ "spring-20": {
+  "out": "$ curl -s -X POST 'localhost:8080/order?id=1&item=tea'\nOrder taken\n  app: packed 1 tea\n$ curl -s -X POST 'localhost:8080/order?id=1&item=tea'    # the same again\nOrder taken\n  app: 1 was packed already\n$ curl -s -X POST 'localhost:8080/order?id=2&item=broken'\nOrder taken\n  app: 2 fails\n  app: 2 fails\n$ sleep 2\n  app: 2 fails\n  app: a person must look at 2"
+ },
+ "spring-21": {
+  "out": "$ for i in 1 2 3; do curl -s 'localhost:8080/pay?taka=100'; done; curl -s 'localhost:8080/pay?taka=-1'\nok ok ok refused\n$ curl -s localhost:8080/actuator/health/readiness\n{\"status\":\"UP\"}\n$ curl -s -X POST localhost:8080/bank-down; curl -s -w ' %{http_code}' localhost:8080/actuator/health/readiness\n{\"status\":\"DOWN\"} 503\n$ curl -s localhost:8080/actuator/health/liveness\n{\"status\":\"UP\"}\n$ curl -s localhost:8080/actuator/metrics/shop.payments?tag=result:ok | grep -o '\"measurements.*COUNT[^]]*]'\n\"measurements\":[{\"statistic\":\"COUNT\",\"value\":3.0}]\n$ curl -s -o /dev/null -w '%{http_code}' localhost:8080/actuator/env\n404"
  }
 }

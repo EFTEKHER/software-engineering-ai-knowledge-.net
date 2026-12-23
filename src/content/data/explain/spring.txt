@@ -1,0 +1,297 @@
+# 1
+You write only what is special about your shop. Spring looks at your libraries, sees "web" and starts a server by itself. This is called auto-configuration.
+আপনি শুধু নিজের দোকানের বিশেষ অংশ লেখেন। Spring আপনার library দেখে, "web" পেলে নিজেই server চালায়। এর নাম auto-configuration।
+@ @SpringBootApplication
+"Here begins the app. Look in this package for everything that carries a sign."
+"App এখান থেকে শুরু। এই package-এ চিহ্ন লাগানো সব খোঁজো।"
+@ @RestController
+A sign on the class: its methods answer requests from the web.
+Class-এ একটা চিহ্ন: এর method web-এর request-এর উত্তর দেয়।
+@ @GetMapping("/hello")
+If somebody asks for /hello, call this method.
+কেউ /hello চাইলে এই method ডাকো।
+@ @RequestParam(defaultValue = "friend") String name
+Takes ?name=Asha out of the address. Nothing there? Then "friend".
+ঠিকানা থেকে ?name=Asha নেয়। না থাকলে "friend"।
+@ return new Today("Asha Store", 12, true);
+A record becomes JSON by itself.
+Record নিজেই JSON হয়।
+# 2
+Why so complicated? Because of change. If OrderService wrote "new BigOrder()", you would have to open it for each new rule. Now you add a class with @Component, and it is there at once. In a test you hand in a fake one.
+এত ঝামেলা কেন? বদলের জন্য। OrderService "new BigOrder()" লিখলে প্রতি নতুন নিয়মে তাকে খুলতে হতো। এখন @Component-সহ একটা class যোগ করলেই হয়। Test-এ নকল একটা দেন।
+@ OrderService(List<Discount> discounts) {          // Spring fills this in
+"I need all discounts." How they are built is not my business. This is the injection.
+"আমার সব discount লাগবে।" কীভাবে বানানো সেটা আমার ব্যাপার নয়। এটাই injection।
+@ @Component
+@ class BigOrder implements Discount {
+"Dear Spring, please make one of this and keep it ready."
+"প্রিয় Spring, এর একটা বানিয়ে তৈরি রাখো।"
+@ @Bean                                             // for classes that are not yours
+Clock comes from Java itself; you cannot stick a sign on it. So a method makes the bean.
+Clock Java-র নিজের; তার গায়ে চিহ্ন লাগানো যায় না। তাই একটা method bean বানায়।
+# 3
+Good addresses are names of things, not of actions: /products and not /getAllProducts. What should happen is already said by GET, POST, PUT and DELETE.
+ভালো ঠিকানা জিনিসের নাম, কাজের নয়: /products, /getAllProducts নয়। কী হবে তা GET, POST, PUT, DELETE-ই বলে।
+@ @RequestMapping("/products")
+The common beginning for all methods of this class.
+এই class-এর সব method-এর একই শুরু।
+@ one(@PathVariable int id)
+Takes the 2 out of /products/2 and makes an int of it. With "abc" Spring answers 400 by itself: see the last line.
+/products/2 থেকে 2 নিয়ে int বানায়। "abc" হলে Spring নিজেই 400 দেয়: শেষ লাইন দেখুন।
+@ ResponseEntity.of(all.stream().filter(p -> p.id() == id).findFirst())
+A full Optional becomes 200 with the product, an empty one 404.
+ভরা Optional হয় product-সহ 200, খালি হয় 404।
+# 4
+Two different records on purpose: NewOrder is what the user may send, Order is what we store. So nobody can send his own id or set the price himself.
+ইচ্ছা করেই দুই record: NewOrder যা user পাঠাতে পারে, Order যা আমরা রাখি। তাই কেউ নিজের id পাঠাতে বা দাম বসাতে পারে না।
+@ @Pattern(regexp = "01[3-9]\\d{8}", message = "11 digits, starts with 01") String phone) {}
+01, then a digit from 3 to 9, then 8 more digits.
+01, তারপর 3 থেকে 9-এর এক অঙ্ক, তারপর আরও 8 অঙ্ক।
+@ create(@Valid @RequestBody NewOrder n)
+Forget @Valid and the rules are only decoration: nobody checks them.
+@Valid ভুললে নিয়মগুলো শুধু সাজসজ্জা: কেউ দেখে না।
+@ @ExceptionHandler
+@ ProblemDetail wrong(MethodArgumentNotValidException e) {
+If a rule is broken Spring throws this. We make a clear answer out of it, one line for each field.
+নিয়ম ভাঙলে Spring এটা ছোড়ে। আমরা পরিষ্কার উত্তর বানাই, প্রতি field-এ এক লাইন।
+# 5
+Each layer knows only the one below it. If the store room moves from memory to PostgreSQL, the cook does not notice. In the lesson after next exactly this happens.
+প্রতি স্তর শুধু নিচেরটাকে চেনে। ভাণ্ডার memory থেকে PostgreSQL-এ গেলে রাঁধুনি টের পায় না। দুই পাঠ পরে ঠিক এটাই হবে।
+@ OrderController(OrderService service) { this.service = service; }
+The waiter gets his cook. If a class has only one constructor, nothing else is needed.
+Waiter তার রাঁধুনি পায়। এক constructor থাকলে আর কিছু লাগে না।
+@ if (o.state() != State.NEW) throw new IllegalStateException(o.state() + " cannot become " + next);
+The rule stands here, without a word about HTTP.
+নিয়ম এখানে, HTTP-র কোনো কথা নেই।
+@ @ExceptionHandler ProblemDetail rule(IllegalStateException e)
+The controller translates: a broken rule is called 409 on the web.
+Controller অনুবাদ করে: ভাঙা নিয়মের নাম web-এ 409।
+# 6
+You build the app once and use the same file on your laptop, in the test and live. Only the settings are different. If you had to build again for each place, you would test something other than what goes live.
+App একবার build করেন, একই file laptop, test আর live-এ। শুধু setting আলাদা। প্রতি জায়গায় আলাদা build হলে যা test করলেন আর যা live হলো তা এক থাকত না।
+@ @ConfigurationProperties("shop")
+Everything under shop: goes into this record, with types: 2s becomes a Duration.
+shop:-এর নিচের সব এই record-এ যায়, type-সহ: 2s হয় Duration।
+@ spring.config.activate.on-profile: live
+This part counts only when the profile "live" is switched on. The rest stays valid.
+"live" profile চালু থাকলেই এই অংশ গোনে। বাকিটা আগের মতোই থাকে।
+@ @Min(1) @Max(100) int maxItems
+A wrong value stops the app at the start and not at night at 3. SHOP_MAX_ITEMS fits to max-items by itself.
+ভুল মানে app শুরুতেই থামে, রাত 3টায় নয়। SHOP_MAX_ITEMS নিজেই max-items-এর সাথে মেলে।
+# 7
+JPA is the rule book, Hibernate the program that follows it, Spring Data the comfort on top. All three together save you hundreds of lines of JDBC. But look at the printed SQL: you must understand what is being done for you.
+JPA নিয়মের বই, Hibernate সেই নিয়ম মানা program, Spring Data উপরের আরাম। তিনে মিলে শত শত লাইন JDBC বাঁচে। তবু ছাপা SQL দেখুন: আপনার হয়ে কী হচ্ছে বুঝতে হবে।
+@ @Id @GeneratedValue(strategy = GenerationType.IDENTITY) Long id;
+The key. The database gives out the number when saving.
+Key। রাখার সময় database number দেয়।
+@ List<Customer> findByCityOrderByName(String city);      // the name is the query
+Spring reads the name: where city = ?, order by name. A typing error in it stops the app at the start.
+Spring নাম পড়ে: where city = ?, order by name। এতে বানান ভুল হলে app শুরুতেই থামে।
+@ @Query("select new shop.CustomerRepository$CityCount(c.city, count(c)) from Customer c group by c.city order by c.city")
+For bigger questions write it yourself. This is JPQL: classes and fields in place of tables and columns.
+বড় প্রশ্নে নিজে লিখুন। এটা JPQL: table আর column-এর বদলে class আর field।
+# 8
+The code of both ways looks the same, and with 5 rows you notice nothing. With 5,000 rows the page needs half a minute. That is why this is the most common reason for slow Java apps, and a favourite question in interviews.
+দুই পথের code একই দেখায়, 5 row-তে কিছু টের পান না। 5,000 row-তে পাতায় আধা মিনিট লাগে। তাই ধীর Java app-এর সবচেয়ে সাধারণ কারণ এটা, interview-র প্রিয় প্রশ্নও।
+@ @ManyToOne(fetch = FetchType.LAZY, optional = false) Customer customer;     // many orders, one customer
+In the table this is only a number: customer_id. LAZY: fetch the customer only when somebody touches him.
+Table-এ এটা শুধু একটা সংখ্যা: customer_id। LAZY: কেউ ছুঁলে তবেই customer আনো।
+@ .map(o -> o.customer.getName() + ": " + o.taka)
+Here he is touched, 50 times. So 1 query for the orders and 50 for the names.
+এখানে ছোঁয়া হয়, 50 বার। তাই order-এর জন্য 1 আর নামের জন্য 50 query।
+@ public String getName() { return name; }                    // a lazy object loads only through methods
+LAZY gives you an empty stand-in at first. It fills itself when a method is called. o.customer.name directly would simply be null.
+LAZY প্রথমে খালি বদলি দেয়। Method ডাকলে সে নিজেকে ভরে। সরাসরি o.customer.name লিখলে null পেতেন।
+@ @EntityGraph(attributePaths = "customer")
+"This time bring the customers along." Hibernate writes one JOIN.
+"এবার customer-ও সাথে আনো।" Hibernate একটা JOIN লেখে।
+# 9
+Spring wraps your service in a second object, like an envelope. The envelope opens the transaction, calls your method, and at the end writes commit or rollback. You see nothing of it, but you must know it.
+Spring আপনার service-কে খামের মতো আরেক object-এ মোড়ে। খাম transaction খোলে, method ডাকে, শেষে commit বা rollback করে। দেখা যায় না, কিন্তু জানতে হবে।
+@ @Transactional
+@ public String pay(int from, int to, int taka) {
+Everything in here belongs together. It must be public, or the envelope cannot reach it.
+ভেতরের সব একসাথে। public হতে হবে, না হলে খাম নাগাল পায় না।
+@ WHERE id = :id AND taka >= :taka
+Check and take in one step. Even 20 payments at the same moment cannot take more than there is.
+যাচাই আর কাটা এক ধাপে। একসাথে 20 payment হলেও যা আছে তার বেশি কাটে না।
+@ if (given != 1) throw new IllegalStateException("No account " + to);     // Asha's money comes back
+The 100 taka were already taken. The exception brings them back: compare the second line of the result.
+100 টাকা আগেই কাটা হয়েছিল। Exception ফেরত আনে: ফলের দ্বিতীয় লাইন মেলান।
+# 10
+The app developer writes his error code once if all errors look the same. This form is a standard (RFC 9457): title, status, detail.
+সব error এক রকম হলে app developer error-এর code একবারই লেখে। এই রূপটা standard (RFC 9457): title, status, detail।
+@ class NotFound extends RuntimeException { NotFound(String what) { super(what + " was not found"); } }
+Your own words for what can happen. The service throws them and does not know that 404 exists.
+কী ঘটতে পারে তার নিজের শব্দ। Service এগুলো ছোড়ে, 404 বলে কিছু আছে জানেও না।
+@ @ExceptionHandler ProblemDetail unknown(Exception e) {
+The net under all others. The most exact handler always wins, this one catches the rest.
+সবার নিচের জাল। সবসময় সবচেয়ে নির্দিষ্টটা জেতে, বাকি এটা ধরে।
+@ String number = UUID.randomUUID().toString().substring(0, 8);
+The user reads out this number on the phone, and you find the exact line in the log.
+User phone-এ number পড়ে শোনায়, আপনি log-এ ঠিক লাইনটা পান।
+# 11
+Remember one picture: an onion. The request goes through all skins to the middle, the answer comes out through the same ones. What concerns all requests is written once in a skin, and not in each controller.
+একটা ছবি মনে রাখুন: পেঁয়াজ। Request সব খোসা পেরিয়ে মাঝে যায়, উত্তর একই খোসা দিয়ে বের হয়। সব request-এর ব্যাপার একবার খোসায় লেখেন, প্রতি controller-এ নয়।
+@ chain.doFilter(q, a);
+"The next one please." Leave this line out and nobody behind the gate ever hears of the request.
+"পরের জন আসুন।" এই লাইন না দিলে gate-এর পেছনে কেউ request-এর কথা জানে না।
+@ return true;                                                   // false = stop here
+The secretary decides: go in or go home.
+সচিব ঠিক করে: ভেতরে, না বাড়ি।
+@ @Around("execution(* shop.TeaService.*(..))")
+An address for methods: any result, class TeaService, any name, any parameters.
+Method-এর ঠিকানা: যেকোনো ফল, class TeaService, যেকোনো নাম, যেকোনো parameter।
+@ try { return call.proceed(); } finally { App.say("      3 aspect out"); }
+proceed is the real method. Before and after it you may do what you like.
+proceed হলো আসল method। তার আগে-পরে যা খুশি করা যায়।
+# 12
+At night there are a thousand lines from fifty users, all mixed up. With an id you filter one word and have the story of exactly this request, also across several services, if each passes the id on.
+রাতে পঞ্চাশ user-এর হাজার লাইন, সব মেশানো। Id থাকলে এক শব্দে ছেঁকে ঠিক এই request-এর গল্প পান, কয়েক service জুড়েও, যদি প্রত্যেকে id এগিয়ে দেয়।
+@ if (id == null || !id.matches("[\\w-]{1,40}"))
+Take the id of the caller only if it looks harmless. Otherwise somebody writes false lines into your log.
+ডাকা জনের id নাও, দেখতে নিরীহ হলে তবেই। না হলে কেউ আপনার log-এ মিথ্যা লাইন লেখে।
+@ MDC.put("id", id);
+A small pocket of the thread. The log pattern takes the id out of it, so the controller need not know about it.
+Thread-এর ছোট পকেট। Log pattern সেখান থেকে id নেয়, controller-কে জানতে হয় না।
+@ } finally {
+Written also if something crashed inside. Just then you need the line most.
+ভেতরে crash হলেও লেখা হয়। তখনই লাইনটা সবচেয়ে দরকার।
+@ return;                                                 // the row ends here
+chain.doFilter is not called, so the controller never sees the big file.
+chain.doFilter ডাকা হয় না, তাই controller বড় file দেখেই না।
+# 13
+The nice thing: the rule stands directly above the method it belongs to. Whoever reads the controller sees at once "3 a minute", and the machinery behind it is written only once.
+সুন্দর ব্যাপার: নিয়মটা ঠিক সেই method-এর মাথায়। Controller পড়লেই দেখা যায় "মিনিটে 3", আর পেছনের যন্ত্র একবারই লেখা।
+@ @interface Limit { int perMinute(); }                             // our own sign
+An annotation does nothing by itself. It is a sticker that somebody else reads.
+Annotation নিজে কিছু করে না। এটা sticker, অন্য কেউ পড়ে।
+@ Limit limit = m.getMethodAnnotation(Limit.class);
+Is there a sticker on the method? If not, let them through.
+Method-এ sticker আছে? না থাকলে যেতে দাও।
+@ while (!mine.isEmpty() && mine.peek().isBefore(now.minusSeconds(60))) mine.poll();
+Forget the calls that are older than a minute.
+এক মিনিটের পুরোনো call ভুলে যাও।
+@ synchronized (mine) {
+Two calls of the same user could count at the same time. So one after the other.
+একই user-এর দুই call একসাথে গুনতে পারে। তাই একজন একজন করে।
+# 14
+Banks must know for years who did what. If each method had to write this itself, one would forget it. Now a single word above the method is enough. @Transactional, @Cacheable and @Async of Spring work in exactly this way.
+ব্যাংককে বছরের পর বছর জানতে হয় কে কী করেছে। প্রতি method নিজে লিখলে কেউ একদিন ভুলত। এখন method-এর মাথায় এক শব্দই যথেষ্ট। Spring-এর @Transactional, @Cacheable, @Async ঠিক এভাবেই চলে।
+@ @Around("@annotation(audited)")
+All methods that carry this sign. The value inside it is handed in as well.
+এই চিহ্ন থাকা সব method। চিহ্নের ভেতরের মানও হাতে আসে।
+@ values.put(names[i], call.getArgs()[i])
+Names and values of the parameters: order=7, taka=300. Never write passwords into it.
+Parameter-এর নাম আর মান: order=7, taka=300। Password কখনো লিখবেন না।
+@ throw e;                                                // never swallow it
+Write it down and pass it on. Otherwise the caller believes that all went well.
+লিখে এগিয়ে দাও। না হলে ডাকা জন ভাবে সব ঠিক।
+# 15
+Many small, quick tests for the rules and the web part, a few large ones for the interplay. If a small one turns red you know the place at once; if a large one turns red you know that something does not fit together.
+নিয়ম আর web অংশের জন্য অনেক ছোট দ্রুত test, একসাথে চলা দেখতে কয়েকটা বড়। ছোটটা লাল হলে জায়গা সাথে সাথে জানা; বড়টা লাল হলে জানা যায় কিছু মিলছে না।
+@ @MockitoBean PriceService prices;
+@ when(prices.of("tea")).thenReturn(80);
+The fake price list: whoever asks for tea hears 80. So the test does not depend on the real prices.
+নকল দামের তালিকা: tea জিজ্ঞেস করলে 80। তাই test আসল দামের উপর নির্ভর করে না।
+@ .andExpect(status().isCreated()).andExpect(jsonPath("$.taka").value(240))
+$ is the entire answer, $.taka the field in it.
+$ পুরো উত্তর, $.taka তার field।
+@ @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+The real app on any free port, and a real HTTP request to it.
+যেকোনো খালি port-এ আসল app, আর তাতে আসল HTTP request।
+# 16
+Your colleague pulls the code, starts the app, and his database has all the new columns. The test server likewise, live likewise. Nobody has to send SQL files by e-mail any more.
+সহকর্মী code টানে, app চালায়, তার database-এ সব নতুন column। Test server-এও, live-এও। কাউকে আর email-এ SQL পাঠাতে হয় না।
+@ // === db/migration/V2__add_stock.sql
+V, a number, two underscores, a name. The number gives the order.
+V, একটা number, দুই underscore, একটা নাম। Number ক্রম ঠিক করে।
+@ ALTER TABLE product ADD COLUMN stock INT NOT NULL DEFAULT 0;
+The default is important: the old rows need a value too.
+Default জরুরি: পুরোনো row-রও একটা মান লাগে।
+@ hibernate.ddl-auto: validate       # only compare entity and table
+If a column is missing, the app stops at the start with a clear message.
+Column না থাকলে app শুরুতেই পরিষ্কার বার্তা দিয়ে থামে।
+# 17
+As soon as the library is there, everything is closed. That is meant well: first locked, then you open doors one by one. Most problems of beginners come from not knowing this.
+Library যোগ করলেই সব বন্ধ। ভালোর জন্যই: আগে তালা, তারপর একটা একটা দরজা খোলেন। নতুনদের বেশির ভাগ সমস্যা এটা না জানায়।
+@ .requestMatchers("/prices").permitAll()
+@ .requestMatchers("/admin/**").hasRole("ADMIN")
+@ .anyRequest().authenticated())                     // everything else: only with login
+Read from top to bottom; the first line that fits decides. The last one catches what you have forgotten.
+উপর থেকে নিচে পড়া হয়; প্রথম যে লাইন মেলে সেটাই ঠিক করে। শেষেরটা ভুলে যাওয়া সব ধরে।
+@ encoder.encode("tea-2026")
+Stored is only a print (bcrypt). Even you cannot read the password any more.
+শুধু একটা ছাপ (bcrypt) রাখা হয়। আপনিও আর password পড়তে পারেন না।
+@ @PostAuthorize("returnObject.owner == authentication.name")    // only your own order
+A role is not enough: Asha is a user, but order 7 belongs to Rohan. This check is forgotten most often in real apps.
+Role যথেষ্ট নয়: Asha user, কিন্তু 7 নম্বর order Rohan-এর। আসল app-এ এই যাচাইটাই সবচেয়ে বেশি ভোলা হয়।
+# 18
+A token has three parts with dots between them: how it is signed, what is in it, the signature. Change one letter in the middle, and the signature no longer fits. That is the entire trick.
+Token-এর তিন অংশ, মাঝে dot: কীভাবে সই, ভেতরে কী, আর সই। মাঝে এক অক্ষর বদলালে সই আর মেলে না। পুরো কৌশল এটাই।
+@ .oauth2ResourceServer(o -> o.jwt(Customizer.withDefaults()))        // checks each token
+Signature, end date, form: the filter does all that before your code.
+সই, মেয়াদ, গঠন: filter আপনার code-এর আগেই সব দেখে।
+@ .expiresAt(now.plus(Duration.ofMinutes(15)))
+A token cannot be called back, so let it die soon.
+Token ফেরত নেওয়া যায় না, তাই তাড়াতাড়ি শেষ হতে দিন।
+@ .claim("scope", List.of("orders"))
+What he may do. Spring makes SCOPE_orders out of it, and /admin wants SCOPE_admin: 403.
+কী পারে। Spring একে SCOPE_orders বানায়, /admin চায় SCOPE_admin: 403।
+@ @AuthenticationPrincipal Jwt token
+The checked token, handed to you. Never read the name from a parameter of the user.
+যাচাই করা token, হাতে পাওয়া। User-এর parameter থেকে নাম কখনো নেবেন না।
+# 19
+Earlier one needed extra libraries (Feign, Resilience4j) for this. Since Spring 7 the interface client, retry and limit are inside. A circuit breaker still comes from Resilience4j.
+আগে এর জন্য বাড়তি library (Feign, Resilience4j) লাগত। Spring 7 থেকে interface client, retry আর limit ভেতরেই। Circuit breaker এখনো Resilience4j থেকে আসে।
+@ @GetExchange("/{item}") Stock get(@PathVariable String item);
+Reads like a controller, only from the other side: here you are the one who calls.
+Controller-এর মতো পড়া যায়, শুধু উল্টো দিক থেকে: এখানে আপনি ডাকছেন।
+@ maxRetries = 3, delay = 100, multiplier = 2, jitter = 20)
+Wait 100, 200, 400 ms. The jitter adds a little chance, so not all servers knock at the same moment.
+100, 200, 400 ms অপেক্ষা। jitter একটু এলোমেলো যোগ করে, যাতে সব server একই মুহূর্তে টোকা না দেয়।
+@ @ConcurrencyLimit(20)
+At most 20 at once. If the other side hangs, not all your threads hang with it.
+একসাথে সর্বোচ্চ 20। ওপাশ আটকালে আপনার সব thread আটকায় না।
+@ } catch (HttpClientErrorException.NotFound e) {
+Gold does not exist: asked only once, see the lines "asking for".
+gold নেই: একবারই জিজ্ঞেস, "asking for" লাইন দেখুন।
+# 20
+All three take work away from the moment in which the customer waits. The answer "Thank you" goes out first, and the mail follows behind it.
+তিনটাই customer-এর অপেক্ষার মুহূর্ত থেকে কাজ সরায়। "Thank you" আগে যায়, mail পেছনে।
+@ @Cacheable("prices")
+Known? Then the method is not even called. The first command asks twice, but the table was read only once.
+জানা আছে? তাহলে method ডাকাই হয় না। প্রথম command দুইবার চায়, table একবারই পড়া।
+@ events.publishEvent(new OrderPlaced(item))
+"An order was placed." The controller does not know who listens. Tomorrow you add a third listener without touching it.
+"একটা order হয়েছে।" কে শোনে controller জানে না। কাল তাকে না ছুঁয়েই তৃতীয় শ্রোতা যোগ করেন।
+@ @Async @EventListener
+In another thread. If the mail server is slow, the customer notices nothing.
+আরেক thread-এ। Mail server ধীর হলেও customer টের পায় না।
+@ @Scheduled(cron = "${shop.report:0 0 22 * * *}", zone = "Asia/Dhaka")     // every day at 22:00
+Second, minute, hour, day, month, weekday. Say the zone too; servers often run on London time.
+সেকেন্ড, মিনিট, ঘণ্টা, দিন, মাস, বার। Zone-ও বলুন; server প্রায়ই London-এর সময়ে চলে।
+# 21
+With a direct call both apps must be alive at the same moment. With a queue each works at its own speed. On a sale day the queue simply gets longer, and nothing breaks.
+সরাসরি call-এ দুই app-কে একসাথে জেগে থাকতে হয়। Queue-তে প্রত্যেকে নিজের গতিতে চলে। Sale-এর দিনে queue শুধু লম্বা হয়, কিছু ভাঙে না।
+@ QueueBuilder.durable("orders").deadLetterExchange("").deadLetterRoutingKey("orders.dead").build()
+durable: the queue survives a restart. What fails for good is moved to orders.dead.
+durable: restart-এর পরেও queue থাকে। একেবারে ব্যর্থ হলে orders.dead-এ যায়।
+@ if (!done.add(e.id()))
+add says false if the id was already there. In real life this is a table with a unique key.
+id আগে থেকেই থাকলে add false দেয়। আসল জীবনে এটা unique key-ওয়ালা table।
+@ retry: { enabled: true, max-retries: 2, initial-interval: 200ms }
+One try and two more. Count the lines "2 fails" in the result.
+এক চেষ্টা আর দুইটা বাড়তি। ফলে "2 fails" লাইন গুনুন।
+# 22
+In live nobody looks at the screen all day. Kubernetes asks "ready?" every few seconds, Prometheus fetches the numbers, and Grafana draws lines and rings the alarm.
+Live-এ কেউ সারাদিন screen দেখে না। Kubernetes কয়েক সেকেন্ড পরপর "ready?" জিজ্ঞেস করে, Prometheus সংখ্যা আনে, Grafana রেখা আঁকে আর alarm বাজায়।
+@ group.readiness.include: readinessState, bank
+Without the bank we can sell nothing, so we are not ready. But we are still alive: a restart would not help.
+ব্যাংক ছাড়া বিক্রি হয় না, তাই ready নই। তবু বেঁচে আছি: restart-এ লাভ নেই।
+@ numbers.counter("shop.payments", "result", result).increment();
+Count what the business cares about, not only the processor. "No payment for ten minutes" is the best alarm.
+Processor নয় শুধু, ব্যবসা যা চায় তা গুনুন। "দশ মিনিট কোনো payment নেই" সেরা alarm।
+@ server.shutdown: graceful                       # finish open requests first
+At a new release the app takes no new guests but serves those who are already sitting.
+নতুন release-এ app নতুন অতিথি নেয় না, বসে থাকাদের খাইয়ে যায়।
