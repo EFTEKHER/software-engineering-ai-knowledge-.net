@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { levels, loadSection } from "../content/data";
 import { dataSections } from "../content/data/sections";
+import { Siblings, UpLink } from "./Home";
 import { Pair, T, tr } from "./Lang";
 import { readDone, saveDone, saveLast } from "./progress";
 import { sendToSandbox } from "./sandboxBridge";
@@ -70,6 +71,7 @@ export default function DataTrack({ hash, lang }) {
   const next = lessons?.find((l) => !done.includes(l.id));
   return (
     <div className="track-page">
+      <UpLink hash={section.hash} />
       <h1>
         <span aria-hidden="true">{section.icon}</span> {section.name}
       </h1>
@@ -120,6 +122,7 @@ export default function DataTrack({ hash, lang }) {
             </ol>
           </section>
         ))}
+      <Siblings hash={section.hash} />
     </div>
   );
 }

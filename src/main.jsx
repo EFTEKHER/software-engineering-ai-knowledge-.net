@@ -1,27 +1,12 @@
 import React, { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  ArrowRight,
   ArrowUpRight,
-  BookOpen,
   Code2,
-  GitBranch,
-  Terminal,
-  Database,
-  Network,
-  Boxes,
-  Shield,
-  Cloud,
-  Workflow,
   BrainCircuit,
   Search,
   ChevronRight,
   X,
-  LayoutDashboard,
-  Map,
-  Sparkles,
-  Target,
-  Layers,
   Server,
 } from "lucide-react";
 import ThemeToggle, { ThemeProvider } from "./components/ThemeToggle";
@@ -35,13 +20,10 @@ import "@fontsource/manrope/latin-700.css";
 import "@fontsource/noto-sans-bengali/bengali-400.css";
 import "@fontsource/noto-sans-bengali/bengali-500.css";
 import "./style.css";
-import Home, { Cards } from "./components/Home";
-import {
-  dataSections,
-  softwareSections,
-  toolSections,
-} from "./content/data/sections";
-import { readDone, saveLast } from "./components/progress";
+import Home, { GroupPage, TopicPage } from "./components/Home";
+import { dataSections } from "./content/data/sections";
+import { allSections, groups, sectionOf, topicHash } from "./content/catalog";
+import { saveLast } from "./components/progress";
 import "./components/data.css";
 import { allLessons } from "./content/lessons";
 const DataTrack = lazy(() => import("./components/DataTrack"));
@@ -54,37 +36,6 @@ const BankingGuide = lazy(() => import("./components/BankingGuide"));
 const BeginnerGuide = lazy(() => import("./components/BeginnerGuide"));
 const Sandbox = lazy(() => import("./components/Sandbox"));
 const DsaPatterns = lazy(() => import("./components/dsa/DsaPatterns"));
-const icons = [
-  GitBranch,
-  Terminal,
-  Database,
-  Network,
-  Boxes,
-  Code2,
-  Shield,
-  Layers,
-  Network,
-  Map,
-  Target,
-  Boxes,
-  Workflow,
-  Cloud,
-  Workflow,
-  BrainCircuit,
-  Sparkles,
-  Code2,
-  Server,
-  Network,
-  Boxes,
-  Terminal,
-];
-const stages = [
-  "Foundations",
-  "Software Engineering",
-  "Systems, Cloud & DevOps",
-  "AI Engineering",
-];
-const levels = ["All levels", "Beginner", "Intermediate", "Advanced"];
 function readRoute() {
   const match = window.location.hash.match(/^#lesson\/(\d+)\/(\d+)$/);
   if (!match) return null;
@@ -130,25 +81,32 @@ const pageHash = {
   Sandbox: "#sandbox",
   "My notebook": "#notes",
 };
+const groupTitles = {
+  "Data & AI": "Data & AI · ডেটা ও AI",
+  "Learning path": "Software · সফটওয়্যার",
+  Tools: "Tools · টুলস",
+};
 const isDataHash = (hash) =>
   dataSections.some((s) => hash === s.hash || hash.startsWith(s.hash + "/"));
 // Every page has its own address, so Back and refresh always work.
 function pageFromHash(hash) {
   if (hash === "" || hash === "#") return "Home";
   if (isDataHash(hash)) return "Data lesson";
+  if (allSections.some((s) => s.module && s.hash === hash)) return "Topic";
   if (hash.startsWith("#bank")) return "Banking .NET";
   if (hash.startsWith("#dsa")) return "DSA Patterns";
   if (hash === sqlmHash || hash.startsWith(sqlmHash + "/")) return sqlmPage;
   return Object.keys(pageHash).find((p) => pageHash[p] === hash) || null;
 }
 function App() {
-  const [page, setPage] = useState(
-      () => pageFromHash(window.location.hash) || "Learning path",
-    ),
-    [hash, setHash] = useState(() => window.location.hash),
+  // A lesson opened from a shared link has its own section behind it.
+  const startHash = () => {
+    const direct = readRoute();
+    return direct ? topicHash(direct.m.id) : window.location.hash;
+  };
+  const [page, setPage] = useState(() => pageFromHash(startHash()) || "Home"),
+    [hash, setHash] = useState(startHash),
     [dataTitles, setDataTitles] = useState([]),
-    [stage, setStage] = useState(-1),
-    [level, setLevel] = useState("All levels"),
     [lang, setLang] = useState(() => {
       try {
         return localStorage.getItem("mastery-language") || "বাংলা + EN";
@@ -158,7 +116,7 @@ function App() {
     }),
     [query, setQuery] = useState(""),
     [search, setSearch] = useState(false),
-    homeHash = useRef("#software"),
+    homeHash = useRef(""),
     [lesson, setLesson] = useLessonRoute(homeHash),
     [done, setDone] = useState(() => {
       try {
@@ -178,7 +136,6 @@ function App() {
         return [];
       }
     }),
-    [view, setView] = useState("grid"),
     [sandboxKey, setSandboxKey] = useState(0);
   useEffect(() => {
     const go = () => {
@@ -194,10 +151,10 @@ function App() {
   useEffect(() => {
     const syncWorkspaceRoute = () => {
       const next = pageFromHash(window.location.hash);
-      setHash(window.location.hash);
+      // Lessons open on top of a page, so that page stays as it is.
       if (!next) return;
+      setHash(window.location.hash);
       setPage(next);
-      setStage(-1);
     };
     window.addEventListener("hashchange", syncWorkspaceRoute);
     return () => window.removeEventListener("hashchange", syncWorkspaceRoute);
@@ -255,18 +212,7 @@ function App() {
     let k = `${lesson.m.id}-${lesson.t}`;
     setDone((d) => (d.includes(k) ? d.filter((x) => x !== k) : [...d, k]));
   };
-  let shown = modules.filter(
-    (m) =>
-      (stage < 0 || m.stage === stage) &&
-      (!query ||
-        `${m.title} ${m.topics.join(" ")}`
-          .toLowerCase()
-          .includes(query.toLowerCase())),
-  );
-  let pct = Math.round((done.length / allLessons.length) * 100);
-  const nextLesson =
-    allLessons.find((l) => !done.includes(`${l.module.id}-${l.index}`)) ||
-    allLessons[0];
+  const here = sectionOf(page, hash);
   return (
     <LangContext.Provider value={lang}>
       <div className="app">
@@ -284,34 +230,8 @@ function App() {
             >
               <span className="nav-emoji">🏠</span>Home
             </button>
-            {[
-              ["DATA & AI", dataSections],
-              ["SOFTWARE", softwareSections],
-              ["TOOLS", toolSections],
-            ].map(([label, items]) => (
-              <React.Fragment key={label}>
-                <div className="nav-label">{label}</div>
-                {items.map((s) => (
-                  <button
-                    key={s.hash}
-                    className={
-                      (
-                        s.page
-                          ? page === s.page
-                          : hash === s.hash || hash.startsWith(s.hash + "/")
-                      )
-                        ? "active"
-                        : ""
-                    }
-                    onClick={() => go(s.hash)}
-                  >
-                    <span className="nav-emoji" aria-hidden="true">
-                      {s.icon}
-                    </span>
-                    {s.name}
-                  </button>
-                ))}
-              </React.Fragment>
+            {groups.map((g) => (
+              <NavGroup key={g.id} group={g} here={here} go={go} lang={lang} />
             ))}
           </nav>
         </aside>
@@ -332,11 +252,8 @@ function App() {
                 <>
                   <ChevronRight size={13} />
                   <strong>
-                    {dataSections.find((s) => hash.startsWith(s.hash))?.name ||
-                      [...softwareSections, ...toolSections].find(
-                        (s) => s.page === page,
-                      )?.name ||
-                      page}
+                    {here?.name ||
+                      (page === "Learning path" ? "Software" : page)}
                   </strong>
                 </>
               )}
@@ -372,14 +289,7 @@ function App() {
               <button
                 key={p}
                 className={
-                  page === p ||
-                  (p === "Data & AI" && page === "Data lesson") ||
-                  (p === "Tools" &&
-                    toolSections.some((s) => s.page === page)) ||
-                  (p === "Learning path" &&
-                    softwareSections.some((s) => s.page === page))
-                    ? "selected"
-                    : ""
+                  page === p || here?.group.page === p ? "selected" : ""
                 }
                 onClick={() => go(pageHash[p])}
               >
@@ -390,74 +300,25 @@ function App() {
           </nav>
           <main>
             {page === "Home" ? (
-              <Home lang={lang} onSearch={() => setSearch(true)} />
+              <Home lang={lang} done={done} onSearch={() => setSearch(true)} />
             ) : page === "Data lesson" ? (
               <DataTrack hash={hash} lang={lang} />
-            ) : page === "Data & AI" || page === "Tools" ? (
-              <div className="pick">
-                <h1>
-                  <T>
-                    {page === "Tools" ? "Tools · টুলস" : "Data & AI · ডেটা ও AI"}
-                  </T>
-                </h1>
-                <section className="pick-group">
-                  <Cards
-                    items={page === "Tools" ? toolSections : dataSections}
-                    lang={lang}
-                    done={readDone()}
-                  />
-                </section>
-              </div>
+            ) : page === "Topic" ? (
+              <TopicPage hash={hash} lang={lang} done={done} />
+            ) : groupTitles[page] ? (
+              <GroupPage
+                page={page}
+                title={groupTitles[page]}
+                lang={lang}
+                done={done}
+              />
             ) : page === hrmsPage ? (
               <HrmsOptimization lang={lang} />
             ) : page === sqlmPage ? (
               <SqlServerMastery lang={lang} />
             ) : (
               <>
-                {page === "Learning path" ? (
-                  <>
-                    <div className="pick">
-                      <h1>
-                        <T>Software engineering · সফটওয়্যার ইঞ্জিনিয়ারিং</T>
-                      </h1>
-                      <section className="pick-group">
-                        <Cards
-                          items={softwareSections.filter(
-                            (s) => s.hash !== "#software",
-                          )}
-                          lang={lang}
-                          done={[]}
-                        />
-                      </section>
-                    </div>
-                    <section className="continue" aria-label="Next lesson">
-                      <div className="continue-icon">
-                        <BookOpen size={27} />
-                      </div>
-                      <div>
-                        <h3>{nextLesson.topic}</h3>
-                        <p>{nextLesson.module.title}</p>
-                      </div>
-                      <div className="continue-right">
-                        <button
-                          className="primary"
-                          onClick={() =>
-                            open(nextLesson.module, nextLesson.index)
-                          }
-                        >
-                          <T>
-                            {done.length
-                              ? "Continue learning · এগিয়ে যান"
-                              : "Start learning · শুরু করুন"}
-                          </T>
-                          <ArrowRight size={16} />
-                        </button>
-                      </div>
-                    </section>
-                  </>
-                ) : (
-                  <h1 className="visually-hidden">{page}</h1>
-                )}
+                <h1 className="visually-hidden">{here?.name || page}</h1>
                 {page === "DSA Patterns" ? (
                   <DsaPatterns lang={lang} />
                 ) : page === "Banking .NET" ? (
@@ -468,132 +329,8 @@ function App() {
                   <PracticeLab lang={lang} />
                 ) : page === "Sandbox" ? (
                   <Sandbox key={sandboxKey} lang={lang} />
-                ) : page === "My notebook" ? (
-                  <Notebook onOpen={open} />
                 ) : (
-                  <>
-                    <section
-                      className="study-spotlight"
-                      aria-label="C# study module"
-                    >
-                      <div className="study-monogram" aria-hidden="true">
-                        C#
-                      </div>
-                      <div className="study-copy">
-                        <h2>C# Complete Study</h2>
-                        <p>
-                          <T>
-                            39 focused lessons, from the first line to LINQ and
-                            files. · প্রথম লাইন থেকে LINQ ও file পর্যন্ত ৩৯টি পাঠ।
-                          </T>
-                        </p>
-                        <div className="study-tags">
-                          <span>01–10 Foundations</span>
-                          <span>11–18 Methods &amp; objects</span>
-                          <span>19–29 LINQ &amp; I/O</span>
-                          <span>30–39 Backend C#</span>
-                        </div>
-                      </div>
-                      <button
-                        className="primary"
-                        onClick={() => open(modules[17], 0)}
-                      >
-                        Start C# <ArrowRight size={16} />
-                      </button>
-                    </section>
-                    <section className="path-heading">
-                      <div>
-                        <h2>
-                          <T>All 22 modules · সব ২২টি module</T>
-                        </h2>
-                      </div>
-                      <div className="overall">
-                        <span>
-                          <T>Progress · অগ্রগতি</T> <b>{pct}%</b>
-                        </span>
-                        <div className="track">
-                          <i style={{ width: `${pct}%` }} />
-                        </div>
-                        <small>
-                          {done.length} / {allLessons.length}
-                        </small>
-                      </div>
-                    </section>
-                    <div className="filters">
-                      <div className="stage-tabs">
-                        <button
-                          className={stage === -1 ? "selected" : ""}
-                          onClick={() => setStage(-1)}
-                        >
-                          All stages <span>{modules.length}</span>
-                        </button>
-                        {stages.map((s, i) => (
-                          <button
-                            key={s}
-                            className={stage === i ? "selected" : ""}
-                            onClick={() => setStage(i)}
-                          >
-                            <span className={"stage-dot c" + i} />
-                            {
-                              [
-                                "Foundations",
-                                "Engineering",
-                                "System Design & Cloud",
-                                "Agentic AI",
-                              ][i]
-                            }
-                          </button>
-                        ))}
-                      </div>
-                      <div className="filter-tools">
-                        <select
-                          aria-label="Skill level"
-                          value={level}
-                          onChange={(e) => setLevel(e.target.value)}
-                        >
-                          {levels.map((x) => (
-                            <option key={x}>{x}</option>
-                          ))}
-                        </select>
-                        <button
-                          aria-label="Toggle list view"
-                          onClick={() =>
-                            setView((v) => (v === "grid" ? "list" : "grid"))
-                          }
-                        >
-                          <LayoutDashboard size={17} />
-                        </button>
-                      </div>
-                    </div>
-                    {stage < 0 ? (
-                      <>
-                        {stages.map((s, i) => (
-                          <ModuleSection
-                            key={s}
-                            title={s}
-                            index={i}
-                            items={shown.filter((m) => m.stage === i)}
-                            done={done}
-                            open={open}
-                            level={level}
-                            view={view}
-                            lang={lang}
-                          />
-                        ))}
-                      </>
-                    ) : (
-                      <ModuleSection
-                        title={stages[stage]}
-                        index={stage}
-                        items={shown}
-                        done={done}
-                        open={open}
-                        level={level}
-                        view={view}
-                        lang={lang}
-                      />
-                    )}
-                  </>
+                  <Notebook onOpen={open} />
                 )}
               </>
             )}
@@ -631,6 +368,30 @@ function App() {
                 </button>
               </div>
               <div className="search-results">
+                {allSections
+                  .filter(
+                    (s) =>
+                      query &&
+                      s.name.toLowerCase().includes(query.toLowerCase()),
+                  )
+                  .map((s) => (
+                    <button
+                      key={s.hash}
+                      onClick={() => {
+                        setSearch(false);
+                        go(s.hash);
+                      }}
+                    >
+                      <span aria-hidden="true">{s.icon}</span>
+                      <span>
+                        {s.name}
+                        <small>
+                          <T>Section · বিষয়</T>
+                        </small>
+                      </span>
+                      <ArrowUpRight size={15} />
+                    </button>
+                  ))}
                 {query &&
                   dataTitles
                     .filter((x) => x.text.includes(query.toLowerCase()))
@@ -694,7 +455,7 @@ function App() {
             close={() => setLesson(null)}
             lang={lang}
             onLanguageChange={setLang}
-            initialLevel={level}
+            initialLevel="All levels"
             completed={done.includes(`${lesson.m.id}-${lesson.t}`)}
             mark={mark}
             selectTopic={(i) => setLesson({ ...lesson, t: i })}
@@ -710,70 +471,38 @@ function App() {
     </LangContext.Provider>
   );
 }
-function ModuleSection({ title, index, items, done, open, level, view, lang }) {
-  if (!items.length) return null;
+/* The side menu shows every group. The group you are in is open. */
+function NavGroup({ group, here, go, lang }) {
+  // Tools are used from everywhere, so they stay visible.
+  const inside = here?.group.id === group.id || group.id === "tools";
+  const [open, setOpen] = useState(inside);
+  useEffect(() => {
+    if (here) setOpen(inside);
+  }, [inside, here?.hash]);
   return (
-    <section className="module-section">
-      <div className="stage-heading">
-        <span className={"stage-number c" + index}>0{index + 1}</span>
-        <div>
-          <h3>{title}</h3>
-        </div>
-        <span className={"tier tier" + index}>
-          {["BEGINNER", "INTERMEDIATE", "ADVANCED", "NEXT GENERATION"][index]}
-        </span>
-        <span className="stage-line" />
-        <span className="module-count">{items.length} modules</span>
-      </div>
-      <div className={"modules " + view}>
-        {items.map((m) => {
-          let I = icons[m.id] || Code2,
-            n = done.filter((x) => x.startsWith(m.id + "-")).length;
-          return (
-            <article className={"module-card accent" + m.stage} key={m.id}>
-              <div className="card-top">
-                <span className={"module-icon c" + m.stage}>
-                  <I size={25} />
-                </span>
-                <span className="module-id">
-                  MODULE {String(m.id + 1).padStart(2, "0")}
-                </span>
-                <ArrowUpRight size={17} className="card-arrow" />
-              </div>
-              <h3>{m.title}</h3>
-              {lang !== "বাংলা" && <p>{m.description}</p>}
-              {lang !== "English" && <p lang="bn">{m.descriptionBn}</p>}
-              <div className="topic-chips">
-                {m.topics.slice(0, 3).map((t) => (
-                  <span key={t}>{t.split(" — ")[0]}</span>
-                ))}
-                <span>+{m.topics.length - 3}</span>
-              </div>
-              {level !== "All levels" && (
-                <div className="card-meta">
-                  <span>
-                    <Layers size={13} />
-                    {level}
-                  </span>
-                </div>
-              )}
-              <div className="track">
-                <i style={{ width: `${(n / m.topics.length) * 100}%` }} />
-              </div>
-              <div className="card-bottom">
-                <span>
-                  {n}/{m.topics.length} <T>done · শেষ</T>
-                </span>
-                <button onClick={() => open(m)}>
-                  <T>{n ? "Continue · এগিয়ে যান" : "Open · খুলুন"}</T>
-                  <ArrowRight size={14} />
-                </button>
-              </div>
-            </article>
-          );
-        })}
-      </div>
-    </section>
+    <div className="nav-group">
+      <button
+        className="nav-group-title"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        {group.name.split(" · ")[lang === "বাংলা" ? 1 : 0]}
+        <ChevronRight size={14} />
+      </button>
+      {open &&
+        group.items.map((s) => (
+          <button
+            key={s.hash}
+            className={here?.hash === s.hash ? "active" : ""}
+            onClick={() => go(s.hash)}
+          >
+            <span className="nav-emoji" aria-hidden="true">
+              {s.icon}
+            </span>
+            {s.name}
+          </button>
+        ))}
+    </div>
   );
 }
 createRoot(document.getElementById("root")).render(

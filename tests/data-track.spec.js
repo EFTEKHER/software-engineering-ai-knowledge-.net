@@ -7,7 +7,7 @@ test("Home leads to every section and lessons keep progress", async ({ page }) =
   for (const name of ["Python", "Statistics", "Excel", "Data Analyst", "Machine Learning", "Deep Learning", "Computer Vision", "MLOps", "SQL Server Mastery", "Run code"])
     await expect(main.getByRole("link", { name: new RegExp("^" + name) }).first()).toBeVisible();
 
-  await main.getByRole("link", { name: /^Machine Learning From|^Machine Learning Teach/ }).click();
+  await main.getByRole("link", { name: /^Machine Learning/ }).first().click();
   await expect(page).toHaveURL(/#learn\/ml$/);
   for (const level of ["From scratch", "Intermediate", "Advanced", "Job ready"])
     await expect(page.getByRole("heading", { level: 2, name: level })).toBeVisible();
@@ -51,4 +51,38 @@ test("Search finds data lessons and Run opens the sandbox with the code", async 
   await page.getByRole("button", { name: /^Run it/ }).click();
   await expect(page).toHaveURL(/#sandbox$/);
   await expect(page.locator("textarea").first()).toHaveValue(/Hello, Dhaka!/);
+});
+
+test("Every section is one tap from Home and every lesson is listed", async ({ page }) => {
+  await page.goto("/");
+  const links = await page.locator(".tile").evaluateAll((a) => a.map((x) => x.getAttribute("href")));
+  expect(links.length).toBe(38);
+  expect(new Set(links).size).toBe(38);
+  let lessons = 0;
+  for (const hash of links.filter((x) => x.startsWith("#topic/"))) {
+    await page.goto("/" + hash);
+    await expect(page.locator(".siblings")).toBeVisible();
+    lessons += await page.locator(".level-block li").count();
+  }
+  expect(lessons).toBe(471);
+});
+
+test("Closing a lesson returns to its section, and the side menu opens there", async ({ page }) => {
+  await page.goto("/#lesson/11/4");
+  await expect(page.locator("#lesson-title")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page).toHaveURL(/#topic\/docker$/);
+  const menu = page.getByRole("navigation", { name: "Main" });
+  await expect(menu.getByRole("button", { name: "Docker", exact: true })).toHaveClass("active");
+  await menu.getByRole("button", { name: "Database and SQL" }).click();
+  await menu.getByRole("button", { name: "SQL basics" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("SQL basics");
+});
+
+test("Search finds a section by name", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Search all lessons/ }).click();
+  await page.getByPlaceholder(/Search \d+/).fill("kuber");
+  await page.locator(".search-results button").first().click();
+  await expect(page).toHaveURL(/#topic\/kubernetes$/);
 });
