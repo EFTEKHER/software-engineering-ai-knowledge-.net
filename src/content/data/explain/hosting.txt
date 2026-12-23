@@ -1,0 +1,273 @@
+# 1
+Your program works on your computer, but nobody else can reach it. A web server is a computer that is always on, has a public address and answers strangers politely.
+Program আপনার computer-এ চলে, কিন্তু আর কেউ পৌঁছাতে পারে না। Web server হলো সবসময় চালু computer, যার public address আছে আর অচেনা লোকের উত্তর দেয়।
+@ file on disk?   -> send the file
+A picture or CSS file needs no program. The web server sends it itself, very quickly.
+ছবি বা CSS file-এ program লাগে না। Web server নিজেই খুব দ্রুত পাঠায়।
+@ Port 443  https
+A port is like a door number of the house. Browsers knock at 80 and 443 without being told.
+Port বাড়ির দরজার number-এর মতো। Browser না বললেও 80 আর 443-এ টোকা দেয়।
+@ Port 5000 your .NET app, seen only inside the server
+This door leads to an inner room. From outside one must pass the web server first.
+এই দরজা ভেতরের ঘরের। বাইরে থেকে আগে web server পার হতে হয়।
+# 2
+Like the reception of an office. Visitors do not run through the rooms; the reception asks what they want, checks them and brings them to the right desk.
+Office-এর reception-এর মতো। Visitor ঘরে ঘরে ঘোরে না; reception জিজ্ঞেস করে, দেখে, ঠিক টেবিলে পাঠায়।
+@ +--> /api/        .NET app on 127.0.0.1:5000
+127.0.0.1 means "this same computer". Nobody from the internet can use this address.
+127.0.0.1 মানে "এই computer-ই"। Internet থেকে কেউ এই address ব্যবহার করতে পারে না।
+@ https in one place   the apps speak plain http inside the server
+One certificate at the door, not one for each app.
+দরজায় একটা certificate, প্রতি app-এ আলাদা নয়।
+# 3
+One habit saves your job: test before reload. A forgotten semicolon can stop all sites on the server, and nginx -t finds it in a second.
+একটা অভ্যাস চাকরি বাঁচায়: reload-এর আগে test। ভুলে যাওয়া একটা semicolon server-এর সব site থামাতে পারে, nginx -t এক সেকেন্ডে ধরে।
+@ sudo nginx -t                   # is the config correct?
+Reads all files and says "ok" or the exact line of the mistake. It changes nothing.
+সব file পড়ে "ok" বলে বা ভুলের ঠিক লাইন দেখায়। কিছু বদলায় না।
+@ sudo systemctl reload nginx     # use the new config, nobody is cut off
+Reload lets running requests finish. Restart cuts them.
+Reload চলতে থাকা request শেষ হতে দেয়। Restart কেটে দেয়।
+@ /etc/nginx/sites-enabled/        links to the sites that are on
+Only what is here counts. To switch a site off, delete the link and keep the file.
+এখানে যা আছে শুধু তা-ই চলে। Site বন্ধ করতে link মুছুন, file রাখুন।
+# 4
+Each site is one server block with three facts: which door, which name, which folder. Everything else is extra.
+প্রতিটা site একটা server block, তিনটা তথ্য: কোন দরজা, কোন নাম, কোন folder। বাকি সব বাড়তি।
+@ server_name asha.test;
+The browser says the name in each request, and Nginx picks the block that fits.
+Browser প্রতি request-এ নামটা বলে, Nginx মিলে যাওয়া block বাছে।
+@ try_files $uri $uri/ =404;   # the file, then the folder, then 404
+Try in this order. $uri is the path that the visitor asked for.
+এই ক্রমে চেষ্টা। $uri হলো visitor যে path চেয়েছে।
+@ sudo ln -s /etc/nginx/sites-available/asha /etc/nginx/sites-enabled/
+Makes a link, like a shortcut. After it: nginx -t and reload.
+Link বানায়, shortcut-এর মতো। এরপর nginx -t আর reload।
+# 5
+IIS is a Windows feature like a printer driver: it sleeps until you turn it on. In many banks of Bangladesh the servers are Windows, so you will meet it.
+IIS Windows-এর একটা feature: চালু না করা পর্যন্ত ঘুমায়। বাংলাদেশের অনেক ব্যাংকের server Windows, তাই এর দেখা পাবেন।
+@ Install-WindowsFeature Web-Server -IncludeManagementTools
+On a server. The last word also installs the window for settings.
+Server-এ। শেষ শব্দটা setting-এর window-ও দেয়।
+@ Get-Service W3SVC        # the IIS service, should be Running
+Nothing works? Look here first.
+কিছু চলছে না? আগে এখানে দেখুন।
+# 6
+The same three facts as in Nginx: port, name, folder. IIS adds one more: the app pool, the room in which the site runs.
+Nginx-এর মতো একই তিন তথ্য: port, নাম, folder। IIS আরেকটা যোগ করে: app pool, যে ঘরে site চলে।
+@ New-WebAppPool -Name "shop"
+One room for each site. If one burns, the others do not.
+প্রতি site-এর এক ঘর। একটা পুড়লে বাকিগুলো পোড়ে না।
+@ -Port 80 -HostHeader "asha.test"
+Together this is the binding. Many sites can share port 80 because the names are different.
+এটাই binding। নাম আলাদা বলে অনেক site port 80 ভাগ করতে পারে।
+# 7
+When two rules fit, Nginx does not simply take the first one. This surprises everybody. Remember: exact, then strong beginning, then pattern, then the longest beginning.
+দুই নিয়ম মিললে Nginx প্রথমটাই নেয় না। এতে সবাই অবাক হয়। মনে রাখুন: হুবহু, তারপর জোরালো শুরু, তারপর pattern, তারপর সবচেয়ে লম্বা শুরু।
+@ location = /            { return 200 "exact: only the home page\n"; }
+Only this one address and nothing below it.
+শুধু এই একটা address, এর নিচের কিছু নয়।
+@ location ^~ /images/
+^~ says: if this fits, do not look at the patterns any more.
+^~ বলে: এটা মিললে আর pattern দেখো না।
+@ location ~ \.(png|css)$
+~ means a pattern: ends with .png or .css. It beats a normal beginning such as /api/.
+~ মানে pattern: .png বা .css-এ শেষ। /api/-এর মতো সাধারণ শুরুকে হারায়।
+# 8
+Because Nginx stands in the middle, your app sees only Nginx: every visitor seems to come from 127.0.0.1 over http. The headers carry the true story behind.
+Nginx মাঝে থাকায় app শুধু Nginx-কে দেখে: সব visitor যেন 127.0.0.1 থেকে http-তে আসে। Header আসল কথাটা পেছনে পাঠায়।
+@ proxy_pass         http://127.0.0.1:5000;
+Give the request to the app on port 5000 and carry its answer back.
+Request port 5000-এর app-কে দাও, উত্তর ফেরত আনো।
+@ proxy_set_header   X-Forwarded-Proto $scheme;
+Tells the app: the visitor used https. Forget it, and the app redirects to https in an endless circle.
+App-কে বলে: visitor https ব্যবহার করেছে। ভুললে app অনন্তকাল https-এ redirect করে।
+@ app.UseForwardedHeaders(
+The other half, in your C# code: read these headers. Without it they are only decoration.
+অন্য অর্ধেক, C# code-এ: এই header পড়ো। না থাকলে এগুলো শুধু সাজ।
+# 9
+If you start the app by hand and close the window, it dies. systemd is a caretaker: it starts the app with the computer and lifts it up when it falls.
+হাতে app চালিয়ে window বন্ধ করলে সেটা মরে। systemd হলো তত্ত্বাবধায়ক: computer-এর সাথে app চালায়, পড়ে গেলে তোলে।
+@ ExecStart=/usr/bin/dotnet /var/www/shop-api/Shop.dll
+The command that you would type, but with full paths.
+হাতে যে command লিখতেন সেটাই, পুরো path-সহ।
+@ Restart=always
+@ RestartSec=10
+After a crash wait ten seconds and start again.
+Crash হলে দশ সেকেন্ড পরে আবার চালু।
+@ User=www-data
+Never run a web app as root. A break-in would then own the whole server.
+Web app কখনো root দিয়ে নয়। তাহলে কেউ ঢুকলে পুরো server তার।
+@ # sudo systemctl enable --now shop
+enable: start with each boot. --now: also start at once.
+enable: প্রতি boot-এ চালু। --now: এখনই চালু।
+# 10
+IIS alone does not know modern .NET. The Hosting Bundle gives it a translator, the ASP.NET Core Module. Most error 500.19 come from forgetting it.
+IIS একা আধুনিক .NET চেনে না। Hosting Bundle তাকে অনুবাদক দেয়, ASP.NET Core Module। বেশির ভাগ 500.19 error এটা ভোলা থেকে।
+@ dotnet publish -c Release -o C:\out\shop
+On your own PC. The result is a folder ready to copy.
+নিজের PC-তে। ফল হলো copy করার মতো folder।
+@ net stop was /y
+@ net start w3svc
+IIS must start again to see the new module.
+নতুন module দেখতে IIS আবার চালু হতে হবে।
+@ managedRuntimeVersion ""     # No Managed Code
+Your app brings its own .NET. IIS should not load the old .NET Framework.
+App নিজের .NET আনে। IIS যেন পুরোনো .NET Framework load না করে।
+# 11
+Think of flats in one house. Each app pool has its own door, its own memory and its own key. A fire in one flat does not take the others.
+এক বাড়ির flat ভাবুন। প্রতিটা app pool-এর নিজের দরজা, memory আর চাবি। এক flat-এ আগুন লাগলে অন্যগুলোয় যায় না।
+@ startMode AlwaysRunning
+@ processModel.idleTimeout ([TimeSpan]::Zero)
+Normally IIS puts a quiet app to sleep after 20 minutes, and the next visitor waits long. This keeps it awake.
+সাধারণত IIS 20 মিনিট চুপ থাকলে app ঘুম পাড়ায়, পরের visitor অনেক অপেক্ষা করে। এটা জাগিয়ে রাখে।
+@ icacls C:\sites\shop\uploads /grant "IIS AppPool\shop:(OI)(CI)M"
+Only this pool may write, and only in this folder. Never give rights to Everyone.
+শুধু এই pool লিখতে পারে, শুধু এই folder-এ। Everyone-কে কখনো অনুমতি দেবেন না।
+# 12
+web.config is the note that the app leaves for IIS: how to start me. You rarely write it by hand; you read it when something does not start.
+web.config হলো app-এর IIS-কে লেখা চিঠি: আমাকে কীভাবে চালাবে। হাতে কমই লেখেন; কিছু চালু না হলে পড়েন।
+@ <aspNetCore processPath="dotnet" arguments=".\Shop.dll"
+The start command. Wrong name of the DLL here means error 500.
+চালুর command। DLL-এর নাম ভুল হলে error 500।
+@ stdoutLogEnabled="false" stdoutLogFile=".\logs\stdout"
+Set it to true for some minutes when the app does not start, read the file, then turn it off again.
+App চালু না হলে কয়েক মিনিট true করুন, file পড়ুন, তারপর আবার বন্ধ।
+@ hostingModel="inprocess"
+The app runs inside IIS itself, so no extra hop. Faster.
+App IIS-এর ভেতরেই চলে, বাড়তি ধাপ নেই। দ্রুত।
+# 13
+One house, many name plates at the door. The address of the house (IP) is the same; the postman reads the name.
+এক বাড়ি, দরজায় অনেক নামফলক। বাড়ির ঠিকানা (IP) একই; ডাকপিয়ন নাম পড়ে।
+@ server_name shop.test;
+This block answers only for this name.
+এই block শুধু এই নামের জন্য উত্তর দেয়।
+@ listen 80 default_server;      # any other name
+Robots try the bare IP all day. They land here and not on your shop.
+Robot সারাদিন শুধু IP দিয়ে চেষ্টা করে। তারা এখানে আসে, দোকানে নয়।
+@ return 444;                    # close without an answer
+A special Nginx number: hang up without a word.
+Nginx-এর বিশেষ number: কিছু না বলে লাইন কেটে দাও।
+# 14
+Without https your password travels like a postcard: everybody on the way can read it. The certificate gives an envelope and proves that the right house receives it.
+https ছাড়া password postcard-এর মতো যায়: পথে সবাই পড়তে পারে। Certificate খাম দেয় আর প্রমাণ করে ঠিক বাড়িই পাচ্ছে।
+@ return 301 https://$host$request_uri;
+Whoever comes with http is sent to the same page with https.
+http-তে এলে একই page-এ https দিয়ে পাঠানো হয়।
+@ ssl_certificate_key /etc/nginx/certs/asha.key;
+The secret half. Only root may read this file, and it never goes to Git.
+গোপন অর্ধেক। শুধু root পড়তে পারবে, কখনো Git-এ যাবে না।
+@ sudo certbot --nginx -d example.com
+Free, and it renews itself. Most sites go down because somebody forgot to renew by hand.
+বিনামূল্যে, আর নিজে নবায়ন হয়। হাতে নবায়ন ভুলে অনেক site বন্ধ হয়।
+# 15
+The same idea in Windows: the certificate lives in the store of Windows, and the binding of the site points to it.
+Windows-এ একই ধারণা: certificate থাকে Windows-এর store-এ, site-এর binding সেটাকে দেখায়।
+@ Read-Host -AsSecureString "Certificate password"
+Asks for the password and shows stars. It does not stay in the script or in the history.
+Password চায়, তারা দেখায়। Script বা history-তে থাকে না।
+@ -SslFlags 1    # 1 = SNI
+SNI: the browser says the name before the envelope is closed. So many certificates fit on one IP.
+SNI: খাম বন্ধের আগেই browser নাম বলে। তাই এক IP-তে অনেক certificate চলে।
+# 16
+One cashier and a long line: open a second one. Better still, when one is sick, the shop stays open. But then nothing may be remembered in the memory of one copy; use the database or Redis.
+এক cashier, লম্বা লাইন: আরেকটা খুলুন। আরও ভালো, একজন অসুস্থ হলেও দোকান খোলা। তবে তখন এক copy-র memory-তে কিছু রাখা যাবে না; database বা Redis লাগবে।
+@ upstream shop_app {
+A name for the group of copies.
+Copy-গুলোর দলের নাম।
+@ server 127.0.0.1:5002 backup;   # only when the others are down
+The reserve player on the bench.
+বেঞ্চে বসা বাড়তি খেলোয়াড়।
+@ proxy_next_upstream error timeout;
+One copy does not answer: ask the next one. The visitor notices nothing.
+এক copy উত্তর না দিলে পরেরটাকে বলো। Visitor টের পায় না।
+# 17
+Two ways to be quick: send less (gzip), and do not send at all (cache). The second is unbeatable, but only for files that do not change.
+দ্রুত হওয়ার দুই পথ: কম পাঠানো (gzip), আর একদম না পাঠানো (cache)। দ্বিতীয়টা সেরা, তবে শুধু না বদলানো file-এর জন্য।
+@ gzip_types text/css application/javascript application/json;
+Text becomes about four times smaller. Pictures are already packed, so leave them out.
+লেখা প্রায় চার গুণ ছোট হয়। ছবি আগে থেকেই প্যাক করা, বাদ দিন।
+@ expires 30d;
+The browser keeps the file for 30 days and does not ask. New version? Give the file a new name.
+Browser 30 দিন file রাখে, জিজ্ঞেস করে না। নতুন version? File-এর নতুন নাম দিন।
+@ add_header Cache-Control "no-cache";    # HTML: ask each time if it changed
+no-cache does not mean "do not keep". It means: keep it, but ask me before you use it.
+no-cache মানে "রেখো না" নয়। মানে: রাখো, কিন্তু ব্যবহারের আগে জিজ্ঞেস করো।
+# 18
+A new server gets its first attack within minutes, from robots that try every address of the world. These few lines stop most of them.
+নতুন server কয়েক মিনিটেই প্রথম আক্রমণ পায়, robot দুনিয়ার সব address চেষ্টা করে। এই কয়েক লাইন বেশির ভাগ থামায়।
+@ limit_req_zone $binary_remote_addr zone=login:10m rate=1r/s;
+A notebook that counts requests for each address: one per second.
+প্রতিটা address-এর request গোনার খাতা: সেকেন্ডে একটা।
+@ limit_req zone=login burst=2 nodelay;
+Allow two extra ones, because people double click. Then 429.
+দুইটা বাড়তি চলে, কারণ মানুষ double click করে। তারপর 429।
+@ location ~ /\.  { deny all; }          # .git, .env and other hidden files
+The first thing robots look for is /.env with your passwords.
+Robot প্রথমেই password-সহ /.env খোঁজে।
+# 19
+What stands in Nginx in a text file stands in IIS in web.config. The words are longer, the ideas are the same.
+Nginx-এ যা text file-এ, IIS-এ তা web.config-এ। শব্দ লম্বা, ধারণা একই।
+@ <add input="{HTTPS}" pattern="off" ignoreCase="true" />
+The condition: only when the visitor came without https.
+শর্ত: শুধু https ছাড়া এলে।
+@ url="https://{HTTP_HOST}/{R:1}"
+Same name, same page, only with https. {R:1} is what the pattern caught.
+একই নাম, একই page, শুধু https। {R:1} হলো pattern যা ধরেছে।
+@ <requestLimits maxAllowedContentLength="2097152" />
+In bytes: 2 x 1024 x 1024 = 2 MB.
+Byte-এ: 2 x 1024 x 1024 = 2 MB।
+# 20
+Blue-green: the old version keeps serving while the new one warms up next door. Then you move one sign. If it goes wrong, move the sign back.
+Blue-green: নতুনটা পাশের ঘরে তৈরি হওয়া পর্যন্ত পুরোনোটা কাজ করে। তারপর একটা সাইনবোর্ড ঘোরান। ভুল হলে আবার ফেরান।
+@ server 127.0.0.1:5000;       # blue: old version. green is on 5001
+This one line is the sign.
+এই এক লাইনই সাইনবোর্ড।
+@ # 2. test it:   curl http://127.0.0.1:5001/health
+Test the new one while no visitor sees it.
+কোনো visitor না দেখতেই নতুনটা test করুন।
+@ app_offline.htm
+The simple IIS way. There is a short break, but the files are free to copy.
+IIS-এর সহজ উপায়। একটু বিরতি হয়, কিন্তু file copy করা যায়।
+# 21
+A log is a diary with thousands of lines. Nobody reads all of it. You ask questions: which codes, which page, who?
+Log হাজার লাইনের ডায়েরি। কেউ সব পড়ে না। প্রশ্ন করেন: কোন code, কোন page, কে?
+@ line = re.compile(r'^(\S+).*?"(\S+) (\S+) [^"]*" (\d{3})')
+Four brackets catch four things: address, method, path, code.
+চার bracket চারটা জিনিস ধরে: address, method, path, code।
+@ Counter(path for _, _, path, code in rows if code >= "500")
+Only our own errors, counted by page. The top one is where you begin.
+শুধু নিজেদের error, page ধরে গোনা। সবার উপরেরটা দিয়ে শুরু।
+@ [ip for ip, n in bad.items() if n >= 3]
+Somebody who asks for .env, wp-login and admin.php is not a customer.
+যে .env, wp-login আর admin.php চায় সে customer নয়।
+# 22
+The code tells you who is to blame. 4xx: the visitor. 500: your code. 502, 503, 504: the connection between web server and app.
+Code বলে দোষ কার। 4xx: visitor। 500: আপনার code। 502, 503, 504: web server আর app-এর মাঝের সংযোগ।
+@ location /dead/ { proxy_pass http://127.0.0.1:5999; }   # nothing runs there
+Nobody lives at this door, so Nginx says 502.
+এই দরজায় কেউ থাকে না, তাই Nginx বলে 502।
+@ proxy_read_timeout 1s;                             # the app needs 3 seconds
+Nginx loses its patience after one second: 504.
+এক সেকেন্ড পরে Nginx-এর ধৈর্য শেষ: 504।
+@ #   500.30  the app failed while starting: see Event Viewer
+Usually a missing setting or a database that cannot be reached.
+সাধারণত setting নেই, বা database পাওয়া যাচ্ছে না।
+# 23
+Do not fight about it. The best server is the one that somebody in your team can repair at 2 in the night.
+এটা নিয়ে ঝগড়া করবেন না। সেরা server সেটাই, যা team-এর কেউ রাত 2টায় ঠিক করতে পারে।
+@ Windows login        hard                      easy
+A strong reason for IIS in offices: people are already logged in with their Windows account.
+Office-এ IIS-এর বড় কারণ: মানুষ Windows account দিয়ে আগেই login করা।
+@ Starts the .NET app  no, systemd does it       yes, with the Hosting Bundle
+On Linux two helpers share the work: Nginx at the door, systemd for the app.
+Linux-এ দুই সাহায্যকারী কাজ ভাগ করে: দরজায় Nginx, app-এর জন্য systemd।
+# 24
+Answer like a doctor: first the question "since when, and for whom?", then from outside to inside: DNS, web server, app, database.
+ডাক্তারের মতো উত্তর দিন: আগে "কবে থেকে, কার?", তারপর বাইরে থেকে ভেতরে: DNS, web server, app, database।
+@ 2. The site shows 502. What do you do?
+curl on the server itself is the key step: it tells whether the app or the proxy is broken.
+Server-এ বসে curl হলো আসল ধাপ: app নষ্ট না proxy, সেটা বলে।
+@ 7. How do you release without stopping?
+Add one more thing: the database change must fit both versions, because for a while both are running.
+আরেকটা কথা যোগ করুন: database-এর বদল দুই version-এর সাথেই চলতে হবে, কারণ কিছুক্ষণ দুটোই চলে।

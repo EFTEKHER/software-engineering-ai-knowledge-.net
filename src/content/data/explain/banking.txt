@@ -1,0 +1,339 @@
+# 1
+Imagine one very old, very careful book-keeper in the middle. Everybody else, the app, the ATM, the branch, only sends him notes. He alone writes into the big book.
+মাঝখানে খুব পুরোনো, খুব সাবধানী এক হিসাবরক্ষক ভাবুন। বাকি সবাই, app, ATM, branch, শুধু তাকে চিরকুট পাঠায়। বড় খাতায় একা সে-ই লেখে।
+@ "Core banking (CBS)": "customers, accounts, ledger",
+The only place where the real balance lives. Everything else shows a copy.
+আসল balance শুধু এখানে থাকে। বাকি সব copy দেখায়।
+@ "Payment gateway": "BEFTN, RTGS, NPSB, cheques",
+The roads to other banks. Each road has its own speed and rules.
+অন্য ব্যাংকে যাওয়ার রাস্তা। প্রতিটার নিজের গতি আর নিয়ম।
+@ for name, job in systems.items():
+As a developer you will usually work on one of these boxes and talk to the others through APIs.
+Developer হিসেবে সাধারণত এর একটা বাক্সে কাজ করবেন, আর API দিয়ে বাকিদের সাথে কথা বলবেন।
+# 2
+Forget "debit is bad, credit is good". They are only left and right. Money never appears from nothing: it always comes from one place and goes to another.
+"Debit খারাপ, credit ভালো" ভুলে যান। এগুলো শুধু বাম আর ডান। টাকা শূন্য থেকে আসে না: এক জায়গা থেকে আসে, আরেক জায়গায় যায়।
+@ ("Cash in hand",   "debit",  5000),   # the bank has more cash
+What the bank owns grows on the debit side.
+ব্যাংকের নিজের জিনিস বাড়ে debit দিকে।
+@ ("Asha's savings", "credit", 5000),   # the bank owes Asha more
+Your savings are a debt of the bank. That is why your balance is a credit for them.
+আপনার savings ব্যাংকের দেনা। তাই আপনার balance তাদের কাছে credit।
+@ print("balanced:", debit == credit)
+The check that runs behind each entry of each bank in the world.
+দুনিয়ার প্রতিটা ব্যাংকের প্রতিটা entry-র পেছনে এই যাচাই চলে।
+# 3
+A customer sees only his account. The bank must also know: how much cash, how much lent, how much earned? For that there are the GL accounts, the bank's own drawers.
+Customer শুধু নিজের account দেখে। ব্যাংকের জানতে হয়: কত নগদ, কত ধার দেওয়া, কত আয়? তার জন্য GL account, ব্যাংকের নিজের ড্রয়ার।
+@ ("Loans given",  "asset", 3000, 0), ("Cash in hand",      "asset",     0, 3000),
+Giving a loan: cash goes down, "people owe us" goes up. Two assets, only moved.
+Loan দেওয়া: নগদ কমে, "মানুষের কাছে পাওনা" বাড়ে। দুইটাই asset, শুধু জায়গা বদল।
+@ total[name, kind] = total.get((name, kind), 0) + debit - credit
+Add everything for each drawer.
+প্রতিটা ড্রয়ারের সব যোগ করো।
+@ print("trial balance difference:", sum(total.values()))
+It must be 0. If not, somebody goes home late today.
+0 হতেই হবে। না হলে আজ কেউ দেরিতে বাড়ি যাবে।
+# 4
+The computer counts in halves, quarters, eighths. One tenth does not fit exactly, like 1/3 in our decimals. For a game it does not matter; for money it does.
+Computer গোনে অর্ধেক, সিকি, আট ভাগে। দশ ভাগের এক ভাগ ঠিক বসে না, আমাদের দশমিকে 1/3-এর মতো। Game-এ সমস্যা নেই; টাকায় আছে।
+@ print("float:  ", 0.1 + 0.2)
+See the tail at the end of the number. It grows with each step.
+সংখ্যার শেষের লেজটা দেখুন। প্রতি ধাপে বাড়ে।
+@ Decimal("0.1") + Decimal("0.2")
+Write the number as text. Decimal(0.1) would already bring the mistake in.
+সংখ্যাটা লেখা হিসেবে দিন। Decimal(0.1) দিলে ভুলটা সাথেই ঢুকত।
+@ interest.quantize(Decimal("0.01"), ROUND_HALF_UP)
+Round to paisa and say how. The bank decides the rule, not the programming language.
+পয়সায় round করুন আর কীভাবে সেটা বলুন। নিয়ম ঠিক করে ব্যাংক, programming language নয়।
+# 5
+KYC is not paper work for fun. If a thief opens an account with a false name, the bank itself is punished. So the check stands before the account, not after it.
+KYC মজা করে কাগজ ভরা নয়। চোর মিথ্যা নামে account খুললে ব্যাংকই শাস্তি পায়। তাই যাচাই account-এর আগে, পরে নয়।
+@ if not c.get("nid"):           found.append("NID is missing")
+We collect all problems, so the customer comes back only once.
+সব সমস্যা জমাই, যাতে customer-কে একবারই ফিরতে হয়।
+@ if c.get("on_sanction_list"):  found.append("stop: name is on a sanction list")
+This one is not a missing paper. It stops everything and goes to a special team.
+এটা কাগজের অভাব নয়। সব থামে, বিশেষ team-এর কাছে যায়।
+@ can_withdraw = {"ACTIVE": True, "DORMANT": False, "FROZEN": False, "CLOSED": False}
+Dormant: nobody used it for a long time. Frozen: a court or the bank locked it.
+Dormant: বহুদিন কেউ ব্যবহার করেনি। Frozen: আদালত বা ব্যাংক আটকেছে।
+# 6
+All checks come before the first change. If you subtract first and then find that the receiver does not exist, you have a problem.
+প্রথম বদলের আগেই সব যাচাই। আগে কেটে পরে দেখলেন receiver নেই, তখন বিপদ।
+@ if amount <= 0:
+The forgotten check. With -50 the money would run backwards, from Rafi to Asha.
+ভুলে যাওয়া যাচাই। -50 দিলে টাকা উল্টো চলত, Rafi থেকে Asha।
+@ accounts[sender] -= amount
+@ accounts[receiver] += amount
+Two lines that belong together. In a real system a transaction ties them.
+একসাথে থাকা দুই লাইন। আসল system-এ transaction এদের বেঁধে রাখে।
+@ return "not enough balance"
+Give a clear reason for each refusal. The app shows it to the customer.
+প্রতিটা না-এর পরিষ্কার কারণ দিন। App সেটা customer-কে দেখায়।
+# 7
+If you store only "balance 3,500" and somebody asks why, you have no answer. With the entries you can explain each taka, and a wrong balance can be calculated again.
+শুধু "balance 3,500" রাখলে কেউ কেন জিজ্ঞেস করলে উত্তর নেই। Entry থাকলে প্রতিটা টাকার ব্যাখ্যা আছে, ভুল balance আবার হিসাব করা যায়।
+@ if sum(a for _, a in lines) != 0:
+Plus and minus must make zero. This one line protects the whole bank.
+যোগ আর বিয়োগ মিলে শূন্য হতে হবে। এই এক লাইন পুরো ব্যাংক বাঁচায়।
+@ with db:      # all lines are saved, or none
+A transaction. An error in the middle takes everything back.
+Transaction। মাঝে error হলে সব ফিরে যায়।
+@ SELECT account, SUM(amount) FROM ledger GROUP BY account
+The balance is a question, not a stored number. Big banks also keep a ready total, but they check it against this sum.
+Balance একটা প্রশ্ন, রাখা সংখ্যা নয়। বড় ব্যাংক তৈরি total-ও রাখে, কিন্তু এই যোগফলের সাথে মেলায়।
+# 8
+Between "how much is there?" and "take it" there is a tiny gap. Alone you never see it. With a thousand customers somebody falls into it every day.
+"কত আছে?" আর "নাও"-এর মাঝে ছোট্ট ফাঁক। একা কখনো দেখবেন না। হাজার customer হলে রোজ কেউ সেখানে পড়ে।
+@ a = b = db.execute("SELECT balance FROM account").fetchone()[0]
+Both see 1000. Both think: 800 is fine.
+দুজনেই 1000 দেখে। দুজনেই ভাবে: 800 চলবে।
+@ WHERE id = 'asha' AND balance >= 800
+The check moves into the UPDATE itself. The database lets only one through at a time.
+যাচাই UPDATE-এর ভেতরে ঢুকল। Database একবারে একজনকেই যেতে দেয়।
+@ .rowcount
+How many rows changed? 1 means paid, 0 means not enough money.
+কয়টা row বদলেছে? 1 মানে দেওয়া হলো, 0 মানে টাকা কম।
+# 9
+Your phone sends 700 taka, the bank pays, and on the way back the answer gets lost. The phone thinks it failed and sends again. The key is the only thing that saves you.
+Phone 700 টাকা পাঠাল, ব্যাংক দিল, ফেরার পথে উত্তর হারাল। Phone ভাবল হয়নি, আবার পাঠাল। Key-ই একমাত্র ভরসা।
+@ key TEXT PRIMARY KEY
+The key fits into the table only once. The database guards it.
+Key table-এ একবারই বসে। Database পাহারা দেয়।
+@ if old:
+@         return "error: same key, other amount" if old[0] != amount else old[1] + " (repeat)"
+Same key and same amount: give the old answer. Same key but another amount: something is wrong, refuse.
+একই key, একই amount: পুরোনো উত্তর। একই key, আলাদা amount: কিছু গোলমাল, না।
+@ print(pay("k-102", 700), "| balance", balance)
+A new key is a new payment, even with the same amount.
+নতুন key মানে নতুন payment, amount একই হলেও।
+# 10
+You had 50,000 for ten days and 49,000 for twenty. It would be unfair to count only the last day. So the bank counts each evening and pays later.
+দশ দিন 50,000 ছিল, বিশ দিন 49,000। শুধু শেষ দিন গোনা অন্যায়। তাই ব্যাংক প্রতি সন্ধ্যায় গোনে, পরে দেয়।
+@ accrued = sum(b * rate / 365 for b in balances)
+One day's interest for each day, all added up, not rounded yet.
+প্রতিদিনের সুদ, সব যোগ, এখনো round করা হয়নি।
+@ interest = accrued.quantize(D("0.01"), ROUND_HALF_UP)
+Round one time, at the end.
+একবারই round, শেষে।
+@ rounded_daily = sum((b * rate / 365).quantize(D("1"), ROUND_HALF_UP) for b in balances)
+Look at the difference in the result. With a million customers this becomes real money.
+ফলে পার্থক্যটা দেখুন। দশ লাখ customer হলে এটা সত্যিকারের টাকা।
+# 11
+Each month you pay two things: rent for the money you still have (interest) and a piece of the loan. As the loan becomes smaller, the rent does too, so more goes into the loan.
+প্রতি মাসে দুইটা জিনিস দেন: হাতে থাকা টাকার ভাড়া (interest) আর loan-এর একটা টুকরো। Loan কমলে ভাড়াও কমে, তাই বেশি যায় loan শোধে।
+@ emi = loan * i * (1 + i) ** months / ((1 + i) ** months - 1)
+The famous formula. You need not learn it by heart; know that it makes all months equal.
+বিখ্যাত সূত্র। মুখস্থ দরকার নেই; জানুন এটা সব মাস সমান করে।
+@ interest = left * i
+Always on what is left, not on the first amount.
+সবসময় বাকিটার উপর, প্রথম amount-এর উপর নয়।
+@ principal = emi - interest
+@     left -= principal
+The rest of the EMI makes the loan smaller. Compare month 1 and month 24 in the result.
+EMI-র বাকিটা loan কমায়। ফলে month 1 আর month 24 মেলান।
+# 12
+The nine digits are the postal address of a branch. If one digit is wrong, the money travels to another branch or comes back days later.
+নয়টা অঙ্ক একটা branch-এর ডাক ঠিকানা। এক অঙ্ক ভুল হলে টাকা অন্য branch-এ যায় বা কয়েক দিন পরে ফেরে।
+@ if len(number) != 9 or not number.isdigit():
+Keep it as text. As a number a zero at the front would disappear.
+লেখা হিসেবে রাখুন। সংখ্যা হলে সামনের শূন্য হারাত।
+@ {"bank": number[:3], "district": number[3:5],
+Cut by places: three for the bank, two for the district, three for the branch, one to check.
+জায়গা ধরে কাটা: তিনটা bank, দুইটা district, তিনটা branch, একটা যাচাই।
+@ return "High Value" if amount >= 500_000 else "Regular Value"
+Big cheques travel in an earlier and quicker group. Test exactly at 500,000.
+বড় cheque আগের আর দ্রুত দলে যায়। ঠিক 500,000-এ test করুন।
+# 13
+Bus, rickshaw, private car. BEFTN is the bus: cheap, for many, at fixed times. NPSB is the rickshaw: small and at once. RTGS is the car: large amounts, only in office hours.
+Bus, রিকশা, private car। BEFTN হলো bus: সস্তা, অনেকের জন্য, বাঁধা সময়ে। NPSB রিকশা: ছোট, সাথে সাথে। RTGS গাড়ি: বড় amount, শুধু office সময়ে।
+@ RULES = {                       # keep these in a settings table, not in code
+Bangladesh Bank changes the limits by a circular. Then you change a table row and need no release. Always check the newest circular.
+Bangladesh Bank circular দিয়ে সীমা বদলায়। তখন table-এর row বদলান, release লাগে না। সবসময় নতুন circular দেখুন।
+@ sent_today + amount <= RULES["npsb_day_max"]
+Two limits: for one transfer, and for the whole day.
+দুই সীমা: এক transfer-এর, আর পুরো দিনের।
+@ if urgent and bank_hours and amount >= RULES["rtgs_min"]:
+Read each if as a sentence and compare it with the lines of the result.
+প্রতিটা if বাক্যের মতো পড়ুন আর ফলের লাইনের সাথে মেলান।
+# 14
+A lock with two keys that belong to two people. One person can make a mistake or be tempted; two people at the same time rarely.
+দুই চাবির তালা, দুজনের হাতে। একজন ভুল করতে বা লোভে পড়তে পারে; দুজন একসাথে কমই।
+@ if user == payment["maker"]:
+The heart of it. It must be checked on the server; hiding the button is not enough.
+আসল কথা। Server-এ দেখতে হবে; button লুকানো যথেষ্ট নয়।
+@ if payment["amount"] > LIMIT.get(role, 0):
+Bigger amounts need a higher person. An unknown role gets the limit 0.
+বড় amount-এ বড় পদ লাগে। অচেনা role-এর সীমা 0।
+@ if payment["status"] != "WAITING":
+Approving two times would send the money two times. So look at the status first.
+দুইবার approve মানে দুইবার টাকা। তাই আগে status দেখো।
+# 15
+When these messages were invented, networks were very slow, so every letter counted. There are no names inside, only positions. The bitmap says which fields are there.
+এই message তৈরির সময় network খুব ধীর ছিল, প্রতিটা অক্ষর দামি। ভেতরে নাম নেই, শুধু জায়গা। Bitmap বলে কোন field আছে।
+@ bits = "".join("1" if n in values else "0" for n in range(1, 65))
+64 lamps. Lamp 4 is on: field 4 (amount) is in the message.
+64টা বাতি। 4 নম্বর জ্বলছে: field 4 (amount) আছে।
+@ bitmap = f"{int(bits, 2):016X}"
+64 lamps written as 16 hex letters, to save space.
+64 বাতি 16টা hex অক্ষরে, জায়গা বাঁচাতে।
+@ out[name], body = body[:size], body[size:]
+Reading: cut the known length from the front, and go on with the rest.
+পড়া: জানা দৈর্ঘ্য সামনে থেকে কাটো, বাকিটা নিয়ে এগোও।
+@ print("taka:", int(data["amount"]) / 100)
+The amount is in paisa, without a point. Forget this, and somebody gets a hundred times too much.
+Amount পয়সায়, দশমিক নেই। ভুললে কেউ একশ গুণ পায়।
+# 16
+The new world standard for payments. ISO 8583 is a telegram, ISO 20022 is a proper letter with headings: who, to whom, how much, for what.
+Payment-এর নতুন বিশ্ব নিয়ম। ISO 8583 টেলিগ্রাম, ISO 20022 শিরোনামসহ চিঠি: কে, কাকে, কত, কেন।
+@ xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08"
+The kind and version of the message. Read this first; other versions have other fields.
+Message-এর ধরন আর version। আগে এটা পড়ুন; অন্য version-এ অন্য field।
+@ ns = {"p": "urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08"}
+Without the namespace find gives nothing back. The classic hour of searching.
+Namespace না দিলে find কিছুই পায় না। এতেই এক ঘণ্টা যায়।
+@ get("p:PmtId/p:EndToEndId")
+The reference that travels from the first to the last bank. With it you find a lost payment.
+প্রথম থেকে শেষ ব্যাংক পর্যন্ত যাওয়া reference। এটা দিয়ে হারানো payment খোঁজা যায়।
+# 17
+The black and white picture is only a way to type quickly. Behind it is one line of text. So always show the shop's name on the screen before paying: anybody can stick his own QR over it.
+সাদা-কালো ছবিটা শুধু দ্রুত টাইপের উপায়। পেছনে এক লাইন লেখা। তাই টাকা দেওয়ার আগে দোকানের নাম দেখান: যে কেউ উপরে নিজের QR লাগাতে পারে।
+@ piece = lambda tag, value: f"{tag}{len(value):02}{value}"
+Name, length, value: 5908Asha Tea means field 59, 8 letters, Asha Tea.
+নাম, দৈর্ঘ্য, মান: 5908Asha Tea মানে field 59, 8 অক্ষর, Asha Tea।
+@ if crc16(qr[:-4]) != qr[-4:]:
+Calculate the check again and compare. In the result the changed amount is noticed.
+যাচাইয়ের সংখ্যা আবার বের করে মেলাও। ফলে বদলানো amount ধরা পড়ে।
+@ def crc16(text):
+It finds damage, not thieves: a thief can calculate a new check too.
+এটা ক্ষতি ধরে, চোর নয়: চোরও নতুন যাচাই সংখ্যা বানাতে পারে।
+# 18
+The last digit of a card is made from the others. So most typing mistakes are found on the phone, without asking the bank.
+Card-এর শেষ অঙ্ক বাকিগুলো থেকে তৈরি। তাই বেশির ভাগ টাইপের ভুল phone-এই ধরা পড়ে, ব্যাংককে না জিজ্ঞেস করে।
+@ if i % 2 == 1:
+@             d = d * 2 - 9 if d * 2 > 9 else d * 2
+From the right, double every second digit. If it is above 9, take 9 away.
+ডান থেকে প্রতি দ্বিতীয় অঙ্ক দ্বিগুণ। 9-এর বেশি হলে 9 বাদ।
+@ return total % 10 == 0
+A good number gives a sum that ends in 0.
+ঠিক number-এর যোগফল 0-তে শেষ হয়।
+@ mask = lambda number: "**** **** **** " + number[-4:]
+Never write the full number into a log or on a screen. That is a rule of the card companies (PCI DSS).
+পুরো number কখনো log বা screen-এ নয়। Card company-র নিয়ম (PCI DSS)।
+# 19
+The bank turns the page of its diary every night. On the new page everything must begin correct, so one job after the other runs, and nobody may be skipped.
+ব্যাংক প্রতি রাতে ডায়েরির পাতা উল্টায়। নতুন পাতায় সব ঠিক শুরু হতে হবে, তাই একটার পর একটা কাজ চলে, কিছু বাদ যায় না।
+@ if (day, name) in done:
+@             print("  skip ", name); continue
+Done already? Do not do it again. Otherwise the customers get interest twice after a restart.
+হয়ে গেছে? আবার নয়। না হলে restart-এর পরে customer দুইবার সুদ পায়।
+@ print("  FAIL ", name, "-> stop and call support"); return False
+Stop here. The later steps need the earlier ones.
+এখানে থামো। পরের ধাপের আগেরগুলো লাগে।
+@ done.add((day, name))
+Remember it right after each step. In a real bank this is a table.
+প্রতি ধাপের পরেই মনে রাখো। আসল ব্যাংকে এটা একটা table।
+# 20
+You have a list and the other bank has a list. If they are the same, good night. If not, somebody has money that is not his. Reconciliation finds it before the customer does.
+আপনার একটা তালিকা, অন্য ব্যাংকের একটা। এক হলে শুভ রাত্রি। না হলে কারও কাছে অন্যের টাকা। Customer-এর আগে reconciliation সেটা খোঁজে।
+@ ours.merge(switch, on="ref", how="outer", suffixes=("_ours", "_switch"), indicator=True)
+outer keeps the rows of both sides, also those without a partner. An inner join would hide exactly the problems.
+outer দুই দিকের সব row রাখে, জোড়াহীনগুলোও। inner join ঠিক সমস্যাগুলোই লুকাত।
+@ if row["_merge"] == "left_only":  return "only in our books"
+We think that we paid, the other side knows nothing. Look into this one first.
+আমরা ভাবি দিয়েছি, ওরা কিছু জানে না। আগে এটা দেখুন।
+@ else "different amount"
+Same reference, 1200 here and 1250 there.
+একই reference, এখানে 1200, ওখানে 1250।
+# 21
+The bank lent out your savings. If a borrower does not pay, you must still get your money. So the bank puts some aside early, more for each month of delay.
+ব্যাংক আপনার savings ধার দিয়েছে। কেউ শোধ না করলেও আপনার টাকা পেতে হবে। তাই ব্যাংক আগেই কিছু সরিয়ে রাখে, দেরি বাড়লে আরও।
+@ for limit, name, percent in STEPS:
+@         if months_late >= limit:
+From the worst down. The first one that fits is the answer, so the order of the list matters.
+সবচেয়ে খারাপ থেকে নিচে। প্রথম যেটা মেলে সেটাই, তাই তালিকার ক্রম জরুরি।
+@ keep = base * percent / 100
+@     total += keep
+This money may not be lent and is missing from the profit.
+এই টাকা ধার দেওয়া যায় না, লাভ থেকেও কমে।
+@ classified = sum(b for _, b, late in loans if late >= 3)
+The share of bad loans, the number that newspapers write about. The real percentages come from circulars and change.
+খারাপ loan-এর ভাগ, খবরের কাগজে যে সংখ্যা আসে। আসল শতাংশ circular থেকে আসে আর বদলায়।
+# 22
+A thief knows the limit too. If one million is reported, he brings 950,000 three days in a row. So one rule looks at the size and a second one at the habit.
+চোরও সীমা জানে। দশ লাখ জানাতে হলে সে তিন দিন সাড়ে নয় লাখ করে আনে। তাই এক নিয়ম পরিমাণ দেখে, আরেকটা অভ্যাস।
+@ cash.groupby(["who", "day"], as_index=False)["amount"].sum()
+First add up per person and day. Nila came twice: 600,000 + 500,000 is over the limit.
+আগে মানুষ আর দিন ধরে যোগ। Nila দুইবার এসেছে: 600,000 + 500,000 সীমার বেশি।
+@ daily["amount"].between(LIMIT * 0.9, LIMIT - 1)
+Just under the limit. Once is chance.
+সীমার ঠিক নিচে। একবার হলে কাকতালীয়।
+@ count[count >= 3].index.tolist()
+Three times is a pattern. An alert is not a proof; a person has to look at it.
+তিনবার হলে অভ্যাস। Alert প্রমাণ নয়; মানুষকে দেখতে হবে।
+# 23
+Each line carries the fingerprint of the line before. Change one old line and all fingerprints after it are wrong, like a chain with one link cut.
+প্রতিটা লাইনে আগের লাইনের আঙুলের ছাপ। একটা পুরোনো লাইন বদলালে পরের সব ছাপ ভুল, এক কড়া কাটা শিকলের মতো।
+@ before = log[-1]["code"] if log else "start"
+Take the code of the last line and write it into the new one.
+শেষ লাইনের code নিয়ে নতুনটায় লেখো।
+@ hashlib.sha256(json.dumps(row, sort_keys=True).encode())
+sort_keys makes the text always the same. Another order would give another code.
+sort_keys লেখাটা সবসময় এক রাখে। ক্রম বদলালে code বদলে যেত।
+@ log[0]["data"]["amount"] = 50
+Somebody with database rights changes a number. The check finds the line at once.
+Database-এর অনুমতি থাকা কেউ সংখ্যা বদলাল। যাচাই সাথে সাথে লাইনটা ধরে।
+# 24
+Now everything from the lessons before stands in one real method: the key (9), the check inside the UPDATE (8), both sides (2), the ledger (7), and all of it in one transaction.
+আগের lesson-গুলোর সব এক আসল method-এ: key (9), UPDATE-এর ভেতরে যাচাই (8), দুই দিক (2), ledger (7), সব এক transaction-এ।
+@ "INSERT INTO Payment(RequestKey, Amount) VALUES (@key, @amount)",
+First the key. If it exists already, this line fails and no money moves.
+আগে key। থাকলে এই লাইন fail করে, টাকা নড়ে না।
+@ WHERE Id = @from AND Status = 'ACTIVE' AND Balance >= @amount",
+Three questions at the moment of taking. No gap for a second request.
+কাটার মুহূর্তেই তিন প্রশ্ন। দ্বিতীয় request-এর ফাঁক নেই।
+@ if (changed == 0) { await tx.RollbackAsync(); return "Receiver is not active"; }
+The money was already taken from the sender, but only inside the transaction. Rollback gives it back.
+Sender থেকে টাকা কাটা হয়েছে, তবে শুধু transaction-এর ভেতরে। Rollback ফেরত দেয়।
+@ catch (SqlException e) when (e.Number is 2627 or 2601)
+The numbers of SQL Server for "this key exists already".
+SQL Server-এর "এই key আগে থেকেই আছে"-র number।
+# 25
+"No answer" is the third state between yes and no, and the most dangerous one. If you give the money back at once and the payment had worked, the bank has paid twice.
+"উত্তর নেই" হলো হ্যাঁ আর না-এর মাঝের তৃতীয় অবস্থা, সবচেয়ে বিপজ্জনক। সাথে সাথে টাকা ফেরত দিলে, আর payment হয়ে থাকলে, ব্যাংক দুইবার দিল।
+@ if status_from_switch == "FAILED":
+Only a clear "failed" allows us to give the money back.
+শুধু পরিষ্কার "failed" হলেই টাকা ফেরত।
+@ ("P9", "suspense", 2000)]        # money waits here
+Suspense is the waiting room for money that has no home yet.
+Suspense হলো ঘর না পাওয়া টাকার অপেক্ষার ঘর।
+@ ledger += [("P9-REV", "suspense", -2000), ("P9-REV", "asha", 2000)]
+A reversal is a new entry in the other direction. The old one stays, so everybody can see what happened.
+Reversal হলো উল্টো দিকের নতুন entry। পুরোনোটা থাকে, তাই কী হয়েছে সবাই দেখে।
+# 26
+One method, post, does all the dangerous work. deposit and transfer only prepare the lines. So there is only one place where a mistake could lose money.
+এক method, post, সব বিপজ্জনক কাজ করে। deposit আর transfer শুধু লাইন সাজায়। তাই টাকা হারানোর মতো ভুল হতে পারে মাত্র এক জায়গায়।
+@ assert sum(p for _, p in lines) == 0, "not balanced"
+No entry without balance, whoever calls it.
+যে-ই ডাকুক, না মিললে entry নয়।
+@ if account.startswith("cust:") and self.balance(account) < 0:
+@                         raise ValueError("not enough balance")
+We look after writing. The error rolls back everything, so nothing of it stays.
+লেখার পরে দেখি। Error সব ফিরিয়ে নেয়, কিছুই থাকে না।
+@ except sqlite3.IntegrityError:
+@             return "already done"
+The same key again. In the result "repeat" moves no money.
+আবার একই key। ফলে "repeat"-এ টাকা নড়ে না।
+@ print("trial balance:", bank.db.execute("SELECT SUM(paisa) FROM ledger").fetchone()[0])
+After all this the sum of everything is still 0.
+এত কিছুর পরেও সবকিছুর যোগফল 0।
+# 27
+In a bank interview they want to feel that you are careful. Say what can go wrong before you say how quick your solution is.
+ব্যাংকের interview-তে তারা দেখতে চায় আপনি সাবধানী। সমাধান কত দ্রুত বলার আগে কী ভুল হতে পারে বলুন।
+@ ("Timeout from the switch?", "Unknown, not failed. Ask the status, then reverse or confirm."),
+The word "unknown" is what they are waiting for.
+"Unknown" শব্দটার জন্যই তারা অপেক্ষা করে।
+@ ("How do you fix a wrong posting?", "A reversal entry. Never update or delete."),
+Say why: the auditor must see both, the mistake and the repair.
+কেন বলুন: auditor-কে ভুল আর সংশোধন দুটোই দেখতে হবে।

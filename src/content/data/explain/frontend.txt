@@ -1,0 +1,381 @@
+# 1
+Three languages, three jobs. HTML says what is there, CSS says how it looks, JavaScript says what it does. Learn them in this order and never mix the jobs.
+তিন ভাষা, তিন কাজ। HTML বলে কী আছে, CSS বলে দেখতে কেমন, JavaScript বলে কী করে। এই ক্রমেই শিখুন, কাজ মেশাবেন না।
+@ <!doctype html>
+Tells the browser: this is modern HTML. Without it the browser plays an old one and draws some things wrong.
+Browser-কে বলে: এটা আধুনিক HTML। না দিলে browser পুরোনো আচরণ করে, কিছু জিনিস ভুল আঁকে।
+@ <meta charset="utf-8">
+Needed for Bangla. Without it your letters can turn into strange signs.
+বাংলার জন্য দরকার। না দিলে অক্ষর অদ্ভুত চিহ্ন হতে পারে।
+@ <meta name="viewport" content="width=device-width, initial-scale=1">
+Tells a phone to use its real width. Without it the page looks tiny, like a far away newspaper.
+Phone-কে নিজের আসল চওড়া নিতে বলে। না দিলে page ছোট দেখায়, দূরের খবরের কাগজের মতো।
+@ <body>
+Everything people see goes here. The head is only for the browser.
+মানুষ যা দেখে সব এখানে। head শুধু browser-এর জন্য।
+# 2
+Choose a tag by its meaning, not by its size. A search engine and a screen reader cannot see the size; they read only the tags.
+Tag বাছুন অর্থ দেখে, size দেখে নয়। Search engine আর screen reader size দেখে না; শুধু tag পড়ে।
+@ <h1>Our menu</h1>
+One h1 for each page: its title. Below come h2, then h3, like the chapters of a book.
+প্রতি page-এ একটা h1: তার শিরোনাম। তারপর h2, h3, বইয়ের অধ্যায়ের মতো।
+@ <img alt="A cup of tea" width="90"
+alt is read aloud to blind people and shown when the picture does not load.
+alt দৃষ্টিহীনদের পড়ে শোনানো হয়, আর ছবি না এলে দেখানো হয়।
+@ <a href="#order">Order now</a>
+href is where to go. # means a place on this page, the part with id="order".
+href মানে কোথায় যাবে। # মানে এই page-এর একটা জায়গা, id="order" অংশ।
+# 3
+A table is only for data that has rows and columns. Many years ago people built whole pages with tables; today we use CSS for that.
+Table শুধু row-column-এর data-র জন্য। বহু বছর আগে মানুষ পুরো page table দিয়ে বানাত; এখন তার জন্য CSS।
+@ <ol>
+ol counts by itself. Put a step in the middle and all numbers are right again.
+ol নিজে গোনে। মাঝে ধাপ ঢোকালে সব number আবার ঠিক।
+@ <tr><th>Item</th><th>Taka</th></tr>
+tr is a row, th a heading, td a normal cell. Each row needs the same number of cells.
+tr মানে row, th মানে শিরোনাম, td সাধারণ ঘর। প্রতি row-তে সমান ঘর লাগে।
+@ <thead>
+Head and body apart: when printing, the browser can repeat the head on each page.
+মাথা আর শরীর আলাদা: print করলে browser প্রতি পাতায় মাথা আবার দিতে পারে।
+# 4
+The browser already knows a lot about forms: which keyboard to show, when a box is empty, how to send. Use this before you write JavaScript.
+Browser form নিয়ে অনেক কিছু জানে: কোন keyboard, ঘর খালি কি না, কীভাবে পাঠায়। JavaScript লেখার আগে এগুলো ব্যবহার করুন।
+@ <label>Name<br>
+Because the box is inside the label, a tap on the word also opens the box. Good for thumbs.
+ঘরটা label-এর ভেতরে, তাই শব্দে চাপলেও ঘর খোলে। বুড়ো আঙুলের জন্য ভালো।
+@ type="tel" pattern="01[0-9]{9}"
+A phone shows the number keyboard. The pattern wants 01 and nine more digits.
+Phone সংখ্যার keyboard দেখায়। Pattern চায় 01 আর আরও নয় অঙ্ক।
+@ required
+The form is not sent while this box is empty. The browser writes the message itself.
+ঘর খালি থাকলে form যায় না। বার্তা browser নিজেই দেখায়।
+# 5
+A rule has two parts: who (the selector) and how (inside the brackets). When two rules fight, the more exact one wins; if they are equal, the later one.
+নিয়মের দুই অংশ: কে (selector) আর কীভাবে (bracket-এর ভেতরে)। দুই নিয়মে ঝগড়া হলে বেশি নির্দিষ্টটা জেতে; সমান হলে পরেরটা।
+@ body   { font-family: system-ui, sans-serif; color: #20303c; }
+Set on body, and everything inside takes it over. Write it once.
+body-তে দিলে ভেতরের সব পায়। একবার লিখলেই হয়।
+@ .price { background: #e2f4ec; padding: 4px 10px; border-radius: 6px; }
+The dot means: everything with class="price". You can use it on a hundred places.
+Dot মানে class="price" সবকিছু। একশ জায়গায় ব্যবহার করা যায়।
+@ .price:hover
+Only while the mouse is on it. A phone has no mouse, so never hide anything important behind hover.
+শুধু mouse উপরে থাকলে। Phone-এ mouse নেই, তাই জরুরি কিছু hover-এর পেছনে লুকাবেন না।
+# 6
+Think of a gift: the gift is the content, the paper around it is padding, the ribbon is the border, and the space to the next gift is margin.
+উপহার ভাবুন: উপহার হলো content, চারপাশের কাগজ padding, ফিতা border, পাশের উপহার থেকে দূরত্ব margin।
+@ * { box-sizing: border-box; }
+width now means the whole box with padding and border. Without it a 200px box would be 248px wide.
+এখন width মানে padding আর border-সহ পুরো বাক্স। না দিলে 200px-এর বাক্স হতো 248px।
+@ padding: 20px;            /* space inside */
+@ margin: 16px;             /* space outside */
+The background colour fills the padding, but not the margin. That is how you tell them apart.
+Background রং padding ভরে, margin নয়। এভাবেই চেনা যায়।
+# 7
+Flexbox answers one question: how do these things stand in one line? You style the parent, and the children arrange themselves.
+Flexbox একটা প্রশ্নের উত্তর: এই জিনিসগুলো এক লাইনে কীভাবে দাঁড়াবে? Parent-কে style দেন, child-রা নিজে সাজে।
+@ display: flex;
+From now on the children stand side by side.
+এখন থেকে child-রা পাশাপাশি।
+@ justify-content: space-between;   /* along the row */
+First to the left edge, last to the right edge, the free space in the middle.
+প্রথমটা বাম ধারে, শেষটা ডান ধারে, ফাঁকা জায়গা মাঝে।
+@ align-items: center;              /* up and down */
+All in the middle of the height. The old problem "how do I centre this?" is solved.
+উচ্চতার মাঝখানে সব। "মাঝে আনব কীভাবে?" পুরোনো সমস্যার সমাধান।
+# 8
+Flexbox is a line, grid is a chess board. For cards, galleries and dashboards take grid.
+Flexbox একটা লাইন, grid দাবার board। Card, gallery আর dashboard-এর জন্য grid।
+@ repeat(auto-fill, minmax(130px, 1fr))
+Read it slowly: make as many columns as fit; none is narrower than 130px; share the rest equally. It works on every screen without @media.
+ধীরে পড়ুন: যত column ধরে বানাও; কোনোটা 130px-এর কম নয়; বাকি জায়গা সমান ভাগ। @media ছাড়াই সব screen-এ চলে।
+@ gap: 12px;
+Space between the cards, not at the outer edge. Better than margins.
+Card-এর মাঝের ফাঁকা, বাইরের ধারে নয়। Margin-এর চেয়ে ভালো।
+# 9
+It is easier to spread things out on a big screen than to squeeze them onto a small one. So design for the phone, then use the extra space.
+ছোট screen-এ চাপানোর চেয়ে বড় screen-এ ছড়ানো সহজ। তাই phone-এর জন্য বানান, পরে বাড়তি জায়গা কাজে লাগান।
+@ .shop { display: grid; gap: 10px; }
+The normal case, for everybody: one column.
+সবার জন্য সাধারণ অবস্থা: এক column।
+@ @media (min-width: 600px) {
+These rules count only from 600px on. Make the window narrow and watch the text change.
+এই নিয়ম 600px থেকে চলে। Window ছোট করে লেখা বদলানো দেখুন।
+@ grid-template-columns: 1fr 2fr;
+Two columns; the second is twice as wide.
+দুই column; দ্বিতীয়টা দ্বিগুণ চওড়া।
+# 10
+JavaScript is the only language that every browser speaks. It is a little too friendly: it tries to make sense of mistakes and does not complain. So write carefully.
+সব browser শুধু এই একটা ভাষাই বোঝে। এটা একটু বেশি বন্ধুসুলভ: ভুলেরও অর্থ বের করে, অভিযোগ করে না। তাই সাবধানে লিখুন।
+@ const price = 20;
+@ let cups = 3;
+const cannot get a new value, let can. Start with const; the reader then knows that it stays.
+const-এ নতুন মান দেওয়া যায় না, let-এ যায়। const দিয়ে শুরু করুন; পাঠক জানে এটা বদলাবে না।
+@ const withVat = (amount) => amount * 1.05;
+A short function. Left of the arrow what goes in, right of it what comes out.
+ছোট function। তীরের বামে যা ঢোকে, ডানে যা বের হয়।
+@ console.log(5 === "5", 5 == "5");
+=== compares also the type: number and text are different. == changes one of them first. Always use ===.
+=== type-ও মেলায়: সংখ্যা আর লেখা আলাদা। == আগে একটাকে বদলে নেয়। সবসময় === দিন।
+# 11
+These three replace most loops. The name tells the reader your plan: change, choose, or add up.
+এই তিনটা বেশির ভাগ loop-এর বদলি। নামই পাঠককে পরিকল্পনা বলে: বদলানো, বাছা, না যোগ করা।
+@ orders.map((o) => o.item)
+3 orders in, 3 names out. The number stays the same.
+3টা order ঢোকে, 3টা নাম বের হয়। সংখ্যা একই।
+@ orders.filter((o) => o.price > 30)
+The question is asked for each order. Only a yes stays.
+প্রতিটা order-কে প্রশ্ন করা হয়। শুধু "হ্যাঁ" থাকে।
+@ orders.reduce((sum, o) => sum + o.cups * o.price, 0)
+sum starts at 0 and carries the result from one to the next.
+sum 0 থেকে শুরু হয়, একটা থেকে পরেরটায় ফল বয়ে নেয়।
+@ const bigger = { ...orders[0], cups: 10 };
+A copy with one change. The three dots mean: everything from there.
+একটা বদলসহ copy। তিন dot মানে: ওখানকার সবকিছু।
+# 12
+The browser keeps the page as a tree of parts, the DOM. JavaScript can take a part in its hand and change it, and the user sees it at once.
+Browser page-টাকে অংশের গাছ হিসেবে রাখে, DOM। JavaScript একটা অংশ হাতে নিয়ে বদলাতে পারে, user সাথে সাথে দেখে।
+@ document.querySelector("#title").textContent = "Today's menu";
+Find the part with this id (# as in CSS) and give it a new text.
+এই id-র অংশ খুঁজে (# CSS-এর মতো) নতুন লেখা দাও।
+@ const li = document.createElement("li");
+@ li.textContent = name;
+@ list.append(li);
+Three steps: make it, fill it, hang it into the page. Before append nobody sees it.
+তিন ধাপ: বানাও, ভরো, page-এ ঝোলাও। append-এর আগে কেউ দেখে না।
+@ textContent = name
+Not innerHTML. Text from users could hold a script, and textContent shows it only as text.
+innerHTML নয়। User-এর লেখায় script থাকতে পারে, textContent সেটা শুধু লেখা হিসেবে দেখায়।
+# 13
+You do not wait in a loop for a click. You leave your number: "call me when it happens." Then the page is free to do other things.
+Click-এর জন্য loop-এ বসে থাকেন না। বলে রাখেন: "হলে আমাকে ডেকো।" তখন page অন্য কাজ করতে পারে।
+@ form.addEventListener("submit", (event) => {
+Listen to submit and not to the click, because people also press Enter.
+Click নয়, submit শুনুন, কারণ মানুষ Enter-ও চাপে।
+@ event.preventDefault();
+Normally the browser sends the form and loads a new page. This line says: leave it, I do it.
+সাধারণত browser form পাঠিয়ে নতুন page আনে। এই লাইন বলে: থাক, আমি করছি।
+@ const good = /^01\d{9}$/.test(phone);
+A pattern: start, 01, nine digits, end. test gives true or false.
+Pattern: শুরু, 01, নয় অঙ্ক, শেষ। test দেয় true বা false।
+# 14
+It is a small notebook in this one browser. Another phone does not see it, and the user can delete it. So use it for comfort, never for login tokens or money.
+এই একটা browser-এর ছোট খাতা। অন্য phone দেখে না, user মুছতেও পারে। তাই সুবিধার জন্য, কখনো login token বা টাকার জন্য নয়।
+@ localStorage.setItem("shop", JSON.stringify({ count: read().count + 1 }));
+It keeps only text. stringify makes text out of the object.
+শুধু লেখা রাখে। stringify object থেকে লেখা বানায়।
+@ JSON.parse(localStorage.getItem("shop") ?? '{"count":0}');
+The way back. On the first visit there is nothing, so ?? gives a start value.
+উল্টো পথ। প্রথমবার কিছু নেই, তাই ?? শুরুর মান দেয়।
+@ show();
+Call it once at the start, otherwise the page shows 0 until somebody clicks.
+শুরুতে একবার ডাকুন, না হলে কেউ click না করা পর্যন্ত 0 দেখায়।
+# 15
+Order tea, get a number, sit down and talk. When it is ready they call you. await is this number. If the page stood at the counter, nothing else would move.
+চা order দেন, একটা number পান, বসে গল্প করেন। হলে ডাকে। await হলো সেই number। Page counter-এ দাঁড়িয়ে থাকলে আর কিছু নড়ত না।
+@ const response = await fetch(url);
+Wait for the answer. Only this function waits; the rest of the page goes on.
+উত্তরের জন্য অপেক্ষা। শুধু এই function অপেক্ষা করে; page চলতে থাকে।
+@ if (!response.ok) throw new Error("Server said " + response.status);
+A trap: fetch is happy also with 404 and 500. You must ask yourself.
+ফাঁদ: 404 আর 500-তেও fetch খুশি। নিজে জিজ্ঞেস করতে হয়।
+@ console.log("2. the page keeps working");
+In the result 2 comes before 3. This proves that nobody was waiting.
+ফলে 2 আসে 3-এর আগে। প্রমাণ যে কেউ বসে ছিল না।
+# 16
+JavaScript finds a wrong type when the user clicks. TypeScript finds it while you type. The types disappear at the end; the browser gets normal JavaScript.
+JavaScript ভুল type ধরে user click করলে। TypeScript ধরে লেখার সময়। শেষে type মুছে যায়; browser সাধারণ JavaScript পায়।
+@ type Size = "small" | "large";
+Only these two words are allowed. A typing mistake turns red at once.
+শুধু এই দুই শব্দ চলে। টাইপের ভুল সাথে সাথে লাল।
+@ note?: string; // may be missing
+The question mark: may be missing. TypeScript then forces you to think of that case.
+প্রশ্নচিহ্ন: না-ও থাকতে পারে। TypeScript তখন সেই অবস্থা ভাবতে বাধ্য করে।
+@ function label(tea: Tea): string {
+What goes in and what comes out. The editor now helps you with every dot you type.
+কী ঢোকে, কী বের হয়। এখন editor প্রতিটা dot-এ সাহায্য করে।
+# 17
+A request is loading, or failed, or done, never two at once. Three loose variables can hold nonsense; this one type cannot.
+Request হয় আসছে, না হয় fail, না হয় শেষ, কখনো দুইটা একসাথে নয়। তিনটা আলগা variable-এ আজেবাজে থাকতে পারে; এই এক type-এ পারে না।
+@ type Result<T> =
+T is a hole that you fill later: Result<Account[]>, Result<User>. Written once, good for all.
+T হলো ফাঁকা জায়গা, পরে ভরেন: Result<Account[]>, Result<User>। একবার লেখা, সবার জন্য।
+@ case "ok":
+@       return result.data.map(
+Only in this case does TypeScript let you touch data. In the others it is not there.
+শুধু এই ক্ষেত্রেই TypeScript data ধরতে দেয়। অন্যগুলোতে সেটা নেই।
+@ (list: T[]): T | undefined => list[0];
+An empty list has no first item, so the honest answer is "T or undefined".
+খালি list-এ প্রথম কিছু নেই, তাই সৎ উত্তর "T অথবা undefined"।
+# 18
+Without React you tell the browser each step: find this, change that. With React you describe how the page should look, and React does the steps.
+React ছাড়া browser-কে প্রতিটা ধাপ বলেন: এটা খোঁজো, ওটা বদলাও। React-এ বলেন page দেখতে কেমন হবে, ধাপগুলো React করে।
+@ function Header() {
+@   return <h2>Asha Tea Shop</h2>;
+A component is only a function. The name must start with a big letter, otherwise React thinks it is an HTML tag.
+Component শুধু একটা function। নাম বড় অক্ষরে শুরু হতে হবে, না হলে React HTML tag ভাবে।
+@ <b>{close - open} hours</b>
+Curly brackets open a window to JavaScript inside the HTML.
+{ } HTML-এর ভেতরে JavaScript-এর জানালা।
+@ <>
+@       <Header />
+A function returns one thing. The empty tag holds several parts together without adding HTML.
+Function একটাই জিনিস ফেরত দেয়। খালি tag কয়েকটা অংশ একসাথে রাখে, HTML বাড়ায় না।
+# 19
+A component without props always looks the same, like a stamp. Props make it a form that you fill in. One Card, a thousand products.
+Props ছাড়া component সবসময় একই, সিলের মতো। Props থাকলে সেটা ভরার form। এক Card, হাজার product।
+@ function Card({ name, price, hot = false }: CardProps) {
+Take the props apart at once. hot has a default when nobody gives it.
+Props সাথে সাথে ভেঙে নাও। কেউ না দিলে hot-এর default আছে।
+@ {hot && <span>(hot)</span>}
+Show the right side only when the left is true. Careful: with a number 0 would be shown.
+বামেরটা true হলেই ডানেরটা দেখাও। সাবধান: সংখ্যা হলে 0 দেখিয়ে ফেলে।
+@ <Card name="Milk tea" price={20} hot />
+Text in quotes, everything else in curly brackets. hot alone means true.
+লেখা quote-এ, বাকি সব { }-এ। শুধু hot মানে true।
+# 20
+If you change a normal variable, React does not notice it. State is a variable with a bell: setCups rings, React calls your function again and compares the new picture with the old one.
+সাধারণ variable বদলালে React টের পায় না। State হলো ঘণ্টাসহ variable: setCups ঘণ্টা বাজায়, React আবার function ডাকে আর নতুন ছবি পুরোনোটার সাথে মেলায়।
+@ const [cups, setCups] = useState(1);
+Two things come back: the value now, and the function that changes it.
+দুইটা জিনিস আসে: এখনকার মান, আর বদলানোর function।
+@ onClick={() => setCups((c) => c + 1)}
+Give a function, do not call it. With c you always count from the newest value.
+Function দিন, ডাকবেন না। c দিয়ে সবসময় নতুন মান থেকে গোনা হয়।
+@ {cups * price} taka
+The total is not state. It can be calculated, so calculate it.
+Total state নয়। হিসাব করা যায়, তাই হিসাব করুন।
+# 21
+key is the name tag of a child in a school class. With tags the teacher sees at once who left. Without them he has to check everybody.
+key হলো স্কুলের বাচ্চার নামের ফিতা। ফিতা থাকলে শিক্ষক সাথে সাথে দেখেন কে নেই। না থাকলে সবাইকে দেখতে হয়।
+@ <li key={t.id}>
+Take an id from the data, not the place in the list. The place changes when something is deleted.
+List-এর জায়গা নয়, data-র id নিন। কিছু মুছলে জায়গা বদলে যায়।
+@ setTodos(todos.filter((t) => t.id !== id));
+Always give React a new list. If you change the old one, it sees no difference.
+React-কে সবসময় নতুন list দিন। পুরোনোটা বদলালে সে পার্থক্য দেখে না।
+@ if (todos.length === 0) return <p>All done. Well done!</p>;
+The empty case first. People like to be told what an empty page means.
+খালি অবস্থা আগে। খালি page মানে কী, মানুষ জানতে চায়।
+# 22
+The text lives in the state, and the box only shows it. This circle is called a controlled input: type, set state, draw again. So you can check every letter.
+লেখা থাকে state-এ, ঘর শুধু দেখায়। এই চক্রের নাম controlled input: টাইপ, state বসানো, আবার আঁকা। তাই প্রতিটা অক্ষর যাচাই করা যায়।
+@ value={amount} onChange={(e) => setAmount(e.target.value)}
+Both are needed. With value alone the box is frozen and you cannot type.
+দুটোই লাগে। শুধু value দিলে ঘর জমে যায়, টাইপ করা যায় না।
+@ const error =
+Not a state either: the error follows from the text.
+এটাও state নয়: error লেখা থেকেই আসে।
+@ setSent([...sent, `Sent ${value} taka`]);
+A new list with the old items and one more.
+পুরোনোগুলো আর একটা বেশি নিয়ে নতুন list।
+# 23
+Drawing must be quick and clean. Asking a server is neither, so it goes into an effect that runs after the drawing. In big projects a library such as TanStack Query does this for you.
+আঁকা হতে হবে দ্রুত আর পরিষ্কার। Server-কে জিজ্ঞেস করা তা নয়, তাই সেটা যায় effect-এ, আঁকার পরে। বড় project-এ TanStack Query-র মতো library এটা করে।
+@ const [items, setItems] = useState<Item[] | null>(null);
+null means "not here yet". An empty list means "it came, and there is nothing". Two different things.
+null মানে "এখনো আসেনি"। খালি list মানে "এসেছে, কিছু নেই"। দুইটা আলাদা কথা।
+@ }, []);
+The list of things to watch. Empty: only one time at the start. Forget it, and it asks the server forever.
+কী কী দেখবে তার তালিকা। খালি মানে শুরুতে একবার। ভুলে গেলে server-কে অনন্তকাল জিজ্ঞেস করে।
+@ return () => stop.abort(); // the page was closed
+Cleaning up: when the user leaves, the request is stopped.
+পরিষ্কার করা: user চলে গেলে request থামে।
+# 24
+You wrote the same useState and useEffect in three components? Put them into a function with a good name. That is all a hook is.
+একই useState আর useEffect তিন component-এ লিখেছেন? ভালো নামের একটা function-এ রাখুন। Hook এটুকুই।
+@ function useSaved(name: string, start: string) {
+The name must begin with use. React and the editor need it to check the rules of hooks.
+নাম use দিয়ে শুরু হতে হবে। Hook-এর নিয়ম দেখতে React আর editor-এর এটা লাগে।
+@ useState(() => localStorage.getItem(name) ?? start);
+A function as start value runs only the first time, not at each drawing.
+শুরুর মান function হলে শুধু প্রথমবার চলে, প্রতিবার আঁকায় নয়।
+@ const [city, setCity] = useSaved("shop-city", "Dhaka");
+Used two times, and each has its own value. A hook shares the logic, not the data.
+দুইবার ব্যবহার, প্রতিটার নিজের মান। Hook logic ভাগ করে, data নয়।
+# 25
+Vite is the kitchen: it takes your many small files and gives the browser what it understands. While you work it is quick, and at the end it packs everything small.
+Vite হলো রান্নাঘর: আপনার অনেক ছোট file নিয়ে browser যা বোঝে তা দেয়। কাজের সময় দ্রুত, শেষে সব ছোট করে প্যাক করে।
+@ npm create vite@latest tea-shop -- --template react-ts
+Makes a folder with a small working app: React with TypeScript.
+চালু হওয়া ছোট app-সহ folder বানায়: React আর TypeScript।
+@ npm install
+Loads all libraries of package.json into node_modules. This folder never goes to Git.
+package.json-এর সব library node_modules-এ আনে। এই folder Git-এ যায় না।
+@ npm run build      # makes the dist folder
+Only dist goes to the server.
+Server-এ শুধু dist যায়।
+# 26
+If fetch stands in thirty components, you must change thirty places when the address changes. One small file knows the server; the rest only calls getAccounts().
+fetch তিরিশ component-এ থাকলে address বদলালে তিরিশ জায়গা বদলাতে হয়। একটা ছোট file server চেনে; বাকিরা শুধু getAccounts() ডাকে।
+@ const base = import.meta.env.VITE_API_URL; // https://localhost:7001
+The address comes from settings. Careful: everything with VITE_ can be read by every visitor, so no secrets.
+Address settings থেকে আসে। সাবধান: VITE_ দিয়ে শুরু সব visitor পড়তে পারে, গোপন কিছু নয়।
+@ if (response.status === 401) throw new Error("Please log in again");
+One place decides what a 401 means for the whole app.
+401 মানে কী, পুরো app-এর জন্য এক জায়গায় ঠিক হয়।
+@ .WithOrigins("http://localhost:5173")
+On the .NET side: this site may read my answers. Name it exactly, never use * with cookies.
+.NET-এর দিকে: এই site আমার উত্তর পড়তে পারে। ঠিক নাম দিন, cookie থাকলে * নয়।
+# 27
+Put your mouse away for five minutes and use your own site with Tab and Enter. You will find the mistakes by yourself.
+পাঁচ মিনিট mouse সরিয়ে নিজের site Tab আর Enter দিয়ে চালান। ভুল নিজেই পাবেন।
+@ <div class="fake" onclick="say('div')">I am a div</div>
+Looks like a button, but Tab jumps over it and a screen reader says nothing.
+দেখতে button, কিন্তু Tab টপকে যায় আর screen reader কিছু বলে না।
+@ <button aria-label="Close" onclick="say('close')">&times;</button>
+A cross has no words. aria-label gives it a name to read aloud.
+× চিহ্নের কোনো শব্দ নেই। aria-label পড়ার জন্য নাম দেয়।
+@ outline: 3px solid #1a5fb4;
+Shows where you are. Never remove the outline because it "looks ugly".
+কোথায় আছেন দেখায়। "দেখতে বাজে" বলে outline সরাবেন না।
+# 28
+Speed is a feeling: how long until I see something, and how long until I can press. Many users have a cheap phone and mobile data; test with them in mind.
+গতি একটা অনুভূতি: কতক্ষণে কিছু দেখি, কতক্ষণে চাপতে পারি। অনেকের সস্তা phone আর mobile data; তাদের কথা ভেবে test করুন।
+@ // In a project: const Report = lazy(() => import("./Report"));
+The code of the report is loaded only when somebody opens it. The first page becomes lighter.
+কেউ খুললে তবেই report-এর code আসে। প্রথম page হালকা হয়।
+@ <Suspense fallback={<p>Loading the report...</p>}>
+What to show in the meantime.
+এর মধ্যে কী দেখাবে।
+# 29
+Search by the words on the screen. If your test cannot find the button by its name, a blind user cannot either.
+Screen-এর লেখা দিয়ে খুঁজুন। নাম দিয়ে test button না পেলে দৃষ্টিহীন user-ও পাবেন না।
+@ render(<App />);
+Draw the component in a pretend browser (jsdom), without a window.
+নকল browser-এ (jsdom) component আঁকো, window ছাড়া।
+@ await userEvent.click(screen.getByRole("button", { name: "More" }));
+Press the button with the name More, as a person would.
+More নামের button চাপো, মানুষের মতো।
+@ expect(screen.getByText("40 taka")).toBeTruthy();
+The user must now see 40 taka.
+এখন user-কে 40 taka দেখতে হবে।
+# 30
+Small, but complete: it takes input, checks it, shows a list, counts, deletes and remembers. Every business app is made of these six things.
+ছোট, কিন্তু পুরো: input নেয়, যাচাই করে, list দেখায়, গোনে, মোছে, মনে রাখে। প্রতিটা ব্যবসার app এই ছয় জিনিসে গড়া।
+@ } catch {
+@     return [];
+The saved text may be broken. Then start with an empty list and do not crash.
+রাখা লেখা নষ্ট হতে পারে। তখন crash না করে খালি list দিয়ে শুরু।
+@ useEffect(() => localStorage.setItem("costs", JSON.stringify(costs)), [costs]);
+Whenever costs changes, save it. You never have to think of saving again.
+costs বদলালেই save। আর কখনো save-এর কথা ভাবতে হয় না।
+@ const ready = name.trim() !== "" && Number(taka) > 0;
+One rule for the button and for the function add.
+Button আর add function, দুটোর জন্য একই নিয়ম।
+@ setCosts([{ id: String(Date.now()), name: name.trim(), taka: Number(taka) }, ...costs]);
+The new one stands first, the old ones after it.
+নতুনটা আগে, পুরোনোগুলো পরে।
+# 31
+JavaScript has one worker and two waiting lines. First the worker finishes the normal code. Then the VIP line: promises. Then the normal line: timers and clicks.
+JavaScript-এর একজন কর্মী আর দুই লাইন। আগে সাধারণ code শেষ করে। তারপর VIP লাইন: promise। তারপর সাধারণ লাইন: timer আর click।
+@ setTimeout(() => console.log("4. timer"), 0);
+0 does not mean "now". It means: as soon as nobody else is in front.
+0 মানে "এখনই" নয়। মানে সামনে কেউ না থাকলেই।
+@ return () => ++n;
+The inner function keeps n alive in its bag. a and b each have their own bag.
+ভেতরের function নিজের থলেতে n রাখে। a আর b-র আলাদা থলে।
+@ clearTimeout(timer);
+@     timer = setTimeout(() => work(...args), ms);
+Each new letter stops the old clock and starts a new one. Only the last one reaches the end.
+প্রতিটা নতুন অক্ষর পুরোনো ঘড়ি থামিয়ে নতুনটা চালায়। শুধু শেষটা শেষ পর্যন্ত যায়।
