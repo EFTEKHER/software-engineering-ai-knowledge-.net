@@ -1,0 +1,240 @@
+# 1
+Dart reads from top to bottom, line by line. You need only three words at the beginning: final, var and const. They make a named box for a value.
+Dart উপর থেকে নিচে, লাইন ধরে পড়ে। শুরুতে তিনটা শব্দই লাগে: final, var, const। এগুলো মানের জন্য নামওয়ালা বাক্স বানায়।
+@ final name = 'Rahim';
+final: the box is filled once and then closed. Use this by default.
+final: বাক্স একবার ভরে বন্ধ। সাধারণত এটাই নিন।
+@ var cups = 2;
+var: the value may change later.
+var: মান পরে বদলাতে পারে।
+@ const price = 15;
+const: known already before the program starts, and never changes.
+const: program শুরুর আগেই জানা, কখনো বদলায় না।
+# 2
+What people type is always text. Before you can calculate with it, turn it into a number. tryParse is the careful way: it gives null instead of a crash.
+মানুষ যা লেখে সব সময় text। হিসাবের আগে সংখ্যা বানান। tryParse সাবধানী পথ: crash-এর বদলে null দেয়।
+@ print('${apples / 2}  ${apples ~/ 2}  ${apples % 2}');
+Divide, divide without the rest, and only the rest.
+ভাগ, ভাগশেষ ছাড়া ভাগ, আর শুধু ভাগশেষ।
+@ final money = int.parse(typed);
+"250" becomes 250. Only now +1 means calculating.
+"250" হয় 250। এখন +1 মানে হিসাব।
+@ print('taka: ' + 99.5.toStringAsFixed(2));
+Always two places behind the point, good for prices.
+সবসময় দশমিকের পরে দুই ঘর, দামের জন্য ভালো।
+# 3
+In many languages "null" is the most frequent crash. Dart forces you to think about the empty case at once, where it arises. In the end the program is calmer, and so are you.
+অনেক ভাষায় "null" সবচেয়ে বেশি crash করায়। Dart খালি অবস্থার কথা তখনই ভাবতে বাধ্য করে। শেষে program শান্ত, আপনিও।
+@ String? findPhone(String name)
+The question mark says: maybe a text, maybe nothing.
+প্রশ্নচিহ্ন বলে: হয়তো লেখা, হয়তো কিছু না।
+@ phone?.length
+Only ask for the length if there is something. Otherwise the result is null.
+কিছু থাকলেই length জিজ্ঞেস করো। না হলে ফল null।
+@ if (phone != null) {
+Inside the braces Dart knows that it is safe. No ? is needed any more.
+ভেতরে Dart জানে এটা নিরাপদ। আর ? লাগে না।
+@ print(findPhone('Babul')!.length);       // a broken promise
+! means "trust me, it is there". It was not there: the program stops with an error.
+! মানে "বিশ্বাস করো, আছে"। ছিল না: error দিয়ে program থামে।
+# 4
+This switch is an expression: it has a result, like a calculation. Dart checks from top to bottom and takes the first line that fits.
+এই switch একটা expression: হিসাবের মতো এর ফল আছে। Dart উপর থেকে নিচে দেখে, প্রথম যেটা মেলে সেটা নেয়।
+@ _ => 'try again',
+The underscore catches everything that is left.
+Underscore বাকি সব ধরে।
+@ if (i == 3) continue;
+Jump over this round and go on with the next one.
+এই পাক বাদ দিয়ে পরেরটায় যাও।
+@ while (money >= 30) {
+Repeat as long as this is true.
+এটা সত্যি থাকা পর্যন্ত বারবার করো।
+# 5
+Flutter lives from named parameters: Text('Hi', maxLines: 1), Padding(padding: ..., child: ...). Whoever is comfortable with them here reads Flutter code like a text.
+Flutter named parameter দিয়েই চলে: Text('Hi', maxLines: 1), Padding(padding: ..., child: ...)। এখানে অভ্যস্ত হলে Flutter code লেখার মতো পড়া যায়।
+@ {required int cups, int price = 15, bool student = false}
+Curly braces: these are given by name, in any order.
+Curly brace: এগুলো নাম দিয়ে দেয়, যেকোনো ক্রমে।
+@ [String? title]
+Square brackets: may be left out, but the place counts.
+চারকোনা bracket: বাদ দেওয়া যায়, তবে জায়গা গোনা হয়।
+@ => title == null
+The arrow is short for { return ...; }.
+তীর হলো { return ...; }-এর ছোট রূপ।
+@ [3, 1, 2].forEach((x) => print('no. $x'));
+A function without a name, handed over like a value. A button gets its onPressed the same way.
+নামহীন function, মানের মতো দেওয়া। Button-এর onPressed-ও এভাবেই।
+# 6
+where picks, map changes each one, fold makes one thing out of many. You can write them one behind the other, and the line reads like the thought: "of the prices the small ones, each plus 5".
+where বাছে, map প্রতিটা বদলায়, fold অনেক থেকে এক বানায়। পরপর লেখা যায়, আর লাইনটা চিন্তার মতোই পড়া যায়: "দামের মধ্যে ছোটগুলো, প্রতিটায় 5 যোগ"।
+@ [...prices]..sort()
+Copy first, then sort the copy. Two dots mean: do this and give back the list itself.
+আগে copy, তারপর copy-টা সাজাও। দুই dot মানে: এটা করো আর list-টাই ফেরত দাও।
+@ final MapEntry(key: name, value: n) in stock.entries
+Takes key and value out of each entry and gives them names.
+প্রতি entry থেকে key আর value বের করে নাম দেয়।
+@ if (admin) 'Users', for (final n in stock.keys) 'Buy $n'
+if and for inside a list. In Flutter you build the screen exactly like this.
+List-এর ভেতরে if আর for। Flutter-এ screen ঠিক এভাবেই বানাবেন।
+# 7
+Objects that never change are the friends of Flutter: it only has to ask "is this another object?" and knows whether the screen must be drawn again. Therefore copyWith comes up everywhere.
+যে object বদলায় না, Flutter-এর বন্ধু: শুধু জিজ্ঞেস করে "এটা কি অন্য object?", আর বোঝে screen আবার আঁকতে হবে কি না। তাই copyWith সবখানে দেখবেন।
+@ class const Product(final String name, final int price, {final int stock = 0}) {
+Fields and constructor in one line. const means: the object can never change.
+Field আর constructor এক লাইনে। const মানে: object কখনো বদলাতে পারে না।
+@ bool get canBuy => stock > 0;
+A getter: looks like a field, but is calculated each time.
+Getter: field-এর মতো দেখায়, কিন্তু প্রতিবার হিসাব হয়।
+@ int _taka;
+An underscore at the front: only this file can see it.
+সামনে underscore: শুধু এই file দেখে।
+# 8
+This is the most valuable lesson for Flutter. A screen has always the same few states: loading, error, empty, full. If you write them as sealed, it is impossible to forget one of them.
+Flutter-এর জন্য সবচেয়ে দামি পাঠ। Screen-এর অবস্থা সব সময় একই কয়েকটা: loading, error, খালি, ভরা। sealed দিয়ে লিখলে কোনোটা ভোলা অসম্ভব।
+@ sealed class const Load();
+Only classes in this file can be a Load.
+শুধু এই file-এর class-ই Load হতে পারে।
+@ Failed(:final why) => 'Sorry: $why',
+Is it a Failed? Then take out why at the same time.
+এটা কি Failed? তাহলে একই সাথে why বের করো।
+@ Loaded(names: [final first, ...])
+A list with at least one thing: the first gets a name, the rest does not matter.
+অন্তত এক জিনিসের list: প্রথমটার নাম হয়, বাকি যা-ই হোক।
+@ Size cup = .large;                        // short for Size.large
+The dot is enough, because Dart already knows the type. You will see this a lot in Flutter.
+Dot-ই যথেষ্ট, কারণ Dart type জানে। Flutter-এ অনেক দেখবেন।
+# 9
+Catch only what you can really handle, and name it with on. Everything else should go up, so that you see it and can repair it.
+যা সত্যি সামলাতে পারেন শুধু সেটা ধরুন, on দিয়ে নাম বলুন। বাকি সব উপরে যাক, যাতে দেখেন আর ঠিক করেন।
+@ class const NoMoney(final int missing) implements Exception {
+Your own kind of problem. It carries the number that the screen needs.
+নিজের ধরনের সমস্যা। Screen-এর দরকারি সংখ্যা সাথে নেয়।
+@ } on FormatException {
+int.parse reports this when the text is not a number.
+লেখা সংখ্যা না হলে int.parse এটা জানায়।
+@ } catch (e, where) {
+The second value is the trace: file and line of the accident.
+দ্বিতীয় মান হলো trace: দুর্ঘটনার file আর লাইন।
+# 10
+Internet, files and the database are slow, compared with the processor. If a phone app simply stood still for each of them, no finger could move the list any more. That is why nearly everything slow in Dart gives back a Future.
+Processor-এর তুলনায় internet, file আর database ধীর। প্রতিটার জন্য phone app দাঁড়িয়ে থাকলে আঙুলে list-ও নড়ত না। তাই Dart-এর প্রায় সব ধীর কাজ Future ফেরত দেয়।
+@ Future<String> cook(String dish, int ms) async {
+async: this function may wait inside, and its answer is a promise.
+async: এই function ভেতরে অপেক্ষা করতে পারে, উত্তর একটা কথা দেওয়া।
+@ await (cook('rice', 300), cook('dal', 300)).wait;
+Both start at once. The time is that of the slower one, not the sum.
+দুটো একসাথে শুরু। সময় ধীরটার সমান, যোগফল নয়।
+@ .timeout(Duration(milliseconds: 200));
+Never wait for ever. After this time a TimeoutException comes.
+চিরকাল অপেক্ষা নয়। এই সময়ের পরে TimeoutException আসে।
+# 11
+Streams know the same words as lists: where, map, take. The difference is only that the things do not lie there already but arrive one by one.
+Stream-ও list-এর মতো একই শব্দ জানে: where, map, take। পার্থক্য শুধু জিনিসগুলো আগে থেকে নেই, একে একে আসে।
+@ yield km;
+Hand out this value and go on. return would end everything.
+এই মান দাও আর চলতে থাকো। return সব শেষ করত।
+@ StreamController<String>.broadcast();
+broadcast allows many listeners. Without it there can be only one.
+broadcast-এ অনেক শ্রোতা। এটা ছাড়া মাত্র একজন।
+@ await asha.cancel();
+She does not get the second message any more.
+দ্বিতীয় message তিনি আর পান না।
+# 12
+The pattern {'name': String name, 'kg': num kg} checks and unpacks at the same time: are both there, and of the right type? With many big classes the package json_serializable writes this code for you.
+{'name': String name, 'kg': num kg} pattern একসাথে যাচাই করে আর খোলে: দুটো আছে কি, type ঠিক কি? বড় class অনেক হলে json_serializable package এই code লিখে দেয়।
+@ 'kg': num kg
+num takes both 5 and 1.5.
+num দুটোই নেয়, 5 আর 1.5।
+@ DateTime.tryParse(j['sold'] as String? ?? '')
+If there is no date, the result is null and not a crash.
+তারিখ না থাকলে ফল null, crash নয়।
+@ print(jsonEncode(items));
+jsonEncode calls toJson of each object by itself.
+jsonEncode নিজেই প্রতি object-এর toJson ডাকে।
+# 13
+Look at the class Shop: it wants "somebody who can pay" and nothing more. This is called dependency injection, and it is the reason why you can test an app without real money and without internet.
+Shop class দেখুন: চায় "যে pay করতে পারে", আর কিছু নয়। এর নাম dependency injection, আর এজন্যই আসল টাকা আর internet ছাড়া app test করা যায়।
+@ abstract interface class Payment {
+Only the promise, no content.
+শুধু কথা দেওয়া, ভেতরে কিছু নেই।
+@ class Bkash with Log implements Payment {
+with takes over finished code, implements promises to fulfil something.
+with তৈরি code নেয়, implements কিছু পূরণের কথা দেয়।
+@ extension Money on int {
+Gives int a new word. Afterwards 900.taka looks as if it had always been there.
+int-কে নতুন শব্দ দেয়। তারপর 900.taka যেন সব সময়ই ছিল।
+# 14
+You use generics all the time: List<int>, Future<String>. Here you write one yourself. Cache does not know what it keeps, but whoever takes something out of Cache<int> gets an int, for sure.
+Generics তো সব সময়ই ব্যবহার করেন: List<int>, Future<String>। এখানে নিজে লিখছেন। Cache জানে না কী রাখে, কিন্তু Cache<int> থেকে বের করলে নিশ্চিত int-ই পান।
+@ Future<T> get(String key, Future<T> Function() load) async {
+You give the way of loading along. It is only used if nothing fresh is there.
+Load করার উপায় সাথে দেন। টাটকা কিছু না থাকলেই লাগে।
+@ (out[key(x)] ??= []).add(x);
+Is there no list for this key yet? Make one. Then add.
+এই key-র list নেই? বানাও। তারপর যোগ করো।
+@ biggest<num>([3, 9.5, 7])
+Here we say the type ourselves, because the list mixes int and double.
+এখানে type নিজে বলি, কারণ list-এ int আর double মেশানো।
+# 15
+On the phone "stood still" means: the finger moves and nothing happens. People then say "the app hangs". In Flutter the same tool has the short name compute().
+Phone-এ "দাঁড়িয়ে থাকা" মানে: আঙুল নড়ে, কিছু হয় না। মানুষ বলে "app hang করছে"। Flutter-এ একই জিনিসের ছোট নাম compute()।
+@ Isolate.run(() => primesBelow(1500000))
+Starts the second worker, waits for the result, lets him go home.
+দ্বিতীয় কর্মী চালু, ফলের অপেক্ষা, তারপর ছুটি।
+@ Timer.periodic(Duration(milliseconds: 16), (_) => frames++);
+Our pretended screen: 60 pictures a second.
+আমাদের নকল screen: সেকেন্ডে 60 ছবি।
+# 16
+Client and server stand here in one file only so that you can see both sides at once. In a real project they are two programs, and a common package holds the classes for both.
+দুই দিক একসাথে দেখাতেই client আর server এক file-এ। আসল project-এ দুই program, আর এক common package দুজনের class রাখে।
+@ Middleware needsKey(String key) => (next) => (req) =>
+A function that wraps the next one. The same idea as in ASP.NET Core and Express.
+পরেরটাকে মুড়ে দেওয়া function। ASP.NET Core আর Express-এর একই ধারণা।
+@ final {'text': String text} = jsonDecode(await r.readAsString()) as Map;
+Takes text out of the body. If it is missing, shelf answers 500. In a real server check it and answer 400.
+body থেকে text বের করে। না থাকলে shelf 500 দেয়। আসল server-এ যাচাই করে 400 দিন।
+@ ..get('/notes/<id|[0-9]+>'
+Only digits are allowed as id. Everything else is not this page.
+id-তে শুধু অঙ্ক চলে। বাকি সব অন্য পাতা।
+# 17
+Read only the names of the tests in the result. They are a small description of the shop, and one that can never be out of date.
+ফলে শুধু test-এর নামগুলো পড়ুন। এগুলো দোকানের ছোট বর্ণনা, আর এমন বর্ণনা যা কখনো পুরোনো হয় না।
+@ class Cart({final DateTime Function() now = DateTime.now}) {
+In real life the real clock, in the test our own.
+আসল জীবনে আসল ঘড়ি, test-এ আমাদের।
+@ setUp(() => cart = Cart(now: () => today));
+Before each test a fresh cart. No test can disturb another one.
+প্রতি test-এর আগে নতুন cart। এক test আরেকটাকে নষ্ট করে না।
+@ throwsArgumentError
+We expect an error here. If none comes, the test fails.
+এখানে error আশা করি। না এলে test ব্যর্থ।
+# 18
+Read the findings: the import that nobody needs, a save that nobody waits for, a text compared with a number. The program would run with all of that, and exactly this makes it dangerous.
+যা পেয়েছে পড়ুন: অদরকারি import, অপেক্ষাহীন save, লেখার সাথে সংখ্যার তুলনা। সব নিয়েই program চলত, আর ঠিক সেটাই বিপজ্জনক।
+@ rules: [unawaited_futures, avoid_print, prefer_final_locals]
+Extra rules for this project. unawaited_futures finds each forgotten await.
+এই project-এর বাড়তি নিয়ম। unawaited_futures প্রতি ভুলে যাওয়া await ধরে।
+@ - run: dart format --output=none --set-exit-if-changed .
+Changes nothing, only says no if somebody forgot to format.
+কিছু বদলায় না, format ভুললে শুধু না বলে।
+# 19
+The switch in main is the whole operating manual: each case is one command with its form. Everything that does not fit falls into default, and the user sees how it is done.
+main-এর switch-ই পুরো নির্দেশিকা: প্রতি case এক command আর তার রূপ। যা মেলে না default-এ পড়ে, আর user দেখে কীভাবে করতে হয়।
+@ case ['add', final taka, final kind, ...final note] when int.tryParse(taka) != null:
+The word add, then two values, then any number of words. And taka must be a number.
+add শব্দ, তারপর দুই মান, তারপর যত খুশি শব্দ। আর taka সংখ্যা হতেই হবে।
+@ fresh.renameSync(file.path);                       // all or nothing
+Renaming happens in one instant. So the book is either old or new, never half.
+নাম বদলানো এক মুহূর্তে হয়। তাই খাতা হয় পুরোনো, নয় নতুন, কখনো আধা নয়।
+@ Iterable<String> report() sync* {
+Delivers line by line. The class does not print by itself, so it is easy to test.
+লাইন ধরে দেয়। Class নিজে print করে না, তাই test সহজ।
+# 20
+Question 10 is asked in nearly each interview. The rule: first the running code ends, then all microtasks, then one event (timer, finger, network), then again all microtasks.
+দশ নম্বর প্রশ্ন প্রায় প্রতি interview-তে। নিয়ম: আগে চলতি code শেষ, তারপর সব microtask, তারপর এক event (timer, আঙুল, network), তারপর আবার সব microtask।
+@ late final int slow = _calculate();
+Is only calculated at the first reading, and only once.
+প্রথমবার পড়ার সময় হিসাব হয়, একবারই।
+@ scheduleMicrotask(() => print('microtask: before every timer'));
+A very short job that comes directly after the present code.
+খুব ছোট কাজ, চলতি code-এর ঠিক পরেই।

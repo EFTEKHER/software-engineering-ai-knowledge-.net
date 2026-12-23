@@ -265,6 +265,22 @@ export const dataSections = [
     bn: "Parcel পাঠান, কাছের rider খুঁজুন, live দেখুন।",
   },
   {
+    id: "dart",
+    name: "Dart",
+    icon: "🎯",
+    count: 20,
+    en: "The language of Flutter, from zero.",
+    bn: "Flutter-এর ভাষা, শূন্য থেকে।",
+  },
+  {
+    id: "flutter",
+    name: "Flutter",
+    icon: "📱",
+    count: 26,
+    en: "One code for Android, iPhone and web.",
+    bn: "এক code-এ Android, iPhone ও web।",
+  },
+  {
     id: "projects",
     name: "Real Projects",
     icon: "🏆",

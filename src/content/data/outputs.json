@@ -2277,5 +2277,159 @@
  "parcel-12": {
   "out": "Up to 1 kg: 150 taka\npicked, Rider\nplaced (Mina) > asked (Rider) > assigned (Rider) > picked (Rider)",
   "img": "/data/parcel-12.webp"
+ },
+ "dart-0": {
+  "out": "$ dart run\nWelcome, Rahim!\n2 cups cost 30 taka\nOne more: 45 taka"
+ },
+ "dart-1": {
+  "out": "$ dart run\n3.5  3  1\nNew Market, 120.0 taka, fresh: true\n0.30000000000000004\n251\nnull\ntaka: 99.50\nDHAKA"
+ },
+ "dart-2": {
+  "out": "$ dart run\nAsha: 01711111111\n  letters: 11\n  starts with 017\nBabul: no phone\n  letters: null\n5\nUnhandled exception:\nNull check operator used on a null value"
+ },
+ "dart-3": {
+  "out": "$ dart run\n91 -> A+\n74 -> A\n40 -> pass\n12 -> try again\nsum without 3: 12\nlunch for 3 days, 10 taka left"
+ },
+ "dart-4": {
+  "out": "$ dart run\n30\n15\n60\nHi Karim\nHi Dr. Karim\n42\nno. 3\nno. 1\nno. 2"
+ },
+ "dart-6": {
+  "out": "$ dart run\nRice 80 taka (5)  ->  Rice 70 taka (5)\ntrue\ntrue\nAsha has 70"
+ },
+ "dart-8": {
+  "out": "$ dart run\nleft: 40\n-- next\nPlease top up, 150 taka are missing\n-- next\n\"free\" is not a number\n-- next\nBad state: No element\nthe trace shows the way to main"
+ },
+ "dart-9": {
+  "out": "$ dart run\nrice, dal one after the other: 0.6 s\nrice, dal together: 0.3 s\nException: no fish today\ntoo slow, we go somewhere else"
+ },
+ "dart-10": {
+  "out": "$ dart run\n5 km away\n3 km away\n1 km away\n[5000, 4000, 3000, 2000, 1000, 0]\nAsha reads: Hello\nBabul reads: Hello\nBabul reads: Is anybody here?"
+ },
+ "dart-11": {
+  "out": "$ dart run\nRice: 5.0 kg, sold 2026\nDal: 1.5 kg, sold not yet\n[{\"name\":\"Rice\",\"kg\":5.0,\"sold\":\"2026-12-24T10:30:00.000Z\"},{\"name\":\"Dal\",\"kg\":1.5}]\nThis is no item: {name: Salt, kg: two}"
+ },
+ "dart-12": {
+  "out": "$ dart run\nShirt sold, receipt TX900\nShirt sold, receipt paper\n[[Bkash] sending 900]\n৳900"
+ },
+ "dart-13": {
+  "out": "$ dart run\n[80, 80, 80]\nlater: 81, the server was asked 2 times\nZara\n9.5\n{t: [tea, toast], m: [milk, mango]}"
+ },
+ "dart-14": {
+  "out": "$ dart run\n114155 primes, here:       the screen stood still: true\n114155 primes, in isolate: the screen stood still: false"
+ },
+ "dart-15": {
+  "out": "$ dart run\nno key       -> 401 {\"error\":\"Who are you?\"}\nlist         -> 200 [{\"id\":1,\"text\":\"buy milk\"}]\nnew          -> 201 {\"id\":2}\nnumber 2     -> 200 {\"text\":\"call Asha\"}\nnumber 99    -> 404 {\"error\":\"not found\"}"
+ },
+ "dart-16": {
+  "out": "$ dart test -r expanded\n+0: test/cart_test.dart: an empty cart costs nothing\n+1: test/cart_test.dart: add the same thing twice is one line\n+2: test/cart_test.dart: add 0 pieces are refused\n+3: test/cart_test.dart: add -1 pieces are refused\n+4: test/cart_test.dart: 10% less on Friday\n+5: All tests passed!"
+ },
+ "dart-17": {
+  "out": "$ dart analyze\nAnalyzing myapp...\nwarning - bin/main.dart:1:8 - Unused import: 'dart:math'. Try removing the import directive. - unused_import\nwarning - bin/main.dart:10:36 - Dead code. Try removing the code, or fixing the code before it so that it can be reached. - dead_code\n   info - bin/main.dart:6:3 - Local variables should be final. Try making the variable final. - prefer_final_locals\n   info - bin/main.dart:8:3 - Missing an 'await' for the 'Future' computed by this expression. Try adding an 'await' or wrapping the expression with 'unawaited' (if it is a 'Future'). - unawaited_futures\n   info - bin/main.dart:9:12 - The type of the right operand ('int') isn't a subtype or a supertype of the left operand ('String'). Try changing one or both of the operands. - unrelated_type_equality_checks\n   info - bin/main.dart:9:18 - Don't invoke 'print' in production code. Try using a logging framework. - avoid_print\n   info - bin/main.dart:10:3 - Don't invoke 'print' in production code. Try using a logging framework. - avoid_print\n   info - bin/main.dart:10:9 - Use interpolation to compose strings and values. Try using string interpolation to build the composite string. - prefer_interpolation_to_compose_strings\n8 issues found.\n$ dart fix --apply\nComputing fixes in myapp...\nApplying fixes...\nbin/main.dart\n  prefer_final_locals - 1 fix\n  prefer_interpolation_to_compose_strings - 1 fix\n  unused_import - 1 fix\n3 fixes made in 1 file.\n$ dart analyze\nAnalyzing myapp...\nwarning - bin/main.dart:9:29 - Dead code. Try removing the code, or fixing the code before it so that it can be reached. - dead_code\n   info - bin/main.dart:7:3 - Missing an 'await' for the 'Future' computed by this expression. Try adding an 'await' or wrapping the expression with 'unawaited' (if it is a 'Future'). - unawaited_futures\n   info - bin/main.dart:8:12 - The type of the right operand ('int') isn't a subtype or a supertype of the left operand ('String'). Try changing one or both of the operands. - unrelated_type_equality_checks\n   info - bin/main.dart:8:18 - Don't invoke 'print' in production code. Try using a logging framework. - avoid_print\n   info - bin/main.dart:9:3 - Don't invoke 'print' in production code. Try using a logging framework. - avoid_print\n5 issues found.\n$ cat bin/main.dart\n\nFuture<void> save(String s) async {}\n\nFuture<void> main() async {\n  final name = \"Asha\";\n  String? city;\n  save(name);\n  if (name == 5) print('five');\n  print('Hello $name, ${city?.length}');\n}"
+ },
+ "dart-18": {
+  "out": "$ dart compile exe bin/main.dart -o khata\nGenerated: /tmp/flutter-lab/khata\n$ ./khata add 120 food rice and dal\nok, 1 entries\n$ ./khata add 60 bus\nok, 2 entries\n$ ./khata add 300 food Friday biryani\nok, 3 entries\n$ ./khata report\nfood       420  #################\nbus         60  ##\nall        480\n$ ./khata add much food\nUse: add <taka> <kind> [note]  |  undo  |  report\n$ ./khata undo\nremoved: 300 food Friday biryani\n$ ./khata report\nfood       120  #############\nbus         60  ######\nall        180\n$ ./khata \nUse: add <taka> <kind> [note]  |  undo  |  report"
+ },
+ "dart-5": {
+  "out": "$ dart run\n[125, 50, 50]\n510\n{120, 45, 300}\n[45, 45, 120, 300]\nno salt here\nrice 12\noil is empty\negg 30\n[Home, Orders, Users, Buy rice, Buy oil, Buy egg]"
+ },
+ "dart-7": {
+  "out": "$ dart run\nlarge: 20 taka\nplease wait...\nSorry: no internet\nnothing here yet\nonly Asha\nAsha and 2 more\n3 to 9"
+ },
+ "flutter-0": {
+  "out": "",
+  "img": "/data/flutter-0.webp"
+ },
+ "flutter-1": {
+  "out": "",
+  "img": "/data/flutter-1.webp"
+ },
+ "flutter-2": {
+  "out": "> tap the icon\n> tap the icon\n> tap the icon\non the screen: 3 | Together 45 taka | Pay | Tea\n> tap Pay\non the screen: 0 | Nothing yet | Pay | Tea",
+  "img": "/data/flutter-2.webp"
+ },
+ "flutter-3": {
+  "out": "> swipe Contact 1\n> tap UNDO\nrows alive: 7 of 1000",
+  "img": "/data/flutter-3.webp"
+ },
+ "flutter-4": {
+  "out": "> tap Register\n> type \"01711\" into Phone\n> type \"long-enough\" into Password\n> tap Register\nafter a short number: Phone | 11 digits, like 017... | Password | Register | New account\n> type \"01711111111\" into Phone\n> tap the icon\n> tap Register\ngood: Phone | Password | Register | Welcome, 01711111111 | New account",
+  "img": "/data/flutter-4.webp"
+ },
+ "flutter-5": {
+  "out": "> tap the icon",
+  "img": "/data/flutter-5.webp"
+ },
+ "flutter-7": {
+  "out": "> tap Choose a size\n> tap Large\n> tap Delete\n> tap Yes\non the screen: No size yet | Choose a size | T-shirt | Deleted",
+  "img": "/data/flutter-7.webp"
+ },
+ "flutter-9": {
+  "out": "initState: timer starts\non the screen: 1:27 | Close the timer\n> tap Close the timer\ndispose: timer stops at 87\n> tap Open the timer\ninitState: timer starts\non the screen: 1:30 | Close the timer\ndispose: timer stops at 90",
+  "img": "/data/flutter-9.webp"
+ },
+ "flutter-6": {
+  "out": "1000 wide: I have 1000 px: two columns | flex 2 | flex 1 | own size | Rice | Fish | Vegetables | Milk | Eggs | Mangoes | Tea | Large letters\n> tap Large letters",
+  "img": "/data/flutter-6.webp"
+ },
+ "flutter-12": {
+  "out": "> tap Rice\n> tap Rice\n> tap Tea\n> tap the icon\n> tap the icon\non the screen: 2 x Rice | Total: 160 taka | Your cart",
+  "img": "/data/flutter-12.webp"
+ },
+ "flutter-14": {
+  "out": "$ flutter test test/products_test.dart\n+0: first online, then in the tunnel\n+1: never been online: an error the page can show\n+2: All tests passed!"
+ },
+ "flutter-15": {
+  "out": "",
+  "img": "/data/flutter-15.webp"
+ },
+ "flutter-16": {
+  "out": "",
+  "img": "/data/flutter-16.webp"
+ },
+ "flutter-8": {
+  "out": "> tap Log in\n> tap Product 3\n> tap Me\n> tap Shop\nthe shop tab has kept its page: Product 3 | Shop | Me\n> tap Me\n> tap Log out\non the screen: Log in | Login",
+  "img": "/data/flutter-8.webp"
+ },
+ "flutter-10": {
+  "out": "> type \"zzz\"\n> type \"tea\"\non the screen: Tea | 60 taka | Green tea | 140 taka | Search",
+  "img": "/data/flutter-10.webp"
+ },
+ "flutter-11": {
+  "out": "> tap Bangla\n> tap Log in\nbefore: English | Bangla | Language: Bangla | Log out | Logged in\n-- the app is closed and opened again\nafter: English | Bangla | Language: Bangla | Log out | Logged in",
+  "img": "/data/flutter-11.webp"
+ },
+ "flutter-13": {
+  "out": "GET /products?q=\nhearts at once: 1\nhearts after the server said 500: 0\nGET /products?q=tea\nsearch: Tea | Green tea | Search | Red rice: that did not work",
+  "img": "/data/flutter-13.webp"
+ },
+ "flutter-17": {
+  "out": "connect, attempt 0\non the screen: 103 | no connection, trying again... | Stop watching | Gold\nconnect, attempt 1\non the screen: 113 | no connection, trying again... | Stop watching | Gold\n> tap Stop watching\nclosed",
+  "img": "/data/flutter-17.webp"
+ },
+ "flutter-19": {
+  "out": "$ flutter gen-l10n\nen: No orders yet | One order | 1,250 orders | Arrives on December 25, 2026 | My orders\n> tap the icon\nbn: এখনো অর্ডার নেই | ১টি অর্ডার | ১,২৫০টি অর্ডার | ২৫ ডিসেম্বর, ২০২৬ তারিখে পৌঁছাবে | আমার অর্ডার",
+  "img": "/data/flutter-19.webp"
+ },
+ "flutter-20": {
+  "out": "> tap Ask the phone\nno Android here: This device does not tell | Ask the phone\n> tap Ask the phone\nthe phone is asked: level\nwith a pretended phone: Battery: 81% | Ask the phone",
+  "img": "/data/flutter-20.webp"
+ },
+ "flutter-24": {
+  "out": "$ flutter build web --dart-define=API_URL=https://api.shop.example\nCompiling lib/main.dart for the Web...                          \nCompiling lib/main.dart for the Web...\n✓ Built build/web\n$ du -h build/web/main.dart.js\n2.0 MB",
+  "img": "/data/flutter-24.webp"
+ },
+ "flutter-18": {
+  "out": "> tap Slow way\nrows built, slow way, after one tap: 10\n> tap Good way\nrows built, good way, after one tap: 0",
+  "img": "/data/flutter-18.webp"
+ },
+ "flutter-21": {
+  "out": "> tap 100\nTopUp: 0 -> 100\n> tap 100\nTopUp: 100 -> 200\n> tap Pay 250\nPay: 200 -> 200\n> tap 100\nTopUp: 200 -> 300\n> tap Pay 250\nPay: 300 -> 50\non the screen: 50 taka | 100 | Pay 250 | Wallet | 50 taka are missing",
+  "img": "/data/flutter-21.webp"
+ },
+ "flutter-23": {
+  "out": "$ flutter test \n+0: says welcome\n+1: the button is off while waiting: no double click\n+2: wrong password, and one can try again\n+3: good for everybody: contrast and names of the buttons\n+4: All tests passed!"
+ },
+ "dart-19": {
+  "out": "$ dart run\nA\nC\nnothing has happened yet\ncalculating\n84\nmicrotask: before every timer\ntimer: last\nfuture: behind the timer"
  }
 }

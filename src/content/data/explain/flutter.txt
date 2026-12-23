@@ -1,0 +1,279 @@
+# 1
+Read from outside to inside: app, page, bar on top, middle, text. This nesting is called the widget tree. If you can read it, you can read each Flutter app in the world.
+বাইরে থেকে ভেতরে পড়ুন: app, পাতা, উপরের bar, মাঝখান, লেখা। এই সাজানোকে widget tree বলে। এটা পড়তে পারলে দুনিয়ার সব Flutter app পড়তে পারবেন।
+@ void main() => runApp(const TeaApp());
+The start. runApp hangs your widget on the whole screen.
+শুরু। runApp আপনার widget পুরো screen-এ ঝোলায়।
+@ class const TeaApp({super.key}) extends StatelessWidget {
+A widget of your own. Stateless: it only shows, and remembers nothing.
+আপনার নিজের widget। Stateless: শুধু দেখায়, কিছু মনে রাখে না।
+@ home: Scaffold(
+The frame of a page: room for the bar, the body and a round button.
+পাতার কাঠামো: bar, body আর গোল button-এর জায়গা।
+# 2
+Instead of writing the same row three times, we have made our own widget Line. This is the most important habit: as soon as something appears twice, give it a name.
+একই row তিনবার না লিখে নিজের widget Line বানিয়েছি। সবচেয়ে জরুরি অভ্যাস: কিছু দুইবার এলেই তাকে নাম দিন।
+@ crossAxisAlignment: .stretch,
+Makes each line as wide as the column. The short dot stands for CrossAxisAlignment.
+প্রতি লাইন column-এর সমান চওড়া। ছোট dot মানে CrossAxisAlignment।
+@ Expanded(child: Text(name, maxLines: 1, overflow: .ellipsis
+Take all the room that is left. If it is not enough, end with three dots.
+বাকি সব জায়গা নাও। না কুলালে তিন dot দিয়ে শেষ।
+@ decoration: BoxDecoration(
+Colour, round corners, border, shadow: all go in here.
+রং, গোল কোণা, border, ছায়া: সব এখানে।
+# 3
+Notice what is missing: nowhere do we say "write 3 into this text". We change only cups, and build describes the matching screen. The screen is always a picture of the data.
+দেখুন কী নেই: কোথাও বলি না "এই লেখায় 3 বসাও"। শুধু cups বদলাই, build মানানসই screen বলে দেয়। Screen সব সময় data-র ছবি।
+@ State<Counter> createState() => _CounterState();
+The widget itself is short-lived. Its memory lives in this second class.
+Widget নিজে অল্পক্ষণের। তার স্মৃতি থাকে এই দ্বিতীয় class-এ।
+@ setState(() => cups += by);
+Change, and tell Flutter that something has changed.
+বদলাও, আর Flutter-কে জানাও।
+@ onPressed: cups == 0 ? null : () => change(-1)
+null means: this button is off and turns grey.
+null মানে: button বন্ধ, ধূসর হয়।
+# 4
+ListTile is the finished row that you know from each phone: picture, title, small line, icon. Begin with it, and build something of your own only when it no longer fits.
+ListTile হলো প্রতি phone-এ দেখা তৈরি row: ছবি, title, ছোট লাইন, icon। এটা দিয়ে শুরু করুন, না মানালে তবেই নিজেরটা বানান।
+@ itemBuilder: (context, i) => Dismissible(
+Flutter calls this only for the rows that come into view.
+যে row চোখে আসে শুধু তার জন্য Flutter এটা ডাকে।
+@ ScaffoldMessenger.of(context).showSnackBar(
+The short message at the bottom. With UNDO nobody needs to fear a wrong swipe.
+নিচের ছোট message। UNDO থাকলে ভুল swipe-এ ভয় নেই।
+# 5
+We use a ListView and not a Column on purpose: when the keyboard comes up, half of the screen is gone, and the form must be able to scroll.
+ইচ্ছা করেই Column নয়, ListView: keyboard উঠলে screen-এর অর্ধেক চলে যায়, form-কে scroll করতে পারতে হবে।
+@ validator: (v) => RegExp(r'^01[3-9]\d{8}$').hasMatch(v ?? '') ? null : '11 digits, like 017...',
+null means good. A text means: show this in red.
+null মানে ঠিক। লেখা মানে: এটা লাল রঙে দেখাও।
+@ if (!form.currentState!.validate()) return;
+Asks all validators. If one complains, we stop.
+সব validator-কে জিজ্ঞেস করে। একজন আপত্তি করলেই থামি।
+@ autovalidateMode: .onUserInteractionIfError,
+The red text goes away while typing, as soon as it is right.
+লেখার সময় ঠিক হলেই লাল লেখা চলে যায়।
+# 6
+The buttons at the bottom have no colour of their own in the code. They take it from the theme. If the boss wants everything in blue tomorrow, you change one line.
+নিচের button-গুলোর code-এ নিজের রং নেই। Theme থেকে নেয়। কাল boss সব নীল চাইলে এক লাইন বদলান।
+@ colorScheme: .fromSeed(seedColor: const Color(0xFF00695C), brightness: b),
+From one colour about 40 matching ones are calculated.
+এক রং থেকে প্রায় 40টা মানানসই রং হিসাব হয়।
+@ Theme.of(context);
+Asks the nearest theme above. The same works for the size of the screen.
+উপরের সবচেয়ে কাছের theme-কে জিজ্ঞেস করে। Screen-এর মাপও এভাবেই।
+# 7
+Test each page with large letters. Many older people have them switched on, and exactly there most apps fall apart. Row breaks, Wrap goes to the next line.
+প্রতি পাতা বড় অক্ষরে test করুন। অনেক বয়স্ক মানুষ এটা চালু রাখেন, আর ঠিক সেখানেই বেশিরভাগ app ভাঙে। Row ভেঙে যায়, Wrap পরের লাইনে যায়।
+@ builder: (context, box) => SingleChildScrollView(
+box tells how much room there is. So you decide by room, not by the kind of device.
+box বলে কত জায়গা আছে। তাই device নয়, জায়গা দেখে ঠিক করেন।
+@ const Expanded(flex: 2, child: Box('flex 2', Colors.teal)),
+First "own size" gets what it needs. The rest is divided 2 to 1.
+আগে "own size" নিজের মাপ পায়। বাকিটা 2:1 ভাগ।
+@ Stack(fit: .expand, children: [
+Lays things on top of each other. Positioned nails one of them to a corner.
+জিনিস একটার উপর আরেকটা রাখে। Positioned একটাকে কোণায় আটকায়।
+# 8
+A dialog is also only a page on the pile. That is why it is closed with the same pop and can also bring back an answer.
+Dialog-ও গাদার উপর আরেকটা পাতা। তাই একই pop দিয়ে বন্ধ হয়, উত্তরও ফেরত আনে।
+@ const Sizes(sizes: ['Small', 'Medium', 'Large'])
+Data goes forward through the constructor.
+Data সামনে যায় constructor দিয়ে।
+@ onTap: () => Navigator.pop(context, s)
+And it comes back through pop.
+আর ফেরত আসে pop দিয়ে।
+@ if (yes != true || !mounted) return;
+A tap beside the dialog gives null, so we ask for exactly true.
+Dialog-এর পাশে চাপলে null আসে, তাই ঠিক true-ই চাই।
+# 9
+The whole map of the app stands in one place. A new colleague reads these 40 lines and knows which pages exist, how they hang together and who may see them.
+App-এর পুরো মানচিত্র এক জায়গায়। নতুন সহকর্মী এই 40 লাইন পড়েই জানে কোন কোন পাতা আছে, কীভাবে জোড়া, কে দেখতে পারে।
+@ redirect: (context, state) {
+Is asked before each page. null means: go on.
+প্রতি পাতার আগে জিজ্ঞেস হয়। null মানে: এগোও।
+@ refreshListenable: loggedIn,
+When this changes, the router asks redirect again. So "Log out" is enough, and the login page comes.
+এটা বদলালে router আবার redirect-কে জিজ্ঞেস করে। তাই "Log out"-ই যথেষ্ট, login পাতা আসে।
+@ StatefulShellRoute.indexedStack(
+A bar at the bottom, and each tab keeps its own pile of pages.
+নিচে bar, আর প্রতি tab নিজের পাতার গাদা রাখে।
+# 10
+Memorise the pairs: Timer and cancel, listen and cancel, controller and dispose. If the second one is missing, the app becomes slower the longer it is used. This is called a memory leak.
+জোড়া মুখস্থ করুন: Timer আর cancel, listen আর cancel, controller আর dispose। দ্বিতীয়টা না থাকলে app যত চলে তত ধীর। একে memory leak বলে।
+@ late var left = widget.seconds;
+widget is the part that belongs to the parent. The State may read from it.
+widget হলো parent-এর অংশ। State সেখান থেকে পড়তে পারে।
+@ life = AppLifecycleListener(
+Tells you when the user goes to another app. A good moment to save.
+User অন্য app-এ গেলে জানায়। Save করার ভালো সময়।
+# 11
+Beginners only build the "full" picture, because at their desk the internet is always quick. Your customer sits in a bus. For him the other three faces are just as important.
+নতুনরা শুধু "ভরা" চেহারা বানায়, কারণ টেবিলে internet সব সময় দ্রুত। আপনার customer bus-এ বসা। তার কাছে বাকি তিন চেহারাও সমান জরুরি।
+@ late var products = loadProducts('');                  // once, not in build
+The request starts one time, when the page is born.
+পাতার জন্মের সময় request একবার শুরু হয়।
+@ if (r.statusCode != 200) throw Exception(
+http does not complain about 404 or 500. We have to look ourselves.
+http 404 বা 500 নিয়ে আপত্তি করে না। নিজে দেখতে হয়।
+@ AsyncSnapshot(data: []) => Center(child: Text('Nothing found for "$query"')),
+An empty white page looks broken. One sentence is enough.
+খালি সাদা পাতা ভাঙা মনে হয়। এক বাক্যই যথেষ্ট।
+# 12
+The small class Settings hides the keys. So the word 'language' stands in only one file, and nobody can misspell it somewhere else.
+ছোট class Settings key-গুলো লুকায়। তাই 'language' শব্দ শুধু এক file-এ থাকে, অন্য কোথাও বানান ভুল হয় না।
+@ WidgetsFlutterBinding.ensureInitialized();            // we need the phone before runApp
+Needed as soon as main asks the phone for something before runApp.
+runApp-এর আগে main phone-এর কাছে কিছু চাইলেই এটা লাগে।
+@ await safe.write(key: 'token', value: 'abc123');
+Goes into the Keychain of the iPhone or the Keystore of Android, encrypted.
+iPhone-এর Keychain বা Android-এর Keystore-এ যায়, encrypted।
+@ Settings(await SharedPreferencesWithCache.create(
+Reads everything once. Afterwards language can be asked without await.
+সব একবার পড়ে নেয়। এরপর await ছাড়াই language পাওয়া যায়।
+# 13
+total is not stored anywhere. It is calculated from the cart, and whenever the cart changes, by itself anew. Store only what cannot be calculated, then nothing can contradict.
+total কোথাও রাখা নেই। Cart থেকে হিসাব হয়, cart বদলালে নিজেই আবার। যা হিসাব করা যায় না শুধু তা-ই রাখুন, তাহলে গরমিল হয় না।
+@ state = {...state, name: (state[name] ?? 0) + 1};
+A new map instead of changing the old one. By that Riverpod notices the change.
+পুরোনো map না বদলে নতুন map। এতেই Riverpod বদল টের পায়।
+@ ref.watch(cart.select((c) => c.length))
+Look only at the number. If only a quantity changes, the badge is not drawn again.
+শুধু সংখ্যা দেখো। শুধু পরিমাণ বদলালে badge আবার আঁকা হয় না।
+@ void main() => runApp(const ProviderScope(
+All values live in here. In tests you can exchange them at this place.
+সব মান এখানে থাকে। Test-এ এখানেই বদলে দেওয়া যায়।
+# 14
+Look at the log: three letters were typed, but only one request went out. And while the new list is loading, the old one stays visible under a thin bar. So nothing flickers.
+Log দেখুন: তিন অক্ষর লেখা, কিন্তু request গেছে একটা। আর নতুন list আসার সময় পুরোনোটা পাতলা bar-এর নিচে দেখা যায়। তাই কিছু কাঁপে না।
+@ if (!wanted) return const [];                                  // another letter came
+After waiting we ask: does anybody still want this answer?
+অপেক্ষার পরে জিজ্ঞেস করি: এই উত্তর এখনো কেউ চায়?
+@ mark(!p.liked);                                                // hope for the best
+The screen changes before the server answers. That feels quick.
+Server উত্তর দেওয়ার আগেই screen বদলায়। দ্রুত মনে হয়।
+@ AsyncValue(:final value?) => ListView(children: [
+Is there any value, also an old one while loading? Then show it.
+কোনো মান আছে, load চলার সময় পুরোনোটাও? তাহলে দেখাও।
+# 15
+The most beautiful thing here is what the page does not have: no if for the internet, no SQL. It listens to watch() and draws. The three lists in the test tell the whole story.
+সবচেয়ে সুন্দর হলো পাতায় যা নেই: internet-এর if নেই, SQL নেই। পাতা watch() শোনে আর আঁকে। Test-এর তিন list পুরো গল্প বলে।
+@ if (old.isNotEmpty) yield (products: old, fresh: false);
+At once on the screen, without waiting.
+সাথে সাথে screen-এ, অপেক্ষা ছাড়া।
+@ onUpgrade: (db, from, to) async {
+Old customers have the old table on their phone. Here it is adapted without losing anything.
+পুরোনো customer-এর phone-এ পুরোনো table। এখানে কিছু না হারিয়ে মানিয়ে নেওয়া হয়।
+@ if (old.isEmpty) rethrow;                          // nothing to show: the page has to know
+With stored data an error is no drama. Without any, we have to say it.
+রাখা data থাকলে error বড় কিছু নয়। না থাকলে বলতেই হয়।
+# 16
+Two kinds side by side: AnimatedContainer finds the way from old to new by itself. The AnimationController is in your hand: forward, back, stop, repeat.
+দুই ধরন পাশাপাশি: AnimatedContainer নিজেই পুরোনো থেকে নতুনে পথ খোঁজে। AnimationController আপনার হাতে: সামনে, পেছনে, থামা, বারবার।
+@ width: open ? 240 : 100,
+You only say where it should end. The steps in between are filled in.
+শুধু বলেন কোথায় শেষ হবে। মাঝের ধাপ নিজে ভরে।
+@ curve: Curves.easeOut,
+Starts quickly and brakes gently, like a real thing.
+দ্রুত শুরু, আস্তে থামা, আসল জিনিসের মতো।
+@ key: ValueKey(open)
+Without a new key AnimatedSwitcher believes it is the same text and does nothing.
+নতুন key ছাড়া AnimatedSwitcher একই লেখা ভেবে কিছুই করে না।
+# 17
+Do not be afraid of the arithmetic. It is always the same: how wide is one step, how high is the biggest value, and everything else in proportion to it.
+হিসাবে ভয় পাবেন না। সব সময় একই: এক ধাপ কত চওড়া, সবচেয়ে বড় মান কত উঁচু, বাকি সব তার অনুপাতে।
+@ final h = v / top * (room - 20);
+The best day gets the full height, the others their share.
+সেরা দিন পুরো উচ্চতা পায়, বাকিরা অনুপাতে।
+@ onTapDown: (d) => setState(() => chosen = d.localPosition.dx ~/ (box.maxWidth / sales.length)),
+Where was the finger? Divided by the width of a step this is the number of the bar.
+আঙুল কোথায় ছিল? এক ধাপের চওড়া দিয়ে ভাগ দিলে bar-এর নম্বর।
+@ label: 'Sales of the week, best day Friday with 310',
+A blind user cannot see the picture. This sentence is read aloud to him.
+যিনি দেখতে পান না, ছবি তার কাজে লাগে না। এই বাক্য তাকে পড়ে শোনানো হয়।
+# 18
+When the line breaks, the last price stays, but in grey and with a word next to it. That is honest and useful. An empty page with an error would be honest too, but useless.
+লাইন ছিঁড়লে শেষ দাম থাকে, তবে ধূসর আর পাশে একটা কথা। এটা সৎ আর কাজের। Error-সহ খালি পাতাও সৎ, কিন্তু অকাজের।
+@ await Future<void>.delayed(Duration(seconds: 1 << attempt.clamp(0, 5)));       // 1, 2, 4 ... 32
+Wait twice as long each time. So a thousand phones do not all knock on the weak server at once.
+প্রতিবার দ্বিগুণ অপেক্ষা। তাই হাজার phone একসাথে দুর্বল server-এ ধাক্কা দেয় না।
+@ ref.onDispose(() => debugPrint('closed'));
+Runs when the last viewer has gone. See the end of the result.
+শেষ দর্শক গেলে চলে। ফলের শেষটা দেখুন।
+# 19
+Both buttons change one number. The slow way builds the page and all visible rows again, the good way only the one text. With three rows nobody notices. With pictures and shadows on an old phone everybody does.
+দুই button-ই এক সংখ্যা বদলায়। ধীর পথে পাতা আর দেখা যাওয়া সব row আবার হয়, ভালো পথে শুধু এক লেখা। তিন row-তে কেউ টের পায় না। পুরোনো phone-এ ছবি আর ছায়াসহ সবাই পায়।
+@ ValueListenableBuilder(valueListenable: good, builder: (_, n, _) => Text('good $n')),       // only this text
+Listens to one value and redraws only itself.
+এক মান শোনে, শুধু নিজেকে আবার আঁকে।
+@ itemExtent: 48,                                        // known height: scrolling is cheaper
+Flutter need not measure each row to know where row 400 is.
+Row 400 কোথায়, জানতে Flutter-কে প্রতি row মাপতে হয় না।
+# 20
+w.orders is a real Dart function. If somebody deletes the sentence, the app no longer compiles, and you notice it at your desk and not at the customer's.
+w.orders একটা আসল Dart function। কেউ বাক্যটা মুছলে app আর compile হয় না, ধরা পড়ে আপনার টেবিলে, customer-এর কাছে নয়।
+@ "orders": "{n, plural, =0{No orders yet} =1{One order} other{{n} orders}}",
+Zero, one and many have their own sentence. Each language decides itself which cases it needs.
+শূন্য, এক আর অনেকের আলাদা বাক্য। কোন কোন অবস্থা লাগবে, প্রতি ভাষা নিজে ঠিক করে।
+@ Words.delegate, ...GlobalMaterialLocalizations.delegates
+Our sentences, and those of Flutter itself: "Cancel", months, calendar.
+আমাদের বাক্য, আর Flutter-এর নিজের: "Cancel", মাস, calendar।
+# 21
+Before you write a channel, look on pub.dev: battery_plus, geolocator, image_picker, url_launcher are finished and tested. A channel of your own is for the special things, such as the card reader of your bank.
+Channel লেখার আগে pub.dev দেখুন: battery_plus, geolocator, image_picker, url_launcher তৈরি আর test করা। নিজের channel বিশেষ জিনিসের জন্য, যেমন আপনার bank-এর card reader।
+@ MethodChannel('shop/battery');
+The name must be exactly the same on all three sides.
+নামটা তিন দিকেই হুবহু এক হতে হবে।
+@ result.notImplemented()
+Somebody asks for something we do not know. Say so instead of staying silent.
+কেউ অজানা কিছু চাইছে। চুপ না থেকে জানান।
+# 22
+Compare with Riverpod: the thought is the same. The state does not change, a new one comes, and the page only draws. Whoever knows one learns the other in two days.
+Riverpod-এর সাথে মেলান: চিন্তা একই। State বদলায় না, নতুন আসে, পাতা শুধু আঁকে। একটা জানলে অন্যটা দুই দিনে শেখা যায়।
+@ on<TopUp>((e, emit) => emit(
+For this kind of event do this, and send out a new state.
+এই ধরনের event-এ এটা করো, আর নতুন state পাঠাও।
+@ void onTransition(
+Sees each change in one place. Good for logs and for searching bugs.
+প্রতি বদল এক জায়গায় দেখে। Log আর bug খোঁজায় ভালো।
+@ listener: (context, s) =>
+builder draws. listener does something once: a message, a new page.
+builder আঁকে। listener একবার কিছু করে: message, নতুন পাতা।
+# 23
+Ask yourself with each file: if the server changes, how many files do I touch? If the answer is one, the order is good.
+প্রতি file নিয়ে জিজ্ঞেস করুন: server বদলালে কয় file ছুঁতে হবে? উত্তর এক হলে সাজানো ভালো।
+@ core --> feature                  never      otherwise all hangs together
+The foundation must not lean on the roof.
+ভিত্তি ছাদে হেলান দেয় না।
+@ --dart-define-from-file=test.json
+Test and real app from the same code. No secret keys in here: whoever has the app can read them.
+একই code থেকে test আর আসল app। এখানে গোপন key নয়: app যার হাতে, সে পড়তে পারে।
+# 24
+The page never notices that Auth is not real. This is the reward for the interface: we play a slow server and a wrong password without needing one.
+Auth আসল নয়, পাতা টেরই পায় না। Interface-এর পুরস্কার এটা: server ছাড়াই ধীর server আর ভুল password সাজাই।
+@ overrides: [authProvider.overrideWithValue(auth)]
+Here the fake one is put in the place of the real one.
+আসলের জায়গায় এখানে নকলটা বসে।
+@ await t.pump(const Duration(seconds: 1));
+One second passes, but only in the test. In truth it is a moment.
+এক সেকেন্ড যায়, শুধু test-এর ভেতরে। আসলে এক মুহূর্ত।
+@ meetsGuideline(textContrastGuideline)
+Can the text be read by weak eyes too? Flutter measures it.
+দুর্বল চোখেও পড়া যায় কি? Flutter মাপে।
+# 25
+--obfuscate makes the code hard to read, and keep the symbols folder. Without it nobody can understand the crash reports of this version any more.
+--obfuscate code-কে পড়া কঠিন করে, আর symbols folder রেখে দিন। এটা ছাড়া এই version-এর crash report আর কেউ বোঝে না।
+@ const apiUrl = String.fromEnvironment('API_URL', defaultValue: 'not set');
+Is filled in while building. The same code for the test server and the real one.
+Build-এর সময় বসে। Test server আর আসল server-এর জন্য একই code।
+@ version: 1.4.0+27        name for people + number that always grows
+The shops refuse an upload whose number after the plus is not higher.
+Plus-এর পরের সংখ্যা না বাড়লে store upload নেয় না।
+# 26
+Question 2 separates those who use Flutter from those who understand it. Say it in one sentence: widgets are cheap plans and are thrown away all the time, elements stay and compare, render objects do the hard work.
+দুই নম্বর প্রশ্ন আলাদা করে কে Flutter ব্যবহার করে আর কে বোঝে। এক বাক্যে বলুন: widget সস্তা plan, সব সময় ফেলা হয়, element থেকে যায় আর মেলায়, render object ভারী কাজ করে।
+@ refresh it once for all waiting requests
+Five requests get 401 at the same time. Only the first may ask for a new token, the others wait for it.
+পাঁচ request একসাথে 401 পায়। শুধু প্রথমটা নতুন token চায়, বাকিরা তার অপেক্ষায় থাকে।
