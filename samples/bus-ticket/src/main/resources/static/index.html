@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bus tickets</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 26rem; margin: 1rem auto; padding: 0 1rem; color: #14202b }
+  input, button { font: inherit; padding: .5rem .7rem; border: 1px solid #9fb0bb; border-radius: 8px; background: #fff }
+  button { background: #0b6b53; color: #fff; border: 0; cursor: pointer }
+  .trip, #ticket { border: 1px solid #cbd6dd; border-radius: 10px; padding: .7rem; margin: .6rem 0 }
+  #seats { display: grid; grid-template-columns: repeat(2, 3rem) 1.5rem repeat(2, 3rem); gap: .4rem; margin: .7rem 0 }
+  #seats button { background: #e8f3ef; color: #14202b; padding: .45rem 0 }
+  #seats button:nth-child(4n+3) { grid-column: 4 }
+  #seats [disabled] { background: #d5dbe0; color: #75828c; cursor: not-allowed }
+  #seats .mine { background: #0b6b53; color: #fff }
+</style>
+<h1>Bus tickets</h1>
+<form id="login"><input name="email" type="email" placeholder="email" required> <input name="password" type="password" placeholder="password" minlength="8" required>
+  <button>Log in or register</button></form>
+<div id="trips"></div>
+<div id="seats"></div>
+<p id="info" role="status"></p>
+<div id="pay" hidden><input id="phone" placeholder="01711111111" aria-label="phone"> <button id="payNow">Pay</button></div>
+<div id="ticket" hidden></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let token = "", trip = null, chosen = new Set(), booking = null, timer;
+
+async function api(path, body, headers = {}) {
+  const r = await fetch("/api" + path, {
+    method: body === undefined ? "GET" : "POST",
+    headers: { "Content-Type": "application/json", ...(token && { Authorization: "Bearer " + token }), ...headers },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const text = await r.text(), data = text ? JSON.parse(text) : null;
+  if (!r.ok) throw new Error(data?.detail || "Error " + r.status);
+  return data;
+}
+const say = (text) => ($("info").textContent = text);      // textContent: a name can never become HTML
+
+$("login").onsubmit = async (e) => {
+  e.preventDefault();
+  const form = Object.fromEntries(new FormData(e.target));
+  await api("/register", form).catch(() => {});            // already there? then just log in
+  try { token = (await api("/login", form)).token; } catch (x) { return say(x.message); }
+  $("login").hidden = true;
+  showTrips();
+};
+
+async function showTrips() {
+  const trips = await api("/trips?from=Dhaka&to=Sylhet&day=2030-01-10");
+  $("trips").replaceChildren(...trips.map((t) => {
+    const b = document.createElement("button"), box = document.createElement("div");
+    box.className = "trip";
+    b.textContent = "Choose";
+    b.onclick = () => { trip = t; chosen.clear(); showSeats(); };
+    box.append(`${t.fromCity} to ${t.toCity}, ${new Date(t.departsAt).toLocaleTimeString("en", { timeStyle: "short", timeZone: "Asia/Dhaka" })}, ${t.price} taka, ${t.free} free `, b);
+    return box;
+  }));
+}
+
+async function showSeats() {
+  const seats = await api(`/trips/${trip.id}/seats`);
+  const byRow = seats.sort((a, b) => a.number.slice(1) - b.number.slice(1) || a.number.localeCompare(b.number));
+  $("seats").replaceChildren(...byRow.map((s) => {
+    const b = document.createElement("button");
+    b.textContent = s.number;
+    b.disabled = !s.free;
+    b.className = chosen.has(s.number) ? "mine" : "";
+    b.onclick = () => { chosen.delete(s.number) || chosen.add(s.number); b.classList.toggle("mine"); say(`${chosen.size} seats, ${chosen.size * trip.price} taka`); $("hold").hidden = !chosen.size; };
+    return b;
+  }));
+  if (!$("hold")) { const h = document.createElement("button"); h.id = "hold"; h.hidden = true; h.textContent = "Keep these seats"; h.onclick = hold; $("info").after(h); }
+}
+
+async function hold() {
+  try { booking = await api("/bookings", { tripId: trip.id, seats: [...chosen] }); }
+  catch (x) { chosen.clear(); await showSeats(); return say(x.message + ". Please choose again."); }
+  $("hold").hidden = true; $("pay").hidden = false;
+  booking.key = crypto.randomUUID();                       // one key for this payment, also on a second try
+  clearInterval(timer);
+  timer = setInterval(() => {
+    const left = Math.max(0, Math.round((new Date(booking.heldUntil) - Date.now()) / 1000));
+    say(`${booking.seats} are yours for ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}. To pay: ${booking.taka} taka`);
+    if (!left) { clearInterval(timer); say("The time is over."); $("pay").hidden = true; showSeats(); }
+  }, 1000);
+}
+
+$("payNow").onclick = async () => {
+  try { await api(`/bookings/${booking.id}/pay`, { phone: $("phone").value }, { "Idempotency-Key": booking.key }); }
+  catch (x) { return say(x.message); }
+  clearInterval(timer); $("pay").hidden = true; say("Paid. Your ticket is being made ...");
+  for (let i = 0; i < 20; i++) {
+    const t = await api(`/bookings/${booking.id}/ticket`).catch(() => null);
+    if (t) { $("ticket").hidden = false; $("ticket").textContent = `${t.text}. Code: ${t.code}`; chosen.clear(); say("Have a good trip!"); showTrips(); return showSeats(); }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+};
+</script>
+</html>

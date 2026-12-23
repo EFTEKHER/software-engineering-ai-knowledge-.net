@@ -206,6 +206,7 @@ export const groups = [
         bn: "Bank-এর প্রথম চাকরির জন্য।",
       },
       data("spring"),
+      data("bus"),
     ],
   },
   {
@@ -585,8 +586,9 @@ export const goals = [
     "Java",
     "SQL basics",
     "Git",
-    "Web API basics",
+    "Spring Boot",
     "Docker",
+    "Java Project: Bus Tickets",
   ),
   path(
     "Software tester (QA) · Software tester (QA)",

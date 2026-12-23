@@ -233,6 +233,14 @@ export const dataSections = [
     bn: "Java-য় web service: REST, database, middleware, security ও AI।",
   },
   {
+    id: "bus",
+    name: "Java Project: Bus Tickets",
+    icon: "🚌",
+    count: 16,
+    en: "A complete Spring Boot shop: no seat is ever sold twice.",
+    bn: "পুরো Spring Boot দোকান: এক সিট কখনো দুইবার বিক্রি হয় না।",
+  },
+  {
     id: "projects",
     name: "Real Projects",
     icon: "🏆",

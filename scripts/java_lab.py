@@ -192,3 +192,94 @@ def docker(name, *commands, deps=("web",)):
             if r.returncode: raise SystemExit(c + "\n" + r.stdout[-1500:] + r.stderr[-2500:])
             if r.stdout.strip(): print(r.stdout.rstrip())
     finally: subprocess.run("docker compose down -v", shell=True, cwd=d, capture_output=True)
+
+BUS = pathlib.Path(__file__).resolve().parent.parent / "samples/bus-ticket"
+def bus(*commands, photo=None, log=None):
+    """Starts the real project (samples/bus-ticket) with an empty database. Three trips and two users are there; $ASHA and $BOSS hold their tokens."""
+    code = hashlib.md5(b"".join(f.read_bytes() for f in sorted((BUS / "src/main").rglob("*")) if f.is_file()) + (BUS / "pom.xml").read_bytes()).hexdigest()
+    mark = lab / "bus.md5"
+    if not mark.exists() or mark.read_text() != code or not (BUS / "target/app.jar").exists():
+        out = sh("mvn -B -DskipTests package", BUS, quiet=True, ok=False, net=True)
+        if "BUILD SUCCESS" not in out: raise SystemExit(out[-3000:])
+        mark.write_text(code)
+    s = postgres("bus")
+    subprocess.run("docker start rq >/dev/null; for i in $(seq 40); do docker exec rq rabbitmqctl await_startup >/dev/null 2>&1 && break; sleep 1; done; for q in tickets tickets.dead refunds; do docker exec rq rabbitmqctl delete_queue $q >/dev/null 2>&1; done", shell=True)
+    out = open(lab / "bus.txt", "w+")
+    p = subprocess.Popen(["java", "-jar", str(BUS / "target/app.jar")], env={**env, **s, "SERVER_PORT": "8080", "JWT_KEY": "only-for-this-lesson-32-letters-long", "SPRING_MAIN_BANNER_MODE": "off", "LOGGING_PATTERN_CONSOLE": "LOG %msg%n"}, stdout=out, stderr=subprocess.STDOUT)
+    seen = 0
+    try:
+        for _ in range(400):
+            time.sleep(0.1)
+            with socket.socket() as c:
+                if c.connect_ex(("127.0.0.1", 8080)) == 0: break
+        else: raise SystemExit(pathlib.Path(out.name).read_text()[-3000:])
+        token = {}
+        for who in ("asha", "boss"):
+            body = json.dumps({"email": who + "@mail.test", "password": who + "-2026-tea"})
+            call = lambda path: subprocess.run(["curl", "-s", "localhost:8080/api/" + path, "-H", "Content-Type: application/json", "-d", body], env=env, capture_output=True, text=True).stdout
+            call("register")
+            if who == "boss": psql("update users set role = 'ADMIN' where email = 'boss@mail.test'", "bus")
+            token[who.upper()] = json.loads(call("login"))["token"]
+        seen = len(pathlib.Path(out.name).read_text())
+        e = {**env, **token, "J": "Content-Type: application/json"}
+        for c in commands:
+            shown, _, real = c.partition(" #! "); print("$ " + shown)
+            r = subprocess.run(real or shown, shell=True, env=e, cwd=BUS, capture_output=True, text=True, executable="/bin/bash"); text = r.stdout.replace("\r", "").rstrip()
+            text = re.sub(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f-]{22}", "<booking id>", text)
+            print(text if text else "(no text)" if r.returncode == 0 and "curl" in shown and "http_code" not in shown else r.stderr[-600:])
+            if log:
+                time.sleep(0.3); t = pathlib.Path(out.name).read_text(); new, seen = t[seen:], len(t)
+                for l in new.splitlines():
+                    if re.search(log, l): print("  log: " + l.removeprefix("LOG "))
+        if photo: photo()
+    finally: p.terminate(); p.wait(30)
+
+def bus_photo():
+    """Buys a ticket on the real page with a browser and keeps a picture of it."""
+    script = """
+import { chromium, devices } from "playwright";
+const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium" }).catch(() => chromium.launch()), p = await b.newPage({ viewport: { width: 430, height: 860 }, deviceScaleFactor: 2 });
+const say = async (t) => console.log(t + (await p.textContent("#info")));
+await p.goto("http://localhost:8080/");
+await p.fill("[name=email]", "mina@mail.test"); await p.fill("[name=password]", "green-tea"); await p.click("form button");
+await p.click(".trip button"); await p.click("text=A1"); await p.click("text='B1'"); await say("chosen: ");
+await p.click("#hold"); await p.waitForFunction(() => document.querySelector("#info").textContent.includes("yours")); 
+console.log("kept:   " + (await p.textContent("#info")).replace(/[0-9]:[0-9]{2}/, "4:59"));
+await p.fill("#phone", "01711111111"); await p.click("#payNow"); await p.waitForSelector("#ticket:not([hidden])");
+console.log("ticket: " + (await p.textContent("#ticket")).replace(/[0-9A-F]{8}$/, "<code>"));
+await p.waitForTimeout(400); await p.screenshot({ path: process.argv[2] }); await b.close();"""
+    root = BUS.parent.parent; f = root / "photo-tmp.mjs"; f.write_text(script); png = str(lab / "bus.png")
+    try: r = subprocess.run(["node", str(f), png], cwd=root, env=env, capture_output=True, text=True)
+    finally: f.unlink()
+    if r.returncode: raise SystemExit(r.stderr[-1500:])
+    print(r.stdout.rstrip())
+    from PIL import Image
+    Image.open(png).convert("RGB").save(os.environ["CHART"], "WEBP", quality=82)
+
+def bus_rush():
+    """The whole project with docker compose, and the load test on it. Java comes from the jar built here, because this machine may not download inside a container."""
+    e = {**env, "JWT_KEY": "only-for-this-lesson-32-letters-long"}; d = lab / "bus-compose"; shutil.rmtree(d, ignore_errors=True); shutil.copytree(BUS, d, ignore=shutil.ignore_patterns("target"))
+    out = sh("mvn -B -DskipTests package", BUS, quiet=True, ok=False, net=True)
+    if "BUILD SUCCESS" not in out: raise SystemExit(out[-3000:])
+    shutil.copy(BUS / "target/app.jar", d / "app.jar"); f = d / "Dockerfile"
+    f.write_text(re.sub(r"COPY pom.xml[\s\S]*?DskipTests package\n", "COPY app.jar target/app.jar\n", f.read_text()))
+    c = (d / "compose.yaml"); c.write_text(c.read_text().replace("JWT_KEY: ${", "BUS_LIMIT_PER_MINUTE: 100000\n      JWT_KEY: ${"))
+    try:
+        r = subprocess.run("docker compose up -d --build", shell=True, cwd=d, env=e, capture_output=True, text=True)
+        if r.returncode: raise SystemExit(r.stderr[-2500:])
+        for _ in range(120):
+            if subprocess.run("curl -fs localhost:8090/actuator/health", shell=True, env=env, capture_output=True).returncode == 0: break
+            time.sleep(1)
+        print("$ docker compose up -d --build"); print(subprocess.run("docker compose ps --format '{{.Service}} {{.State}}'", shell=True, cwd=d, env=e, capture_output=True, text=True).stdout.rstrip())
+        print("$ python rush.py http://localhost:8090")
+        r = subprocess.run([sys.executable, "rush.py", "http://localhost:8090"], cwd=d, env=env, capture_output=True, text=True); print(r.stdout.rstrip() or r.stderr[-1500:])
+        time.sleep(3); print("$ docker compose exec db psql -U postgres bus -c 'select state, count(*), (select count(*) from ticket) as tickets from booking group by state'")
+        print(subprocess.run("docker compose exec -T db psql -U postgres bus -c 'select state, count(*), (select count(*) from ticket) as tickets from booking group by state' | grep -v row", shell=True, cwd=d, env=e, capture_output=True, text=True).stdout.rstrip())
+    finally: subprocess.run("docker compose down -v", shell=True, cwd=d, env=e, capture_output=True)
+
+def bus_tests():
+    out = sh("TESTCONTAINERS_RYUK_DISABLED=true mvn -B test", BUS, quiet=True, ok=False, net=True)
+    if "BUILD SUCCESS" not in out: raise SystemExit(out[-3000:])
+    print("$ mvn test"); x = (BUS / "target/surefire-reports/TEST-bus.BusTest.xml").read_text()
+    for n in re.findall(r'<testcase name="([^"]+)"', x): print("ok   " + n)
+    print(re.findall(r"Tests run: \d+, Failures: \d+", out)[-1])

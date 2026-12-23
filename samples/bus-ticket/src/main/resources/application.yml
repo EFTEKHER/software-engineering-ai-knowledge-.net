@@ -1,0 +1,15 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/bus
+    username: postgres
+    password: ${DB_PASSWORD:pass}
+  rabbitmq.host: localhost
+  threads.virtual.enabled: true
+server.shutdown: graceful
+management.endpoint.health.probes.enabled: true
+
+bus:
+  jwt-key: ${JWT_KEY}              # 32 letters or more, never in Git
+  hold: 5m                         # so long is a seat kept for you
+  max-seats: 4
+  limit-per-minute: 60

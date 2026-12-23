@@ -1,0 +1,201 @@
+# 1
+Look at the right column. Anybody can build the left one. The right one is what companies pay for, and what you can talk about in an interview. For each line there will be a test.
+ডান পাশটা দেখুন। বাম পাশ যে কেউ বানায়। ডান পাশের জন্যই company টাকা দেয়, interview-তে এটাই বলবেন। প্রতি লাইনের জন্য test থাকবে।
+@ 3 seats are kept 5 minutes    a seat stays blocked for ever
+While you look for your phone nobody may take the seat away. But if you go away, it must come back by itself.
+Phone খোঁজার সময় কেউ সিট নিতে পারবে না। কিন্তু আপনি চলে গেলে নিজে থেকেই ফিরতে হবে।
+@ +--- outbox job ---> RabbitMQ ---> ticket maker ---> ticket
+The ticket is made after the answer. If this part is ill for an hour, selling goes on, and the tickets come later.
+Ticket বানানো হয় উত্তরের পরে। এই অংশ এক ঘণ্টা অসুস্থ থাকলেও বিক্রি চলে, ticket পরে আসে।
+# 2
+Nine starters, and each has a job in the picture from the last lesson. If you cannot say what a library is for, take it out.
+নয়টা starter, প্রতিটার কাজ আগের পাঠের ছবিতে আছে। কোনো library কেন আছে বলতে না পারলে বাদ দিন।
+@ jwt-key: ${JWT_KEY}              # 32 letters or more, never in Git
+Comes from the environment. If it is missing, the start stops with a clear message.
+Environment থেকে আসে। না থাকলে পরিষ্কার বার্তা দিয়ে থামে।
+@ hold: 5m                         # so long is a seat kept for you
+Business rules as settings: before a holiday the boss wants 3 minutes, and nobody touches the code.
+ব্যবসার নিয়ম setting হিসেবে: ছুটির আগে boss 3 মিনিট চান, কেউ code ছোঁয় না।
+@ @Bean Clock clock() { return Clock.systemUTC(); }      // one clock for all, a test can turn it
+Nobody in the project asks the system for the time directly. You will see later how much this helps.
+Project-এর কেউ সরাসরি system-কে সময় জিজ্ঞেস করে না। পরে দেখবেন এতে কত সুবিধা।
+# 3
+Take your time for this lesson. Good tables make the Java code short; bad ones cannot be saved by any code.
+এই পাঠে সময় দিন। ভালো table Java code ছোট করে; খারাপ table কোনো code বাঁচাতে পারে না।
+@ PRIMARY KEY (trip_id, number)
+Seat A1 exists once for each trip. The database refuses a second one: see the result.
+প্রতি trip-এ A1 একবারই। Database দ্বিতীয়টা ফেরায়: ফল দেখুন।
+@ booking_id UUID PRIMARY KEY REFERENCES booking(id),      -- at most one payment for each booking
+At most one payment for each booking. The second guard, behind the Java code.
+প্রতি booking-এ সর্বোচ্চ এক payment। Java code-এর পেছনে দ্বিতীয় পাহারা।
+@ CREATE INDEX ix_booking_held ON booking(held_until) WHERE state = 'HELD';
+A small index with only the open ones. The clock job asks for these every 5 seconds.
+শুধু খোলাগুলোর ছোট index। ঘড়ির job প্রতি 5 সেকেন্ডে এগুলো চায়।
+# 4
+We use JdbcClient and not JPA in this project. The hard parts are SQL anyway, and here you see every word that goes to the database.
+এই project-এ JPA নয়, JdbcClient। কঠিন অংশগুলো এমনিতেই SQL, আর এখানে database-এ যাওয়া প্রতি শব্দ দেখা যায়।
+@ count(*) FILTER (WHERE s.booking_id IS NULL) AS free
+Counts only the seats without a booking: the free ones.
+Booking ছাড়া সিটগুলোই শুধু গোনে: খালি সিট।
+@ .param("from", from).param("to", to).param("start", start).param("end", start.plusDays(1))
+Everything typed by the user travels as a value, never as SQL.
+User-এর লেখা সব value হয়ে যায়, কখনো SQL হয়ে নয়।
+@ ORDER BY left(number, 1), substr(number, 2)::int
+Sorts A1, A2 ... A10. As plain text A10 would come right after A1.
+A1, A2 ... A10 সাজায়। শুধু text হলে A1-এর পরেই A10 আসত।
+# 5
+The security rules are a list from top to bottom: open doors first, then the admin door, then "all others only with a token". So a new page is closed until you open it.
+Security-র নিয়ম উপর থেকে নিচের তালিকা: আগে খোলা দরজা, তারপর admin-এর দরজা, তারপর "বাকি সব শুধু token-এ"। তাই নতুন পাতা আপনি না খোলা পর্যন্ত বন্ধ।
+@ } catch (DuplicateKeyException e) {
+We do not ask first "is it free?", because two could ask at once. We insert, and the database says no.
+আগে "খালি আছে?" জিজ্ঞেস করি না, দুজন একসাথে করতে পারে। Insert করি, database না বলে।
+@ boolean right = passwords.matches(f.password(), user.map(User::hash).orElse(dummy));
+Unknown email: compare with a pretend hash. It takes just as long and gives the same answer.
+অচেনা email: নকল hash-এর সাথে মেলাও। একই সময়, একই উত্তর।
+@ .requestMatchers("/api/admin/**").hasAuthority("SCOPE_ADMIN")
+The role stands signed in the token. Nobody can make himself an admin.
+Role token-এ সই করা। কেউ নিজেকে admin বানাতে পারে না।
+# 6
+If you understand only one lesson of this project, take this one. Tickets, hotel rooms, the last phone in the shop, a bank account: it is always the same trick.
+এই project-এর একটা পাঠই বুঝলে এটা বুঝুন। Ticket, hotel-এর ঘর, দোকানের শেষ phone, bank account: সবসময় একই কৌশল।
+@ var seats = new TreeSet<>(wanted);                                   // no doubles, always the same order
+If one takes A1 then A2 and another A2 then A1, both could wait for each other for ever. In the same order this is impossible.
+একজন A1 পরে A2, আরেকজন A2 পরে A1 নিলে দুজনেই চিরকাল অপেক্ষা করতে পারে। একই ক্রমে নিলে অসম্ভব।
+@ UPDATE seat SET booking_id = :id WHERE trip_id = :trip AND number = :seat AND booking_id IS NULL
+"Take it, but only if it is free." PostgreSQL lets one in at a time. The second one finds the seat taken and changes 0 rows.
+"নাও, তবে খালি হলে।" PostgreSQL একবারে একজনকে ঢোকায়। দ্বিতীয়জন সিট নেওয়া দেখে, 0 row বদলায়।
+@ if (won != 1) throw new Problems.Refused("Seat " + seat + " is gone");      // rolls everything back
+The exception leaves the method, @Transactional sees it, and even the booking itself disappears.
+Exception method থেকে বের হয়, @Transactional দেখে, booking-টাও মিলিয়ে যায়।
+# 7
+Networks lose answers. The user sees a turning wheel and clicks again. This is no rare accident but happens every day, so it belongs into the plan from the start.
+Network উত্তর হারায়। User ঘুরতে থাকা চাকা দেখে আবার click করে। এটা বিরল নয়, রোজ হয়, তাই শুরু থেকেই plan-এ রাখুন।
+@ var b = bookings.lock(userId, bookingId);                    // a double click waits here
+FOR UPDATE puts a hand on this row. The other four clicks stand in a queue behind it.
+FOR UPDATE এই row-তে হাত রাখে। বাকি চার click পেছনে লাইনে দাঁড়ায়।
+@ if (before.isPresent()) return before.get();                 // the same answer as the first time
+Not an error: the app gets its receipt and is content.
+Error নয়: app তার receipt পায়, খুশি।
+@ interface PaymentGateway { String charge(String key, String phone, int taka); }
+Our own small plug. For bKash or a card company you write one new class; the rest stays as it is. A real one also needs a timeout.
+আমাদের নিজের ছোট plug। bKash বা card company-র জন্য একটা নতুন class লেখেন; বাকি সব একই। আসলটায় timeout-ও লাগে।
+@ Outbox.add(db, "ticket", bookingId.toString());              // in the same transaction
+Paid and "make a ticket" are written together. One without the other is impossible.
+"টাকা দেওয়া" আর "ticket বানাও" একসাথে লেখা। একটা ছাড়া আরেকটা অসম্ভব।
+# 8
+Here you meet the middleware from the Spring section again, this time doing real work. Notice how short the controllers stay, because none of this stands in them.
+Spring section-এর middleware এখানে আবার, এবার সত্যিকারের কাজে। দেখুন controller কত ছোট থাকে, কারণ এর কিছুই সেখানে নেই।
+@ class NotFound extends RuntimeException
+@ class Refused extends RuntimeException
+Two words of our own are enough: it is not there, or it is not allowed now. Each gets its number, 404 or 409.
+নিজের দুই শব্দই যথেষ্ট: নেই, বা এখন করা যাবে না। প্রতিটার নিজের number, 404 বা 409।
+@ old == null || old.minute() != minute ? new Window(minute, new AtomicInteger()) : old
+A tally list for each user and minute. In a new minute a new, empty one begins.
+প্রতি user আর মিনিটের আলাদা গোনা। নতুন মিনিটে নতুন খালি তালিকা।
+@ if (windows.size() > 10_000) windows.values().removeIf(x -> x.minute() != minute);
+Tidy up now and then, or this map becomes a memory leak.
+মাঝে মাঝে পরিষ্কার, না হলে এই map-ই memory leak।
+# 9
+The end time stands in the table, not in the memory. So it does not matter if the server is restarted, or if there are three of them. The truth is in one place.
+শেষ সময়টা table-এ, memory-তে নয়। তাই server restart হলে বা তিনটা থাকলেও কিছু আসে যায় না। সত্য এক জায়গায়।
+@ WHERE state = 'HELD' AND held_until < :now ORDER BY held_until LIMIT 100 FOR UPDATE SKIP LOCKED
+Take up to 100 old ones, but leave those alone on which somebody is working right now, for example paying.
+সর্বোচ্চ 100 পুরোনো নাও, তবে যেটায় কেউ এখন কাজ করছে, যেমন টাকা দিচ্ছে, সেটা ছাড়ো।
+@ UPDATE seat SET booking_id = NULL WHERE booking_id IN (:ids)
+Free again. The next one who asks may have it.
+আবার খালি। পরে যে চাইবে সে পাবে।
+@ if (b.heldUntil().isBefore(bookings.now())) throw new Problems.Refused("Too late, the seats were kept for 5 minutes");
+The job comes only every 5 seconds. So paying checks the time itself as well.
+Job শুধু 5 সেকেন্ড পরপর আসে। তাই payment নিজেও সময় দেখে।
+# 10
+This idea has a name, transactional outbox, and interviewers love it. The reason fits into one sentence: a database and a queue cannot be saved together, but two tables can.
+ধারণাটার নাম transactional outbox, interviewer-রা খুব পছন্দ করে। কারণ এক বাক্যে: database আর queue একসাথে save হয় না, কিন্তু দুই table হয়।
+@ db.sql("INSERT INTO outbox (kind, body) VALUES (:kind, :body)")
+Runs inside the payment transaction. Both or none.
+Payment-এর transaction-এর ভেতরেই চলে। দুটোই, না হয় কোনোটাই না।
+@ rabbit.convertAndSend("bus", r.kind(), r.body()
+@ UPDATE outbox SET sent_at = now() WHERE id = :id
+If the app dies between these two lines, the message is sent again. So it can come twice.
+এই দুই লাইনের মাঝে app মরলে message আবার যায়। তাই দুইবার আসতে পারে।
+@ ON CONFLICT DO NOTHING
+That is why the reader is prepared for it: the second one changes nothing.
+তাই পাঠকও তৈরি: দ্বিতীয়টা কিছু বদলায় না।
+@ random.nextBytes(b);
+SecureRandom: nobody can guess the code of another ticket.
+SecureRandom: অন্য ticket-এর code কেউ আন্দাজ করতে পারে না।
+# 11
+The code above holds the whole heart once more, so you can see how alike the methods are: take the lock, check the state, change, write the note. If you know one, you know all.
+উপরের code-এ পুরো মূল অংশ আরেকবার, যাতে দেখেন method-গুলো কত মিল: lock নাও, state দেখো, বদলাও, নোট লেখো। একটা জানলে সব জানা।
+@ int refund = b.state().equals("PAID") ? b.taka() * percent(Duration.between(now(), departs)) / 100 : 0;
+Not paid yet: nothing to give back. Paid: the share depends on the hours left.
+এখনো টাকা দেয়নি: ফেরতের কিছু নেই। দিয়েছে: বাকি ঘণ্টার উপর ভাগ নির্ভর করে।
+@ static int percent(Duration left) {
+No database, no clock, only a question and an answer. Such methods are the easiest to test.
+Database নেই, ঘড়ি নেই, শুধু প্রশ্ন আর উত্তর। এমন method test করা সবচেয়ে সহজ।
+@ if (refund > 0) Outbox.add(db, "refund", id + ";" + refund);
+The payment company is told in the same safe way as with the ticket.
+Payment company-কে ticket-এর মতোই নিরাপদ পথে জানানো হয়।
+# 12
+A report must agree with the money in the bank. So we count only what was really paid, take away the refunds, and start from the tables, never from a counter that somebody adds up on the side.
+Report ব্যাংকের টাকার সাথে মিলতে হবে। তাই শুধু সত্যি দেওয়া টাকা গুনি, ফেরত বাদ দিই, আর table থেকে শুরু করি, পাশে জমানো কোনো counter থেকে নয়।
+@ @NotNull @Future OffsetDateTime departsAt
+A bus that left yesterday cannot be sold.
+গতকাল চলে যাওয়া bus বিক্রি হয় না।
+@ INSERT INTO seat (trip_id, number) SELECT :id, letter || no FROM unnest(ARRAY['A','B','C','D']) letter, generate_series(1, :rows) no
+4 letters times 5 rows: 20 seats with a single statement.
+4 অক্ষর গুণ 5 সারি: এক statement-এ 20 সিট।
+@ sum(CASE WHEN state = 'PAID' THEN taka ELSE taka - refund END) AS taka
+Paid counts in full. Cancelled counts only with what stayed with us.
+দেওয়া টাকা পুরো গোনে। বাতিল হলে শুধু যা আমাদের কাছে রইল।
+# 13
+The page is thin on purpose. If tomorrow a phone app is added, it talks to the same API, and not one rule has to be written again. In the Flutter section you will see such an app.
+পাতাটা ইচ্ছা করেই পাতলা। কাল phone app যোগ হলে একই API-র সাথে কথা বলে, একটা নিয়মও আবার লিখতে হয় না। Flutter section-এ এমন app দেখবেন।
+@ if (!r.ok) throw new Error(data?.detail || "Error " + r.status);
+Because all our errors look alike, one line is enough to show them.
+আমাদের সব error এক রকম, তাই দেখাতে এক লাইনই যথেষ্ট।
+@ const say = (text) => ($("info").textContent = text);      // textContent: a name can never become HTML
+With innerHTML somebody could smuggle a script into a name (XSS).
+innerHTML হলে কেউ নামের ভেতরে script ঢুকিয়ে দিতে পারত (XSS)।
+@ catch (x) { chosen.clear(); await showSeats(); return say(x.message + ". Please choose again."); }
+Somebody was quicker: load the plan again and say it kindly.
+কেউ দ্রুত ছিল: plan আবার load করে নরম করে বলো।
+@ booking.key = crypto.randomUUID();                       // one key for this payment, also on a second try
+Made when the seats are kept, used for each click on Pay.
+সিট রাখার সময় বানানো, Pay-এর প্রতি click-এ ব্যবহার।
+# 14
+Compare the names of the tests with the right column of the first lesson. Each "must never happen" has become a test. That is the whole art of testing: write down your fears, one after the other.
+Test-এর নামগুলো প্রথম পাঠের ডান পাশের সাথে মেলান। প্রতিটা "কখনো হতে পারবে না" এখন একটা test। Test-এর পুরো শিল্প এটাই: ভয়গুলো একে একে লিখে ফেলুন।
+@ @Bean @ServiceConnection PostgreSQLContainer postgres() { return new PostgreSQLContainer("postgres:17-alpine"); }
+Starts the database, and Spring learns its address by itself.
+Database চালু করে, Spring নিজেই ঠিকানা জেনে নেয়।
+@ clock.now = clock.now.plusSeconds(301);
+Five minutes and one second later, within a moment.
+পাঁচ মিনিট এক সেকেন্ড পরে, এক মুহূর্তে।
+@ void aHundredPeopleOneSeat() throws Exception {
+@ assertEquals(1, won);
+100 threads, 2 seats, and exactly one winner. If somebody ever changes the UPDATE, this test turns red.
+100 thread, 2 সিট, ঠিক একজন বিজয়ী। কেউ কখনো UPDATE বদলালে এই test লাল হবে।
+# 15
+Before Eid the whole country wants tickets in the same minute. This lesson shows that your app survives the minute: nobody gets a seat twice, and all bought pairs have a ticket.
+ঈদের আগে পুরো দেশ একই মিনিটে ticket চায়। এই পাঠ দেখায় আপনার app সেই মিনিট টেকে: কেউ দুইবার সিট পায় না, কেনা সব জোড়ার ticket আছে।
+@ with concurrent.futures.ThreadPoolExecutor(100) as pool: results = list(pool.map(person, range(500)))
+100 hands press at the same time until all 500 have had their turn.
+100 হাত একসাথে চাপে, 500 জনের পালা শেষ হওয়া পর্যন্ত।
+@ print(f"500 people in {seconds:.0f} seconds
+Some waited more than a second. Honest reasons: a small computer with 2 cores that runs shop, database, queue and all 500 buyers, and Java was just started, so it was still cold.
+কেউ কেউ এক সেকেন্ডের বেশি অপেক্ষা করেছে। সৎ কারণ: 2 core-এর ছোট computer-এ দোকান, database, queue আর 500 ক্রেতা একসাথে, আর Java সবে চালু, তখনো ঠান্ডা।
+@ db: { condition: service_healthy }
+The app starts only when the database really answers.
+Database সত্যি উত্তর দিলে তবেই app চালু হয়।
+@ JWT_KEY: ${JWT_KEY:?set JWT_KEY, 32 letters or more}
+The :? means: without this value docker compose refuses to start.
+:? মানে: এই মান না থাকলে docker compose চালু হতে রাজি হয় না।
+# 16
+Put it on GitHub with a picture and three commands to start it. Then change something of your own: train in place of bus, cinema in place of trip. Only what you have changed yourself is really yours.
+ছবি আর চালু করার তিন command-সহ GitHub-এ দিন। তারপর নিজের মতো বদলান: bus-এর বদলে train, trip-এর বদলে cinema। যা নিজে বদলেছেন তা-ই সত্যি আপনার।
+@ Where is the weak point?        The payment company is called while the row is locked
+Name it before they find it. The better way: note "payment started", call outside the lock, then note the result.
+তারা ধরার আগে নিজে বলুন। ভালো পথ: "payment শুরু" লেখো, lock-এর বাইরে ডাকো, তারপর ফল লেখো।
+@ 4 Limits in Redis, so they hold for several servers
+With three servers our counter in memory allows three times as much.
+তিন server-এ memory-র counter তিন গুণ অনুমতি দেয়।
