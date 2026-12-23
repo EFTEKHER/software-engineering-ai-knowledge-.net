@@ -75,6 +75,8 @@ test("Every lesson has its own content on all three levels", async ({ page }) =>
           .locator(".lesson-content .reader-section p, .reference-prose p, .reference-example pre code")
           .allInnerTexts();
         const long = texts.map((x) => x.trim()).filter((x) => x.length > 60);
+        if (name.source === "^Advanced" && !(await page.locator(".interview-box").count()))
+          problems.push(`${m.id}/${t}: no interview question`);
         if (!long.length) problems.push(`${m.id}/${t} ${name}: empty`);
         for (const x of new Set(long)) {
           if (seen.has(x)) problems.push(`${m.id}/${t} ${name}: repeats "${x.slice(0, 50)}"`);

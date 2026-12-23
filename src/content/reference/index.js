@@ -135,6 +135,35 @@ export async function loadChapter(lesson) {
     const { enrichModule } = await import("./enrich/index");
     chapter = await enrichModule(lesson, chapter);
   }
+  const [{ default: note }, { default: questions }] = await Promise.all([
+    import("../easy/seniorNotes"),
+    import("../easy/questions"),
+  ]);
+  const n = note(lesson.id),
+    q = questions[lesson.id];
+  chapter.extraSections = [
+    ...(chapter.extraSections || []),
+    ...(n
+      ? [
+          {
+            id: "advanced",
+            title: "What seniors know · Senior-রা যা জানেন",
+            en: n[0],
+            bn: n[1],
+          },
+        ]
+      : []),
+    ...(q
+      ? [
+          {
+            id: "interview",
+            title: "Interview question · ইন্টারভিউ প্রশ্ন",
+            en: `Q: ${q[0]} A: ${q[1]}`,
+            bn: `প্রশ্ন: ${q[2]} উত্তর: ${q[3]}`,
+          },
+        ]
+      : []),
+  ];
   chapter = {
     ...chapter,
     examples: chapter.examples.map((e) => ({

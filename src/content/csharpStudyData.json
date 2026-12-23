@@ -237,7 +237,8 @@
     "bn": "Task কাজ শেষ হওয়ার প্রতিশ্রুতি। await অপেক্ষার সময় thread আটকে রাখে না। async void সাধারণ service method-এ ব্যবহার করবেন না।",
     "code": "Console.WriteLine(\"Starting\");\nint result = await LoadAsync();\nConsole.WriteLine(result);\nstatic async Task<int> LoadAsync()\n{\n    await Task.Delay(10);\n    return 42;\n}",
     "caution": "Additional C# backend lesson. Examples use a .NET 8+ console project with implicit usings enabled; apply domain validation and test failure paths before using the pattern in an API.",
-    "exercise": "Explain how this feature affects an API request, then write one normal-case and one failure-case check."
+    "exercise": "Call three slow methods one by one, then with Task.WhenAll. Print both times.",
+    "exerciseBn": "তিনটি ধীর method একে একে ডাকুন, তারপর Task.WhenAll দিয়ে। দুটি সময়ই দেখান।"
   },
   {
     "topic": "Nullable Reference Types",
@@ -245,7 +246,8 @@
     "bn": "string? মান null হতে পারে। Compiler warning সাহায্য করে, কিন্তু runtime input validate করতেই হবে। ! দিয়ে warning ঢাকার বদলে null check করুন।",
     "code": "#nullable enable\nstring? name = null;\nConsole.WriteLine(name?.Length ?? 0);\nname = \"Asha\";\nif (name is not null)\n    Console.WriteLine(name.ToUpperInvariant());",
     "caution": "Additional C# backend lesson. Examples use a .NET 8+ console project with implicit usings enabled; apply domain validation and test failure paths before using the pattern in an API.",
-    "exercise": "Explain how this feature affects an API request, then write one normal-case and one failure-case check."
+    "exercise": "Write a method that takes string? and returns its length. It must give no warning and never crash.",
+    "exerciseBn": "string? নেয় ও দৈর্ঘ্য ফেরত দেয় এমন method লিখুন। Warning থাকবে না, কখনো crash করবে না।"
   },
   {
     "topic": "Generics & Type Constraints",
@@ -253,7 +255,8 @@
     "bn": "Generic একই logic বিভিন্ন type-এ নিরাপদে ব্যবহার করে। Constraint দিয়ে type-এর প্রয়োজনীয় ক্ষমতা নির্ধারণ করুন।",
     "code": "Console.WriteLine(Max(3, 7));\nConsole.WriteLine(Max(2.5m, 1.5m));\nstatic T Max<T>(T left, T right) where T : IComparable<T>\n{\n    return left.CompareTo(right) >= 0 ? left : right;\n}",
     "caution": "Additional C# backend lesson. Examples use a .NET 8+ console project with implicit usings enabled; apply domain validation and test failure paths before using the pattern in an API.",
-    "exercise": "Explain how this feature affects an API request, then write one normal-case and one failure-case check."
+    "exercise": "Write First<T> that returns the first item, or a backup value when the list is empty. Try it with int and string.",
+    "exerciseBn": "First<T> লিখুন, যা প্রথম জিনিস দেয়, list খালি হলে বদলি মান। int ও string দিয়ে দেখুন।"
   },
   {
     "topic": "Records, Init & Immutable DTOs",
@@ -261,7 +264,8 @@
     "bn": "Record value অনুযায়ী equality পরীক্ষা করে। with দিয়ে পরিবর্তিত copy তৈরি হয়। ভিতরে mutable list থাকলে record গভীরভাবে immutable নয়।",
     "code": "var first = new ProductDto(1, \"Book\", 10m);\nvar second = first with { Price = 12m };\nConsole.WriteLine(first.Price);\nConsole.WriteLine(second.Price);\nConsole.WriteLine(first == second);\nrecord ProductDto(int Id, string Name, decimal Price);",
     "caution": "Additional C# backend lesson. Examples use a .NET 8+ console project with implicit usings enabled; apply domain validation and test failure paths before using the pattern in an API.",
-    "exercise": "Explain how this feature affects an API request, then write one normal-case and one failure-case check."
+    "exercise": "Make a record for a book. Copy it with another price, and check that the first one did not change.",
+    "exerciseBn": "বইয়ের একটি record বানান। অন্য দাম দিয়ে কপি করুন, প্রথমটি বদলায়নি তা দেখুন।"
   },
   {
     "topic": "Dictionary & HashSet for Lookups",
@@ -269,7 +273,8 @@
     "bn": "Dictionary key থেকে value খোঁজে, HashSet unique item রাখে। Missing key-এ TryGetValue ব্যবহার করুন। একাধিক thread থেকে সাধারণ dictionary-তে write নিরাপদ নয়।",
     "code": "var roles = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);\nroles[\"asha\"] = \"reader\";\nif (roles.TryGetValue(\"ASHA\", out var role))\n    Console.WriteLine(role);\nvar ids = new HashSet<int> { 1, 1, 2 };\nConsole.WriteLine(ids.Count);",
     "caution": "Additional C# backend lesson. Examples use a .NET 8+ console project with implicit usings enabled; apply domain validation and test failure paths before using the pattern in an API.",
-    "exercise": "Explain how this feature affects an API request, then write one normal-case and one failure-case check."
+    "exercise": "Read a sentence and print how many times each word comes, the most common first.",
+    "exerciseBn": "একটি বাক্য পড়ে কোন শব্দ কতবার আছে দেখান, সবচেয়ে বেশিটি আগে।"
   },
   {
     "topic": "IDisposable, Using & Resource Lifetime",
@@ -277,7 +282,8 @@
     "bn": "using scope শেষে resource বন্ধ করে, exception হলেও। Garbage collection-এর অপেক্ষায় file handle ফেলে রাখবেন না। Async disposal-এ await using লাগে।",
     "code": "using var stream = new MemoryStream();\nstream.WriteByte(65);\nstream.Position = 0;\nConsole.WriteLine(stream.ReadByte());\n// The stream is disposed when this scope ends.\n// Do not return this disposed stream to a caller.",
     "caution": "Additional C# backend lesson. Examples use a .NET 8+ console project with implicit usings enabled; apply domain validation and test failure paths before using the pattern in an API.",
-    "exercise": "Explain how this feature affects an API request, then write one normal-case and one failure-case check."
+    "exercise": "Write a class that prints 'open' and 'close'. Use it with using, and throw an error inside. Does it close?",
+    "exerciseBn": "'open' ও 'close' লেখে এমন class বানান। using দিয়ে চালান, ভেতরে error দিন। বন্ধ হয় কি?"
   },
   {
     "topic": "Pattern Matching & Switch Expressions",
@@ -285,7 +291,8 @@
     "bn": "Pattern matching দিয়ে মান ও shape পরীক্ষা করে branch নিন। অজানা status-এর জন্য স্পষ্ট fallback দিন।",
     "code": "Console.WriteLine(Describe(200));\nConsole.WriteLine(Describe(404));\nstatic string Describe(int status) => status switch\n{\n    >= 200 and < 300 => \"Success\",\n    404 => \"Missing\",\n    _ => \"Other\"\n};",
     "caution": "Additional C# backend lesson. Examples use a .NET 8+ console project with implicit usings enabled; apply domain validation and test failure paths before using the pattern in an API.",
-    "exercise": "Explain how this feature affects an API request, then write one normal-case and one failure-case check."
+    "exercise": "Write a switch expression for a bus ticket: free under 5, half price from 60, full price for the rest.",
+    "exerciseBn": "বাসের টিকিটের switch expression লিখুন: ৫-এর কমে free, ৬০ থেকে অর্ধেক, বাকিদের পুরো দাম।"
   },
   {
     "topic": "System.Text.Json & API Contracts",
@@ -293,7 +300,8 @@
     "bn": "JSON field name ও null policy client-এর contract। Deserialize সফল হলেও business validation প্রয়োজন।",
     "code": "using System.Text.Json;\nvar options = new JsonSerializerOptions(JsonSerializerDefaults.Web);\nstring json = JsonSerializer.Serialize(new OrderDto(7, 25m), options);\nConsole.WriteLine(json);\nvar order = JsonSerializer.Deserialize<OrderDto>(json, options);\nConsole.WriteLine(order?.Id);\nrecord OrderDto(int Id, decimal Total);",
     "caution": "Additional C# backend lesson. Examples use a .NET 8+ console project with implicit usings enabled; apply domain validation and test failure paths before using the pattern in an API.",
-    "exercise": "Explain how this feature affects an API request, then write one normal-case and one failure-case check."
+    "exercise": "Turn a list of two orders into JSON and back. Then rename one field and see what breaks.",
+    "exerciseBn": "দুটি order-এর list JSON করুন, আবার ফেরত আনুন। তারপর একটি field-এর নাম বদলে দেখুন কী ভাঙে।"
   },
   {
     "topic": "DateTimeOffset, UTC & TimeProvider",
@@ -301,7 +309,8 @@
     "bn": "DateTimeOffset সময় ও UTC offset রাখে, time zone-এর সব নিয়ম নয়। Display-তে timezone conversion করুন; test-এর জন্য TimeProvider inject করুন।",
     "code": "using System.Globalization;\nvar instant = DateTimeOffset.Parse(\"2026-01-01T00:00:00+00:00\", CultureInfo.InvariantCulture);\nvar expires = instant.AddMinutes(15);\nConsole.WriteLine(expires.ToString(\"O\"));\nConsole.WriteLine(expires > instant);\n// For services, inject TimeProvider instead of reading the clock everywhere.",
     "caution": "Additional C# backend lesson. Examples use a .NET 8+ console project with implicit usings enabled; apply domain validation and test failure paths before using the pattern in an API.",
-    "exercise": "Explain how this feature affects an API request, then write one normal-case and one failure-case check."
+    "exercise": "Print the time now in UTC, Dhaka and London. Check that all three are the same moment.",
+    "exerciseBn": "এখনকার সময় UTC, ঢাকা ও লন্ডনে দেখান। তিনটি একই মুহূর্ত কি না মিলান।"
   },
   {
     "topic": "IEnumerable vs IQueryable & Deferred Execution",
@@ -309,6 +318,7 @@
     "bn": "IQueryable provider-এর জন্য expression ধরে রাখে, IEnumerable .NET-এ item পড়ে। ToList-এর আগে filter ও projection করুন; বারবার enumerate করলে query আবার চলতে পারে।",
     "code": "var values = new List<int> { 1, 2, 3 };\nvar query = values.Where(x => x > 1);\nvalues.Add(4);\nConsole.WriteLine(string.Join(\",\", query));\nvar snapshot = query.ToList();\nvalues.Add(5);\nConsole.WriteLine(string.Join(\",\", snapshot));",
     "caution": "Additional C# backend lesson. Examples use a .NET 8+ console project with implicit usings enabled; apply domain validation and test failure paths before using the pattern in an API.",
-    "exercise": "Explain how this feature affects an API request, then write one normal-case and one failure-case check."
+    "exercise": "Put a Console.WriteLine inside a Where. Loop over the result twice and count the lines. Then add ToList and try again.",
+    "exerciseBn": "Where-এর ভেতরে Console.WriteLine দিন। ফলের উপর দুবার loop চালিয়ে লাইন গুনুন। তারপর ToList দিয়ে আবার দেখুন।"
   }
 ]

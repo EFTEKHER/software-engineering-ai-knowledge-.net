@@ -254,17 +254,6 @@ export default function DeepReference({ lesson, lang, depth, source }) {
     );
   const q = query.trim().toLowerCase();
   const sections = chapter.sections.filter((s) => !elsewhere.includes(s.id));
-  if (
-    !lesson.study &&
-    lesson.deep !== lesson.caution &&
-    !sections.some((s) => s.en.includes(lesson.deep))
-  )
-    sections.push({
-      id: "deep",
-      title: "Go deeper · আরও গভীরে",
-      en: lesson.deep,
-      level: 2,
-    });
   const visible = sections.filter((s) =>
     q
       ? `${s.title} ${s.en} ${s.bn} ${(s.steps || []).map((step) => step.en + " " + step.bn).join(" ")}`

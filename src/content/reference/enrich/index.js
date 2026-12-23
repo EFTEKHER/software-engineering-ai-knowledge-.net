@@ -48,6 +48,63 @@ const titles = {
   interview: "Interview practice · ইন্টারভিউ অনুশীলন",
 };
 
+const repeats = new Set([
+  "10-0",
+  "10-1",
+  "10-10",
+  "10-11",
+  "10-12",
+  "10-13",
+  "10-14",
+  "10-15",
+  "10-16",
+  "10-17",
+  "10-18",
+  "10-19",
+  "10-2",
+  "10-3",
+  "10-4",
+  "10-5",
+  "10-6",
+  "10-7",
+  "10-8",
+  "10-9",
+  "13-13",
+  "13-14",
+  "13-8",
+  "14-13",
+  "14-18",
+  "14-19",
+  "14-7",
+  "14-9",
+  "6-8",
+  "7-13",
+  "7-14",
+  "7-15",
+  "7-16",
+  "7-3",
+  "7-4",
+  "9-0",
+  "9-1",
+  "9-10",
+  "9-11",
+  "9-12",
+  "9-13",
+  "9-14",
+  "9-15",
+  "9-16",
+  "9-17",
+  "9-18",
+  "9-2",
+  "9-3",
+  "9-4",
+  "9-5",
+  "9-6",
+  "9-7",
+  "9-8",
+  "9-9",
+]);
+
 export async function enrichModule(lesson, chapter) {
   const load = loaders[lesson.module.id];
   if (!load) return chapter;
@@ -61,26 +118,67 @@ export async function enrichModule(lesson, chapter) {
   if (!x) return chapter;
   let more = [];
   try {
-    if (moreLoaders[lesson.module.id]) more = (await moreLoaders[lesson.module.id]()).default[lesson.topic] || [];
+    if (moreLoaders[lesson.module.id])
+      more =
+        (await moreLoaders[lesson.module.id]()).default[lesson.topic] || [];
   } catch {}
   const sections = [
-    { id: "easy-story", toc: "Easy story", title: titles.story, en: x.s[0], bn: x.s[1] },
-    { id: "simple-theory", toc: "Plain theory", title: titles.theory, en: x.t[0], bn: x.t[1] },
+    {
+      id: "easy-story",
+      toc: "Easy story",
+      title: titles.story,
+      en: x.s[0],
+      bn: x.s[1],
+    },
+    {
+      id: "simple-theory",
+      toc: "Plain theory",
+      title: titles.theory,
+      en: x.t[0],
+      bn: x.t[1],
+    },
     {
       id: "do-steps",
       toc: "Steps",
       title: titles.steps,
-        en: "",
-        bn: "",
+      en: "",
+      bn: "",
       steps: x.p.map(([en, bn]) => ({ en, bn })),
     },
-    { id: "common-mistakes", toc: "Mistakes", title: titles.mistakes, en: x.m[0], bn: x.m[1] },
+    {
+      id: "common-mistakes",
+      toc: "Mistakes",
+      title: titles.mistakes,
+      en: x.m[0],
+      bn: x.m[1],
+    },
   ];
-  if (x.q) sections.push({ id: "interview-practice", toc: "Interview", title: titles.interview, en: x.q[0], bn: x.q[1] });
-  if (x.f) sections.push({ id: "future-ready", toc: "2028 tip", title: titles.future, en: x.f[0], bn: x.f[1] });
+  if (x.q)
+    sections.push({
+      id: "interview-practice",
+      toc: "Interview",
+      title: titles.interview,
+      en: x.q[0],
+      bn: x.q[1],
+    });
+  if (x.f)
+    sections.push({
+      id: "future-ready",
+      toc: "2028 tip",
+      title: titles.future,
+      en: x.f[0],
+      bn: x.f[1],
+    });
   return {
     ...chapter,
     extraSections: [...(chapter.extraSections || []), ...sections],
-    examples: [...(x.x || []), ...more, ...chapter.examples],
+    // A topic that is also taught in another module keeps only its own examples here.
+    examples: [
+      ...(x.x || []),
+      ...more,
+      ...(repeats.has(lesson.id)
+        ? chapter.examples.filter((e) => e.kind === "Diagnostic reference")
+        : chapter.examples),
+    ],
   };
 }

@@ -6,7 +6,8 @@
     "code": "using var timeout = new CancellationTokenSource(TimeSpan.FromMilliseconds(20));\ntry\n{\n    await Task.Delay(1000, timeout.Token);\n    Console.WriteLine(\"Finished\");\n}\ncatch (OperationCanceledException) when (timeout.IsCancellationRequested)\n{\n    Console.WriteLine(\"Cancelled cooperatively\");\n}",
     "caution": "Do not replace asynchronous I/O with Task.Run or block with .Result. Propagate HttpContext.RequestAborted in API handlers.",
     "exercise": "Increase the timeout to two seconds and compare the result.",
-    "kind": "Console example"
+    "kind": "Console example",
+    "exerciseBn": "Timeout দুই সেকেন্ড করুন, ফল মিলিয়ে দেখুন।"
   },
   {
     "topic": "EF Core Optimistic Concurrency",
@@ -15,7 +16,8 @@
     "code": "// SQL Server entity: configure Version with IsRowVersion().\n// Requires an injected DbContext and Microsoft.EntityFrameworkCore.\ntry\n{\n    await db.SaveChangesAsync(cancellationToken);\n}\ncatch (DbUpdateConcurrencyException)\n{\n    // Return HTTP 409 and ask the client to reload the resource.\n    throw;\n}",
     "caution": "Reference fragment, not a standalone program. SQL Server rowversion is provider-specific; this version column is not a date or time.",
     "exercise": "Describe how two editors changing the same row should resolve the conflict.",
-    "kind": "Reference example"
+    "kind": "Reference example",
+    "exerciseBn": "দুজন একই row বদলালে সংঘর্ষ কীভাবে মেটাবেন লিখুন।"
   },
   {
     "topic": "Idempotency Keys & Safe Retries",
@@ -24,7 +26,8 @@
     "code": "// Database transaction pseudocode; implement with your database provider.\n// 1. Insert (tenantId, idempotencyKey, requestHash) under a unique constraint.\n// 2. If the key exists, compare the hash and return the recorded result.\n// 3. Apply the business write and record its result in the same transaction.\n// 4. Commit before responding; bound key retention with a documented policy.",
     "caution": "A process-local dictionary is not sufficient across instances or restarts. Retrying a non-idempotent write can create duplicates.",
     "exercise": "Explain what happens if the connection drops just after the transaction commits.",
-    "kind": "Reference example"
+    "kind": "Reference example",
+    "exerciseBn": "Transaction commit-এর ঠিক পরেই connection কেটে গেলে কী হয়, বুঝিয়ে লিখুন।"
   },
   {
     "topic": "Transactional Outbox & Inbox",
@@ -33,7 +36,8 @@
     "code": "// Producer transaction: save Order and OutboxMessage together.\n// Worker: read a bounded batch of unsent outbox rows.\n// Publish each event using its stable event identifier.\n// Mark it sent only after the broker acknowledges receipt.\n// Consumer: insert event ID in an inbox and apply effects atomically.",
     "caution": "This is a design checklist, not executable messaging code. Broker acknowledgement and database commit are separate; assume at-least-once delivery.",
     "exercise": "Walk through a worker crash after publish but before marking the row sent.",
-    "kind": "Reference example"
+    "kind": "Reference example",
+    "exerciseBn": "Publish-এর পর, 'পাঠানো' চিহ্ন দেওয়ার আগে worker মরল। ধাপে ধাপে কী হয় লিখুন।"
   },
   {
     "topic": "Liveness, Readiness & Health Checks",
@@ -42,7 +46,8 @@
     "code": "var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddHealthChecks();\nvar app = builder.Build();\napp.MapHealthChecks(\"/health/live\");\napp.MapGet(\"/\", () => \"Ready to learn\");\napp.Run();",
     "caution": "Use dotnet new web for this example. AddHealthChecks alone checks process liveness; register explicit dependency checks before claiming database readiness.",
     "exercise": "Add a separate readiness endpoint and describe its dependency timeout.",
-    "kind": "ASP.NET Core program"
+    "kind": "ASP.NET Core program",
+    "exerciseBn": "আলাদা একটি readiness endpoint যোগ করুন, database-এর জন্য timeout কত হবে লিখুন।"
   },
   {
     "topic": "Configuration, Options & Secrets",
@@ -51,7 +56,8 @@
     "code": "var builder = WebApplication.CreateBuilder(args);\nvar region = builder.Configuration[\"App:Region\"];\nif (string.IsNullOrWhiteSpace(region))\n    throw new InvalidOperationException(\"Set App__Region before starting\");\nvar app = builder.Build();\napp.MapGet(\"/region\", () => Results.Ok(new { Region = region }));\napp.Run();",
     "caution": "Use dotnet new web and set App__Region in the environment. This example deliberately fails startup when required configuration is missing.",
     "exercise": "Start without App__Region, then set it and confirm startup succeeds.",
-    "kind": "ASP.NET Core program"
+    "kind": "ASP.NET Core program",
+    "exerciseBn": "App__Region ছাড়া চালান, তারপর মানটি দিয়ে চালু হয় কি না দেখুন।"
   },
   {
     "topic": "Integration Tests with WebApplicationFactory",
@@ -60,7 +66,8 @@
     "code": "// In an xUnit test project referencing the API project:\n// Install Microsoft.AspNetCore.Mvc.Testing matching the target framework.\nusing var factory = new WebApplicationFactory<Program>();\nusing var client = factory.CreateClient();\nusing var response = await client.GetAsync(\"/health/live\");\nAssert.Equal(HttpStatusCode.OK, response.StatusCode);\n// Expose public partial class Program in the API for test discovery.",
     "caution": "Reference test fragment: requires xUnit, suitable using directives, a project reference and an accessible Program class. Never point integration tests at production data.",
     "exercise": "Test a validation failure and verify both the HTTP result and database state.",
-    "kind": "Reference example"
+    "kind": "Reference example",
+    "exerciseBn": "ভুল data পাঠিয়ে test করুন। HTTP উত্তর ও database, দুটিই মিলান।"
   },
   {
     "topic": "Keyset Pagination & Stable Ordering",
@@ -69,6 +76,7 @@
     "code": "int[] ids = [2, 5, 8, 12, 18];\nint after = 5;\nint pageSize = 2;\nvar page = ids.Where(id => id > after).OrderBy(id => id).Take(pageSize).ToArray();\nConsole.WriteLine(string.Join(\",\", page));\nConsole.WriteLine($\"Next cursor: {page.LastOrDefault()}\");",
     "caution": "This console example demonstrates the selection rule. For EF Core apply Where, OrderBy and Take before ToListAsync; validate cursor values and handle an empty page without inventing a cursor.",
     "exercise": "Insert a new lower ID between requests and compare keyset pagination with Skip.",
-    "kind": "Console example"
+    "kind": "Console example",
+    "exerciseBn": "দুই request-এর মাঝে ছোট ID-র নতুন row দিন। Keyset ও Skip-এর ফল মিলান।"
   }
 ]
