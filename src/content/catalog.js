@@ -1,6 +1,7 @@
 // The map of the whole website. Home, the side menu, the group pages and search all read it.
 import modules from "../curriculum.json";
 import { dataSections } from "./data/sections";
+import { projectMap } from "./projectMap";
 
 const data = (id) => dataSections.find((s) => s.id === id);
 // Long lists are split into small parts: [first lesson, name].
@@ -151,7 +152,6 @@ export const groups = [
         ],
       ),
       data("middleware"),
-      data("testing"),
       data("frontend"),
       data("angular"),
       topic(
@@ -302,6 +302,17 @@ export const groups = [
           [11, "Things that fail · যা নষ্ট হয়"],
         ],
       ),
+    ],
+  },
+  {
+    id: "work",
+    page: "Learning path",
+    name: "Projects and job skills · Project ও চাকরির দক্ষতা",
+    items: [
+      data("projects"),
+      data("testing"),
+      data("architecture"),
+      data("fde"),
     ],
   },
   {
@@ -474,6 +485,18 @@ export const sectionOf = (page, hash) =>
   allSections.find((s) =>
     s.page ? s.page === page : hash === s.hash || hash.startsWith(s.hash + "/"),
   );
+/* The real project of a section, for example "#topic/git". */
+export const projectOf = (hash) => {
+  const p = projectMap[hash];
+  if (!p) return null;
+  const [id, index, title] = p;
+  return {
+    title,
+    hash: id.startsWith("lesson/")
+      ? `#${id}/${index}`
+      : `#learn/${id}/${index + 1}`,
+  };
+};
 export const topicHash = (id) =>
   allSections.find((s) => s.module?.id === id).hash;
 
@@ -525,7 +548,26 @@ export const goals = [
     "Web API basics",
     "ASP.NET Core in full",
     ".NET Middleware",
+    "SDLC and Testing",
+    "Architecture Patterns",
     "Nginx and IIS",
+  ),
+  path(
+    "Software tester (QA) · Software tester (QA)",
+    "SDLC and Testing",
+    "SQL basics",
+    "Web API basics",
+    "Git",
+    "DevOps",
+  ),
+  path(
+    "Forward deployed engineer · Forward deployed engineer",
+    "Python",
+    "SQL basics",
+    "Generative AI",
+    "Build Agents and RAG",
+    "Docker",
+    "Forward Deployed Engineer",
   ),
   path(
     "Full-stack web developer · Full-stack web developer",

@@ -1,0 +1,203 @@
+// The real project of every section: [section, lesson number from 0, title].
+// Checked by scripts/check-data.mjs.
+export const projectMap = {
+  "#start": ["projects", 0, "Shop bill maker · দোকানের bill"],
+  "#topic/csharp": ["projects", 1, "Expense tracker · খরচের হিসাব"],
+  "#topic/git": [
+    "projects",
+    2,
+    "Work in a team with Git · Git দিয়ে team-এ কাজ",
+  ],
+  "#topic/linux": [
+    "projects",
+    3,
+    "Night helper for a server · Server-এর রাতের কাজ",
+  ],
+  "#topic/sql": [
+    "projects",
+    4,
+    "Shop database and owner reports · দোকানের database ও report",
+  ],
+  "#learn/statistics": [
+    "projects",
+    5,
+    "Did the new button sell more? · নতুন button-এ কি বিক্রি বাড়ল?",
+  ],
+  "#topic/clean-design": [
+    "projects",
+    6,
+    "Delivery price that is easy to change · সহজে বদলানো যায় এমন delivery price",
+  ],
+  "#topic/web-api": ["projects", 7, "Order API"],
+  "#topic/dsa": ["projects", 8, "Bus route finder · বাসের পথ খোঁজা"],
+  "#dsa": [
+    "projects",
+    9,
+    "Cache and rate limiter from zero · শূন্য থেকে cache ও rate limiter",
+  ],
+  "#topic/networks": [
+    "projects",
+    10,
+    "Is it up? A network checker · চালু আছে তো? Network checker",
+  ],
+  "#learn/genai": [
+    "projects",
+    11,
+    "Read a bank notice with AI · AI দিয়ে bank-এর notice পড়া",
+  ],
+  "#topic/aspnet": [
+    "projects",
+    12,
+    "Notes app with login · Login-সহ notes app",
+  ],
+  "#topic/docker": [
+    "projects",
+    13,
+    "Pack and run a full site with Docker · Docker দিয়ে পুরো site চালানো",
+  ],
+  "#topic/security": [
+    "projects",
+    14,
+    "Break and fix a weak login · দুর্বল login ভাঙুন ও ঠিক করুন",
+  ],
+  "#sql-server": [
+    "projects",
+    15,
+    "Bank ledger in SQL Server · SQL Server-এ bank-এর খাতা",
+  ],
+  "#sql-optimization": [
+    "projects",
+    16,
+    "Make a slow report fast · ধীর report দ্রুত করুন",
+  ],
+  "#topic/problem-solving": [
+    "projects",
+    17,
+    "Find why the page is slow · পাতা কেন ধীর, খুঁজুন",
+  ],
+  "#topic/system-design": [
+    "projects",
+    18,
+    "Short link service · ছোট link-এর service",
+  ],
+  "#topic/design-practice": [
+    "projects",
+    19,
+    "Bus seat booking, no double seat · বাসের seat booking, এক seat দুবার নয়",
+  ],
+  "#topic/kubernetes": [
+    "projects",
+    20,
+    "Full release on Kubernetes · Kubernetes-এ পুরো release",
+  ],
+  "#topic/aws": [
+    "projects",
+    21,
+    "Receipt pipeline on AWS · AWS-এ receipt pipeline",
+  ],
+  "#topic/devops": [
+    "projects",
+    22,
+    "From push to live by itself · Push থেকে live, নিজে নিজে",
+  ],
+  "#learn/hosting": [
+    "projects",
+    23,
+    "Put a site live on your own server · নিজের server-এ site live করা",
+  ],
+  "#topic/microservices": [
+    "projects",
+    24,
+    "Shop made of two services · দুই service-এর দোকান",
+  ],
+  "#topic/production": [
+    "projects",
+    25,
+    "Payment API ready for production · Production-এর জন্য তৈরি payment API",
+  ],
+  "#topic/linux-dotnet": [
+    "projects",
+    26,
+    "Safe deploy script with rollback · Rollback-সহ নিরাপদ deploy script",
+  ],
+  "#topic/ai-agents": [
+    "projects",
+    27,
+    "Agent that checks invoices · Invoice যাচাই করে এমন agent",
+  ],
+  "#bank": [
+    "projects",
+    28,
+    "End of day check for a bank · Bank-এর দিনশেষের হিসাব",
+  ],
+  "#learn/python": ["python", 22, "Mini project: sales report · ছোট project"],
+  "#learn/excel": ["excel", 16, "A full dashboard workflow · পুরো dashboard"],
+  "#learn/analyst": [
+    "analyst",
+    17,
+    "Full project from start to end · পুরো project",
+  ],
+  "#learn/ml": ["ml", 33, "Full project: who will leave? · পুরো project"],
+  "#learn/dl": [
+    "dl",
+    25,
+    "The question: why does a model suddenly understand? · প্রশ্ন: model হঠাৎ কেন বুঝে ফেলে?",
+  ],
+  "#learn/cv": ["cv", 23, "Full project: count the coins · পুরো project"],
+  "#learn/mlops": [
+    "mlops",
+    17,
+    "The whole path in one project · পুরো পথ এক project-এ",
+  ],
+  "#learn/powerbi": [
+    "powerbi",
+    22,
+    "Full project: shop dashboard · পুরো project: দোকানের dashboard",
+  ],
+  "#learn/banking": [
+    "banking",
+    25,
+    "Full project: a small bank · পুরো project: ছোট bank",
+  ],
+  "#learn/frontend": [
+    "frontend",
+    29,
+    "Full project: expense tracker · পুরো project: খরচের হিসাব",
+  ],
+  "#learn/agents": [
+    "agents",
+    21,
+    "Full project: bank help desk · পুরো project: bank help desk",
+  ],
+  "#learn/langgraph": [
+    "langgraph",
+    24,
+    "Full project: card support graph · পুরো project: card support graph",
+  ],
+  "#learn/middleware": [
+    "middleware",
+    17,
+    "Full project: a bank API row · পুরো project: bank API-র সারি",
+  ],
+  "#learn/angular": [
+    "angular",
+    21,
+    "Full project: send money · পুরো project: টাকা পাঠানো",
+  ],
+  "#learn/testing": [
+    "testing",
+    34,
+    "Project 1: money transfer with unit tests · Project ১: unit test-সহ টাকা পাঠানো",
+  ],
+  "#learn/architecture": [
+    "architecture",
+    26,
+    "Project: order system with a clean core · Project: পরিষ্কার core-সহ order system",
+  ],
+  "#learn/fde": [
+    "fde",
+    19,
+    "Project, part 1: the help desk tool · Project ১: help desk-এর tool",
+  ],
+  "#topic/ai-dotnet": ["lesson/16", 19, "Capstone: AI Support Assistant"],
+};

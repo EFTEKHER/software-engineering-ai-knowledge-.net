@@ -95,8 +95,8 @@ test("Every section is one tap from Home and every lesson is listed", async ({
   const links = await page
     .locator(".tile")
     .evaluateAll((a) => a.map((x) => x.getAttribute("href")));
-  expect(links.length).toBe(48);
-  expect(new Set(links).size).toBe(48);
+  expect(links.length).toBe(51);
+  expect(new Set(links).size).toBe(51);
   let lessons = 0;
   for (const hash of links.filter((x) => x.startsWith("#topic/"))) {
     await page.goto("/" + hash);
@@ -360,10 +360,34 @@ test("Every Angular preview starts, fits and works", async ({ page }) => {
   expect(problems).toEqual([]);
 });
 
-test("An address changed while the page starts is not missed", async ({ page }) => {
+test("An address changed while the page starts is not missed", async ({
+  page,
+}) => {
   await page.goto("/#learn/python/2");
   await page.evaluate(() => {
     window.location.hash = "#learn/python/3";
   });
   await expect(page.locator(".lesson-place")).toContainText("3 / 24");
+});
+
+test("Every learning section leads to a real project", async ({ page }) => {
+  test.setTimeout(120000);
+  await page.goto("/");
+  const hashes = await page
+    .locator(".tile")
+    .evaluateAll((a) => [...new Set(a.map((x) => x.getAttribute("href")))]);
+  const free = ["#sandbox", "#lab", "#notes", "#learn/projects"];
+  expect(hashes.length).toBe(51);
+  const missing = [];
+  for (const hash of hashes.filter((h) => !free.includes(h))) {
+    await page.goto("/" + hash);
+    const link = page.locator("a.project-link");
+    await link.waitFor({ timeout: 8000 }).catch(() => missing.push(hash));
+  }
+  expect(missing).toEqual([]);
+  await page.goto("/#topic/git");
+  await page.locator("a.project-link").click();
+  await expect(page.locator("main h1").first()).toContainText(
+    "Work in a team with Git",
+  );
 });

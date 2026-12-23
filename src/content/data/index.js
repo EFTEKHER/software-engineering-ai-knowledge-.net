@@ -27,6 +27,9 @@ const load = {
   middleware: () => import("./middleware.js"),
   angular: () => import("./angular.js"),
   testing: () => import("./testing.js"),
+  architecture: () => import("./architecture.js"),
+  fde: () => import("./fde.js"),
+  projects: () => import("./projects.js"),
 };
 export const isSection = (id) => Object.hasOwn(load, id);
 export function shapeSection(id, raw, outputs) {

@@ -28,4 +28,11 @@ for (const s of dataSections) {
   }
   total += lessons.length;
 }
+// Every section where people learn must have a real project.
+const { projectMap } = await import("../src/content/projectMap.js");
+for (const [hash, [id, index, title]] of Object.entries(projectMap))
+  if (!id.startsWith("lesson/")) {
+    const raw = (await import(`../src/content/data/${id}.js`)).default;
+    assert.equal(shapeSection(id, raw, outputs)[index].title, title, hash + " points to another lesson");
+  }
 console.log(`PASS: ${total} short lessons in ${dataSections.length} sections, all bilingual with real results.`);

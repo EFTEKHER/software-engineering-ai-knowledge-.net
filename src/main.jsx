@@ -20,12 +20,20 @@ import "@fontsource/manrope/latin-700.css";
 import "@fontsource/noto-sans-bengali/bengali-400.css";
 import "@fontsource/noto-sans-bengali/bengali-500.css";
 import "./style.css";
-import Home, { GroupPage, TopicPage } from "./components/Home";
+import Home, { GroupPage, ProjectLink, TopicPage } from "./components/Home";
 import { dataSections } from "./content/data/sections";
 import { allSections, groups, sectionOf, topicHash } from "./content/catalog";
 import { saveLast } from "./components/progress";
 import "./components/data.css";
 import { allLessons } from "./content/lessons";
+// These pages have their own design, so the project link is added here.
+const ownPages = [
+  "#start",
+  "#bank",
+  "#sql-server",
+  "#sql-optimization",
+  "#dsa",
+];
 const DataTrack = lazy(() => import("./components/DataTrack"));
 const LessonReader = lazy(() => import("./components/LessonReader"));
 const Notebook = lazy(() => import("./components/Notebook"));
@@ -336,6 +344,7 @@ function App() {
                 )}
               </>
             )}
+            {ownPages.includes(here?.hash) && <ProjectLink hash={here.hash} />}
             <footer>
               <span className="brand-footer">⌘ .NETmastery</span>
               <div className="footer-credit">

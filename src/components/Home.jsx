@@ -1,6 +1,6 @@
 import React from "react";
 import { ArrowLeft, ArrowRight, Check, Search } from "lucide-react";
-import { allSections, goals, groups } from "../content/catalog";
+import { allSections, goals, groups, projectOf } from "../content/catalog";
 import { Pair, T, tr } from "./Lang";
 import { readDone, readLast } from "./progress";
 
@@ -142,24 +142,42 @@ export function UpLink({ hash }) {
     </a>
   );
 }
+/* Every section ends with one real project. */
+export function ProjectLink({ hash }) {
+  const p = projectOf(hash);
+  return p ? (
+    <a className="project-link" href={p.hash}>
+      <span>
+        <small>
+          <T>Real project · আসল project</T>
+        </small>
+        <T>{p.title}</T>
+      </span>
+      <ArrowRight size={18} />
+    </a>
+  ) : null;
+}
 /* Jump to the other sections of the same group. */
 export function Siblings({ hash }) {
   const s = allSections.find((x) => x.hash === hash);
   return (
-    <nav className="siblings" aria-label="More sections">
-      <h2>
-        <T>More in this group · এই দলের আরও বিষয়</T>
-      </h2>
-      <div>
-        {s.group.items
-          .filter((x) => x.hash !== hash)
-          .map((x) => (
-            <a href={x.hash} key={x.hash}>
-              <span aria-hidden="true">{x.icon}</span> {x.name}
-            </a>
-          ))}
-      </div>
-    </nav>
+    <>
+      <ProjectLink hash={hash} />
+      <nav className="siblings" aria-label="More sections">
+        <h2>
+          <T>More in this group · এই দলের আরও বিষয়</T>
+        </h2>
+        <div>
+          {s.group.items
+            .filter((x) => x.hash !== hash)
+            .map((x) => (
+              <a href={x.hash} key={x.hash}>
+                <span aria-hidden="true">{x.icon}</span> {x.name}
+              </a>
+            ))}
+        </div>
+      </nav>
+    </>
   );
 }
 /* One software section: its lessons in small parts. */

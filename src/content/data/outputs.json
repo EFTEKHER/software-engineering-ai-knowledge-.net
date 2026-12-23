@@ -1231,5 +1231,206 @@
  },
  "testing-29": {
   "out": "$ dotnet test     (without the lock)\nFailed TicketTests.Never_sells_more_than_it_has\n    Assert.Equal() Failure: Values differ\n    Expected: 5\n    Actual:   50\nTotal tests: 1\nFailed: 1\n$ dotnet test     (with the lock)\nPassed TicketTests.Never_sells_more_than_it_has\nTotal tests: 1\nPassed: 1"
+ },
+ "projects-0": {
+  "out": "$ dotnet run\nType: name price count   (empty line = print the bill)\n  'Oil abc' is not right. Example: Rice 70 5\n---------- BILL ----------\nRice       10 x    70     700\nOil         2 x   190     380\nTea         3 x    80     240\nDiscount             66.00\nVAT 7.5%             94.05\nTO PAY            1,348.05"
+ },
+ "projects-1": {
+  "out": "$ dotnet run\nFirst run: 4 expenses saved\n\nThis month by kind\n  Food      770 taka  ###############\n  Bus        60 taka  #\nBiggest: Rent, 9000 taka on 30 Nov\nRefused: Taka must be more than 0\n$ dotnet run\nWelcome back: 4 expenses found in the file\n\nThis month by kind\n  Food      770 taka  ###############\n  Bus        60 taka  #\nBiggest: Rent, 9000 taka on 30 Nov\nRefused: Taka must be more than 0"
+ },
+ "projects-2": {
+  "out": "== Rohan brings in Asha's work\nAutomatic merge failed; fix conflicts and then commit the result.\n<<<<<<< HEAD\nprice=80\n=======\nprice=110\n>>>>>>> origin/main\n== The final file\nprice=88   # 110 with 20% winter sale\n== The story\n* Revert \"Oops\"\n* Oops\n*   Merge winter sale\n|\\  \n| *   Merge main, sale on the new price\n| |\\  \n| |/  \n|/|   \n* | New supplier price\n| * Winter sale price\n|/  \n* Add price"
+ },
+ "projects-3": {
+  "out": "Backup ok, 2 files inside\nDeleted 2 old backups, packed 1 big logs\n3 backups are left\nbig.log.gz\nsmall.log\nTo run it every night at 2:30:  30 2 * * * /srv/night.sh >> /var/log/night.log 2>&1"
+ },
+ "projects-4": {
+  "out": "1. Which product brings the most money?\n   Name  Taka\n   Rice  1050\n   Oil   755\n   Tea   480\n2. Sales each month, and the change from the month before\n   Month    Taka  Change\n   2026-10  885   -\n   2026-11  510   -375\n   2026-12  890   380\n3. Who never bought anything?\n   Name\n   Mina\n4. Every customer: last visit and place in the list\n   Name   LastVisit   Spent  Place\n   Asha   2026-12-01  1780   1\n   Rohan  2026-12-09  505    2"
+ },
+ "projects-5": {
+  "out": "Visitors 6000 and 6000, split is fair: True\nOld 4.92%, new 5.85%, difference +0.93% (95% range +0.13% to +1.74%)\np = 0.0235 -> not luck\nTo see a change from 5% to 6% you need 8,155 people in each group\n\nOf 1,000 visitors about 9 more buy. With 100,000 visitors a month and 200 taka\nprofit each, that is 25,178 to 348,155 taka more a month."
+ },
+ "projects-6": {
+  "out": "$ dotnet run\nbike                     90 taka   (bike)\ncourier                 170 taka   (courier)\ncourier insured,gift  280.00 taka   (courier + insured + gift paper)\nWe cannot send by rocket"
+ },
+ "projects-7": {
+  "out": "$ curl -s -H 'Content-Type: application/json' -d '{\"item\":\"Rice\",\"qty\":2}' http://localhost:5000/api/v1/orders -w ' -> %{http_code}\\n'\n{\"id\":1,\"item\":\"Rice\",\"qty\":2,\"state\":\"new\"} -> 201\n$ curl -s -H 'Content-Type: application/json' -d '{\"item\":\"\",\"qty\":500}' http://localhost:5000/api/v1/orders\n{\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"item\":[\"Write the item name\"],\"qty\":[\"Must be 1 to 100\"]}} -> 400\n$ curl -s -X PUT -H 'Content-Type: application/json' -d '{\"state\":\"sent\"}' http://localhost:5000/api/v1/orders/1/state\n{\"title\":\"Conflict\",\"status\":409,\"detail\":\"new cannot become sent\"} -> 409\n$ curl -s -X PUT -H 'Content-Type: application/json' -d '{\"state\":\"paid\"}' http://localhost:5000/api/v1/orders/1/state -w ' -> %{http_code}\\n'\n{\"id\":1,\"item\":\"Rice\",\"qty\":2,\"state\":\"paid\"} -> 200\n$ curl -s 'http://localhost:5000/api/v1/orders?state=paid&size=5'\n{\"total\":1,\"page\":1,\"items\":[{\"id\":1,\"item\":\"Rice\",\"qty\":2,\"state\":\"paid\"}]}\n$ curl -s -X DELETE http://localhost:5000/api/v1/orders/1 -w ' -> %{http_code}\\n'\n -> 204\n$ curl -s http://localhost:5000/api/v1/orders/1 -w ' -> %{http_code}\\n'\n -> 404"
+ },
+ "projects-8": {
+  "out": "$ dotnet run\nmo...  -> Mohakhali, Motijheel\nzz...  -> []\n92 minutes: Motijheel > Shahbag > Farmgate > Mohakhali > Uttara\nNo way from Motijheel to Moon"
+ },
+ "projects-9": {
+  "out": "$ dotnet run\nrice: 70 taka\noil: gone, ask the database\ntea: 80 taka\n0s:ok  10s:ok  20s:ok  30s:429  61s:ok  65s:429\n2 million steps in under 2 seconds: True"
+ },
+ "projects-10": {
+  "out": "$ dotnet run\nUP   http://127.0.0.1:7001/health     HTTP 200, quick\nDOWN http://127.0.0.1:7002/health     HTTP 500, quick\nDOWN http://127.0.0.1:7003/health     port 7003: ConnectionRefused, is the app running?\nDOWN http://no-such-shop.invalid/     name not found: ask the DNS team\n3 of 4 need help"
+ },
+ "projects-11": {
+  "out": "Try 1: ['last_date 2026-12-30 is not in the notice']\nTry 2: ok\n{\n \"title\": \"KYC হালনাগাদ\",\n \"last_date\": \"2026-12-31\",\n \"who\": \"শাখা ব্যবস্থাপক\",\n \"email\": \"kyc@bank.test\"\n}"
+ },
+ "projects-13": {
+  "out": "$ docker compose up -d --build --wait\napi  running  healthy\napi  running  healthy\nweb  running\n$ curl -s -X POST 'localhost:8088/orders?item=Tea'\n\n$ curl -s localhost:8088/who    (10 times)\n2 different containers answered\n$ docker compose down && docker compose up -d --wait\n$ curl -s localhost:8088/orders\n[\"Tea\"]\n$ docker compose exec api whoami\napp"
+ },
+ "projects-14": {
+  "out": "$ dotnet run\n== WeakLogin\n  right password:       True\n  attack 1, injection:  True\n  attack 2, guessing:   password found\n  attack 3, stolen row: asha tea2026\n== SafeLogin\n  right password:       True\n  attack 1, injection:  False\n  attack 2, guessing:   locked out before the right guess\n  attack 3, stolen row: asha B6CAF5ED9A79...  (fix 3: only a slow hash)"
+ },
+ "projects-15": {
+  "out": "Sent\nAlready done\nNot enough balance\nName   Balance  FromLedger  State\nRohan  500.00   500.00      ok\nAsha   700.00   700.00      ok\nName   Missing\nRohan  5.00"
+ },
+ "projects-16": {
+  "out": "What                       PagesRead  PercentOfFirst\n1 slow query, no index     9055       100.0\n2 slow query, with index   986        10.9\n3 fixed query, with index  48         .5\nIndexName                     MB\nIX_Orders_Day                 7\nPK__Orders__3214EC07D9127EE9  67"
+ },
+ "projects-17": {
+  "out": "$ dotnet run\n1 as users see it (N+1)   100 rows, 101 queries\n2 fixed: ask once         100 rows, 1 queries\n\nWith 5 ms of network for each query: 505 ms before, 5 ms after\nCheck passed: the page may use 3 queries at most"
+ },
+ "projects-18": {
+  "out": "$ dotnet run\nFirst codes 1000001, 1000002   last 10002Bi\nOpen 100000G -> https://shop.test/item/42\nOpen zzzz -> 404\nLinks on each database: 2526, 2518, 2481, 2475\n100,000 visits, 41,907 database reads: the cache answers 58 %\n1 million new links a day: 7 letters last 9,648 years, 182 GB a year"
+ },
+ "projects-19": {
+  "out": "$ dotnet run\n40 people press A1 together: 1 gets it\nAsha holds B1: True, Rohan tries: False\n6 minutes later Rohan tries again: True\nAsha pays too late: False, Rohan pays: True\nAn hour later Mina tries the paid seat: False"
+ },
+ "projects-20": {
+  "out": "$ kubeconform -strict -summary -verbose shop.yaml\nConfigMap shop-settings is valid\nSecret shop-secret is valid\nService shop is valid\nIngress shop is valid\nPodDisruptionBudget shop is valid\nHorizontalPodAutoscaler shop is valid\nDeployment shop is valid\nSummary: 7 resources found parsing Valid: 7, Invalid: 0, Errors: 0, Skipped: 0\nService finds the pods: ok\nPodDisruptionBudget finds the pods: ok"
+ },
+ "projects-22": {
+  "out": "$ actionlint .github/workflows/release.yml\nNo problems found"
+ },
+ "projects-24": {
+  "out": "$ dotnet run\n  OK on try 2\n  OK on try 1\n  OK on try 2\n3 orders of 2, stock 4 (should be 4), 5 calls\n  PENDING: we will tell you soon\n  PENDING: stock is down, we will tell you soon\n  PENDING: stock is down, we will tell you soon\n  PENDING: stock is down, we will tell you soon\n  PENDING: stock is down, we will tell you soon\nStock is dead: 5 orders made only 3 calls\n  OK on try 2\nStock is back: 2 left"
+ },
+ "projects-25": {
+  "out": "$ curl -s -o /dev/null -w '%{http_code}\\n' http://localhost:5000/ready\n200\n  app: GET /ready user= start\n  app: GET /ready -> 200\n$ curl -s -H 'Content-Type: application/json' -H 'X-User: asha' -H 'Idempotency-Key: k1' -d '{\"amount\":500}' http://localhost:5000/payments\n{\"number\":1,\"amount\":500}\n  app: POST /payments user=asha start\n  app: POST /payments -> 200\n$ curl -s -H 'Content-Type: application/json' -H 'X-User: asha' -H 'Idempotency-Key: k1' -d '{\"amount\":500}' http://localhost:5000/payments\n{\"number\":1,\"amount\":500}\n  app: POST /payments user=asha start\n  app: POST /payments -> 200\n$ curl -s -H 'Content-Type: application/json' -H 'X-User: asha' -H 'Idempotency-Key: k2' -d '{\"amount\":90}' http://localhost:5000/payments\n{\"number\":2,\"amount\":90}\n  app: POST /payments user=asha start\n  app: POST /payments -> 200\n$ curl -s -H 'Content-Type: application/json' -H 'X-User: asha' -H 'Idempotency-Key: k3' -d '{\"amount\":90}' http://localhost:5000/payments -o /dev/null\n  app: POST /payments user=asha start\n  app: POST /payments -> 200\n$ curl -s -H 'Content-Type: application/json' -H 'X-User: asha' -H 'Idempotency-Key: k4' -d '{\"amount\":90}' http://localhost:5000/payments -i | grep -iE 'HTTP|Retry-After'\nHTTP/1.1 429 Too Many Requests\nRetry-After: 60\n  app: POST /payments user=asha start\n  app: POST /payments -> 429\n$ curl -s -o /dev/null -w '%{http_code}\\n' http://localhost:5000/slow\n504\n  app: GET /slow user= start\n  app: warn: Microsoft.AspNetCore.Http.Timeouts.RequestTimeoutsMiddleware[1]\n  app:       Timeout exception handled.\n  app:       System.Threading.Tasks.TaskCanceledException: A task was canceled.\n  app: GET /slow -> 504\n$ curl -s http://localhost:5000/crash\n{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.6.1\",\"title\":\"An error occurred while processing your request.\",\"status\":500}\n  app: GET /crash user= start\n  app: fail: Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware[1]\n  app:       An unhandled exception has occurred while executing the request.\n  app:       System.Exception: secret inner detail"
+ },
+ "projects-26": {
+  "out": "== deploy v1\nv1 is live\nUsers see: Shop v1\n== deploy v2\nv2 is sick, going back\nv1 is live again\n(exit code 1, so CI turns red)\nUsers see: Shop v1\n== deploy v3\nv3 is live\nUsers see: Shop v3\n== /etc/systemd/system/shop.service\n[Service]\nWorkingDirectory=/srv/shop/current\nExecStart=/usr/bin/dotnet /srv/shop/current/Shop.dll\nUser=shop\nRestart=on-failure\nEnvironmentFile=/etc/shop.env\n[Install]\nWantedBy=multi-user.target"
+ },
+ "projects-27": {
+  "out": "PO-7   9000  PAID\nPO-7   9000  ALREADY PAID\nPO-7  11250  SEND BACK: billed 25, ordered 20\nPO-8  75000  WAITING FOR A PERSON\nPO-9     10  STOP: no such order\nRight decisions 5/5, 12 steps in the log\nExample: {\"order\": \"PO-7\", \"tool\": \"check_sum\", \"result\": {\"ok\": true, \"why\": []}}"
+ },
+ "projects-28": {
+  "out": "$ dotnet run\nCore 4 rows, 2080.50 taka | Card 5 rows, 2399.05 taka\n  Cannot read card  broken row\n  Double      T5    2 times in card\n  Wrong sum   T2    core 1200.50, card 1200.05, difference 0.45\n  Not in card T3    80.00 taka\n  Not in core T4    99.00 taka\nreport-2026-12-23.csv: 5 problems for the morning team\nExit code 1: the job scheduler sends the alarm"
+ },
+ "architecture-2": {
+  "out": "$ dotnet run\n201 order 1\n400 Qty must be more than 0"
+ },
+ "architecture-3": {
+  "out": "$ dotnet run\n<ul><li>Rice</li></ul> Total 70\n<ul><li>Rice</li><li>Tea</li></ul> Total 150\n{\"items\":2,\"total\":150}"
+ },
+ "architecture-4": {
+  "out": "$ dotnet run\nSMS   -> Welcome Asha\nEmail -> Welcome Asha\nTest saw: Welcome Asha"
+ },
+ "architecture-5": {
+  "out": "$ dotnet run\nAfter commit: asha 700, rohan 300\nNothing saved: asha 700, rohan 300"
+ },
+ "architecture-6": {
+  "out": "$ dotnet run\nmail to asha@mail.com: Order 1: 210 taka\nplaced 1\nrefused: Qty must be 1 to 100"
+ },
+ "architecture-7": {
+  "out": "$ dotnet run\n200 {\"taka\":1200}\n1200 taka\n503 No rate today"
+ },
+ "architecture-8": {
+  "out": "$ dotnet run\nOrder 1 cancelled\nOrder 2 is already sent\n1"
+ },
+ "architecture-9": {
+  "out": "$ dotnet run\norder 1: 4 rice\nnot enough stock"
+ },
+ "architecture-10": {
+  "out": "$ dotnet run\nTotal 220 BDT\nevent: OrderPaid { OrderId = 7, Total = 220 BDT }\nrefused: A paid order cannot change\nrefused: Different currency\nTrue"
+ },
+ "architecture-11": {
+  "out": "$ dotnet run\nSeller: done, next customer please\n  email: thank you for order 1\n  points: 7\n  courier: courier site is down, kept for a retry"
+ },
+ "architecture-12": {
+  "out": "$ dotnet run\n[clean] 4 -> 4\n[valid] 4 -> 3\n[no doubles] 3 -> 2\n[add vat] 2 -> 2\nasha: 575\nmina: 1380"
+ },
+ "architecture-13": {
+  "out": "$ dotnet run\nFound: bkash, card\nbkash: paid 500, fee 9.25\ncard: plug-in failed (bank is slow), the core is fine\ngold: no such plug-in"
+ },
+ "architecture-14": {
+  "out": "$ dotnet run\nday 2: sold 4\nday 3: refused, only 6\nday 5: sold 8\nQuery, now: 3\nQuery, end of day 2: 6\nNew report, best day: day 5"
+ },
+ "architecture-15": {
+  "out": "$ dotnet run\nCard works: True\n  hotel: ok\n  ticket: ok\n  payment: ok\n  result: booked\nCard works: False\n  hotel: ok\n  ticket: ok\n  payment: failed\n    undo ticket\n    undo hotel\n  result: cancelled, everything is given back\n  ticket: ok\n  payment: ok\nAfter a crash: booked"
+ },
+ "architecture-16": {
+  "out": "$ dotnet run\n401 log in first\n200 phone: Rice 70, in stock\n200 web: Rice 70, 12 left, A very long text... (reviews are away)\n5 calls inside, asked together: quick"
+ },
+ "architecture-17": {
+  "out": "$ dotnet run\n  card 102: old 2, new 2.04\nDay 1, only compare: 0 users on new, 480 different answers\nDay 2, after the fix: 0 users on new, 0 different answers\nDay 3, cash 10%: 50 users on new, 0 different answers\nDay 4, cash 100%: 500 users on new, 0 different answers\nDay 5, everything: 1000 users on new, 0 different answers\nNow delete the old code"
+ },
+ "architecture-18": {
+  "out": "$ dotnet run\nCustomer { Id = 7, Name = Asha Rahman, Birthday = 03/21/1995, State = Active }\nCustomer { Id = 8, Name = Mina Karim, Birthday = 11/02/2007, State = Closed }\nno such customer"
+ },
+ "architecture-19": {
+  "out": "$ dotnet run\n10 pages, all have a price: True\nreviews: asked 3, no place 8, circuit open 1, open now: True\nprice: asked 10, no place 0, circuit open 0, open now: False\nAfter the rest: 5 stars"
+ },
+ "architecture-20": {
+  "out": "$ dotnet run\n500 people ask for rice: 1 database read\nAfter a price change: 2 reads\n80 jobs at once: 30 told to come later: True, never more than 3 at work, all accepted done: True"
+ },
+ "architecture-21": {
+  "out": "$ dotnet run\nabc-bank: ABC rent, ABC paper\n  opens invoice 1: ABC rent\nxyz-shop: XYZ tea\n  opens invoice 1: 404"
+ },
+ "architecture-22": {
+  "out": "$ dotnet run\npart 3 failed, give it to another worker\n8 parts, 9 tries\nrice 200, oil 134, tea 132"
+ },
+ "architecture-25": {
+  "out": "$ dotnet test\nFailed ArchitectureTests.Application_does_not_know_Infrastructure\n    Assert.Empty() Failure: Collection was not empty\n    Collection: [\"QuickReport uses SqlOrders\"]\nPassed ArchitectureTests.Domain_does_not_know_Infrastructure\nPassed ArchitectureTests.Domain_does_not_know_Application\nTotal tests: 3\nPassed: 2\nFailed: 1"
+ },
+ "architecture-26": {
+  "out": "$ dotnet run\nOrder 1: 220 taka\nRefused: An order needs one line or more\nOrder 2: 190 taka\nWorker sent 2, then 0\nRead model: asha has 2 orders, 410 taka"
+ },
+ "projects-12": {
+  "out": "$ curl -s -w '%{http_code}\\n' -o /dev/null -H 'Content-Type: application/json' -d '{\"email\":\"asha@mail.com\",\"password\":\"tea-and-rice\"}' http://localhost:5000/register\n201\n$ curl -s -w '%{http_code}\\n' -o /dev/null -H 'Content-Type: application/json' -d '{\"email\":\"rohan@mail.com\",\"password\":\"tea-and-rice\"}' http://localhost:5000/register\n201\n$ curl -s -w '%{http_code}\\n' -o /dev/null http://localhost:5000/notes\n401\n$ curl -s -H \"Authorization: Bearer $ASHA\" -H 'Content-Type: application/json' -d '{\"text\":\"Buy tea\"}' http://localhost:5000/notes\n{\"id\":1}\n$ curl -s -H \"Authorization: Bearer $ASHA\" http://localhost:5000/notes\n[{\"id\":1,\"text\":\"Buy tea\"}]\n$ curl -s -H \"Authorization: Bearer $ROHAN\" http://localhost:5000/notes\n[]\n$ curl -s -w '%{http_code}\\n' -o /dev/null -X DELETE -H \"Authorization: Bearer $ROHAN\" http://localhost:5000/notes/1\n404"
+ },
+ "projects-21": {
+  "out": "  r1.csv: saved 860 taka\n  problem, it will come back: IndexError\n  r2.csv: saved 380 taka\n  r1.csv: seen before, skip\n  problem, it will come back: IndexError\n  problem, it will come back: IndexError\nDead letters: ['bad.csv']\nSaved: {'r1.csv': 860, 'r2.csv': 380}"
+ },
+ "projects-23": {
+  "out": "$ sudo nginx -t\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful\n$ curl -sI http://shop.test/ | grep -iE 'HTTP|Location'\nHTTP/1.1 301 Moved Permanently\nLocation: https://shop.test/\n$ curl -sI https://shop.test/ | grep -iE 'HTTP|Strict|nosniff'\nHTTP/2 200 \nstrict-transport-security: max-age=31536000\nx-content-type-options: nosniff\n$ curl -sI https://shop.test/style.css | grep -i cache\ncache-control: max-age=2592000\n$ curl -s https://shop.test/api/who\n\"app\": 5000\n$ curl -s https://shop.test/api/who\n\"app\": 5001\n# the app on port 5000 stops\n$ curl -s https://shop.test/api/who\n\"app\": 5001\n$ curl -s https://shop.test/api/who\n\"app\": 5001\n$ for i in 1 2 3 4 5; do curl -s -o /dev/null -w '%{http_code} ' https://shop.test/api/login; done\n200 200 200 429 429\n# the app on port 5001 stops\n$ curl -s https://shop.test/api/who\n{\"message\":\"Back in a few minutes\"}"
+ },
+ "fde-3": {
+  "out": "5 rows\nEmpty: {'phone': 1, 'balance': 1}\nCity names: ['dhaka', 'dhk', 'sylhet']\nDates I cannot trust: ['05/01/2026', '2026-02-30']\nPhones without the first 0: ['1722222222']\n      phone  city  balance\n01711111111 Dhaka    500.0\n01722222222 Dhaka      NaN\n01733333333 Dhaka   1200.0\nAsk the customer: is an empty balance 0, or not known?"
+ },
+ "fde-4": {
+  "out": "01711111111 -> Left Dhaka hub on 2026-12-07\n01799999999 -> No card found for this number\n\nWhat the desk said after 10 minutes with this demo:\n - \"Good. But customers often give the last 4 digits, not the phone.\"\n - \"Show the courier's phone number too.\"\n - \"The name must be hidden until we ask the security question.\"\nNext day's work is now clear."
+ },
+ "fde-6": {
+  "out": "01711111111 Asha -> left hub on 2026-12-07 (from courier)\n01722222222 Rohan -> no news yet\nRows with no customer, ask about them: [('courier', '01799999999')]"
+ },
+ "fde-7": {
+  "out": "  page 2: 500, wait 0.2s\n  page 3: 429, wait 1.0s\n9 rows: [10, 11, 12, 20, 21, 22, 30, 31, 32]"
+ },
+ "fde-8": {
+  "out": "Wish                             Score  Decision (20 days)\nOne status screen                 11.2  now\nSMS when the card moves            9.0  now\nAI chatbot for all questions       1.4  later\nPrediction of call volume          0.3  later\n8 days are free: use them for tests, training and surprises"
+ },
+ "fde-9": {
+  "out": "Q: What does a new card cost?\nA: A new card costs 575 taka and arrives in 7 working days.  [cards.pdf p.5]\nQ: I lost my card, what now?\nA: A lost card must be blocked at once. Call the help desk any time, day or night.  [cards.pdf p.2]\nQ: Can I pay with gold?\nA: I do not know. Please ask the help desk."
+ },
+ "fde-10": {
+  "out": "Monday: 2/4 ['ok', 'BAD', 'BAD', 'ok']\nFriday: 3/4 ['ok', 'ok', 'ok', 'BAD']\nBetter overall, but worse on: ['delivery time']"
+ },
+ "fde-11": {
+  "out": "Day one check on Linux\n  ok   Python 3.10 or newer\n  ok   20 GB free disk\n  ok   Docker is here\n  STOP Customer's database  -> firewall request: from, to, port, reason\n  ok   May write to /opt\n\nNo internet at the customer? Bring everything in one box:\n  docker save shop:1.0 | gzip > shop-1.0.tar.gz        on your side\n  sha256sum shop-1.0.tar.gz                            send the sum by another way\n  gunzip -c shop-1.0.tar.gz | docker load              on their side"
+ },
+ "fde-12": {
+  "out": "To the model: I am at [PHONE_1] ([EMAIL_1]). Card [CARD_1] is lost. Order 1234567890123456. Call [PHONE_1].\nTo the user:  We will call 01711111111 about 4111 1111 1111 1111.\nIn the log:   We will call [PHONE_1] about [CARD_1]."
+ },
+ "fde-13": {
+  "out": "A {'phone': '01711111111', 'card': '1111', 'text': 'পথে আছে'}\nB {'phone': '01711111111', 'card': '1111', 'text': 'on the way', 'points': 120}\nStopped at start -> C: unknown setting 'langage'; unknown step 'magic'"
+ },
+ "fde-14": {
+  "out": "courier {'state': 'sick', 'bad': '30%', 'p95_ms': 590}\ndatabase {'state': 'ok', 'bad': '0%', 'p95_ms': 16}\n['health.json', 'settings.json', 'last_errors.txt']\n{\"url\": \"http://courier.test\", \"api_key\": \"***\"}\ntimeout for [number]"
+ },
+ "fde-15": {
+  "out": "week 1: silent, compare only   ok -> next '5 friendly users'\nweek 2: 5 friendly users       ok -> next 'one branch'\nweek 3: one branch             STOP (wrong_answers 0.05 > 0.02) -> back to '5 friendly users'\nweek 4: 5 friendly users       ok -> next 'one branch'\nweek 5: one branch             ok -> next 'everyone'\nNow: everyone"
+ },
+ "fde-16": {
+  "out": "week 1: 3/5 use it every day, 118 searches\nweek 2: 4/5 use it every day, 129 searches\nweek 3: 4/5 use it every day, 137 searches\nweek 4: 3/5 use it every day, 128 searches\nStopped, go and sit with: ['Rohan'] | never started: ['Rafi']\nSaved 499 hours a year = 124,800 taka, running cost 60,000 taka\nWorth it: True. If all 5 used it: 208,000 taka"
+ },
+ "fde-19": {
+  "out": "Q: Where is the card of 01711111111? \nA: Card of 01*****1111: left Dhaka hub on 07 Dec [courier]. No news for 16 days: call the courier.\nQ: customer ending 2222 \nA: Card of 01*****2222: asked for on 20 Dec [core]\nQ: where is my card \nA: Please give the phone number or its last 4 digits.\nQ: 01799999999? \nA: No card for this number. Check it, or ask card support.\nTell the customer:\n  core line 4: cannot read\n  sms: column ['phone'] is gone, file not used"
+ },
+ "fde-20": {
+  "out": "no key:    401\ntoo short: 422\ncustomer's cases: 6/6, full phone shown: False, slowest 0.3 ms\nhealth: {'state': 'look', 'problems': 2, 'asked': 12, 'newest': {'core': '2026-12-20', 'printer': '2026-12-04', 'courier': '2026-12-07'}}\nGO LIVE with 5 users"
  }
 }

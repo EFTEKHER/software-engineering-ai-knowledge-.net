@@ -14,6 +14,7 @@ import {
   ArrowUp,
 } from "lucide-react";
 import { getLesson } from "../content/lessons";
+import { projectOf, topicHash } from "../content/catalog";
 import ThemeToggle from "./ThemeToggle";
 import Diagram from "./Diagram";
 import DeepReference, { useChapter } from "./DeepReference";
@@ -42,7 +43,7 @@ export default function LessonReader({
     [reading, setReading] = useState(false);
   const top = useRef(null);
   const source = useChapter(l);
-  const project = null;
+  const project = projectOf(topicHash(l.module.id));
   const part = (id) => source.chapter?.sections.find((s) => s.id === id);
   const story = part("story"),
     theory = part("theory"),

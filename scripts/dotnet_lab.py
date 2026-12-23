@@ -8,9 +8,19 @@ app = pathlib.Path("/tmp/dotnet-lab/app")
 env = {**os.environ, "DOTNET_CLI_TELEMETRY_OPTOUT": "1", "DOTNET_NOLOGO": "1", "NO_PROXY": "*", "no_proxy": "*"}
 env.pop("LESSON", None)
 
-def web(*commands, environment="Production", settings=None):
-    if not app.exists():
-        subprocess.run(["dotnet", "new", "web", "-o", str(app)], env=env, check=True, capture_output=True)
+def project(packages):
+    """One empty web project, or another one for each set of packages."""
+    global app
+    if packages: app = pathlib.Path("/tmp/dotnet-lab/" + re.sub(r"\W", "", packages[0]) + "/app")
+    if app.exists(): return
+    subprocess.run(["dotnet", "new", "web", "-o", str(app)], env=env, check=True, capture_output=True)
+    for x in packages:
+        name, _, v = x.partition("@")
+        subprocess.run(["dotnet", "add", "package", name, "-v", v], cwd=app, env=env, check=True, capture_output=True)
+    f = app / "app.csproj"; f.write_text(f.read_text().replace("</PropertyGroup>", "<NoWarn>$(NoWarn);NU1903</NoWarn></PropertyGroup>", 1))
+
+def web(*commands, environment="Production", settings=None, packages=()):
+    project(packages)
     (app / "Program.cs").write_text(pathlib.Path(os.environ["LESSON"]).read_text())
     built = subprocess.run(["dotnet", "build", "-c", "Release", "-v", "q"], cwd=app, env=env, capture_output=True, text=True)
     if built.returncode: raise SystemExit(built.stdout[-3000:])
@@ -41,14 +51,14 @@ def web(*commands, environment="Production", settings=None):
     finally:
         p.kill()
 
-def console():
+def console(typed="", packages=(), runs=1):
     """For a lesson that is a program, not a website."""
-    if not app.exists():
-        subprocess.run(["dotnet", "new", "web", "-o", str(app)], env=env, check=True, capture_output=True)
+    project(packages)
     (app / "Program.cs").write_text(pathlib.Path(os.environ["LESSON"]).read_text())
-    p = subprocess.run(["dotnet", "run", "-c", "Release", "--no-launch-profile"], cwd=app, env=env, capture_output=True, text=True)
-    if p.returncode: raise SystemExit(p.stdout + p.stderr)
-    print("$ dotnet run"); print(p.stdout.replace("Building...\n", "").rstrip())
+    for _ in range(runs):
+        p = subprocess.run(["dotnet", "run", "-c", "Release", "--no-launch-profile"], cwd=app, env=env, capture_output=True, text=True, input=typed)
+        if p.returncode: raise SystemExit(p.stdout + p.stderr)
+        print("$ dotnet run"); print(p.stdout.replace("Building...\n", "").rstrip())
 
 def split(text, first):
     """'// === Name.cs' starts a new file inside one lesson."""
@@ -104,3 +114,44 @@ def browser(*args, shown="npx playwright test"):
         if r.returncode: raise SystemExit(r.stdout + r.stderr)
     finally:
         shutil.rmtree(t, ignore_errors=True)
+
+def shell():
+    """Runs a shell lesson in an empty folder."""
+    import tempfile
+    with tempfile.TemporaryDirectory() as t:
+        e = {k: v for k, v in env.items() if not k.startswith("GIT_")} | {"HOME": t, "GIT_CONFIG_NOSYSTEM": "1"}
+        p = subprocess.run(["bash", os.environ["LESSON"]], cwd=t, env=e, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        if p.returncode: raise SystemExit(p.stdout)
+        print(p.stdout.replace(t, "~").rstrip())
+
+def folder():
+    """Writes the '=== name' files of a lesson into an empty folder and gives it back."""
+    import tempfile
+    t = pathlib.Path(tempfile.mkdtemp(prefix="lesson-"))
+    for f, body in split(pathlib.Path(os.environ["LESSON"]).read_text(), "main.txt").items():
+        (t / f).parent.mkdir(parents=True, exist_ok=True); (t / f).write_text(body)
+    return t
+
+def run(command, cwd, show=None, quiet=False, ok=True):
+    r = subprocess.run(command, shell=True, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    if ok and r.returncode: raise SystemExit(command + "\n" + r.stdout[-2500:])
+    if not quiet: print("$ " + (show or command)); print(r.stdout.rstrip())
+    return r.stdout
+
+def sql_server(limit=None):
+    """Runs a T-SQL lesson on a real SQL Server 2022 container named ms (password in MSSQL_PASSWORD)."""
+    text = pathlib.Path(os.environ["LESSON"]).read_text()
+    head = "IF DB_ID('Lesson') IS NOT NULL BEGIN ALTER DATABASE Lesson SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE Lesson END\nGO\nCREATE DATABASE Lesson\nGO\nUSE Lesson\nGO\n"
+    r = subprocess.run(["docker", "exec", "-i", "ms", "/opt/mssql-tools18/bin/sqlcmd", "-C", "-S", "localhost", "-U", "sa", "-P", os.environ.get("MSSQL_PASSWORD", "Str0ng!Pass"),
+                        "-I", "-W", "-s", "|", "-r", "0"], input=head + text, env=env, capture_output=True, text=True)
+    out = [x.rstrip() for x in (r.stdout + r.stderr).splitlines()]
+    out = [x for x in out if x and not re.match(r"[-| ]+$|\(\d+ rows? affected\)|Changed database", x)]
+    if any(x.startswith("Msg ") for x in out): raise SystemExit("\n".join(out))
+    done, group = [], []                                   # line up the columns of each result
+    for x in [*out, ""]:
+        cells = x.split("|")
+        if group and len(cells) != len(group[0]):
+            w = [max(len(g[i]) for g in group) + 2 for i in range(len(group[0]))]
+            done += ["".join(c.ljust(n) for c, n in zip(g, w)).rstrip() for g in group]; group = []
+        group.append(cells)
+    return done

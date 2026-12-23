@@ -144,4 +144,28 @@ export const dataSections = [
     en: "How software is made, and every kind of test with code.",
     bn: "Software কীভাবে তৈরি হয়, আর code-সহ সব ধরনের test।",
   },
+  {
+    id: "architecture",
+    name: "Architecture Patterns",
+    icon: "🏛️",
+    count: 28,
+    en: "Clean, hexagonal, CQRS, saga and more, with code.",
+    bn: "Clean, hexagonal, CQRS, saga ও আরও, code-সহ।",
+  },
+  {
+    id: "fde",
+    name: "Forward Deployed Engineer",
+    icon: "🤝",
+    count: 23,
+    en: "Solve real problems beside the customer, with code and AI.",
+    bn: "Customer-এর পাশে বসে code ও AI দিয়ে আসল সমস্যা সমাধান।",
+  },
+  {
+    id: "projects",
+    name: "Real Projects",
+    icon: "🏆",
+    count: 29,
+    en: "One real project for every topic, with a line for your CV.",
+    bn: "প্রতিটি বিষয়ের একটি আসল project, CV-র লাইনসহ।",
+  },
 ].map((s) => ({ ...s, hash: "#learn/" + s.id }));
