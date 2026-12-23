@@ -20,7 +20,7 @@ for (const s of dataSections) {
     }
     for (const k of ["bn", "storyBn", "mistakeBn"]) assert.match(l[k], bangla, `${l.id} ${k}`);
     if (l.canRun || l.canRunJs || l.check) assert.ok(l.output || l.image, l.id + " needs a real output");
-    if (l.live === "react") assert.ok(l.compiled, l.id + " needs compiling: node scripts/run-web-code.mjs");
+    if (l.live === "react" || l.live === "angular") assert.ok(l.compiled, l.id + " needs compiling: see scripts/run-web-code.mjs and run-angular-code.mjs");
     if (l.image) assert.ok(existsSync("public" + l.image), l.image);
     for (const f of l.formulas) assert.ok(f.value !== undefined && f.value !== null, `${l.id} ${f.cell}`);
     if (l.steps) assert.equal(l.steps.length, l.stepsBn.length, l.id);

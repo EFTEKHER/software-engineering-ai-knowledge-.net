@@ -133,6 +133,7 @@ const langNames = {
   javascript: "JavaScript",
   typescript: "TypeScript",
   tsx: "React (TSX)",
+  angular: "Angular (TypeScript)",
   html: "HTML",
   csharp: "C#",
   dax: "DAX",
@@ -166,12 +167,14 @@ function LivePreview({ lesson: l }) {
     "<script>try{localStorage.length}catch{const m=new Map();Object.defineProperty(window,'localStorage',{value:{getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>void m.set(k,String(v)),removeItem:k=>void m.delete(k)}})}</script>";
   const app = `<div id="root"></div><script src="${window.location.origin}/data/react-live.js"></script><script>const module={exports:{}},exports=module.exports,require=()=>React;${l.compiled}
 createRoot(document.getElementById("root")).render(React.createElement(module.exports.default));</script>`;
+  const angular = `<app-root></app-root><script src="${window.location.origin}/data/angular-live.js"></script><script>startAngular((module,exports,require)=>{${l.compiled}
+})</script>`;
   const doc =
     "<!doctype html>" +
     style +
     memory +
     tellHeight +
-    (l.live === "react" ? app : l.code);
+    (l.live === "react" ? app : l.live === "angular" ? angular : l.code);
   return (
     <iframe
       ref={frame}

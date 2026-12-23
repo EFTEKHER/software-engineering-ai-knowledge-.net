@@ -128,4 +128,12 @@ export const dataSections = [
     en: "How each request travels through your app.",
     bn: "প্রতিটি request app-এর ভেতরে কীভাবে চলে।",
   },
+  {
+    id: "angular",
+    name: "Angular",
+    icon: "🅰️",
+    count: 25,
+    en: "Build full web apps with signals, forms and pages.",
+    bn: "Signal, form ও page দিয়ে পুরো web app বানান।",
+  },
 ].map((s) => ({ ...s, hash: "#learn/" + s.id }));

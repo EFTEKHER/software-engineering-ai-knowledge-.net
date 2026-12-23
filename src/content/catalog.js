@@ -152,6 +152,7 @@ export const groups = [
       ),
       data("middleware"),
       data("frontend"),
+      data("angular"),
       topic(
         "microservices",
         20,
@@ -532,6 +533,15 @@ export const goals = [
     "SQL basics",
     "Web API basics",
     "Git",
+    "Nginx and IIS",
+  ),
+  path(
+    "Angular and .NET developer · Angular ও .NET developer",
+    "Frontend",
+    "Angular",
+    "C# lessons",
+    "SQL basics",
+    "Web API basics",
     "Nginx and IIS",
   ),
   path(

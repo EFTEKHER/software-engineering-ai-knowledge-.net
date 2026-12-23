@@ -5,6 +5,7 @@ Writes src/content/data/outputs.json and charts in public/data/.
 Needs: numpy pandas scipy statsmodels scikit-learn matplotlib opencv-python-headless
 torch fastapi httpx openpyxl, LibreOffice for the Excel lessons, nginx + root for hosting,
 the .NET 10 SDK for middleware, and langchain langgraph langgraph-checkpoint-sqlite mcp.
+React lessons: scripts/run-web-code.mjs. Angular lessons: scripts/run-angular-code.mjs.
 The research project (dl-25 to dl-32) takes about 30 minutes.
 """
 import json, os, pathlib, subprocess, sys, tempfile
