@@ -1,0 +1,198 @@
+# 1
+Excel is squared paper that can calculate. The magic is not the first result but that it changes by itself when you change a number.
+Excel হলো হিসাব করতে পারা চৌকো ঘরের কাগজ। আসল জাদু প্রথম ফল নয়; সংখ্যা বদলালে ফল নিজে বদলায়।
+@ =B2*C2
+Do not type 3*20. Point to the cells, then the formula stays right when the price changes.
+3*20 লিখবেন না। ঘর দেখান, তাহলে দাম বদলালেও formula ঠিক থাকে।
+@ =B3*C3
+Pull the small square at the corner of the cell down. Excel writes this line for you: 2 became 3.
+ঘরের কোনার ছোট চৌকোটা নিচে টানুন। Excel এই লাইন নিজে লেখে: 2 হলো 3।
+# 2
+A function is a word that does a long job. Without SUM you would write D2+D3+D4+D5, and with a thousand rows you would give up.
+Function হলো এক শব্দে লম্বা কাজ। SUM না থাকলে লিখতেন D2+D3+D4+D5, হাজার row হলে হাল ছাড়তেন।
+@ =SUM(D2:D5)
+The colon means "up to": from D2 down to D5.
+Colon মানে "পর্যন্ত": D2 থেকে D5।
+@ =AVERAGE(D2:D5)
+Empty cells are left out, but a 0 is counted. That can be a big difference.
+খালি ঘর বাদ যায়, কিন্তু 0 গোনা হয়। এতে বড় পার্থক্য হতে পারে।
+@ =COUNTA(B2:B5)
+Counts everything that is not empty, also names. COUNT takes only numbers.
+খালি নয় এমন সব গোনে, নামও। COUNT শুধু সংখ্যা নেয়।
+# 3
+When you copy a formula down, all addresses walk with it. Usually you want that. But there is only one VAT cell, and it must stand still. $ is the nail that holds it.
+Formula নিচে copy করলে সব address সাথে হাঁটে। সাধারণত এটাই চান। কিন্তু VAT-এর ঘর একটাই, তাকে স্থির থাকতে হবে। $ হলো তার পেরেক।
+@ =B2*(1+$F$1)
+B2 may walk, $F$1 may not. Press F4 while typing and Excel sets the $ signs.
+B2 হাঁটতে পারে, $F$1 পারে না। লেখার সময় F4 চাপলে Excel $ বসায়।
+@ =B4*(1+$F$1)
+Two rows further: B changed, F1 did not.
+দুই row পরে: B বদলেছে, F1 বদলায়নি।
+# 4
+Normal cells are loose paper. A Table is a file: it knows its headers, new rows join by themselves, and formulas grow with it.
+সাধারণ ঘর আলগা কাগজ। Table একটা file: নিজের header চেনে, নতুন row নিজে যোগ হয়, formula-ও বাড়ে।
+@ Click any cell in the data and press Ctrl+T.
+One key, and you save yourself many mistakes later.
+এক চাপে পরের অনেক ভুল বাঁচে।
+@ =SUBTOTAL(109,D2:D5)
+SUM adds hidden rows too. SUBTOTAL with 109 adds only what you see after filtering.
+SUM লুকানো row-ও যোগ করে। 109-সহ SUBTOTAL শুধু filter-এর পরে যা দেখা যায় তা যোগ করে।
+# 5
+People type "  asha KHAN" and "Asha Khan". To Excel these are two different people. Clean first, count afterwards.
+মানুষ লেখে "  asha KHAN" আর "Asha Khan"। Excel-এর কাছে এরা দুজন। আগে পরিষ্কার, পরে গোনা।
+@ =PROPER(TRIM(A2))
+Read from inside out: first TRIM removes spaces, then PROPER sets big letters.
+ভেতর থেকে পড়ুন: আগে TRIM space সরায়, পরে PROPER বড় অক্ষর করে।
+@ =SUBSTITUTE(B2,"-","")
+Replace each "-" by nothing.
+প্রতিটা "-"-এর বদলে কিছুই না।
+@ =LEFT(B2,5)
+The first five letters, here the area of the number.
+প্রথম পাঁচ অক্ষর, এখানে number-এর এলাকা।
+# 6
+IF is a question with two doors. IFS has many doors and stops at the first that opens. So write the hardest question first.
+IF হলো দুই দরজার প্রশ্ন। IFS-এর অনেক দরজা, প্রথম যেটা খোলে সেখানে থামে। তাই কঠিন প্রশ্ন আগে লিখুন।
+@ =IFS(B2>=80,"A+",B2>=40,"Pass",TRUE,"Fail")
+TRUE at the end means "in all other cases". Without it the rest gets an error.
+শেষের TRUE মানে "বাকি সব ক্ষেত্রে"। না দিলে বাকিরা error পায়।
+@ =IF(AND(B3>=40,C3>=0.75),"OK","Call")
+AND: both must be true, marks and attendance.
+AND: দুটোই সত্যি হতে হবে, নম্বর আর উপস্থিতি।
+# 7
+These two answer nearly every question of a boss: how many, and how much, for this city, in this month?
+Boss-এর প্রায় সব প্রশ্নের উত্তর এই দুইটা: এই শহরে, এই মাসে কয়টা আর কত?
+@ =SUMIFS(D2:D5,C2:C5,"Dhaka")
+First what to add, then where to look, then what to look for.
+আগে কী যোগ, তারপর কোথায় দেখবে, তারপর কী খুঁজবে।
+@ =COUNTIFS(C2:C5,"Dhaka",D2:D5,">50000")
+Two conditions, both must fit. The > stands inside the quotes.
+দুই শর্ত, দুটোই মিলতে হবে। > থাকে quote-এর ভেতরে।
+# 8
+Like a phone book: you know the ID and want the name. This is the formula that is asked in every job test.
+Phone book-এর মতো: ID জানেন, নাম চান। প্রতিটা চাকরির test-এ এই formula আসে।
+@ =VLOOKUP(103,A2:D5,2,FALSE)
+Look for 103 in the first column, give the second column. FALSE means exactly; forget it and you may get a wrong person.
+প্রথম column-এ 103 খোঁজো, দ্বিতীয় column দাও। FALSE মানে হুবহু; ভুললে ভুল মানুষ পেতে পারেন।
+@ =IFERROR(VLOOKUP(999,A2:D5,2,FALSE),"Not found")
+999 does not exist. Show a word and not #N/A.
+999 নেই। #N/A নয়, একটা শব্দ দেখাও।
+@ =XLOOKUP(103,A2:A5,D2:D5,"Not found")
+The new one: where to search, what to give, what if nothing. It breaks no more when somebody inserts a column.
+নতুনটা: কোথায় খুঁজবে, কী দেবে, না পেলে কী। কেউ column ঢোকালেও আর ভাঙে না।
+# 9
+VLOOKUP can only look to the right. Here you want the ID that stands left of the name. Two small steps solve it: in which row? Then take it from that row.
+VLOOKUP শুধু ডানে দেখতে পারে। এখানে নামের বামের ID চান। দুই ছোট ধাপে হয়: কোন row? তারপর সেই row থেকে নাও।
+@ =MATCH("Nila",B2:B5,0)
+Tells the place: she is the third in this list. 0 means exactly.
+জায়গা বলে: এই তালিকায় তৃতীয়। 0 মানে হুবহু।
+@ =INDEX(B2:B5,MATCH(MAX(D2:D5),D2:D5,0))
+From inside: the highest salary, in which row is it, and what is the name there?
+ভেতর থেকে: সবচেয়ে বেশি বেতন, সেটা কোন row, সেখানে নাম কী?
+# 10
+Behind a date Excel sees a number: days since 1900. That is why you can subtract. If it does not calculate, your date is only text.
+তারিখের পেছনে Excel দেখে সংখ্যা: 1900 থেকে কত দিন। তাই বিয়োগ করা যায়। হিসাব না হলে তারিখটা শুধু লেখা।
+@ =B2-A2
+The days between. If you see a strange date as the result, set the cell to "Number".
+মাঝের দিন। ফলে অদ্ভুত তারিখ দেখলে ঘর "Number" করুন।
+@ =NETWORKDAYS(A2,B2)
+Only working days, but with Saturday and Sunday off. For Bangladesh use NETWORKDAYS.INTL with the code 7, which is Friday and Saturday.
+শুধু কাজের দিন, তবে শনি-রবি ছুটি ধরে। বাংলাদেশের জন্য NETWORKDAYS.INTL, code 7, মানে শুক্র-শনি।
+# 11
+The eye finds a red cell quicker than you can read ten numbers. But if everything is colourful, nothing is seen. Colour only what needs action.
+দশটা সংখ্যা পড়ার আগেই চোখ লাল ঘর পায়। কিন্তু সব রঙিন হলে কিছুই চোখে পড়ে না। শুধু যেখানে কিছু করতে হবে সেখানে রং।
+@ =D2<30000
+Write the rule for the first cell only. Excel moves it for the others, so no $ here.
+নিয়ম শুধু প্রথম ঘরের জন্য লিখুন। বাকিগুলোতে Excel নিজে সরায়, তাই এখানে $ নয়।
+@ Data Validation, List, and type Dhaka,Khulna,Sylhet.
+Stops "dhaka", "Dhk" and "Dacca" before they are born. Cheaper than cleaning later.
+"dhaka", "Dhk", "Dacca" জন্মের আগেই থামে। পরে পরিষ্কারের চেয়ে সস্তা।
+# 12
+A thousand sales on a table: sort them into piles by city, then by month, and add up each pile. A pivot table does it with the mouse in ten seconds.
+টেবিলে হাজার বিক্রির কাগজ: শহর ধরে, তারপর মাস ধরে ভাগ করে প্রতি ভাগ যোগ করুন। Pivot table mouse দিয়ে দশ সেকেন্ডে করে।
+@ Drag City to Rows.
+What you want to see one below the other.
+একটার নিচে আরেকটা যা দেখতে চান।
+@ Drag Sales to Values.
+What is added up. If you see "Count", there is text among the numbers.
+যা যোগ হয়। "Count" দেখলে সংখ্যার মধ্যে লেখা আছে।
+@ =SUMIFS(C2:C5,B2:B5,"Dhaka")
+The same number by formula. Check your pivot once like this.
+Formula দিয়ে একই সংখ্যা। একবার এভাবে pivot মিলিয়ে নিন।
+# 13
+Old formulas fill one cell. These new ones "spill": they need free space below. You need Excel 2021 or Microsoft 365.
+পুরোনো formula এক ঘর ভরে। নতুনগুলো ছড়ায়: নিচে ফাঁকা জায়গা লাগে। Excel 2021 বা Microsoft 365 লাগবে।
+@ =UNIQUE(C2:C5)
+Each city one time. Perfect as the source for a drop-down list.
+প্রতি শহর একবার। Drop-down তালিকার জন্য আদর্শ।
+@ =FILTER(B2:B5,C2:C5="Dhaka")
+The names for which the question is true.
+যাদের জন্য প্রশ্নটা সত্যি তাদের নাম।
+# 14
+Do you clean the same file each month by hand? Then you are the robot. Power Query records your steps once and repeats them for ever.
+প্রতি মাসে একই file হাতে পরিষ্কার করেন? তাহলে আপনিই robot। Power Query ধাপগুলো একবার মনে রেখে সবসময় চালায়।
+@ Set the right type for each column, such as Date or Number.
+The most important step. Wrong types make wrong sums, and quietly.
+সবচেয়ে জরুরি ধাপ। ভুল type চুপচাপ ভুল যোগফল দেয়।
+@ Use Unpivot when months are spread across columns.
+Twelve month columns become two: Month and Value. Only then can you filter and group.
+বারো মাসের column হয় দুইটা: Month আর Value। তবেই filter আর group করা যায়।
+# 15
+Ask first: what shall the reader see in three seconds? Then choose the chart. A pie with nine slices shows nothing to anybody.
+আগে ভাবুন: পাঠক তিন সেকেন্ডে কী দেখবে? তারপর chart বাছুন। নয় টুকরোর pie কাউকে কিছু দেখায় না।
+@ Write the finding as the title.
+Not "Sales 2026" but "Sales fell 28% in May".
+"Sales 2026" নয়, "Sales fell 28% in May"।
+@ Start the bar axis at zero.
+Otherwise a small difference looks like a mountain. That is how people cheat with charts.
+না হলে ছোট পার্থক্য পাহাড় মনে হয়। Chart দিয়ে মানুষ এভাবেই ঠকায়।
+# 16
+Normally you ask: with this loan, what do I pay? Goal Seek turns it around: I can pay 20,000, so which loan fits?
+সাধারণত প্রশ্ন: এই loan-এ কত দিতে হবে? Goal Seek উল্টে দেয়: আমি 20,000 দিতে পারি, কোন loan চলবে?
+@ =ROUND(-PMT(B2/12,B3,B1),0)
+The monthly payment: rate for one month, number of months, loan. The minus makes it positive, because PMT thinks of money that leaves you.
+মাসিক কিস্তি: এক মাসের হার, কয় মাস, loan। Minus দিলে ধনাত্মক হয়, কারণ PMT ভাবে টাকা চলে যাচ্ছে।
+@ =B4*B3-B1
+All payments minus the loan: what the bank earns from you.
+সব কিস্তি বিয়োগ loan: ব্যাংক আপনার কাছ থেকে যা পায়।
+@ Set cell: B4. To value: 20000. By changing cell: B1.
+Read it as a sentence: make B4 20,000 by moving B1.
+বাক্যের মতো পড়ুন: B1 নাড়িয়ে B4-কে 20,000 করো।
+# 17
+A kitchen: raw food, chopping board, stove, plate. If you cut on the plate, you make a mess. Keep the four sheets apart, and you can always find a mistake.
+রান্নাঘর: কাঁচা খাবার, কাটার board, চুলা, প্লেট। প্লেটে কাটলে নোংরা হয়। চারটা sheet আলাদা রাখুন, ভুল সবসময় খুঁজে পাবেন।
+@ Ask: who will use it, and what will they decide with it?
+The first step has nothing to do with Excel. Most useless dashboards skipped it.
+প্রথম ধাপের সাথে Excel-এর সম্পর্ক নেই। বেশির ভাগ অকেজো dashboard এটা বাদ দিয়েছে।
+@ Put 3 or 4 key numbers at the top.
+Who has only five seconds must get the answer there.
+যার মাত্র পাঁচ সেকেন্ড আছে সে সেখানেই উত্তর পাবে।
+# 18
+The worst mistakes make no error sign. The number looks normal and is wrong. So build small guards into the sheet that compare and complain.
+সবচেয়ে খারাপ ভুলে error দেখায় না। সংখ্যা স্বাভাবিক দেখায়, কিন্তু ভুল। তাই sheet-এ ছোট পাহারাদার রাখুন যা মিলিয়ে অভিযোগ করে।
+@ =COUNTIF(A2:A5,A3)>1
+TRUE: this ID appears more than once.
+TRUE: এই ID একবারের বেশি আছে।
+@ =SUM(B2:B5)=B6
+Is the total that somebody typed really the sum? D6 shows by how much it is off.
+কারও লেখা total কি সত্যি যোগফল? D6 দেখায় কত ফারাক।
+@ =SUMPRODUCT(1/COUNTIF(A2:A5,A2:A5))
+A famous trick: counts different IDs. An ID that appears twice gives 1/2 + 1/2 = 1.
+বিখ্যাত কৌশল: আলাদা ID গোনে। দুইবার থাকা ID দেয় 1/2 + 1/2 = 1।
+# 19
+If you do something in Excel for the third time in the same way, let Python do it. It never forgets a row and does not get tired in the evening.
+একই কাজ তৃতীয়বার Excel-এ করলে Python-কে দিন। সে কোনো row ভোলে না, সন্ধ্যায় ক্লান্তও হয় না।
+@ summary = df.groupby("city", as_index=False)["sales"].sum()
+The pivot table in one line.
+এক লাইনে pivot table।
+@ sheet["B4"] = "=SUM(B2:B3)"
+Write a real formula into the cell, so your colleague can go on working in Excel.
+ঘরে আসল formula লেখো, যাতে সহকর্মী Excel-এই কাজ চালাতে পারে।
+# 20
+The test wants to see calm work: clean first, name things clearly, check the total at the end. Quick keys impress less than a correct number.
+Test দেখতে চায় শান্ত কাজ: আগে পরিষ্কার, পরিষ্কার নাম, শেষে total মেলানো। দ্রুত key-র চেয়ে ঠিক সংখ্যা বেশি দামি।
+@ =SUMPRODUCT(--(C2:C5>=D2:D5))
+Compares row by row. The two minus signs turn TRUE into 1, then it counts how many reached the target.
+Row ধরে ধরে মেলায়। দুই minus TRUE-কে 1 বানায়, তারপর গোনে কতজন target ছুঁয়েছে।
+@ =INDEX(A2:A5,MATCH(LARGE(C2:C5,2),C2:C5,0))
+The second best: find the second largest number, its row, and the name there.
+দ্বিতীয় সেরা: দ্বিতীয় বড় সংখ্যা, তার row, সেখানকার নাম।

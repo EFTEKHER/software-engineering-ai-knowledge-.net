@@ -1,0 +1,316 @@
+# 1
+LangChain is a box of ready Lego parts. LangGraph is the building plan on which you decide how they are joined. Start with the box; take the plan when your building becomes unusual.
+LangChain হলো তৈরি Lego-র বাক্স। LangGraph হলো নকশা, যেখানে ঠিক করেন কীভাবে জুড়বে। বাক্স দিয়ে শুরু করুন; গঠন অন্য রকম হলে নকশা নিন।
+@ You write        a few lines                     the whole flow
+Fewer lines also means less control. That is the exchange.
+কম লাইন মানে কম নিয়ন্ত্রণও। এটাই বিনিময়।
+@ pip install -U langchain-google-genai      # or langchain-openai, langchain-anthropic, langchain-ollama
+One small package for each company. Your other code stays the same.
+প্রতি company-র একটা ছোট package। বাকি code একই থাকে।
+# 2
+Every company has its own library with its own names. LangChain puts one common door in front, so you can compare models by changing one word.
+প্রতি company-র নিজের library, নিজের নাম। LangChain সামনে একটা সাধারণ দরজা দেয়, তাই এক শব্দ বদলেই model তুলনা করা যায়।
+@ model = init_chat_model("google_genai:gemini-3.6-flash")
+Before the colon the company, after it the model. The key is read from the environment, never from the code.
+Colon-এর আগে company, পরে model। Key আসে environment থেকে, কখনো code থেকে নয়।
+@ reply = model.invoke(
+invoke means: send, wait, give back. You will meet this word on every part of LangChain.
+invoke মানে: পাঠাও, অপেক্ষা করো, ফেরত দাও। LangChain-এর প্রতিটা অংশে এই শব্দ পাবেন।
+@ print(reply.content)
+The answer is an object. The text is in content; other fields have tokens and details.
+উত্তর একটা object। লেখা content-এ; অন্য field-এ token আর বিস্তারিত।
+# 3
+"How much is it?" makes sense only with the sentence before it. The model has no memory, so the memory is this list, and it grows with every round.
+"How much is it?" শুধু আগের বাক্যের সাথে অর্থ পায়। Model-এর স্মৃতি নেই, তাই এই list-ই স্মৃতি, প্রতি চক্রে বাড়ে।
+@ chat = [SystemMessage("You help in a tea shop. Answer in one short sentence.")]
+The first message sets the role. The customer does not see it.
+প্রথম message ভূমিকা ঠিক করে। Customer এটা দেখে না।
+@ reply = model.invoke(chat)
+@     chat.append(AIMessage(reply.content))
+Send the whole list, then put the answer into it. Forget the second line, and the bot forgets what it said.
+পুরো list পাঠাও, তারপর উত্তরটা তাতে রাখো। দ্বিতীয় লাইন ভুললে bot নিজের কথাই ভুলে যায়।
+# 4
+The | sign works like a factory belt: what comes out on the left goes in on the right. Three small parts become one that you use like a function.
+| চিহ্ন কারখানার belt-এর মতো: বামে যা বের হয় ডানে ঢোকে। তিনটা ছোট অংশ মিলে একটা হয়, function-এর মতো ব্যবহার করেন।
+@ ("system", "You write for {reader}. At most {words} words."),
+A form with blanks in curly brackets. Write the prompt once, use it a thousand times.
+{ } দিয়ে ফাঁকা ঘরের form। Prompt একবার লিখুন, হাজারবার ব্যবহার।
+@ chain = prompt | model | StrOutputParser()
+Fill the form, ask the model, take only the text out of the answer.
+Form ভরো, model-কে জিজ্ঞেস করো, উত্তর থেকে শুধু লেখা নাও।
+@ prompt.invoke({"reader": "children", "words": 15, "topic": "interest"}).to_string()
+Look at the finished prompt first. Most bad answers begin with a bad prompt that nobody looked at.
+আগে তৈরি prompt-টা দেখুন। বেশির ভাগ খারাপ উত্তর শুরু হয় এমন prompt থেকে যা কেউ দেখেনি।
+# 5
+stream is for people: they see that something is happening. batch is for work in the background: many at once, nobody is watching.
+stream মানুষের জন্য: কিছু হচ্ছে দেখতে পায়। batch পেছনের কাজের জন্য: একসাথে অনেক, কেউ তাকিয়ে নেই।
+@ for piece in model.stream("Tell me about tea."):
+Each piece comes as soon as it is written. The | in the result shows where one ends.
+প্রতিটা টুকরো লেখা মাত্র আসে। ফলে | দেখায় কোথায় একটা শেষ।
+@ config={"max_concurrency": 1}
+How many at the same time. Companies set limits; begin small, then raise it.
+একসাথে কয়টা। Company সীমা দেয়; ছোট থেকে শুরু করে বাড়ান।
+# 6
+A normal answer is a letter; your program needs a filled-in form. You describe the form, LangChain makes the model fill it and checks it.
+সাধারণ উত্তর একটা চিঠি; program-এর লাগে ভরা form। Form-টা বর্ণনা করুন, LangChain model-কে দিয়ে ভরায় আর যাচাই করে।
+@ topic: Literal["card", "payment", "loan", "other"]
+Only these four. Always have an "other", otherwise it must force everything into the first three.
+শুধু এই চারটা। সবসময় "other" রাখুন, না হলে সব জোর করে প্রথম তিনটায় ঢোকায়।
+@ urgent: bool = Field(description="true if money can be lost now")
+The description is read by the model. Say what counts as urgent for you.
+description model পড়ে। আপনার কাছে জরুরি মানে কী বলুন।
+@ if ticket.urgent:
+Now it is normal Python: a real true or false, no search in text.
+এখন সাধারণ Python: আসল true বা false, লেখায় খোঁজাখুঁজি নেই।
+# 7
+Never let a model calculate money. It writes numbers that look right. Give it a calculator, and let it only choose when to use it.
+Model-কে কখনো টাকার হিসাব করতে দেবেন না। সে এমন সংখ্যা লেখে যা ঠিক দেখায়। তাকে calculator দিন, শুধু কখন ব্যবহার করবে সেটা ঠিক করুক।
+@ """Count the monthly payment of a loan. yearly_rate is a percent, such as 12."""
+The unit in the text prevents the classic mistake: 0.12 or 12?
+লেখায় একক থাকলে পরিচিত ভুল হয় না: 0.12, না 12?
+@ print({name: x["type"] for name, x in emi.args.items()})
+Name and types come from the function line. The model sees this.
+নাম আর type আসে function-এর লাইন থেকে। Model এটাই দেখে।
+@ emi.invoke({"loan": "a lot", "yearly_rate": 12, "months": 24})
+"a lot" is not a number, so it stops before your code runs.
+"a lot" সংখ্যা নয়, তাই আপনার code চলার আগেই থামে।
+# 8
+In "Your first agent" you wrote the loop by hand. create_agent is the same loop, tested by many people. Now you can read the list of messages and recognise each step.
+"Your first agent"-এ loop হাতে লিখেছিলেন। create_agent সেই একই loop, অনেকের পরীক্ষা করা। এখন message-এর তালিকা পড়ে প্রতিটা ধাপ চিনতে পারবেন।
+@ tools=[get_price, multiply],
+Two tools. The model decides which one, in which order, and if at all.
+দুইটা tool। কোনটা, কোন ক্রমে, আদৌ লাগবে কি না model ঠিক করে।
+@ system_prompt="You are a shop helper. Use the tools, do not guess prices.",
+"Do not guess" is needed: the model believes it knows the price of a cake.
+"Do not guess" দরকার: model ভাবে cake-এর দাম সে জানে।
+@ for m in result["messages"]:
+The whole diary: question, wish, result, wish, result, answer.
+পুরো ডায়েরি: প্রশ্ন, ইচ্ছা, ফল, ইচ্ছা, ফল, উত্তর।
+# 9
+The checkpointer is a drawer cabinet, thread_id is the label on a drawer. The same label opens the same talk again. A new label is an empty drawer.
+Checkpointer হলো ড্রয়ারের আলমারি, thread_id ড্রয়ারের label। একই label-এ একই কথা আবার খোলে। নতুন label মানে খালি ড্রয়ার।
+@ checkpointer=InMemorySaver()
+In the memory of the program: gone after a restart. For real use take SQLite or PostgreSQL.
+Program-এর memory-তে: restart হলে শেষ। আসল কাজে SQLite বা PostgreSQL নিন।
+@ config = {"configurable": {"thread_id": thread}}
+Say with each call which drawer you mean.
+প্রতি call-এ বলুন কোন ড্রয়ার।
+@ say("rafi-1", "What is my name?")
+Another drawer: it does not know Asha. That is exactly right.
+অন্য ড্রয়ার: Asha-কে চেনে না। ঠিক এটাই চাই।
+# 10
+The splitter is like a good butcher: it cuts at the joints. First between paragraphs, then between sentences, and through a sentence only when nothing else is left.
+Splitter ভালো কসাইয়ের মতো: জোড়ায় কাটে। আগে অনুচ্ছেদের মাঝে, তারপর বাক্যের মাঝে, আর উপায় না থাকলে তবেই বাক্যের ভেতরে।
+@ metadata={"source": "rules.pdf", "year": 2026},
+A label that stays on every piece. Later you filter and show the source with it.
+প্রতি টুকরোর গায়ে থাকা label। পরে এটা দিয়ে বাছেন আর উৎস দেখান।
+@ chunk_size=80, chunk_overlap=20,
+Small here so that you see something. In real work about 500 to 1,000 letters are a good start.
+এখানে ছোট, যাতে দেখা যায়। আসল কাজে 500 থেকে 1,000 অক্ষর ভালো শুরু।
+@ separators=["\n\n", ". ", " "]
+The order of the cuts, best first.
+কাটার ক্রম, সেরাটা আগে।
+# 11
+A normal database asks "is it equal?". A vector store asks "is it near?". So it always finds something, even if nothing fits. Therefore look at the score as well.
+সাধারণ database জিজ্ঞেস করে "সমান?"। Vector store জিজ্ঞেস করে "কাছাকাছি?"। তাই কিছু না মিললেও কিছু একটা পায়ই। এজন্য score-ও দেখুন।
+@ store.add_documents([
+Each text is sent through the embedding model and saved with its numbers.
+প্রতিটা লেখা embedding model দিয়ে গিয়ে সংখ্যাসহ রাখা হয়।
+@ store.similarity_search_with_score(question, k=2)
+The two nearest. Old and new rule look almost the same to it: 200 taka and 500 taka.
+সবচেয়ে কাছের দুইটা। পুরোনো আর নতুন নিয়ম তার কাছে প্রায় একই: 200 আর 500 টাকা।
+@ filter=lambda d: d.metadata["year"] == 2026
+So say clearly which year. Meaning alone does not know what is out of date.
+তাই কোন বছর পরিষ্কার বলুন। শুধু অর্থ দিয়ে পুরোনো চেনা যায় না।
+# 12
+In simple RAG you search for every question, also for "Hello". Here the search is only one tool among others, and the agent opens the book when it needs it.
+সাধারণ RAG-এ প্রতি প্রশ্নে search হয়, "Hello"-তেও। এখানে search অনেক tool-এর একটা, agent দরকার হলে বই খোলে।
+@ """Search the bank's own rules. Use it for every question about fees, cards, hours or accounts."""
+Say when to use it. Otherwise it may answer from its own old knowledge.
+কখন ব্যবহার করবে বলুন। না হলে নিজের পুরোনো জ্ঞান থেকে উত্তর দিতে পারে।
+@ f"{d.page_content} (source: {d.metadata['source']})"
+Give the source with the text, so it can write it into the answer.
+লেখার সাথে উৎস দিন, যাতে উত্তরে লিখতে পারে।
+# 13
+You know this from .NET: a guard before and after. Private data out, limits in, a log line. The agent itself stays clean.
+.NET থেকে চেনা: আগে আর পরে পাহারা। গোপন তথ্য বাদ, সীমা, log। Agent নিজে পরিষ্কার থাকে।
+@ PIIMiddleware("email", strategy="redact"),
+redact throws it away, mask hides most of it. The model never sees the real address.
+redact ফেলে দেয়, mask বেশির ভাগ লুকায়। Model আসল address কখনো দেখে না।
+@ ModelCallLimitMiddleware(run_limit=5),
+At most five model calls for one question.
+এক প্রশ্নে সর্বোচ্চ পাঁচটা model call।
+@ @before_model
+@ def show(state, runtime):
+Your own middleware is a function with a label. Here it prints what really goes out.
+নিজের middleware মানে label লাগানো function। এখানে সত্যি কী বাইরে যায় দেখায়।
+# 14
+Draw circles and arrows on paper: that is your graph. Circles are nodes (work), arrows are edges (what comes next), and one shared notebook goes from hand to hand (state).
+কাগজে গোল আর তীর আঁকুন: এটাই graph। গোল হলো node (কাজ), তীর হলো edge (এরপর কী), আর একটা খাতা হাতে হাতে ঘোরে (state)।
+@ class State(TypedDict):
+The pages of the notebook: which fields exist, of which type.
+খাতার পাতা: কোন কোন ঘর আছে, কোন type।
+@ return {"total": state["cups"] * 20}          # only what changes
+Do not give the whole notebook back, only the new line.
+পুরো খাতা নয়, শুধু নতুন লাইনটা ফেরত দিন।
+@ builder.add_edge(START, "count")
+@ builder.add_edge("count", "write")
+@ graph = builder.compile()
+Draw the arrows, then compile. compile finds missing nodes before anything runs.
+তীর আঁকো, তারপর compile। কিছু চলার আগেই compile বাদ পড়া node ধরে।
+# 15
+A crossing with a policeman. The function looks at the state and points into one street. This is normal code, so it always decides in the same way.
+মোড়ে দাঁড়ানো পুলিশ। Function state দেখে একটা রাস্তা দেখায়। এটা সাধারণ code, তাই সবসময় একইভাবে ঠিক করে।
+@ -> Literal["person", "documents"]:
+Lists the possible streets. LangGraph can then draw the picture correctly.
+সম্ভাব্য রাস্তার তালিকা। তাহলে LangGraph ঠিক ছবি আঁকতে পারে।
+@ builder.add_conditional_edges(START, choose)
+From here do not go straight on, ask choose.
+এখান থেকে সোজা নয়, choose-কে জিজ্ঞেস করো।
+# 16
+Two people write into the same notebook. Shall the second one rub out what the first wrote, or write below it? For a status: rub out. For notes: below. For costs: add up.
+দুজন একই খাতায় লেখে। দ্বিতীয়জন আগেরটা মুছবে, না নিচে লিখবে? Status: মুছবে। Notes: নিচে। খরচ: যোগ।
+@ notes: Annotated[list[str], operator.add]     # joined
+Annotated puts a rule beside the type. operator.add joins lists.
+Annotated type-এর পাশে নিয়ম রাখে। operator.add list জোড়ে।
+@ cost: Annotated[float, operator.add]          # added up
+The same plus sign, but with numbers it adds.
+একই যোগ চিহ্ন, সংখ্যায় যোগ করে।
+@ return {"status": "reading", "notes": ["read the form"], "cost": 0.5}
+Give a list with only the new note. If you give all, they appear twice.
+শুধু নতুন note-এর list দিন। সব দিলে দুইবার আসে।
+# 17
+Here the arrow goes back to an earlier circle. This is what a simple chain cannot do, and the main reason for using a graph.
+এখানে তীর আগের গোলে ফেরে। সাধারণ chain এটা পারে না, আর graph ব্যবহারের মূল কারণ এটাই।
+@ "tries": state.get("tries", 0) + 1}
+Count each round in the notebook.
+প্রতি চক্র খাতায় গোনো।
+@ problem = "too long" if len(state["text"].split()) > 12 else "no price" if "460" not in state["text"] else ""
+Plain rules, no model. An empty text means: everything is fine.
+সাধারণ নিয়ম, model নেই। খালি লেখা মানে সব ঠিক।
+@ return "write" if state["problem"] and state["tries"] < 4 else END
+Go back only when there is a problem and tries are left. Both conditions are needed.
+সমস্যা আছে আর চেষ্টা বাকি থাকলে তবেই ফেরা। দুই শর্তই লাগে।
+# 18
+Like the save points in a computer game. After every step the state is saved. The program may crash, you may go home, and tomorrow you play on. You can even go back to an earlier point and take another way.
+Computer game-এর save point-এর মতো। প্রতি ধাপের পরে state save হয়। Program crash করুক, বাড়ি যান, কাল আবার খেলুন। আগের জায়গায় ফিরে অন্য পথও নেওয়া যায়।
+@ SqliteSaver(sqlite3.connect("chats.db", check_same_thread=False))
+Now in a file, so a restart does not hurt.
+এখন file-এ, তাই restart-এ ক্ষতি নেই।
+@ graph.get_state(order).values["items"]
+Look at the last saved state at any time.
+যেকোনো সময় শেষ save করা state দেখুন।
+@ graph.invoke({"items": ["coffee"]}, old.config)          # go on from the old step
+Start from an old save point. The cake never happened on this road.
+পুরোনো save point থেকে শুরু। এই পথে cake কখনো আসেনি।
+# 19
+The person who must agree is perhaps at lunch. The program should not stand and wait; it saves itself and goes to sleep. With the answer it wakes up at exactly the same place.
+যার অনুমতি লাগবে সে হয়তো দুপুরের খাবারে। Program দাঁড়িয়ে থাকবে না; নিজেকে save করে ঘুমায়। উত্তর এলে ঠিক সেই জায়গায় জাগে।
+@ answer = interrupt({"question": f"Send {state['amount']} taka to {state['to']}?"})
+The graph stops in the middle of this line. Later answer has the reply of the person.
+Graph এই লাইনের মাঝে থামে। পরে answer-এ মানুষের জবাব থাকে।
+@ if state["amount"] <= 1000:
+@         return {}
+Small sums need no question. An empty answer means "nothing changed".
+ছোট amount-এ প্রশ্ন লাগে না। খালি উত্তর মানে "কিছু বদলায়নি"।
+@ graph.invoke(Command(resume=answer), config)
+The same thread_id and the answer. The node starts again from its beginning, so do nothing dangerous before interrupt.
+একই thread_id আর উত্তর। Node আবার শুরু থেকে চলে, তাই interrupt-এর আগে বিপজ্জনক কিছু নয়।
+# 20
+A teacher gives each of 30 essays to another helper and collects the marks. You do not know before how many essays there will be; Send makes as many helpers as needed.
+শিক্ষক 30টা রচনা আলাদা আলাদা সহকারীকে দিয়ে নম্বর জমা নেন। আগে জানা নেই কয়টা রচনা; Send যত লাগে তত সহকারী বানায়।
+@ return [Send("read_one", {"review": text}) for text in state["reviews"]]
+For each review one copy of the node, with only this review in its hand.
+প্রতি review-র জন্য node-এর এক copy, হাতে শুধু সেই review।
+@ marks: Annotated[list[tuple], operator.add]
+All of them write at the same time, so the reducer must join the answers.
+সবাই একসাথে লেখে, তাই reducer-কে উত্তরগুলো জুড়তে হয়।
+@ {"max_concurrency": 3}
+At most three at once, or the company of the model blocks you.
+একসাথে সর্বোচ্চ তিনটা, না হলে model-এর company আটকে দেয়।
+# 21
+The checkpointer is the memory of one conversation, the store is the customer file in the cabinet. The language that Asha likes is still true next month in a new chat.
+Checkpointer এক আলাপের স্মৃতি, store হলো আলমারির customer file। Asha কোন ভাষা পছন্দ করে সেটা আগামী মাসে নতুন chat-এও সত্যি।
+@ box = ("facts", runtime.context.user_id)             # one box for each user
+The user id is part of the address of the box. So Rafi can never open the box of Asha.
+User id বাক্সের ঠিকানার অংশ। তাই Rafi কখনো Asha-র বাক্স খুলতে পারে না।
+@ runtime.store.put(box, "note", {"text": text[9:].strip()})
+put writes, get reads, as in a dictionary.
+put লেখে, get পড়ে, dictionary-র মতো।
+@ context=Who(user)
+Who is talking comes from your login, not from the message.
+কে কথা বলছে আসে login থেকে, message থেকে নয়।
+# 22
+In an office somebody says: "This is not my table, please go to room 3." Command does both in one sentence: writes a note into the file and names the next room.
+Office-এ কেউ বলে: "এটা আমার টেবিল নয়, 3 নম্বর ঘরে যান।" Command এক বাক্যে দুটোই করে: file-এ নোট লেখে আর পরের ঘর বলে।
+@ return Command(goto=team, update={"path": ["front"]})
+goto: who is next. update: what changes in the notebook.
+goto: এরপর কে। update: খাতায় কী বদলায়।
+@ if "loan" in state["message"].lower() and "loan_team" not in path:
+Hand over only when the other was not there yet. Without this the two teams send the customer back and forth forever.
+অন্যজন এখনো না দেখলে তবেই পাঠাও। না হলে দুই team customer-কে অনন্তকাল ঘোরায়।
+# 23
+A user who sees "looking in rules.pdf" waits much more patiently than one who sees a spinning circle. Three kinds of news exist: finished steps, your own notes, and single words of the model.
+যে user "looking in rules.pdf" দেখে সে ঘুরন্ত চাকা দেখা user-এর চেয়ে অনেক ধৈর্য ধরে। তিন রকম খবর: শেষ হওয়া ধাপ, নিজের নোট, আর model-এর একেকটা শব্দ।
+@ note = get_stream_writer()
+@     note("looking in rules.pdf")
+Write what a person would like to know, not technical names.
+মানুষ যা জানতে চায় তা লিখুন, technical নাম নয়।
+@ stream_mode=["updates", "custom", "messages"]
+All three at once. mode says from which kind each piece comes.
+তিনটাই একসাথে। mode বলে কোন টুকরো কোন ধরনের।
+# 24
+Two kinds of failure again: the network hiccup, which goes away by itself, and the bug, which does not. For the first: try again. For the second: stop, keep what is done, repair, continue.
+আবার দুই রকম ব্যর্থতা: network-এর হেঁচকি, নিজে সারে; আর bug, সারে না। প্রথমটায়: আবার চেষ্টা। দ্বিতীয়টায়: থামো, করা কাজ রাখো, ঠিক করো, চালিয়ে যাও।
+@ RetryPolicy(max_attempts=3, initial_interval=0.1, retry_on=ConnectionError)
+Only for ConnectionError. Trying a bug again three times only gives three errors.
+শুধু ConnectionError-এর জন্য। Bug তিনবার চেষ্টা করলে তিনটা error-ই পাবেন।
+@ graph.get_state(job).next
+Which node would come next. Here you see where it broke.
+এরপর কোন node। কোথায় ভেঙেছে এখানে দেখা যায়।
+@ graph.invoke(None, job)
+None means: no new input, go on from the saved point. rates is not called again.
+None মানে: নতুন input নেই, save করা জায়গা থেকে চলো। rates আবার ডাকা হয় না।
+# 25
+Compare this with the bank help desk in "AI Agents": the same job, but now with ready parts. What the graph gives you extra: it can wait for hours for the "yes", and each step is visible.
+"AI Agents"-এর bank help desk-এর সাথে মেলান: একই কাজ, এবার তৈরি অংশ দিয়ে। Graph বাড়তি দেয়: "yes"-এর জন্য ঘণ্টার পর ঘণ্টা অপেক্ষা করতে পারে, আর প্রতি ধাপ দেখা যায়।
+@ kind = model.with_structured_output(Kind).invoke(state["message"]).kind
+The model only sorts: question or block. It does not act.
+Model শুধু ভাগ করে: question না block। নিজে কিছু করে না।
+@ if found[1] < 0.3:
+@         return {"answer": "I do not know. A person will answer you."}
+The match is weak: the cricket question ends here.
+মিল দুর্বল: cricket-এর প্রশ্ন এখানেই শেষ।
+@ if interrupt(f"Block the card of {state['user']}?") != "yes":
+Everything except a clear yes means no.
+পরিষ্কার yes ছাড়া সব মানেই না।
+# 26
+A real model answers differently each time and costs money. So give the graph an actor who says fixed lines. You test your roads, not the model.
+আসল model প্রতিবার আলাদা উত্তর দেয়, টাকাও লাগে। তাই graph-কে এমন অভিনেতা দিন যে বাঁধা সংলাপ বলে। আপনি নিজের রাস্তা test করছেন, model নয়।
+@ def build(model):                                  # give the model from outside
+The trick that makes testing possible: the model comes in as a parameter.
+Test সম্ভব করার কৌশল: model আসে parameter হয়ে।
+@ assert "shorter" in last(build(fake()), "x" * 500)      # fake() has no answer to give
+If the long text reached the model, the actor would have no line and the test would fail. So we know that the guard works.
+লম্বা লেখা model পর্যন্ত গেলে অভিনেতার সংলাপ থাকত না, test fail করত। তাই জানি পাহারা কাজ করে।
+# 27
+On your computer the graph has one user. Behind an API it has many, and the first question is: whose chat is this? A thread_id from the browser alone would let Rafi read the chat of Asha.
+নিজের computer-এ graph-এর একজন user। API-র পেছনে অনেক, আর প্রথম প্রশ্ন: এটা কার chat? শুধু browser-এর thread_id নিলে Rafi Asha-র chat পড়তে পারত।
+@ f"{who}:{ask.chat}"
+Name of the user from the login plus the name of the chat. In the result Rafi has the same chat name and still an empty talk.
+Login থেকে user-এর নাম আর chat-এর নাম। ফলে Rafi-র chat-এর নাম এক, তবু কথা খালি।
+@ "recursion_limit": 15
+At most 15 steps for one question.
+এক প্রশ্নে সর্বোচ্চ 15 ধাপ।
+@ text: str = Field(min_length=1, max_length=2000)
+Empty and endless texts are stopped before they cost money.
+খালি আর অসীম লেখা টাকা খরচের আগেই থামে।
+# 28
+A library saves work today and makes work later: updates, new names, strange errors inside it. For one call to one model you do not need any of this.
+Library আজ কাজ বাঁচায়, পরে কাজ বাড়ায়: update, নতুন নাম, ভেতরের অদ্ভুত error। এক model-এ এক call-এর জন্য এসব লাগে না।
+@ Must pause for a person              LangGraph (interrupt)
+Pauses, branches and going on after a crash: here writing it by yourself is really hard, and the library is worth it.
+থামা, শাখা আর crash-এর পরে চলা: এগুলো নিজে লেখা সত্যি কঠিন, এখানে library দামি।
+# 29
+Say first what you built, then which tool you used and why. "We needed a pause for the approval, so we took LangGraph" is a perfect sentence.
+আগে বলুন কী বানিয়েছেন, তারপর কোন tool আর কেন। "Approval-এর জন্য থামতে হতো, তাই LangGraph নিয়েছি" একদম ঠিক বাক্য।

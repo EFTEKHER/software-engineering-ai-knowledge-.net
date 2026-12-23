@@ -1,0 +1,204 @@
+# 1
+Your product is not a chart. It is a decision that somebody makes better because of you. So the first and the last step, asking and explaining, are worth more than the tools in the middle.
+আপনার তৈরি জিনিস chart নয়। এমন সিদ্ধান্ত, যা কেউ আপনার জন্য ভালো নেয়। তাই প্রথম আর শেষ ধাপ, প্রশ্ন আর বোঝানো, মাঝের tool-এর চেয়ে দামি।
+@ ("Ask", "Why did sales fall in May?"),
+"Give me the sales data" is no question. Ask back until you know what they want to decide.
+"Sales data দাও" কোনো প্রশ্ন নয়। কী সিদ্ধান্ত নেবে জানা পর্যন্ত উল্টো প্রশ্ন করুন।
+@ ("Clean", "remove test orders and repeats"),
+This takes more than half of the time. That is normal.
+অর্ধেকের বেশি সময় এখানে যায়। এটা স্বাভাবিক।
+# 2
+A doctor first looks at the patient. Three looks at every new file: how big, what does it look like, what is missing? This takes one minute and saves hours.
+ডাক্তার আগে রোগীকে দেখেন। প্রতিটা নতুন file-এ তিন নজর: কত বড়, দেখতে কেমন, কী নেই? এক মিনিট লাগে, ঘণ্টা বাঁচে।
+@ pd.read_csv(io.StringIO(csv), parse_dates=["date"])
+Tell it which column is a date, otherwise it is only text.
+কোন column তারিখ বলে দিন, না হলে শুধু লেখা থাকে।
+@ print(df.isna().sum())
+Counts the empty cells for each column. One order has no quantity.
+প্রতি column-এর খালি ঘর গোনে। এক order-এ qty নেই।
+# 3
+Choosing columns is "which facts", choosing rows is "which cases". Almost every analysis starts with these two cuts.
+Column বাছা মানে "কোন তথ্য", row বাছা মানে "কোন ঘটনা"। প্রায় সব analysis এই দুই কাট দিয়ে শুরু।
+@ df[["name", "sales"]]
+Double brackets: a list of columns gives a table. A single one gives only one column.
+দুই bracket: column-এর list দিলে table। এক bracket দিলে শুধু একটা column।
+@ df[(df["city"] == "Dhaka") & (df["sales"] > 130)]
+Each condition needs its own round brackets. Without them you get a strange error.
+প্রতি শর্তের নিজের গোল bracket লাগে। না দিলে অদ্ভুত error।
+@ df.loc[df["sales"].idxmax(), "name"]
+In which row is the biggest value, and what is the name there?
+সবচেয়ে বড় মান কোন row-তে, আর সেখানে নাম কী?
+# 4
+Raw data rarely holds the number that you need. Price and cost are there, but profit you must build. Good new columns are half of the work.
+কাঁচা data-তে দরকারি সংখ্যা কমই থাকে। দাম আর খরচ আছে, profit নিজে বানাতে হয়। ভালো নতুন column মানে অর্ধেক কাজ।
+@ df["profit"] = (df["price"] - df["cost"]) * df["qty"]
+One line works for all rows. No loop.
+এক লাইন সব row-র জন্য। Loop নেই।
+@ pd.cut(df["profit"], [0, 500, 1500, 10_000], labels=["small", "medium", "big"])
+Turns numbers into groups. The list has the borders.
+সংখ্যাকে দলে ভাগ করে। List-এ সীমাগুলো।
+@ df.sort_values("profit", ascending=False)
+The most expensive item is not the most profitable. Sorting shows it.
+সবচেয়ে দামি জিনিস সবচেয়ে লাভজনক নয়। সাজালে দেখা যায়।
+# 5
+A missing income is not random: perhaps rich people do not like to answer. If you simply fill in the average, you hide this. So make a mark first.
+Income না থাকা random নয়: হয়তো ধনীরা উত্তর দিতে চায় না। শুধু গড় বসালে সেটা লুকায়। তাই আগে চিহ্ন দিন।
+@ df["income_was_missing"] = df["income"].isna()
+Remember who had no value, before you fill it.
+ভরার আগে মনে রাখো কার মান ছিল না।
+@ df.groupby("city")["income"].transform("median")
+The median of the same city, a better guess than that of the whole country.
+একই শহরের median, পুরো দেশেরটার চেয়ে ভালো আন্দাজ।
+# 6
+"dhaka ", "Dhaka" and "DHAKA" are one city for you and three for the computer. Repeats and text numbers make every later sum wrong.
+"dhaka ", "Dhaka" আর "DHAKA" আপনার কাছে এক শহর, computer-এর কাছে তিনটা। Repeat আর লেখা-সংখ্যা পরের সব যোগফল ভুল করে।
+@ df = df.drop_duplicates()
+Only rows that are completely the same. For the same id use drop_duplicates("id").
+পুরো এক রকম row-ই শুধু। একই id-র জন্য drop_duplicates("id")।
+@ pd.to_numeric(df["amount"].str.replace(",", ""), errors="coerce")
+Remove the comma, then make a number. coerce: what cannot be read becomes empty and does not stop the program.
+Comma সরিয়ে সংখ্যা বানাও। coerce: যা পড়া যায় না খালি হয়, program থামে না।
+@ print("could not read:", int(df["amount"].isna().sum()))
+Always count what you lost.
+কী হারালেন সবসময় গুনুন।
+# 7
+Three words: split, calculate, join. This is the pivot table of Python and the most used tool of an analyst.
+তিন শব্দ: ভাগ, হিসাব, জোড়া। এটাই Python-এর pivot table, analyst-এর সবচেয়ে ব্যবহৃত যন্ত্র।
+@ customers=("customer", "nunique"),
+Different customers. Customer c bought twice in Khulna but is counted once.
+আলাদা customer। Khulna-য় c দুইবার কিনেছে, গোনা হয় একবার।
+@ df.groupby("city")["amount"].transform("sum")
+agg makes one row for each group. transform gives the group sum back to every row, so you can divide.
+agg প্রতি দলের এক row দেয়। transform দলের যোগফল প্রতি row-তে ফেরত দেয়, তাই ভাগ করা যায়।
+# 8
+One table knows who bought, the other knows the name. The danger: if an ID stands twice in the second table, your sales double and nobody notices.
+এক table জানে কে কিনেছে, অন্যটা নাম জানে। বিপদ: দ্বিতীয় table-এ ID দুইবার থাকলে sales দ্বিগুণ হয়, কেউ টের পায় না।
+@ how="left"
+Keep all orders, even if the customer is unknown.
+সব order রাখো, customer অচেনা হলেও।
+@ validate="many_to_one"
+A guard: stops with an error if an ID appears twice on the right.
+পাহারাদার: ডানে ID দুইবার থাকলে error দিয়ে থামে।
+@ both["amount"].sum() == orders["amount"].sum()
+The total before and after must be the same. Do this after each join.
+আগের আর পরের total এক হতে হবে। প্রতি join-এর পরে করুন।
+# 9
+Sales go up on Friday and down on Sunday, every week. If you look at single days, you see only this noise. Compare month with month, and smooth the days.
+প্রতি সপ্তাহে শুক্রবার বিক্রি বাড়ে, রবিবার কমে। একেক দিন দেখলে শুধু এই ওঠানামা। মাসের সাথে মাস মেলান, দিনগুলো মসৃণ করুন।
+@ df.groupby(df["day"].dt.to_period("M"))["sales"].sum()
+to_period("M") throws the day away and keeps the month.
+to_period("M") দিন ফেলে মাস রাখে।
+@ monthly["sales"].pct_change()
+Compared with the row before. Careful: February has only 28 days, so a fall can be the calendar.
+আগের row-র তুলনায়। সাবধান: February 28 দিনের, তাই কমাটা calendar-এর জন্যও হতে পারে।
+@ df["sales"].rolling(7).mean()
+The average of the last seven days. Each window has every weekday once.
+শেষ সাত দিনের গড়। প্রতি window-তে সপ্তাহের সব দিন একবার করে।
+# 10
+People like wide tables: months side by side. Computers like long tables: one row for each fact. You will go back and forth between the two all the time.
+মানুষ চওড়া table পছন্দ করে: মাস পাশাপাশি। Computer লম্বা table: প্রতি তথ্যের এক row। সবসময় এ দুইয়ের মধ্যে যাওয়া-আসা করবেন।
+@ aggfunc="sum", fill_value=0
+Two rows for Dhaka in February are added. No sales becomes 0 and not empty.
+February-তে Dhaka-র দুই row যোগ হয়। বিক্রি নেই মানে খালি নয়, 0।
+@ .melt(id_vars="city", value_name="sales")
+Melts the month columns down again into rows. id_vars stays as it is.
+মাসের column গলে আবার row হয়। id_vars যেমন ছিল থাকে।
+# 11
+Look at the chart for three seconds, then look away. What do you remember? If it is not your message, change the chart, not the reader.
+Chart-টা তিন সেকেন্ড দেখে চোখ সরান। কী মনে আছে? সেটা আপনার বার্তা না হলে chart বদলান, পাঠককে নয়।
+@ colors = ["lightgray"] * 4 + ["crimson"]
+Grey for the background, one strong colour for the story.
+পেছনের জন্য ধূসর, গল্পের জন্য একটা জোরালো রং।
+@ ax.set_title("Sales fell 28% in May", loc="left", fontweight="bold")
+The title says the answer. Nobody has to search for it.
+শিরোনামই উত্তর বলে। কাউকে খুঁজতে হয় না।
+@ ax.set_yticks([])
+The numbers stand on the bars, so the axis is not needed. Take away everything that does not help.
+সংখ্যা bar-এর উপরেই, তাই axis লাগে না। যা সাহায্য করে না সব সরান।
+# 12
+Fifty million rows do not fit on your laptop. The database can add them up in a second and send you ten rows. Do the heavy work where the data lives.
+পাঁচ কোটি row laptop-এ ধরে না। Database এক সেকেন্ডে যোগ করে দশ row পাঠায়। ভারী কাজ data যেখানে থাকে সেখানে করুন।
+@ RANK() OVER (PARTITION BY city ORDER BY sales DESC)
+A race for each city: the best gets 1. All rows stay, only a number is added.
+প্রতি শহরে আলাদা দৌড়: সেরা পায় 1। সব row থাকে, শুধু একটা number যোগ হয়।
+@ WITH ranked AS (
+A name for a middle step. In the next step you can filter by place.
+মাঝের ধাপের নাম। পরের ধাপে place দিয়ে বাছা যায়।
+# 13
+The total number of users can grow while everybody runs away, only because new ones keep coming. A leaking bucket under a strong tap. The cohort table shows the hole.
+সবাই চলে গেলেও মোট user বাড়তে পারে, কারণ নতুন আসছে। জোরে চলা কলের নিচে ফুটো বালতি। Cohort table ফুটোটা দেখায়।
+@ df["start"] = df.groupby("user")["month"].transform("min")
+The first month of each user: his "school year".
+প্রতি user-এর প্রথম মাস: তার "ব্যাচ"।
+@ df["age"] = [(m - s).n for m, s in zip(df["month"], df["start"])]
+How many months since then. 0 is the first month.
+তখন থেকে কত মাস। 0 মানে প্রথম মাস।
+@ counts.div(counts[0], axis=0) * 100
+Divide each row by its own start, so big and small groups can be compared.
+প্রতি row নিজের শুরু দিয়ে ভাগ, তাই বড়-ছোট দল তুলনা করা যায়।
+# 14
+10,000 visit, 1,020 pay. Where are the others? Repair the biggest hole first. A small improvement there brings more than a new advertisement.
+10,000 জন আসে, 1,020 জন টাকা দেয়। বাকিরা কোথায়? আগে সবচেয়ে বড় ফুটো সারান। সেখানে ছোট উন্নতি নতুন বিজ্ঞাপনের চেয়ে বেশি আনে।
+@ funnel["users"] / funnel["users"].shift() * 100
+shift moves the column down by one, so each step is divided by the step before.
+shift column-টা এক ঘর নামায়, তাই প্রতি ধাপ আগের ধাপ দিয়ে ভাগ হয়।
+@ funnel["from last step %"].idxmin()
+The smallest percentage is the biggest loss.
+সবচেয়ে ছোট শতাংশই সবচেয়ে বড় ক্ষতি।
+# 15
+Not all customers are equal. One comes each week, one came once last year. If you send both the same SMS, you waste money and annoy one of them.
+সব customer এক নয়। একজন প্রতি সপ্তাহে আসে, একজন গত বছর একবার। দুজনকে একই SMS দিলে টাকা নষ্ট, একজন বিরক্ত।
+@ recency=("day", lambda d: (today - d.max()).days)
+Days since the last visit. A small number is good.
+শেষ আসার পর কত দিন। ছোট সংখ্যা ভালো।
+@ return "win back" if x.money >= 500 else "lost"
+Away for long, but spent a lot: these are worth a phone call.
+বহুদিন নেই, কিন্তু অনেক খরচ করেছিল: এদের ফোন করা লাভজনক।
+# 16
+Two departments, two numbers for "sales", one hour of quarrel. The reason is always the definition: with or without cancelled orders? Write it down once.
+দুই বিভাগ, "sales"-এর দুই সংখ্যা, এক ঘণ্টা ঝগড়া। কারণ সবসময় সংজ্ঞা: cancel হওয়া order-সহ, না ছাড়া? একবার লিখে রাখুন।
+@ paid = [o for o in orders if o["status"] == "paid"]
+The definition, in code. Everything after it uses this list.
+সংজ্ঞাটা code-এ। এরপর সব এই list ব্যবহার করে।
+@ buyers = len({o["user"] for o in paid})
+A set: a person who buys twice is one buyer.
+Set: দুইবার কিনলেও একজনই buyer।
+# 17
+The boss has one minute. If he stops reading after the first line, he must already know the most important thing. A crime novel keeps the murderer for the end; you do not.
+Boss-এর এক মিনিট। প্রথম লাইনের পরে থামলেও সবচেয়ে জরুরি কথা জেনে গেছেন, এমন হতে হবে। গোয়েন্দা গল্প খুনিকে শেষে রাখে; আপনি নয়।
+@ "Answer": "May sales fell 28%. The Khulna shop was closed for 9 days.",
+What happened and why, in two short sentences.
+কী হয়েছে আর কেন, দুই ছোট বাক্যে।
+@ "Not sure": "We do not know how many buyers went to another shop.",
+Say what you do not know. That makes people believe the rest.
+কী জানেন না বলুন। তাহলে মানুষ বাকিটা বিশ্বাস করে।
+# 18
+Read it as a story with guards: after each step something is counted or checked. This is the difference between "it ran" and "it is right".
+পাহারাসহ গল্পের মতো পড়ুন: প্রতি ধাপের পরে কিছু গোনা বা যাচাই হয়। "চলেছে" আর "ঠিক আছে"-র পার্থক্য এটাই।
+@ clean = orders.drop_duplicates("id").dropna(subset=["amount"])
+Two problems, one line: the repeated order and the one without an amount.
+দুই সমস্যা, এক লাইন: দুইবার আসা order আর amount ছাড়াটা।
+@ assert data["city"].notna().all()
+Every shop must have found its city. If not, stop here.
+প্রতিটা দোকান শহর পেয়েছে কি না। না হলে এখানেই থামো।
+@ print("Look first at:", table["change"].idxmin())
+End with an action, not with a table.
+Table দিয়ে নয়, কী করতে হবে তা দিয়ে শেষ করুন।
+# 19
+The tools are pens; the thinking is the same. Look into the job advertisements of your city: in Bangladesh most offices ask for Power BI and Excel.
+Tool হলো কলম; ভাবনা একই। নিজের শহরের চাকরির বিজ্ঞাপন দেখুন: বাংলাদেশে বেশির ভাগ office Power BI আর Excel চায়।
+@ Sales = SUM(Orders[Amount])
+A measure is a formula with a name. All charts use the same one, so the numbers fit together.
+Measure হলো নাম দেওয়া formula। সব chart একটাই ব্যবহার করে, তাই সংখ্যা মেলে।
+@ Growth % = DIVIDE([Sales] - [Sales Last Month], [Sales Last Month])
+Built from two other measures. DIVIDE is safe when last month was 0.
+অন্য দুই measure থেকে তৈরি। গত মাস 0 হলেও DIVIDE নিরাপদ।
+# 20
+"Sales fell 20%" is a trap for quick people. The quick one names a reason. The good one first asks if the number is right at all.
+"Sales fell 20%" তাড়াহুড়োর মানুষের ফাঁদ। তাড়াহুড়োর জন কারণ বলে। ভালোজন আগে দেখে সংখ্যাটা ঠিক কি না।
+@ "Is the data complete? (late load, broken tracking)",
+Very often this is already the answer.
+প্রায়ই এটাই উত্তর।
+@ "Which part fell? (city, device, product, new or old users)",
+Cut the number into parts until one part explains the fall.
+সংখ্যাটা ভাগ করতে থাকুন, যতক্ষণ না এক ভাগ পুরো কমাটা ব্যাখ্যা করে।

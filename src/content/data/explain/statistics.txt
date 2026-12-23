@@ -1,0 +1,190 @@
+# 1
+Ask: does it make sense to add them up? The heights of two people: yes. Dhaka plus Khulna: no. This question decides everything that follows, the chart and the test.
+ভাবুন: যোগ করলে কি অর্থ হয়? দুজনের উচ্চতা: হ্যাঁ। Dhaka যোগ Khulna: না। এই প্রশ্নই পরের সব ঠিক করে, chart আর test দুটোই।
+@ print(df["height"].mean())
+Numbers can have an average.
+সংখ্যার গড় হয়।
+@ print(df["city"].value_counts())
+Labels can only be counted. Careful: a phone number looks like a number but is a label.
+Label শুধু গোনা যায়। সাবধান: phone number দেখতে সংখ্যা, আসলে label।
+# 2
+Nine people earn 25, and then a millionaire enters the room. The average jumps, but nobody became richer. The median is the person in the middle of the line, and he did not move.
+নয়জন 25 আয় করে, ঘরে এক কোটিপতি ঢুকল। গড় লাফ দিল, কিন্তু কেউ ধনী হয়নি। Median হলো লাইনের মাঝের মানুষ, সে নড়েনি।
+@ salary.append(500)
+One very big value. Compare the two last lines of the result.
+একটা বিশাল মান। ফলের শেষ দুই লাইন মেলান।
+@ print("new median", st.median(salary))
+So for salaries and house prices ask for the median. Newspapers often give you the mean.
+তাই বেতন আর বাড়ির দামে median চান। খবরের কাগজ প্রায়ই mean দেয়।
+# 3
+Two buses, both 30 minutes on average. One is always punctual, the other comes after 10 or after 50. The average is blind to this; the spread shows it.
+দুই bus, গড়ে দুটোই 30 মিনিট। একটা সবসময় ঠিক সময়ে, অন্যটা 10 বা 50 মিনিটে। গড় এটা দেখে না; ছড়ানো দেখায়।
+@ x.std(ddof=1)
+SD: how far from 30 a normal day is. In minutes, so you can understand it.
+SD: সাধারণ দিন 30 থেকে কত দূরে। মিনিটেই, তাই বোঝা যায়।
+@ x.var(ddof=1)
+Variance is the SD times itself. Good for formulas, not for people. ddof=1 is for a sample, that is nearly always.
+Variance হলো SD গুণ SD। সূত্রের জন্য ভালো, মানুষের জন্য নয়। ddof=1 sample-এর জন্য, মানে প্রায় সবসময়।
+# 4
+Put everybody in a line from small to big. Q1 stands at a quarter, Q3 at three quarters. The half between them is the "normal" crowd; who is very far from it needs a second look.
+সবাইকে ছোট থেকে বড় লাইনে দাঁড় করান। Q1 এক-চতুর্থাংশে, Q3 তিন-চতুর্থাংশে। মাঝের অর্ধেক "সাধারণ" দল; যে অনেক দূরে তাকে আবার দেখুন।
+@ low, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr
+A common rule, not a law of nature: one and a half times the middle width.
+প্রচলিত নিয়ম, প্রকৃতির আইন নয়: মাঝের চওড়ার দেড় গুণ।
+@ x[(x < low) | (x > high)]
+An outlier is a question, not a mistake: a typing error, or your best customer?
+Outlier একটা প্রশ্ন, ভুল নয়: টাইপের ভুল, না আপনার সেরা customer?
+# 5
+Chance says nothing about the next toss. It says what happens when you toss very often. That is why casinos and insurance companies earn money.
+সম্ভাবনা পরের toss নিয়ে কিছু বলে না। বলে বহুবার toss করলে কী হয়। এজন্যই casino আর insurance লাভ করে।
+@ for n in [10, 100, 100_000]:
+With 10 tosses it can look strange. With 100,000 it is almost exactly one half.
+10 toss-এ অদ্ভুত দেখাতে পারে। 100,000-এ প্রায় ঠিক অর্ধেক।
+@ two_sixes = (1 / 6) * (1 / 6)
+Both must happen: multiply. Only when one does not influence the other.
+দুটোই ঘটতে হবে: গুণ। একটা অন্যটাকে প্রভাবিত না করলে তবেই।
+# 6
+Think of 10,000 people. 100 are sick, and the test finds 95. But of the 9,900 healthy ones it frightens 495. So of 590 frightened people only 95 are really sick.
+10,000 মানুষ ভাবুন। 100 জন অসুস্থ, test 95 জনকে ধরে। কিন্তু 9,900 সুস্থের 495 জনকেও ভয় দেখায়। তাই ভয় পাওয়া 590 জনের মাত্র 95 জন সত্যি অসুস্থ।
+@ positive = sick * test_if_sick + (1 - sick) * test_if_ok
+All who get a positive test: the really sick and the false alarms.
+Positive পাওয়া সবাই: সত্যি অসুস্থ আর মিথ্যা alarm।
+@ answer = sick * test_if_sick / positive
+The share of the really sick among them. About 16 percent, though the test is "95% good". The same happens with fraud alarms in a bank.
+তাদের মধ্যে সত্যি অসুস্থের ভাগ। প্রায় 16 শতাংশ, যদিও test "95% ভালো"। ব্যাংকের fraud alarm-এও তাই।
+# 7
+When many small causes add up, you get a bell: height, weight, errors in measuring. The z-score is a common ruler: with it you can compare a mark in maths with a mark in Bangla.
+অনেক ছোট কারণ যোগ হলে ঘণ্টার আকার হয়: উচ্চতা, ওজন, মাপার ভুল। z-score সাধারণ একটা স্কেল: এটা দিয়ে গণিতের নম্বর বাংলার নম্বরের সাথে তুলনা করা যায়।
+@ print("z for 179:", (179 - mean) / sd)
+14 cm above the middle, and one SD is 7: so two steps.
+মাঝের চেয়ে 14 cm বেশি, এক SD 7: তাই দুই ধাপ।
+@ stats.norm.sf(179, mean, sd)
+The area on the right of the line: the share of people who are taller.
+দাগের ডানের অংশ: কত ভাগ মানুষ আরও লম্বা।
+@ for k in [1, 2, 3]:
+Learn these: 68, 95, 99.7 percent within 1, 2, 3 SD. With them you estimate in your head.
+এগুলো মনে রাখুন: 1, 2, 3 SD-র মধ্যে 68, 95, 99.7 শতাংশ। মাথায় আন্দাজ করা যায়।
+# 8
+Two questions of daily life. "How many of my 10 calls will succeed?" is binomial. "How many customers will come in the next hour?" is Poisson. The second helps to plan the counters.
+রোজকার দুই প্রশ্ন। "10টা call-এর কয়টা সফল?" হলো binomial। "পরের ঘণ্টায় কত customer?" হলো Poisson। দ্বিতীয়টা counter-এর পরিকল্পনায় লাগে।
+@ stats.binom.pmf(8, 10, 0.7)
+pmf: exactly 8.
+pmf: ঠিক 8টা।
+@ stats.binom.sf(7, 10, 0.7)
+sf: more than 7, so 8 or more. The small step from 8 to 7 is a classic trap.
+sf: 7-এর বেশি, মানে 8 বা বেশি। 8 থেকে 7-এর এই ছোট ধাপ পরিচিত ফাঁদ।
+# 9
+You do not drink the whole pot to know if the soup is salty; one spoon is enough, if you stirred before. "Stirred" means: chosen at random.
+Soup-এ লবণ হয়েছে কি না জানতে পুরো হাঁড়ি খেতে হয় না; নেড়ে নিলে এক চামচই যথেষ্ট। "নেড়ে নেওয়া" মানে random বাছা।
+@ people = rng.exponential(scale=30, size=100_000)
+A world that is not bell-shaped at all: many small values and a long tail.
+একদম ঘণ্টার মতো নয় এমন দুনিয়া: অনেক ছোট মান আর লম্বা লেজ।
+@ means = [rng.choice(people, n).mean() for _ in range(2000)]
+2,000 times take a spoon and note the average.
+2,000 বার চামচ নাও, গড় লিখে রাখো।
+@ print("n =", n, "-> averages spread by", round(np.std(means), 2))
+A spoon 100 times bigger is only 10 times more exact. More data helps, but slower and slower.
+100 গুণ বড় চামচ মাত্র 10 গুণ নিখুঁত। বেশি data সাহায্য করে, তবে ক্রমে কম।
+# 10
+"31 minutes" sounds exact, but it came from ten days. "Between 29 and 33" is honest. The boss can plan better with the second.
+"31 মিনিট" নিখুঁত শোনায়, কিন্তু এসেছে দশ দিন থেকে। "29 থেকে 33" সৎ। দ্বিতীয়টা দিয়ে boss ভালো পরিকল্পনা করেন।
+@ se = stats.sem(minutes)
+How much this average would jump if you measured ten other days.
+অন্য দশ দিন মাপলে এই গড় কতটা নড়ত।
+@ low, high = stats.t.interval(0.95, len(minutes) - 1, mean, se)
+About two of these steps to the left and to the right. For small samples t makes the range a little wider.
+এমন প্রায় দুই ধাপ বামে আর ডানে। ছোট sample-এ t সীমা একটু চওড়া করে।
+# 11
+Like a court: the coin is innocent until the evidence is too strange. The p-value asks: if it is innocent, how often would I see something at least this strange?
+আদালতের মতো: প্রমাণ খুব অদ্ভুত না হওয়া পর্যন্ত মুদ্রা নির্দোষ। p-value জিজ্ঞেস করে: নির্দোষ হলে অন্তত এতটা অদ্ভুত কিছু কতবার দেখতাম?
+@ p = stats.binomtest(heads, 10, 0.5).pvalue
+6 of 10 happens all the time. 9 of 10 is rare for a fair coin.
+10-এ 6 হামেশাই হয়। সৎ মুদ্রায় 10-এ 9 বিরল।
+@ "-> doubt it" if p < 0.05 else "-> could be luck"
+"Could be luck" does not mean "innocent". It means: not enough evidence.
+"ভাগ্য হতে পারে" মানে "নির্দোষ" নয়। মানে: প্রমাণ যথেষ্ট নয়।
+# 12
+Class B has a better average. But marks always jump a little. The t-test compares the gap with this normal jumping: a gap of 8 is big when marks differ by 4, and small when they differ by 30.
+Class B-র গড় ভালো। কিন্তু নম্বর সবসময় একটু ওঠানামা করে। t-test ফারাকটা সেই ওঠানামার সাথে মেলায়: নম্বর 4 এদিক-ওদিক হলে 8 বড় ফারাক, 30 হলে ছোট।
+@ stats.ttest_ind(class_a, class_b, equal_var=False)
+Two different groups. equal_var=False is the safer choice (Welch).
+দুইটা আলাদা দল। equal_var=False নিরাপদ পছন্দ (Welch)।
+@ stats.ttest_rel(before, after)
+The same people before and after. Then compare each one with himself, and even a small change becomes visible.
+একই মানুষ আগে আর পরে। তখন প্রত্যেককে নিজের সাথে মেলান, ছোট বদলও ধরা পড়ে।
+# 13
+If the village did not matter, tea and coffee would be spread the same way in both places. The test measures how far reality is from this imagined table.
+গ্রাম-শহরে পার্থক্য না থাকলে চা আর coffee দুই জায়গায় একইভাবে ভাগ হতো। Test মাপে বাস্তব এই কল্পিত table থেকে কত দূরে।
+@ chi2, p, dof, expected = stats.chi2_contingency(table)
+Give it counts, never percentages.
+গণনা দিন, কখনো শতাংশ নয়।
+@ print(expected)
+This is the imagined table: 45 and 55. We saw 60 and 40.
+এটাই কল্পিত table: 45 আর 55। আমরা দেখেছি 60 আর 40।
+# 14
+With three shops you could run three t-tests. But each test has a chance of false alarm, and they add up. ANOVA asks once: is anybody different at all?
+তিন দোকানে তিনটা t-test করা যেত। কিন্তু প্রতি test-এ মিথ্যা alarm-এর সম্ভাবনা থাকে, সেগুলো জমে। ANOVA একবারে জিজ্ঞেস করে: কেউ কি আদৌ আলাদা?
+@ stats.f_oneway(shop_a, shop_b, shop_c)
+Small p: somebody is different. Not said: who.
+ছোট p: কেউ একজন আলাদা। কে, বলা নেই।
+@ result = stats.tukey_hsd(shop_a, shop_b, shop_c)
+Now look at the pairs, in a way that keeps the false alarms under control.
+এবার জোড়া ধরে দেখো, মিথ্যা alarm বশে রেখে।
+# 15
+When more ice cream is sold, more people drown. Ice cream is innocent: it is the heat that brings both. Before you say "because", look for the third one behind the curtain.
+Ice cream বেশি বিক্রি হলে বেশি মানুষ ডোবে। Ice cream নির্দোষ: গরম দুটোই আনে। "কারণে" বলার আগে পর্দার পেছনের তৃতীয়জনকে খুঁজুন।
+@ ice_cream = heat * 5 + rng.normal(0, 8, 300)
+@ swimming = heat * 2 + rng.normal(0, 4, 300)
+We built this world ourselves: both come only from heat.
+এই দুনিয়া আমরাই বানিয়েছি: দুটোই শুধু heat থেকে আসে।
+@ a = ice_cream - np.polyval(np.polyfit(heat, ice_cream, 1), heat)
+Take away what heat explains. What is left has no connection any more: about 0.
+Heat যা ব্যাখ্যা করে সেটা বাদ দাও। বাকিটায় আর সম্পর্ক নেই: প্রায় 0।
+# 16
+Lay a ruler through the points so that it lies as close as possible to all of them. The slope is the useful sentence: "each extra hour brings about 6 marks".
+বিন্দুগুলোর মাঝে স্কেল রাখুন, যেন সবার সবচেয়ে কাছে থাকে। Slope-ই কাজের বাক্য: "প্রতি বাড়তি ঘণ্টায় প্রায় 6 নম্বর"।
+@ fit = stats.linregress(hours, marks)
+Finds the best line in one call.
+এক call-এ সেরা রেখা খোঁজে।
+@ print("R squared", round(fit.rvalue ** 2, 3))
+How much of the differences the line explains. 1 is all, 0 is nothing.
+পার্থক্যের কতটা রেখা ব্যাখ্যা করে। 1 মানে সব, 0 মানে কিছুই না।
+@ print("9 hours ->", round(fit.intercept + fit.slope * 9, 1))
+A small step outside the data. For 20 hours the line would promise more than 100 marks, so do not go far.
+Data-র একটু বাইরে। 20 ঘণ্টায় রেখা 100-র বেশি নম্বর দিত, তাই বেশি দূরে যাবেন না।
+# 17
+You change the button and sales rise. Because of the button, or because of Eid? Showing both versions in the same week to random people answers it, for Eid hits both.
+Button বদলালেন, বিক্রি বাড়ল। Button-এর জন্য, না ঈদের জন্য? একই সপ্তাহে random মানুষকে দুই version দেখালে উত্তর মেলে, কারণ ঈদ দুটোতেই পড়ে।
+@ z, p = proportions_ztest(buy, users)
+Is the gap between 5% and 6.5% bigger than luck?
+5% আর 6.5%-এর ফারাক কি ভাগ্যের চেয়ে বড়?
+@ confint_proportions_2indep(buy[1], users[1], buy[0], users[0])
+How big is the gain? The range is more useful for the boss than the p-value.
+লাভ কত বড়? Boss-এর কাছে p-value-র চেয়ে এই সীমা বেশি কাজের।
+# 18
+A small fish needs a fine net. The smaller the change you want to catch, the more users you need. Do this sum before the test, not after it.
+ছোট মাছ ধরতে সূক্ষ্ম জাল লাগে। যত ছোট বদল ধরতে চান তত বেশি user লাগে। হিসাবটা test-এর আগে করুন, পরে নয়।
+@ effect = proportion_effectsize(new, 0.05)
+How far apart are the old and the new rate?
+পুরোনো আর নতুন হার কত দূরে?
+@ solve_power(effect, alpha=0.05, power=0.8)
+alpha: 5% false alarms allowed. power: find a real change in 8 of 10 cases. Look how the number explodes for 5.5%.
+alpha: 5% মিথ্যা alarm চলে। power: আসল বদল 10-এর 8 বার ধরা। 5.5%-এ সংখ্যা কেমন লাফায় দেখুন।
+# 19
+For the median there is no simple formula. So let the computer play: put all values into a bag, draw ten with putting back, note the median, 10,000 times.
+Median-এর সহজ সূত্র নেই। তাই computer-কে খেলতে দিন: সব মান থলেতে, দশটা তোলো (প্রতিবার ফেরত দিয়ে), median লেখো, 10,000 বার।
+@ np.median(rng.choice(delivery, len(delivery)))
+One draw. Some values come twice, some not at all.
+একবার তোলা। কিছু মান দুইবার আসে, কিছু একবারও না।
+@ low, high = np.percentile(medians, [2.5, 97.5])
+Cut off 2.5% on each side. What is left is the 95% range.
+দুই পাশে 2.5% কেটে ফেলো। বাকিটা 95% সীমা।
+# 20
+Do not learn twenty tests. Learn three questions. In real work most of the time is spent on understanding the data anyway, not on the test.
+বিশটা test শিখবেন না। তিনটা প্রশ্ন শিখুন। আসল কাজে বেশির ভাগ সময় data বুঝতেই যায়, test-এ নয়।
+@ if data == "label":
+Labels are counted: chi-square.
+Label গোনা হয়: chi-square।
+@ return "paired t-test" if same_people else "Welch t-test"
+The same people twice need a paired test. Forgetting this is the most common mistake.
+একই মানুষ দুইবার হলে paired test। এটা ভোলাই সবচেয়ে সাধারণ ভুল।

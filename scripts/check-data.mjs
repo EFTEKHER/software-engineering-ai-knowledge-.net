@@ -17,7 +17,7 @@ for (const s of dataSections) {
       for (const x of topic) assert.ok(x.en && !bangla.test(x.en) && bangla.test(x.bn), `${s.id} ${+i + 1}: topic needs English and Bangla: ${x.en}`);
       for (const x of steps) {
         for (const line of x.code.split("\n"))
-          if (!flat(lessons[i].code).includes(flat(line))) problems.push(`${s.id} ${+i + 1}: this code is not in the lesson: ${line}`);
+          if (!flat([lessons[i].code, ...lessons[i].formulas.map((f) => f.formula), ...(lessons[i].steps || [])].join("\n")).includes(flat(line))) problems.push(`${s.id} ${+i + 1}: this code is not in the lesson: ${line}`);
         assert.ok(x.en && !bangla.test(x.en) && bangla.test(x.bn), `${s.id} ${+i + 1}: needs English and Bangla: ${x.code}`);
       }
       explained++;

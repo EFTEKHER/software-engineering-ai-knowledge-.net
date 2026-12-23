@@ -369,7 +369,9 @@ function Lesson({ section, lesson: l, lessons, lang, mark, done }) {
       {l.explain?.length > 0 && (
         <section className="explain-card">
           <h2>
-            <T>Code explained · কোড বুঝে নিন</T>
+            <T>
+              {l.code ? "Code explained · কোড বুঝে নিন" : "Explained · বুঝে নিন"}
+            </T>
           </h2>
           <ol>
             {l.explain.map((s, i) => (
