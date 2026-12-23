@@ -1,0 +1,346 @@
+# 1
+Paint is easy to change, walls are not. Architecture is about the walls. So decide the walls slowly, and leave the paint to every developer.
+রং বদলানো সহজ, দেয়াল নয়। Architecture হলো দেয়ালের কথা। তাই দেয়াল ভেবেচিন্তে ঠিক করুন, রং প্রত্যেক developer-এর হাতে ছাড়ুন।
+@ How many people work on it?         3               one simple app
+The first question is about people, not computers. Three people cannot look after twenty services.
+প্রথম প্রশ্ন মানুষ নিয়ে, computer নিয়ে নয়। তিনজন মানুষ বিশটা service সামলাতে পারে না।
+@ How many users at the peak?         200             one server is enough
+Ask for the busiest hour, not for the average. The system must live through that hour.
+গড় নয়, সবচেয়ে ব্যস্ত ঘণ্টার কথা জিজ্ঞেস করুন। System-কে সেই ঘণ্টা পার করতে হবে।
+@ You never get all of them. Architecture means choosing what to give up.
+More copies mean more speed and older data. More safety means slower work. Say aloud what you give up.
+বেশি copy মানে বেশি গতি আর একটু পুরোনো data। বেশি নিরাপত্তা মানে ধীর কাজ। কী ছাড়ছেন মুখে বলুন।
+# 2
+A pattern is an answer that many people found for the same problem. If you do not have the problem, you do not need the answer. So always read the right column first.
+Pattern হলো একই সমস্যায় অনেকের খুঁজে পাওয়া উত্তর। সমস্যাটাই না থাকলে উত্তর লাগে না। তাই সবসময় ডান column আগে পড়ুন।
+@ Layered (3 layers)                  most small and medium apps
+If you are not sure, take this one. Most software in the world works like that and is fine.
+নিশ্চিত না হলে এটাই নিন। দুনিয়ার বেশির ভাগ software এভাবে চলে, ভালোই চলে।
+@ Modular monolith                    one app, several teams
+The middle way that many teams jump over: one program, but with clear walls inside.
+মাঝের পথ, যা অনেক team টপকে যায়: এক program, ভেতরে পরিষ্কার দেয়াল।
+@ Circuit breaker, bulkhead, retry    a sick neighbour does not kill you
+These protect you from others. You need them as soon as you call any outside service.
+এগুলো অন্যদের থেকে বাঁচায়। বাইরের কোনো service ডাকলেই লাগে।
+# 3
+Each layer has one question. API: what did they say? Business: is it allowed? Data: where do I put it? If you do not know where code belongs, ask which question it answers.
+প্রতিটা layer-এর একটা প্রশ্ন। API: ওরা কী বলল? Business: এটা কি চলে? Data: কোথায় রাখব? Code কোথায় যাবে না জানলে ভাবুন সে কোন প্রশ্নের উত্তর দেয়।
+@ var api = new OrderApi(new OrderService(new OrderData()));
+Three layers put into each other. The API knows the service, the service knows the data. Never the other way.
+তিন layer একটার ভেতর আরেকটা। API service-কে চেনে, service data-কে চেনে। কখনো উল্টো নয়।
+@ if (qty <= 0) throw new ArgumentException("Qty must be more than 0");
+The rule stands in the middle. If tomorrow a phone app comes, it uses the same rule.
+নিয়মটা মাঝখানে। কাল phone app এলেও একই নিয়ম ব্যবহার করবে।
+@ catch (ArgumentException e) { return $"400 {e.Message}"; }
+Only the outer layer speaks HTTP. The business layer does not know the number 400.
+শুধু বাইরের layer HTTP বলে। Business layer 400 নম্বরটা চেনে না।
+# 4
+MVC is about the screen. Layers are about the whole app. They fit together: the controller of MVC is the outer layer, and it calls the business layer.
+MVC হলো screen নিয়ে। Layer হলো পুরো app নিয়ে। দুটো একসাথে চলে: MVC-র controller বাইরের layer, সে business layer ডাকে।
+@ public int Total => Items.Sum(i => i.Price);
+The model calculates its own total. It does not know if a web page or JSON will show it.
+Model নিজের total নিজে হিসাব করে। Web page না JSON দেখাবে সে জানে না।
+@ public static string Html(Cart c)
+@ public static string Json(Cart c)
+Two views of the same cart. You can add a third one, and nothing in the cart changes.
+একই cart-এর দুই view। তৃতীয়টা যোগ করলেও cart-এ কিছু বদলায় না।
+@ return p[^1] == "json" ? Views.Json(model) : Views.Html(model);
+The controller only decides: which model, which view. p[^1] means the last word.
+Controller শুধু ঠিক করে: কোন model, কোন view। p[^1] মানে শেষ শব্দ।
+# 5
+A lamp does not know the power station. It knows only the socket. The interface is the socket: anything that fits can bring the power, today the SMS, tomorrow the email.
+বাতি বিদ্যুৎকেন্দ্র চেনে না। চেনে শুধু socket। Interface হলো সেই socket: যা লাগে তা-ই বিদ্যুৎ দিতে পারে, আজ SMS, কাল email।
+@ interface INotify { void Tell(string who, string text); }
+The promise: "I can tell somebody something." How is not said.
+প্রতিশ্রুতি: "আমি কাউকে কিছু জানাতে পারি।" কীভাবে, বলা নেই।
+@ class Welcome(INotify notify)
+Welcome asks for the promise and gets a tool from outside. There is no new Sms() inside.
+Welcome প্রতিশ্রুতি চায়, যন্ত্র বাইরে থেকে পায়। ভেতরে কোনো new Sms() নেই।
+@ class ForTest : INotify
+In a test we put in a pretend tool. No real SMS and no bill.
+Test-এ নকল যন্ত্র দিই। আসল SMS যায় না, bill-ও আসে না।
+# 6
+Repository: "give me the account of Asha", without SQL. Unit of Work: "now save everything I touched, together". In .NET the DbContext of EF Core is already both, so you often need no own classes.
+Repository: SQL ছাড়াই "Asha-র account দাও"। Unit of Work: "যা যা ছুঁয়েছি এখন একসাথে save করো"। .NET-এ EF Core-এর DbContext নিজেই দুটো, তাই প্রায়ই নিজের class লাগে না।
+@ work.Accounts.Get("asha").Balance -= 300;
+@ work.Accounts.Get("rohan").Balance += 300;
+@ work.Commit();
+Two changes in memory. Nothing is in the table until Commit.
+Memory-তে দুইটা বদল। Commit না হওয়া পর্যন্ত table-এ কিছু যায় না।
+@ if (changed.Any(a => a.Balance < 0)) throw new InvalidOperationException("Nothing saved");
+One account is wrong, so none is saved. This is the promise of a unit of work.
+একটা account ভুল, তাই কোনোটাই save হয় না। Unit of work-এর প্রতিশ্রুতি এটাই।
+# 7
+In the layered app the rules know the database. Here it is turned around: the database knows the rules. So you can change the database, the web framework or the email company, and the middle does not notice.
+Layered app-এ নিয়ম database-কে চেনে। এখানে উল্টো: database নিয়মকে চেনে। তাই database, web framework বা email company বদলালেও মাঝখানটা টের পায় না।
+@ namespace Shop.Domain                       // knows nobody
+The heart. Plain C#, no packages. Here lives "quantity must be 1 to 100".
+হৃৎপিণ্ড। সাধারণ C#, কোনো package নেই। "সংখ্যা 1 থেকে 100" এখানে থাকে।
+@ public interface IOrders { int Save(Order o); }
+The use case writes down what it needs. The interface belongs to the inside, and the class that does it to the outside.
+Use case লিখে রাখে তার কী লাগবে। Interface ভেতরের জিনিস, আর যে class কাজটা করে সে বাইরের।
+@ public class MemoryOrders : IOrders
+Today a list, tomorrow SQL Server. Only this class is changed.
+আজ list, কাল SQL Server। শুধু এই class বদলায়।
+@ new PlaceOrder(new MemoryOrders(), new ConsoleMail());     // the only place that knows everything
+Program.cs plugs the parts together. In ASP.NET Core the DI container does it.
+Program.cs অংশগুলো জোড়ে। ASP.NET Core-এ DI container এটা করে।
+# 8
+Clean, Onion and Hexagonal are three drawings of the same idea: rules inside, tools outside. Hexagonal looks at the two sides: who calls us, and whom do we call?
+Clean, Onion আর Hexagonal একই ধারণার তিনটা ছবি: নিয়ম ভেতরে, যন্ত্র বাইরে। Hexagonal দুই দিক দেখে: কে আমাদের ডাকে, আর আমরা কাকে ডাকি?
+@ interface IConvert { decimal ToTaka(decimal usd); }             // port in: what the app offers
+@ interface IRates { decimal? Usd(); }                            // port out: what the app needs
+Port in: the buttons of the app. Port out: the sockets where it needs something.
+Port in: app-এর button। Port out: যেখানে তার কিছু লাগে সেই socket।
+@ class CommandLineAdapter(IConvert app)
+A second way to use the same app. Not one line of the inside is changed.
+একই app ব্যবহারের দ্বিতীয় পথ। ভেতরের এক লাইনও বদলায়নি।
+@ class BrokenRates : IRates { public decimal? Usd() => null; }
+With a fake adapter you can test the bad day too: no rate comes.
+নকল adapter দিয়ে খারাপ দিনও test হয়: rate আসে না।
+# 9
+In a layered app one small change goes through six folders. In a slice everything is in one file. New people find it at once, and two people rarely disturb each other.
+Layered app-এ ছোট একটা বদলও ছয় folder ঘোরে। Slice-এ সব এক file-এ। নতুন মানুষ সাথে সাথে পায়, আর দুজন কমই একে অন্যের কাজে হাত দেয়।
+@ static class CancelOrder                       // file: Features/CancelOrder.cs
+The file has the name of the feature. The folder list reads like the menu of the app.
+File-এর নাম feature-এর নামে। Folder-এর তালিকা app-এর menu-র মতো পড়া যায়।
+@ public record Request(int Id) : IRequest<string>;
+What the feature needs, and the type of the answer.
+Feature-এর কী লাগে, আর উত্তর কোন type-এর।
+@ if (db[r.Id] != "new") return $"Order {r.Id} is already {db[r.Id]}";
+The rule is right here. A little code may be repeated between slices; that is the price.
+নিয়মটা এখানেই। Slice-এর মধ্যে একটু code দুইবার হতে পারে; সেটাই দাম।
+# 10
+A flat with rooms and doors, not one big hall. You get most of the good things of microservices (clear borders, teams that do not collide) without the network.
+এক বড় হলঘর নয়, দরজাসহ ঘর। Microservice-এর বেশির ভাগ সুবিধা (পরিষ্কার সীমানা, team-এ ধাক্কা নেই) পান, network ছাড়াই।
+@ public interface IStock { bool Take(string item, int qty); }          // the only door
+Other modules see only this. How the stock counts is its own business.
+অন্য module শুধু এটা দেখে। Stock ভেতরে কীভাবে গোনে সেটা তার ব্যাপার।
+@ readonly Dictionary<string, int> shelf
+Private data. In a real app: own tables, and nobody else writes a JOIN to them.
+নিজের data। আসল app-এ: নিজের table, অন্য কেউ সেগুলোতে JOIN লেখে না।
+@ if (!stock.Take(item, qty)) return "not enough stock";
+A normal method call. If Stock becomes a service one day, only the class behind the door changes.
+সাধারণ method call। একদিন Stock আলাদা service হলে শুধু দরজার পেছনের class বদলাবে।
+# 11
+DDD is first about talking. Sit with the people from the bank or shop, write down their words, and use exactly these words in the code. If they say "take over a loan", the method is not called UpdateStatus2.
+DDD প্রথমত কথা বলার বিষয়। ব্যাংক বা দোকানের মানুষের সাথে বসুন, তাদের শব্দ লিখুন, code-এ ঠিক সেই শব্দ দিন। তারা "loan হস্তান্তর" বললে method-এর নাম UpdateStatus2 হবে না।
+@ a.Currency == b.Currency
+You cannot add taka and dollars by accident. The type guards it.
+ভুল করে টাকা আর dollar যোগ করা যায় না। Type-ই পাহারা দেয়।
+@ class Order(int id)                                                // entity and aggregate root
+An entity has an id: order 7 stays order 7, even when all lines change.
+Entity-র id আছে: সব line বদলালেও order 7 order 7-ই থাকে।
+@ if (paid) throw new InvalidOperationException("A paid order cannot change");
+All changes go through the root, so this rule cannot be passed by.
+সব বদল root দিয়ে যায়, তাই এই নিয়ম পাশ কাটানো যায় না।
+@ Events.Add(new OrderPaid(id, Total));
+The order says what happened. Others may listen: send the mail, start the packing.
+Order বলে কী হলো। অন্যরা শুনতে পারে: mail পাঠানো, packing শুরু।
+# 12
+Compare: "Email service, send a mail! Points service, add points!" or simply "An order was placed." In the second way the seller does not have a list of all helpers.
+তুলনা করুন: "Email service, mail পাঠাও! Points service, point দাও!" না কি শুধু "একটা order হয়েছে।" দ্বিতীয় পথে বিক্রেতার কাছে সাহায্যকারীর তালিকা থাকে না।
+@ bus.Subscribe<OrderPlaced>("points",
+Each listener says for itself what it wants to hear.
+প্রতিটা শ্রোতা নিজে বলে কী শুনতে চায়।
+@ bus.Publish(new OrderPlaced(1, 700));                   // comes back at once
+The seller does not wait. See in the result: "Seller: done" stands before the emails.
+বিক্রেতা অপেক্ষা করে না। ফলে দেখুন: "Seller: done" email-এর আগে।
+@ catch (Exception x) { Console.WriteLine($"  {l.Name}: {x.Message}, kept for a retry"); }
+The courier is down, and the others do not even notice. That is the big gain.
+Courier বন্ধ, বাকিরা টেরও পায় না। এটাই বড় লাভ।
+# 13
+A factory line: wash, check, paint, pack. Each station is simple and you can test it alone. Data import, picture editing and compilers work like this.
+কারখানার line: ধোয়া, দেখা, রং, প্যাক। প্রতিটা station সহজ, একা test করা যায়। Data import, ছবি edit, compiler এভাবে চলে।
+@ .Then("clean", rows => rows.Select(r => r with { Name = r.Name.Trim().ToLower() }))
+One station, one job. " asha " and "asha" are the same after it.
+এক station, এক কাজ। এরপর " asha " আর "asha" একই।
+@ .Then("no doubles", rows => rows.Distinct())
+The order matters: first clean, then look for doubles. The other way round misses some.
+ক্রম জরুরি: আগে পরিষ্কার, পরে double খোঁজা। উল্টো করলে কিছু বাদ পড়ে।
+@ Console.WriteLine($"[{name}] {before} -> {now.Count}");
+Count at each station. When rows disappear, you see where.
+প্রতিটা station-এ গোনা। Row হারালে কোথায় হারাল দেখা যায়।
+# 14
+VS Code is like this: a small editor, and thousands of extensions by other people. The core does not know them; it knows only the contract that all of them keep.
+VS Code এমনই: ছোট একটা editor, আর অন্যদের হাজারো extension। Core তাদের চেনে না; শুধু সেই চুক্তি চেনে যা সবাই মানে।
+@ public interface IPayment { string Name { get; } string Pay(decimal taka); }
+The contract. Whoever writes a class with these two members is a plug-in.
+চুক্তি। এই দুইটা জিনিসসহ class লিখলেই সেটা plug-in।
+@ .Where(t => typeof(IPayment).IsAssignableFrom(t) && t is { IsClass: true, IsAbstract: false })
+At the start the core looks through all classes and picks those that keep the contract.
+শুরুতে core সব class দেখে, যারা চুক্তি মানে তাদের নেয়।
+@ catch (Exception e) { return $"plug-in failed ({e.Message}), the core is fine"; }
+Never trust foreign code. One bad plug-in must not pull down the whole program.
+অন্যের code বিশ্বাস করবেন না। একটা খারাপ plug-in যেন পুরো program না ফেলে।
+# 15
+Your bank does not save only "balance 5,000". It saves every movement, and the balance is the sum. That is event sourcing. You can always answer: what was it last Tuesday, and why?
+ব্যাংক শুধু "balance 5,000" রাখে না। প্রতিটা লেনদেন রাখে, balance হলো যোগফল। এটাই event sourcing। গত মঙ্গলবার কত ছিল আর কেন, সবসময় বলা যায়।
+@ void Save(Event e) { store.Add(e); Project(stock, e); }
+Add the event to the list, and bring the ready table up to date. Events are never changed.
+Event তালিকায় যোগ করো, আর তৈরি table ঠিক করো। Event কখনো বদলায় না।
+@ if (stock.GetValueOrDefault(item) < qty) return
+A command first checks the rule. Only what is allowed becomes an event.
+Command আগে নিয়ম দেখে। যা চলে শুধু সেটাই event হয়।
+@ foreach (var e in store.Where(e => e.Day <= 2)) Project(past, e);
+A time machine: play only the events up to day 2.
+সময়যন্ত্র: শুধু day 2 পর্যন্ত event চালাও।
+@ store.OfType<Sold>().MaxBy(s => s.Qty)!;                // a new report from old events
+A question that nobody thought of at the start. The old events can still answer it.
+শুরুতে কেউ ভাবেনি এমন প্রশ্ন। পুরোনো event তবু উত্তর দিতে পারে।
+# 16
+There are two kinds of saga. Dancers (choreography): each hears the music and knows his step. A conductor (orchestration): one leader tells everybody. This lesson has a leader; it is easier to read when there are many steps.
+Saga দুই রকম। নাচ (choreography): সবাই গান শুনে নিজের পা ফেলে। Conductor (orchestration): একজন নেতা সবাইকে বলে। এই lesson-এ নেতা আছে; অনেক ধাপ হলে এটা পড়তে সহজ।
+@ record Step(string Name, Func<bool> Do, Action Undo);
+Each step brings its own way back. A step without an undo is a problem; put it last.
+প্রতিটা ধাপ নিজের ফেরার পথ আনে। Undo নেই এমন ধাপ সমস্যা; সেটা শেষে রাখুন।
+@ foreach (var d in steps.Where(x => done.Contains(x.Name)).Reverse()) d.Undo();
+Undo the finished steps, last first, like taking off shoes before socks.
+শেষ হওয়া ধাপগুলো উল্টো ক্রমে ফেরত, মোজার আগে জুতা খোলার মতো।
+@ var log = new List<string> { "hotel" };
+The leader died after the hotel. The new leader reads the list and goes on with the ticket.
+Hotel-এর পরে নেতা মরে গেল। নতুন নেতা তালিকা পড়ে ticket থেকে চালিয়ে যায়।
+# 17
+A phone on a slow network should not make five calls for one page. The BFF makes them inside the data centre, where it is quick, and sends one small answer.
+ধীর network-এর phone এক page-এর জন্য পাঁচটা call করবে না। BFF data centre-এর ভেতরে দ্রুত সেগুলো করে, আর একটা ছোট উত্তর পাঠায়।
+@ if (token is null) return "401 log in first";                         // one place for the login check
+Checked at the door, so not in every service again.
+দরজায় দেখা হয়, তাই প্রতিটা service-এ আবার নয়।
+@ var product = services["product"](id); var stock = services["stock"](id); var reviews = services["reviews"](id);
+Start all three, then wait. Together they take 100 ms, one after the other 300.
+তিনটা একসাথে শুরু, তারপর অপেক্ষা। একসাথে 100 ms, একটার পর একটা হলে 300।
+@ try { await reviews; r = "with reviews"; } catch { r = "reviews are away"; }
+Reviews are nice but not needed. If they are away, the page still comes.
+Review ভালো, কিন্তু জরুরি নয়। না থাকলেও page আসে।
+# 18
+The strangler fig is a tree that grows around an old one until the old one is gone. Big rewrites usually fail because for two years nobody gets anything new. Here something goes live every week.
+Strangler fig এমন গাছ যা পুরোনো গাছকে ঘিরে বাড়ে, শেষে পুরোনোটা থাকে না। বড় rewrite সাধারণত fail করে, কারণ দুই বছর কেউ নতুন কিছু পায় না। এখানে প্রতি সপ্তাহে কিছু live হয়।
+@ decimal fresh = newFee(type, taka);                                      // shadow call: compare in silence
+The new code already runs with real data, but nobody gets its answer. We only compare.
+নতুন code আসল data-তেই চলছে, কিন্তু উত্তর কেউ পায় না। শুধু মেলাই।
+@ newFee = (type, taka) => type == "card" ? Math.Round(taka * 0.02m) : 10;     // keep the old rounding rule
+The comparison found a rule that nobody had written down: the old system rounds to whole taka.
+মেলাতে গিয়ে এমন নিয়ম পাওয়া গেল যা কেউ লিখে রাখেনি: পুরোনো system পুরো টাকায় round করে।
+@ moved["cash"] = 10; Day("Day 3, cash 10%");
+First ten percent of the users. If something is wrong, set it back to 0 in a second.
+আগে দশ শতাংশ user। ভুল হলে এক সেকেন্ডে আবার 0।
+# 19
+If you use the names of the old system in your new code, the mess moves in with you. One translator at the border keeps it out. You will need this for every core banking system.
+পুরোনো system-এর নাম নতুন code-এ নিলে জঞ্জালও সাথে আসে। সীমানায় একজন অনুবাদক সেটা আটকায়। যেকোনো core banking system-এ এটা লাগবে।
+@ record Customer(int Id, string Name, DateOnly Birthday, State State);
+First write down what you would like to have. Then make the translator deliver it.
+আগে লিখুন আপনি কী পেতে চান। তারপর অনুবাদককে দিয়ে সেটা বানান।
+@ string line = old.GET_CUST(id.ToString("D7"));
+The old system wants 0000007. D7 fills with zeros. Nobody else has to know this.
+পুরোনো system চায় 0000007। D7 শূন্য বসায়। আর কারও জানার দরকার নেই।
+@ var x => throw new NotSupportedException($"New code {x}")
+An unknown code: stop loudly. Guessing would put wrong data into the new system.
+অচেনা code: জোরে থামো। আন্দাজ করলে নতুন system-এ ভুল data ঢুকত।
+# 20
+One slow neighbour can take all your threads: everybody waits for the reviews, and nobody can pay any more. Bulkhead: only 2 may wait there. Circuit breaker: after 3 failures nobody goes there for 30 seconds.
+এক ধীর প্রতিবেশী আপনার সব thread নিয়ে নিতে পারে: সবাই review-র জন্য বসে, কেউ payment করতে পারে না। Bulkhead: সেখানে শুধু 2 জন অপেক্ষা করবে। Circuit breaker: 3 বার fail হলে 30 সেকেন্ড কেউ যাবে না।
+@ readonly SemaphoreSlim room = new(places);                         // bulkhead
+A room with a fixed number of chairs.
+গোনা চেয়ারের একটা ঘর।
+@ if (now < openUntil) { notAsked++; return fallback; }          // circuit is open: do not even try
+We know that it is sick, so give the replacement answer at once. This also lets the neighbour rest.
+জানি সে অসুস্থ, তাই সাথে সাথে বদলি উত্তর। এতে প্রতিবেশীও বিশ্রাম পায়।
+@ if (++bad >= limit) { openUntil = now.AddSeconds(30); bad = 0; }
+Three failures in a row open the circuit for 30 seconds. In a real project use Polly and do not write it yourself.
+পরপর তিনবার fail হলে 30 সেকেন্ডের জন্য circuit খোলে। আসল project-এ নিজে না লিখে Polly ব্যবহার করুন।
+# 21
+On Eid evening everybody opens the same page. A cache answers the same question from memory. A queue lets the hard work wait in line in place of crushing the server.
+ঈদের সন্ধ্যায় সবাই একই page খোলে। Cache একই প্রশ্নের উত্তর memory থেকে দেয়। Queue কঠিন কাজকে লাইনে দাঁড় করায়, server চাপা পড়ে না।
+@ cache.GetOrAdd(key, k => new(() => Database(k))).Value;      // one caller fills it
+500 people ask at the same moment. The first one starts the query, the other 499 wait for the same answer.
+500 জন একই মুহূর্তে চায়। প্রথমজন query শুরু করে, বাকি 499 জন সেই উত্তরের জন্য অপেক্ষা করে।
+@ cache.TryRemove("rice", out _);
+The price changed: throw the copy away. When to forget is the hardest question of caching.
+দাম বদলেছে: copy ফেলে দাও। কখন ভুলতে হবে, caching-এর সবচেয়ে কঠিন প্রশ্ন।
+@ if (line.Writer.TryWrite(i)) accepted++; else refused++;
+The queue holds 50. Who comes after that hears "please later". Better a clear no than a dead server.
+Queue-তে 50 ধরে। এরপর যে আসে সে শোনে "একটু পরে"। মরা server-এর চেয়ে পরিষ্কার "না" ভালো।
+# 22
+One building, many flats: that is multi-tenant. Three ways: one table with a tenant column (cheap), one schema each, or one database each (safest, dearest). Banks often ask for the last.
+এক দালান, অনেক flat: এটাই multi-tenant। তিন উপায়: tenant column-সহ এক table (সস্তা), প্রত্যেকের schema, বা প্রত্যেকের database (সবচেয়ে নিরাপদ, দামি)। ব্যাংক প্রায়ই শেষটা চায়।
+@ .HasQueryFilter(i => i.Tenant == Tenant)
+EF adds this WHERE to every query by itself. No developer has to remember it.
+EF প্রতিটা query-তে এই WHERE নিজে বসায়। কাউকে মনে রাখতে হয় না।
+@ e.Entity.Tenant = tenant;
+New rows get their owner here. The user cannot choose another one.
+নতুন row-এর মালিক এখানে ঠিক হয়। User অন্যটা বাছতে পারে না।
+@ opens invoice 1:
+The important test: the shop asks for invoice 1 of the bank and gets 404.
+জরুরি test: দোকান ব্যাংকের invoice 1 চায় আর 404 পায়।
+# 23
+Master-worker is how you count votes: the master gives each table one box, the tables count at the same time, and the master adds the sums. If one table leaves, its box goes to another.
+Master-worker হলো ভোট গোনার মতো: master প্রতি টেবিলে একটা বাক্স দেয়, সবাই একসাথে গোনে, master যোগ করে। কোনো টেবিল চলে গেলে তার বাক্স অন্যকে দেয়।
+@ var parts = pages.Chunk(25).ToArray();                                   // master: split
+200 pages become 8 parts of 25.
+200 page হয় 25-এর 8 ভাগ।
+@ await Task.WhenAll(parts.Select((p, id) => WithRetry(id,
+All parts at the same time. Each part is independent, that is why it works.
+সব ভাগ একসাথে। প্রতিটা ভাগ স্বাধীন, এজন্যই চলে।
+@ total = results.SelectMany(r => r).GroupBy(x => x.Key)
+Join: add the numbers of all workers for each word.
+জোড়া: প্রতিটা শব্দের জন্য সব worker-এর সংখ্যা যোগ।
+# 24
+Every pattern costs something each day: more files, more servers, more to explain. Pay only when the pain is bigger than the price.
+প্রতিটা pattern প্রতিদিন কিছু খরচ নেয়: বেশি file, বেশি server, বেশি বোঝানো। কষ্ট দামের চেয়ে বড় হলে তবেই নিন।
+@ Every feature touches six folders               vertical slices          some repeated code
+Read the table from the left: first find your pain, then look at the idea, and do not skip the price.
+Table বাম থেকে পড়ুন: আগে নিজের কষ্ট খুঁজুন, তারপর উপায় দেখুন, দামটা বাদ দেবেন না।
+@ layers -> clean core + modules -> events between modules -> take out one service, only if needed
+A path of years, not of one weekend. Most good companies stop at the second or third step.
+এটা কয়েক বছরের পথ, এক সপ্তাহের নয়। বেশির ভাগ ভালো company দ্বিতীয় বা তৃতীয় ধাপেই থামে।
+# 25
+In two years somebody asks: "Why on earth did they do that?" An ADR answers him. It takes 15 minutes to write and saves weeks of discussion.
+দুই বছর পরে কেউ জিজ্ঞেস করে: "এরা এমন করল কেন?" ADR তার উত্তর দেয়। লিখতে 15 মিনিট, বাঁচায় কয়েক সপ্তাহের তর্ক।
+@ Problem   3 orders last month had no email.
+A fact with a number, not "it is better".
+সংখ্যাসহ সত্য, "এটা ভালো" নয়।
+@ We lose   A message can come twice, so receivers must skip repeats.
+The most honest line. An ADR without a loss was not thought through.
+সবচেয়ে সৎ লাইন। কোনো ক্ষতি লেখা নেই মানে ভালো করে ভাবা হয়নি।
+@ C4, level 1: the system and people
+Like a map: first the country, then the city, then the street. Start with the picture that your boss understands.
+Map-এর মতো: আগে দেশ, তারপর শহর, তারপর রাস্তা। Boss বোঝে এমন ছবি দিয়ে শুরু করুন।
+# 26
+Rules on paper are forgotten under pressure. A rule in a test is checked at each push, also on Friday evening.
+কাগজের নিয়ম চাপে পড়লে ভুলে যায়। Test-এর নিয়ম প্রতি push-এ দেখা হয়, শুক্রবার সন্ধ্যায়ও।
+@ public class QuickReport { readonly Shop.Infrastructure.SqlOrders sql = new();
+Somebody was in a hurry and used the database inside the application layer. It compiles and works.
+কেউ তাড়াহুড়োয় application layer-এ database ব্যবহার করেছে। Compile হয়, চলেও।
+@ static void MustNotUse(string inner, string outer)
+Look at all types that the inner classes use. If one of them lives outside, write its name down.
+ভেতরের class যত type ব্যবহার করে সব দেখো। কোনোটা বাইরের হলে নাম লেখো।
+@ Application_does_not_know_Infrastructure()
+In the result this one is red and says exactly who did it: QuickReport uses SqlOrders.
+ফলে এটা লাল আর ঠিক বলে কে করেছে: QuickReport uses SqlOrders।
+# 27
+Read from the inside out: first Domain (what is allowed), then Application (what happens), then Infrastructure (how it is saved), and Program last.
+ভেতর থেকে বাইরে পড়ুন: আগে Domain (কী চলে), তারপর Application (কী হয়), তারপর Infrastructure (কীভাবে save), শেষে Program।
+@ if (lines.Length == 0) throw new InvalidOperationException("An order needs one line or more");
+The order checks itself. In the result Rohan's empty order is refused.
+Order নিজেকে যাচাই করে। ফলে Rohan-এর খালি order ফেরত যায়।
+@ orders.Add(o); work.Commit();
+The use case is only a few words long: make it, add it, save it.
+Use case মাত্র কয়েক শব্দ: বানাও, যোগ করো, save করো।
+@ foreach (var e in o.Events) Outbox.Add(new() { Json = JsonSerializer.Serialize(e, e.GetType()) });
+The notes of the order become rows in the outbox, saved together with the order.
+Order-এর নোটগুলো outbox-এর row হয়, order-এর সাথে একসাথে save।
+@ m.Sent = true;                                 // in the same transaction, so it counts once
+The worker sends 2, then 0. Nothing is counted two times.
+Worker পাঠায় 2টা, তারপর 0। কিছুই দুইবার গোনা হয় না।
+# 28
+In a design question they give you far too little information on purpose. The right first step is to ask, not to draw.
+Design প্রশ্নে ইচ্ছা করে খুব কম তথ্য দেয়। ঠিক প্রথম ধাপ হলো প্রশ্ন করা, আঁকা নয়।
+@ Strong vs eventual?          Balance: strong. Number of likes: eventual
+Ask yourself: does it hurt if the number is two seconds old? For money yes, for likes no.
+ভাবুন: সংখ্যাটা দুই সেকেন্ড পুরোনো হলে ক্ষতি? টাকায় হ্যাঁ, like-এ না।
+@ What is a distributed monolith?
+The worst of both worlds. A sign: "We must release these five services on the same night."
+দুই দিকের খারাপটা। লক্ষণ: "এই পাঁচটা service একই রাতে release করতে হবে।"
+@ 4 Break it: what if payment is down?
+Do this yourself before they ask. It is the moment where you look like a senior.
+তারা জিজ্ঞেস করার আগেই নিজে করুন। এখানেই আপনাকে senior মনে হয়।

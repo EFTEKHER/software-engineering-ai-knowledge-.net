@@ -1,0 +1,434 @@
+# 1
+Read the map with one finger. Solid work goes through the gateway: "place my order". News goes through RabbitMQ: "the order is paid". No service calls another one to give an order; each one hears news and does its own part.
+আঙুল দিয়ে map-টা পড়ুন। সরাসরি কাজ যায় gateway দিয়ে: "আমার order নাও"। খবর যায় RabbitMQ দিয়ে: "order-এর টাকা এসেছে"। কেউ কাউকে হুকুম দেয় না; সবাই খবর শোনে আর নিজের কাজ করে।
+@ Orders    the heart: DDD, CQRS, saga
+Most rules live here, so this service has the most lessons. The others are small on purpose.
+বেশির ভাগ নিয়ম এখানে, তাই এই service নিয়ে lesson বেশি। বাকিগুলো ইচ্ছা করেই ছোট।
+@ 2  payment.done      Payments -> Orders:  status Paid
+The name of an event is always something that has happened. Nobody can say no to it, one can only react.
+Event-এর নাম সবসময় ঘটে যাওয়া কিছু। একে "না" বলা যায় না, শুধু সাড়া দেওয়া যায়।
+@ the bank says no / no beef today / the kitchen is silent -> cancel -> money back
+Half of the work in a real system is this line. A demo shows only the happy way; we build both.
+আসল system-এর অর্ধেক কাজ এই লাইন। Demo শুধু ভালো পথ দেখায়; আমরা দুটোই বানাই।
+# 2
+A function call in one app takes a nanosecond and never gets lost. A call over the network takes a million times longer and sometimes does not arrive. Everything hard about microservices comes from this one sentence.
+এক app-এর ভেতরে function call-এ লাগে nanosecond, কখনো হারায় না। Network দিয়ে call দশ লাখ গুণ ধীর, মাঝে মাঝে পৌঁছায়ই না। Microservice-এর সব কঠিন দিক এই এক বাক্য থেকে আসে।
+@ Data                  one database, easy JOIN    one DB each, no JOIN between them
+If two services share one database, they are not really separate: change a table and both break.
+দুই service এক database ভাগ করলে তারা আসলে আলাদা নয়: একটা table বদলালে দুটোই ভাঙে।
+@ Cut by business words, not by tables.
+Bad: a "Customer service", an "Address service". Good: Orders, Kitchen, Payments. Ask which people in the company use these words.
+খারাপ: "Customer service", "Address service"। ভালো: Orders, Kitchen, Payments। ভাবুন company-র কোন মানুষ এই শব্দগুলো বলে।
+@ The Ticket in our Kitchen has: id, items, status. No price, no address.
+The same order looks different in each place. The cook does not care about the price, so his service does not know it.
+একই order একেক জায়গায় একেক রকম। রাঁধুনির দাম জানার দরকার নেই, তাই তার service দাম জানে না।
+# 3
+Running first and reading after is the best way to learn a big project. When you have seen an order go from Placed to Delivered, the code suddenly makes sense.
+বড় project শেখার সেরা উপায় আগে চালানো, পরে পড়া। একটা order Placed থেকে Delivered হতে দেখলে code হঠাৎ পরিষ্কার লাগে।
+@ cp env.example .env              # then change the passwords
+The example file is in Git, your real .env is not. So passwords never leave your computer.
+Example file Git-এ আছে, আপনার আসল .env নেই। তাই password কখনো computer ছাড়ে না।
+@ docker compose up --build -d
+Builds all services and starts them together with database, RabbitMQ and Redis. One command in place of an hour of installing.
+সব service build করে database, RabbitMQ আর Redis-সহ একসাথে চালু করে। এক ঘণ্টার install-এর বদলে এক command।
+@ dotnet run demo.cs
+New in .NET 10: a single C# file runs without a project. It plays customer, cook and rider.
+.NET 10-এ নতুন: project ছাড়াই একটা C# file চলে। এটা customer, রাঁধুনি আর rider সাজে।
+# 4
+Ten projects with ten different settings become a mess in a month. Two small files in the top folder rule them all; each project file stays only a few lines long.
+দশটা project-এ দশ রকম setting থাকলে এক মাসে জট লাগে। উপরের folder-এর ছোট দুইটা file সবাইকে চালায়; প্রতিটা project file মাত্র কয়েক লাইন।
+@ <Nullable>enable</Nullable>
+The compiler warns when something may be null. This stops the most common crash of C# before it happens.
+কিছু null হতে পারলে compiler সতর্ক করে। C#-এর সবচেয়ে সাধারণ crash আগেই থামে।
+@ <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+A warning stops the build. Otherwise there are 5 today, 500 next year, and nobody reads them.
+Warning থাকলে build থামে। না হলে আজ 5টা, আগামী বছর 500টা, আর কেউ পড়ে না।
+@ <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+The versions of all packages are in one file. So two services never use different versions by accident.
+সব package-এর version এক file-এ। তাই ভুল করে দুই service আলাদা version ব্যবহার করে না।
+@ no packages and no other projects: the rules of the business stand alone
+The project of the domain is empty on purpose. The rules do not know that a database exists.
+Domain-এর project ইচ্ছা করে খালি। নিয়মগুলো জানেই না যে database বলে কিছু আছে।
+# 5
+Only this service knows passwords. It gives a signed token, and all other services can check the signature without asking it. So if Users is down, people who are logged in can still order.
+শুধু এই service password জানে। সে সই করা token দেয়, আর বাকিরা তাকে না জিজ্ঞেস করেই সই মেলাতে পারে। তাই Users বন্ধ থাকলেও login করা মানুষ order দিতে পারে।
+@ .AddDefaults("users").AddDatabase<UsersDb>();
+Logs, health, login check and database in one line. Lesson 23 shows what is behind it.
+Log, health, login যাচাই আর database এক লাইনে। পেছনে কী আছে lesson 23-এ।
+@ string email = r.Email.Trim().ToLowerInvariant();
+Rahim@Mail.com and rahim@mail.com must be one account. So we save every email in the same form.
+Rahim@Mail.com আর rahim@mail.com একই account হতে হবে। তাই সব email এক রকম করে রাখি।
+@ user.PasswordHash = hasher.HashPassword(user, r.Password);
+We save only the fingerprint of the password. Nobody can go back from it, not even we.
+Password-এর শুধু আঙুলের ছাপ রাখি। সেটা থেকে ফেরা যায় না, আমরাও পারি না।
+@ TypedResults.Problem("Wrong email or password", statusCode: 401)
+The same words for both cases, so a stranger cannot find out who is a customer.
+দুই ক্ষেত্রেই একই কথা, তাই অচেনা লোক জানতে পারে না কে customer।
+# 6
+A menu is read thousands of times and changed once a week. That is the perfect case for a cache: keep a ready copy, and throw it away when something changes.
+Menu পড়া হয় হাজারবার, বদলায় সপ্তাহে একবার। Cache-এর জন্য এটাই আদর্শ: তৈরি copy রাখুন, বদলালে ফেলে দিন।
+@ await cache.GetOrCreateAsync("all", async ct =>
+In the cache? Take it. Not there? Run the query once, save the answer and give it to everybody who waits.
+Cache-এ আছে? সেটাই নাও। নেই? একবার query চালাও, উত্তর রাখো, আর অপেক্ষায় থাকা সবাইকে দাও।
+@ .ExecuteUpdateAsync(s => s.SetProperty(d => d.Price, body.Price), stop);
+Sends one UPDATE without loading the dish first. The answer is how many rows changed; 0 means there is no such dish.
+Dish না এনেই একটা UPDATE পাঠায়। উত্তর হলো কয়টা row বদলেছে; 0 মানে এমন dish নেই।
+@ await cache.RemoveByTagAsync("menu", stop);
+Throw away all copies with the label menu. Forget this line and people see the old price for five minutes.
+menu label-এর সব copy ফেলে দাও। এই লাইন ভুললে মানুষ পাঁচ মিনিট পুরোনো দাম দেখে।
+# 7
+Normally you check a phone number in the form, in the API, and again before saving. With a value object you check it one time, when it is born. After that, whoever holds an Address knows that it is right.
+সাধারণত phone number form-এ, API-তে, save-এর আগে আবার দেখেন। Value object-এ একবারই, জন্মের সময়। এরপর যার হাতে Address আছে সে জানে এটা ঠিক।
+@ if (taka < 0) throw new DomainException("Money cannot be negative");
+Negative money cannot exist in this program. No test and no if elsewhere is needed.
+এই program-এ ঋণাত্মক টাকা থাকতেই পারে না। অন্য কোথাও if লাগে না।
+@ public static Money operator +(Money a, Money b) => new(a.Taka + b.Taka);
+We teach C# what + means for money. Then the code reads like normal arithmetic.
+টাকার জন্য + মানে কী C#-কে শেখাই। তখন code সাধারণ অঙ্কের মতো পড়া যায়।
+@ public string Street { get; private init; } = "";
+private init: only the class itself may fill it, and only at birth. Nobody can change half of an address later.
+private init: শুধু class নিজে ভরতে পারে, তাও জন্মের সময়। পরে কেউ অর্ধেক address বদলাতে পারে না।
+# 8
+Think of a cash machine. You press buttons; you do not reach inside for the money. The Order is the same: you call Pay() or Cancel(), and the order decides if that is allowed.
+ATM ভাবুন। Button চাপেন; ভেতরে হাত দিয়ে টাকা নেন না। Order-ও তাই: আপনি Pay() বা Cancel() ডাকেন, অনুমতি আছে কি না order ঠিক করে।
+@ public OrderStatus Status { get; private set; }
+Everybody may look at the status, but only the order may change it. order.Status = Paid from outside does not compile.
+Status সবাই দেখতে পারে, বদলাতে পারে শুধু order। বাইরে থেকে order.Status = Paid লিখলে compile হয় না।
+@ public static Order Place(
+The only way to make an order. All rules are checked here, so a wrong order never exists, not even for a moment.
+Order বানানোর একমাত্র পথ। সব নিয়ম এখানে দেখা হয়, তাই ভুল order এক মুহূর্তের জন্যও থাকে না।
+@ if (Status == to) return;
+@         if (Status != from) throw
+The same message twice does no harm: we are there already. A jump from Placed to Ready is refused.
+একই message দুইবার এলে ক্ষতি নেই: আমরা আগেই সেখানে। Placed থেকে লাফ দিয়ে Ready হওয়া মানা।
+@ events.Add(new OrderChanged(this, Status, reason));
+The order writes a note: "I changed". It does not know who will read it. Lesson 14 collects these notes.
+Order একটা নোট লেখে: "আমি বদলেছি"। কে পড়বে জানে না। Lesson 14 এই নোটগুলো তোলে।
+# 9
+The domain class is beautiful but the database needs columns. The mapping is the translator between them. It lives in the API project, so the domain stays clean.
+Domain class সুন্দর, কিন্তু database-এর column লাগে। Mapping হলো মাঝের অনুবাদক। এটা API project-এ থাকে, তাই domain পরিষ্কার থাকে।
+@ e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+Save "Paid" and not 1. When you look into the table at night, you understand it.
+1 নয়, "Paid" লেখো। রাতে table দেখলে সাথে সাথে বোঝা যায়।
+@ e.ComplexProperty(x => x.Address);
+The address has no table of its own. Street, area and phone become three columns of the order.
+Address-এর নিজের table নেই। Street, area আর phone order-এর তিনটা column হয়।
+@ e.Property<uint>("Version").IsRowVersion();
+A hidden number that changes at each save. Two people save at once: the second has the old number and gets an error, and nobody overwrites the other.
+লুকানো number, প্রতিটা save-এ বদলায়। দুজন একসাথে save করলে দ্বিতীয়জনের number পুরোনো, সে error পায়, কেউ কারওটা মুছে দেয় না।
+@ e.HasIndex(x => new { x.Status, x.ChangedAt });
+The kitchen timeout asks every 2 seconds for old Paid orders. This index makes the question cheap.
+Kitchen timeout প্রতি 2 সেকেন্ডে পুরোনো Paid order খোঁজে। এই index-এ প্রশ্নটা সস্তা হয়।
+# 10
+In a shop you order at one counter and ask "where is my food?" at another. CQRS is the same: changing goes a careful way with all rules, reading goes a short fast way.
+দোকানে এক counter-এ order দেন, আরেক counter-এ জিজ্ঞেস করেন "খাবার কই?"। CQRS-ও তাই: বদলানো যায় সাবধানী পথে সব নিয়ম মেনে, পড়া যায় ছোট দ্রুত পথে।
+@ public interface ICommand<TResult> : IRequest<TResult>;         // changes something
+@ public interface IQuery<TResult> : IRequest<TResult>;           // only reads
+Two empty interfaces, only as labels. When you see the name you know at once if it is dangerous.
+দুইটা খালি interface, শুধু label। নাম দেখেই বোঝা যায় বিপজ্জনক কি না।
+@ services.GetRequiredService<IHandler<TRequest, TResult>>().Handle(request, stop)
+DI finds the one handler for this request. The endpoint does not need to know which class it is.
+DI এই request-এর handler খুঁজে দেয়। কোন class, endpoint-এর জানার দরকার নেই।
+@ foreach (var step in services.GetServices<IStep<TRequest, TResult>>().Reverse())
+Wrap the steps around the handler like the skins of an onion. The same idea as middleware.
+Handler-এর চারপাশে ধাপগুলো পেঁয়াজের খোসার মতো জড়াও। Middleware-এর মতোই ধারণা।
+@ catch (DomainException e) { throw new RuleException(e.Message); }
+A broken business rule becomes a 409 for the user. Written once for all commands.
+ভাঙা ব্যবসার নিয়ম user-এর জন্য 409 হয়। সব command-এর জন্য একবারই লেখা।
+# 11
+The user has slow internet and presses "Order" three times. Without protection he gets three biryanis and pays three times. So the browser makes one random key per order, and the server remembers which keys it has seen.
+User-এর internet ধীর, সে "Order" তিনবার চাপল। বাঁচানোর কিছু না থাকলে তিনটা বিরিয়ানি, তিনবার টাকা। তাই browser প্রতি order-এ একটা random key বানায়, server মনে রাখে কোনগুলো দেখেছে।
+@ is { } used) return used.OrderId;       // the same click again
+This key was here before: give back the old order and do nothing new.
+এই key আগে এসেছে: পুরোনো order-ই ফেরত দাও, নতুন কিছু কোরো না।
+@ var dishes = await prices.Get(c.Lines.Select(l => l.DishId), stop);
+Ask the Menu service for the price. The browser sends only dish and quantity; a price from the browser could be 1 taka.
+দাম Menu service থেকে নাও। Browser শুধু dish আর সংখ্যা পাঠায়; browser-এর পাঠানো দাম 1 টাকাও হতে পারত।
+@ var order = Order.Place(
+The domain checks all rules. The handler only brings the pieces together.
+সব নিয়ম domain দেখে। Handler শুধু অংশগুলো এক করে।
+@ catch (DbUpdateException e) when (e.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+Two clicks at exactly the same moment pass the first check together. Then the primary key of the table stops the second one, and we return the order of the first.
+ঠিক একই মুহূর্তের দুই click প্রথম যাচাই একসাথে পার হয়। তখন table-এর primary key দ্বিতীয়টা থামায়, আর আমরা প্রথমটার order দিই।
+# 12
+Making a screen from many tables at each click is slow. So we prepare the row when something changes, and reading is only "give me this row". Reading happens far more often than changing, so it pays.
+প্রতি click-এ অনেক table থেকে screen বানানো ধীর। তাই কিছু বদলালেই row তৈরি রাখি, পড়া মানে শুধু "এই row দাও"। বদলানোর চেয়ে পড়া অনেক বেশি হয়, তাই লাভ।
+@ db.Views.AsNoTracking()
+EF does not watch these objects, because we will not change them. Faster, with less memory.
+EF এই object-গুলোতে নজর রাখে না, কারণ আমরা বদলাব না। দ্রুত, memory কম।
+@ (q.Before == null || v.PlacedAt < q.Before)
+Paging by time: "20 orders before this one". Skip(20000) would read 20,000 rows just to throw them away.
+সময় দিয়ে paging: "এটার আগের 20টা order"। Skip(20000) দিলে 20,000 row পড়ে ফেলে দিত।
+@ v.Id == q.Id && v.CustomerId == q.CustomerId
+Always ask for the owner too. Then nobody reads the order of another person by changing the id.
+সবসময় মালিকও মেলান। তাহলে id বদলে কেউ অন্যের order পড়তে পারে না।
+@ WHERE "PlacedAt" >= {today}
+It looks like glued text, but EF makes a safe parameter out of it. Only with SqlQuery and this $ form.
+দেখতে জোড়া লাগানো লেখা, কিন্তু EF এটাকে নিরাপদ parameter বানায়। শুধু SqlQuery আর এই $ রূপে।
+# 13
+Here the customer is waiting, so we need the price now. That is why this one call is direct and does not go through RabbitMQ. gRPC is a function call over the network, with a contract that both sides share.
+এখানে customer অপেক্ষা করছে, দাম এখনই লাগবে। তাই এই একটা call সরাসরি, RabbitMQ দিয়ে নয়। gRPC হলো network-এর উপর দিয়ে function call, দুই পক্ষ একই চুক্তি মানে।
+@ service Prices { rpc Get (PriceRequest) returns (PriceReply); }
+The contract. From this file .NET writes the C# code for the server and for the client.
+চুক্তি। এই file থেকে .NET server আর client দুটোরই C# code লেখে।
+@ int64 poisha = 3; }     // money as a whole number: 100 poisha = 1 taka
+gRPC has no decimal. Never send money as double; whole poisha are exact. The number 3 is the place in the message and must never change.
+gRPC-তে decimal নেই। টাকা কখনো double-এ নয়; পুরো পয়সা একদম ঠিক থাকে। 3 হলো message-এ তার জায়গা, কখনো বদলাবেন না।
+@ deadline: DateTime.UtcNow.AddSeconds(3)
+Wait at most 3 seconds. Without a deadline a sick Menu service would hang all orders too.
+সর্বোচ্চ 3 সেকেন্ড অপেক্ষা। Deadline না থাকলে অসুস্থ Menu service সব order-ও আটকে দিত।
+@ throw new NotNowException(
+"Not now" becomes 503: try again later. It is not the user's mistake.
+"এখন নয়" হয়ে যায় 503: পরে চেষ্টা করুন। এটা user-এর ভুল নয়।
+# 14
+Somebody must turn "the order changed" into messages for other services. An interceptor is a hook of EF Core: it runs by itself inside every SaveChanges. So no developer can forget to send the event.
+"Order বদলেছে" কথাটা অন্য service-এর জন্য message বানাতে হবে। Interceptor হলো EF Core-এর hook: প্রতিটা SaveChanges-এর ভেতরে নিজে চলে। তাই event পাঠাতে কেউ ভুলতে পারে না।
+@ .SelectMany(x => x.Entity.TakeEvents())
+Collect the notes of all orders that were touched, and empty their pockets.
+যেসব order-এ হাত পড়েছে তাদের নোট তোলো, আর পকেট খালি করো।
+@ (view.Status, view.Reason, view.ChangedAt) = (o.Status.ToString(), e.Reason, o.ChangedAt);
+Bring the row for the screen up to date, in the same transaction. So the screen never lies.
+একই transaction-এ screen-এর row ঠিক করো। তাই screen কখনো ভুল বলে না।
+@ case OrderStatus.Paid: db.Publish(new OrderPaid(
+Publish does not send. It only writes a row in the outbox. The sending comes in the next lesson.
+Publish পাঠায় না। শুধু outbox-এ একটা row লেখে। পাঠানো পরের lesson-এ।
+@ // The only things the services share: small facts about what happened. Never entities, never logic.
+Share as little as possible. If services shared their classes, changing one would force all others to update.
+যত কম পারেন ভাগ করুন। Class ভাগ করলে একটা বদলালে সবাইকে বদলাতে হতো।
+# 15
+The outbox is a table of letters that still have to go to the post office. This worker takes them every 300 ms. If RabbitMQ is away, the letters just stay in the table and nothing is lost.
+Outbox হলো এমন চিঠির table যা এখনো post office-এ যায়নি। এই worker প্রতি 300 ms-এ সেগুলো নেয়। RabbitMQ না থাকলে চিঠি table-এই থাকে, কিছু হারায় না।
+@ Guid.CreateVersion7()
+A random id that begins with the time. New rows land at the end of the index, so saving stays fast.
+সময় দিয়ে শুরু হওয়া random id। নতুন row index-এর শেষে বসে, তাই save দ্রুত থাকে।
+@ while (await SendSome(channel, stop) == 50)
+Take 50 at a time. A full page means that there may be more, so go on at once.
+একবারে 50টা। পুরো 50 পেলে আরও থাকতে পারে, তাই সাথে সাথে আবার।
+@ FOR UPDATE SKIP LOCKED
+Lock the rows that I take; jump over rows that somebody else has locked. So three copies of the service share the work and never take the same letter.
+আমি যেগুলো নিই lock করো; অন্যের lock করাগুলো টপকাও। তাই তিনটা copy কাজ ভাগ করে, একই চিঠি দুজন নেয় না।
+@ row.SentAt = DateTime.UtcNow;
+Marked only after the broker said "I have it". A crash before this means a second copy, never a lost one.
+Broker "পেয়েছি" বলার পরেই লেখা হয়। তার আগে crash হলে দ্বিতীয় copy যায়, হারায় না।
+# 16
+The outbox can send a letter twice. So the receiver keeps a list of the letters he has read: the inbox. Outbox at the sender and inbox at the receiver, together they make "exactly once" in effect.
+Outbox একটা চিঠি দুইবার পাঠাতে পারে। তাই যে পায় সে পড়া চিঠির তালিকা রাখে: inbox। পাঠানোর দিকে outbox, পাওয়ার দিকে inbox, দুটো মিলে ফল হয় "ঠিক একবার"।
+@ db.Inbox.Add(new InboxMessage { Id = messageId });       // the primary key stops a second worker
+@         await work();
+@         await db.SaveChangesAsync(stop);
+The id, your changes and your new events are saved in one go. Either all of it happened or nothing.
+Id, আপনার বদল আর নতুন event একসাথে save হয়। হয় সব হয়েছে, না হয় কিছুই না।
+@ ["x-queue-type"] = "quorum", ["x-delivery-limit"] = 4,
+RabbitMQ counts the failed tries. After that the message goes to the dead queue for a person.
+RabbitMQ ব্যর্থ চেষ্টা গোনে। এরপর message dead queue-তে যায়, মানুষ দেখে।
+@ bool hopeless = e is JsonException or FormatException;
+Broken text will not get better by trying again. Everything else may be a short problem, so it comes back later.
+ভাঙা লেখা আবার চেষ্টায় ঠিক হবে না। বাকি সব হয়তো সাময়িক, তাই পরে ফিরে আসে।
+# 17
+The bank is the one part that you cannot repair. It may be slow, it may answer "no", it may be away. These are three different cases and each needs its own reaction.
+ব্যাংক এমন অংশ যা আপনি সারাতে পারেন না। ধীর হতে পারে, "না" বলতে পারে, একদম না-ও থাকতে পারে। তিনটা আলাদা অবস্থা, তিন রকম সাড়া লাগে।
+@ Host.CreateApplicationBuilder(args)
+No web server at all. It only listens to RabbitMQ. Nobody from outside can reach the program that handles money.
+কোনো web server নেই। শুধু RabbitMQ শোনে। টাকা সামলানো program-এ বাইরের কেউ পৌঁছাতে পারে না।
+@ request.Headers.Add("Idempotency-Key", $"{what}-{order}");
+We may have to ask the bank again. With the same key the bank knows that it is the same payment and does not take the money twice.
+ব্যাংককে আবার বলতে হতে পারে। একই key দেখে ব্যাংক বোঝে একই payment, দুইবার টাকা কাটে না।
+@ if (answer.StatusCode == HttpStatusCode.PaymentRequired) return "The bank said no: not enough money";
+A clear "no" is a normal answer. Tell it to the order as an event; do not try again.
+পরিষ্কার "না" একটা সাধারণ উত্তর। Event হিসেবে order-কে জানাও; আবার চেষ্টা নয়।
+@ answer.EnsureSuccessStatusCode();
+Any other error: throw. The message goes back to the queue and comes again later.
+অন্য যেকোনো error: throw। Message queue-তে ফেরে, পরে আবার আসে।
+@ if (payment is not { Status: "Paid" }) return;
+Give back only what we really took. This also makes a second "cancel" harmless.
+সত্যি যা নিয়েছি শুধু সেটাই ফেরত। এতে দ্বিতীয় "cancel"-ও ক্ষতি করে না।
+# 18
+In one database you can roll back. Over five services you cannot: the money is already taken. So a saga goes forward in small steps, and if one fails, it does the opposite of the earlier ones: refund, cancel.
+এক database-এ rollback করা যায়। পাঁচ service-এ যায় না: টাকা কাটা হয়ে গেছে। তাই saga ছোট ধাপে এগোয়, আর একটা fail করলে আগেরগুলোর উল্টো কাজ করে: refund, cancel।
+@ public Task Handle(KitchenAccepted e, CancellationToken stop) => Step(e.OrderId, (o, now) => o.StartCooking(now), stop);
+Each event is one line: news comes in, the order takes its next step. You can read the whole story from top to bottom.
+প্রতিটা event এক লাইন: খবর আসে, order পরের ধাপে যায়। পুরো গল্প উপর থেকে নিচে পড়া যায়।
+@ db.Publish(new OrderCancelled(e.OrderId, "Cancelled while the bank was working", Refund: true));
+A real bug that we found: the customer cancels, and a second later the payment arrives. Without this line we keep his money.
+আসল একটা bug যা আমরা পেয়েছি: customer cancel করল, এক সেকেন্ড পরে টাকা এল। এই লাইন না থাকলে তার টাকা থেকে যায়।
+@ if (order.Status == OrderStatus.Cancelled)
+Late messages for a cancelled order are normal. Write it in the log and go on.
+Cancel হওয়া order-এর দেরিতে আসা message স্বাভাবিক। Log-এ লিখে এগিয়ে যাও।
+@ new CancelOrder(id, null, "The kitchen did not answer")
+Silence is also an answer. After ten minutes the clock cancels the order, and the customer gets his money.
+চুপ থাকাও একটা উত্তর। দশ মিনিট পরে ঘড়ি order cancel করে, customer টাকা ফেরত পায়।
+# 19
+The kitchen gets a copy of what it needs through the event: the list of dishes. This is called "own your data". It costs some doubling and gives you freedom: the cook can work even when everything else is down.
+Kitchen event থেকে নিজের দরকারি copy পায়: dish-এর তালিকা। একে বলে নিজের data নিজে রাখা। কিছু জিনিস দুই জায়গায় থাকে, বিনিময়ে স্বাধীনতা: বাকি সব বন্ধ থাকলেও রাঁধুনি কাজ করতে পারে।
+@ app.MapGroup("/tickets").RequireAuthorization("kitchen");
+One line protects all ticket addresses. Only the kitchen role gets in.
+এক লাইনে ticket-এর সব address বন্ধ। শুধু kitchen role ঢোকে।
+@ Move(db, id, "New", "Cooking", new KitchenAccepted(id))
+From, to, and the news to send. All three buttons use the same small method.
+কোথা থেকে, কোথায়, আর কী খবর যাবে। তিনটা button-ই একই ছোট method ব্যবহার করে।
+@ [ConcurrencyCheck] public string Status
+Two cooks press "accept" at the same moment: only one wins, the other gets a clear message.
+দুই রাঁধুনি একসাথে "accept" চাপলে একজন জেতে, অন্যজন পরিষ্কার বার্তা পায়।
+@ else db.Tickets.Add(new Ticket { Id = e.OrderId, Status = "Cancelled" });
+"Cancelled" came before "paid". We remember it, so the late "paid" does not put a dead order on the stove.
+"Paid"-এর আগেই "cancelled" এল। মনে রাখি, তাই দেরিতে আসা "paid" মরা order চুলায় তোলে না।
+# 20
+No other service knows SignalR. They only send events to RabbitMQ. This small service translates events into live messages for screens. If you replace SignalR one day, you change only this one.
+অন্য কোনো service SignalR চেনে না। তারা শুধু RabbitMQ-তে event পাঠায়। এই ছোট service event-কে screen-এর live message বানায়। একদিন SignalR বদলালে শুধু এটাই বদলাবেন।
+@ on.On<OrderStatusChanged, TellTheCustomer>().On<KitchenTicketChanged, TellTheKitchen>()
+Read it: when this event comes, use this class. Two events, two listeners.
+এভাবে পড়ুন: এই event এলে এই class। দুই event, দুই শ্রোতা।
+@ c.User.FindFirst("sub")?.Value
+SignalR asks: who is this person? We answer with the id from the token, so nobody can pretend.
+SignalR জিজ্ঞেস করে: এ কে? আমরা token-এর id দিই, তাই কেউ অন্য কারও ভান করতে পারে না।
+@ hub.Clients.User(e.CustomerId).OrderChanged(e.OrderId, e.Status, e.Reason)
+The news goes to all devices of this one customer and to nobody else.
+খবর যায় এই এক customer-এর সব device-এ, আর কারও কাছে না।
+# 21
+Blazor Server keeps the page in the memory of the server and sends only small changes to the browser. So you write C# in place of JavaScript. The page still talks to our APIs only through the gateway, like a phone would.
+Blazor Server page-টা server-এর memory-তে রাখে আর browser-এ শুধু ছোট বদল পাঠায়। তাই JavaScript-এর বদলে C# লেখেন। Page তবু API-র সাথে কথা বলে gateway দিয়ে, phone-এর মতোই।
+@ Guid key = Guid.NewGuid();                                     // the same key until the order is really placed
+The key of lesson 11 is born here. It changes only after success, so a second click sends the same key.
+Lesson 11-এর key এখানে জন্মায়। সফল হলে তবেই বদলায়, তাই দ্বিতীয় click একই key পাঠায়।
+@ live.On<Guid, string, string?>("OrderChanged",
+News comes: load the list again and draw it. We do not trust the message for the data, only as a bell.
+খবর এলে list আবার এনে আঁকো। Message-কে data হিসেবে নয়, শুধু ঘণ্টা হিসেবে ধরি।
+@ live.Reconnected += _ =>
+After a break we may have missed something, so we load everything once.
+বিরতির পরে কিছু বাদ পড়তে পারে, তাই একবার সব এনে নিই।
+@ catch (Exception e) when (e is InvalidOperationException or HttpRequestException) { message = e.Message; }
+All buttons go through Try. One place shows errors, one place turns "busy" on and off.
+সব button Try দিয়ে যায়। এক জায়গায় error দেখায়, এক জায়গায় "busy" চালু-বন্ধ হয়।
+# 22
+Without a gateway the phone must know six addresses, and each service must stand open on the internet. With it there is one door with one guard, and the services stay hidden inside.
+Gateway না থাকলে phone-কে ছয়টা address জানতে হয়, আর প্রতিটা service internet-এ খোলা থাকে। থাকলে একটাই দরজা, এক পাহারাদার, service-গুলো ভেতরে লুকানো।
+@ .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"))
+The routes are in the settings file. A new service needs new lines there and no new code.
+Route-গুলো settings file-এ। নতুন service-এ সেখানে নতুন লাইন লাগে, নতুন code নয়।
+@ "Transforms": [ { "PathRemovePrefix": "/api/users"
+Outside /api/users/login, inside only /login. The service does not know where it lives.
+বাইরে /api/users/login, ভেতরে শুধু /login। Service জানে না সে কোথায় থাকে।
+@ static string Who(HttpContext c) => c.User.Identity?.Name ?? c.Connection.RemoteIpAddress?.ToString() ?? "?";
+Count by person if he is logged in, otherwise by address. So one busy user does not block an office.
+Login করা থাকলে মানুষ ধরে গোনো, না হলে address ধরে। তাই এক ব্যস্ত user পুরো office আটকায় না।
+@ http.Response.Headers.XFrameOptions = "DENY";
+No other site may put our page into a frame and trick the user into clicking.
+অন্য site আমাদের page frame-এ বসিয়ে user-কে ভুল click করাতে পারে না।
+# 23
+When each service writes its own logs in its own way, you cannot search. So the boring parts are written once and used by all. A new service starts with one line and is already "ready for production".
+প্রতিটা service নিজের মতো log লিখলে খোঁজা যায় না। তাই একঘেয়ে অংশ একবার লেখা, সবাই ব্যবহার করে। নতুন service এক লাইনেই production-এর জন্য তৈরি।
+@ builder.Logging.ClearProviders().AddJsonConsole(
+Logs as JSON: a program can search them by order id or service.
+Log JSON-এ: program order id বা service দিয়ে খুঁজতে পারে।
+@ .AddNpgsql().AddHttpClientInstrumentation()
+From now on every SQL and every HTTP call is measured by itself.
+এখন থেকে প্রতিটা SQL আর HTTP call-এর সময় নিজে মাপা হয়।
+@ app.MapHealthChecks("/health/live",
+@ app.MapHealthChecks("/health/ready",
+Live: is the program alive? If not, restart it. Ready: can it work now? If the database is away, do not restart, only send no visitors.
+Live: program বেঁচে আছে? না হলে restart। Ready: এখন কাজ করতে পারে? Database না থাকলে restart নয়, শুধু visitor পাঠিও না।
+@ _ => (500, "Something went wrong on our side")
+Known errors get a clear text. An unknown one is hidden from the user and written fully in the log.
+জানা error-এ পরিষ্কার লেখা। অজানাটা user-এর কাছ থেকে লুকানো, log-এ পুরোটা লেখা।
+# 24
+A log tells what happened in one program. A trace tells the way of one order through all programs, like the tracking number of a parcel. You see: gateway 2 ms, orders 15 ms, bank 900 ms.
+Log বলে এক program-এ কী হলো। Trace বলে এক order সব program দিয়ে কীভাবে গেল, parcel-এর tracking number-এর মতো। দেখা যায়: gateway 2 ms, orders 15 ms, bank 900 ms।
+@ .AddSource("Food", "RabbitMQ.Client.*")
+Listen to our own measuring points and to those of the RabbitMQ library.
+আমাদের নিজের মাপার জায়গা আর RabbitMQ library-রগুলো শোনো।
+@ TraceParent = Activity.Current?.Id
+The trick: HTTP carries the number by itself, but our message first sleeps in the outbox. So we save the number in the row.
+কৌশল: HTTP number নিজে বহন করে, কিন্তু message আগে outbox-এ ঘুমায়। তাই number-টা row-তে রাখি।
+@ StartActivity("outbox " + row.Key, ActivityKind.Internal, row.TraceParent)
+Take the saved number and go on with the same trace. Without it each trace would end at the outbox.
+রাখা number নিয়ে একই trace চালিয়ে যাও। না হলে প্রতিটা trace outbox-এ শেষ হতো।
+# 25
+Unit tests are quick and check the rules. But the worst bugs of this project were between the parts: locks, late messages, double clicks. Only a test with a real database and a real broker finds those.
+Unit test দ্রুত, নিয়ম দেখে। কিন্তু এই project-এর সবচেয়ে খারাপ bug ছিল অংশগুলোর মাঝখানে: lock, দেরিতে আসা message, double click। আসল database আর broker দিয়ে test করলেই সেগুলো ধরা পড়ে।
+@ await api.Tell(new PaymentDone(id)); await Until(rahim, id, "Paid");
+We play the payment service: send its event and wait until the order shows Paid.
+আমরা payment service সাজি: তার event পাঠাই আর order Paid দেখানো পর্যন্ত অপেক্ষা করি।
+@ Enumerable.Range(0, 20).Select(_ => Place(karim, key))
+Twenty clicks at the same moment with the same key. All must give the same order id.
+একই key নিয়ে একই মুহূর্তে বিশটা click। সবগুলোতে একই order id আসতে হবে।
+@ await api.Tell(new PaymentDone(id));                                                       // the bank was slow
+The bug from lesson 18 as a test. It can never come back unseen.
+Lesson 18-এর bug এখন test। চুপিচুপি আর কখনো ফিরতে পারবে না।
+@ Assert.Empty(others);                        // somebody adds EF Core to the domain? this test turns red
+A test for the architecture: it guards the empty domain project of lesson 4.
+Architecture-এর test: lesson 4-এর খালি domain project পাহারা দেয়।
+# 26
+Two stages: a big kitchen to cook (the SDK), and a small box to deliver (only the finished app). The small box is faster to send and has fewer things that can be attacked.
+দুই ধাপ: রান্নার বড় রান্নাঘর (SDK), আর পাঠানোর ছোট বাক্স (শুধু তৈরি app)। ছোট বাক্স দ্রুত যায়, আক্রমণের জায়গাও কম।
+@ ARG PROJECT
+One Dockerfile for all services. The name of the project comes from outside.
+সব service-এর একটাই Dockerfile। Project-এর নাম বাইরে থেকে আসে।
+@ USER app
+Do not run as root. If somebody breaks in, he is only a small user.
+root হিসেবে চালাবেন না। কেউ ঢুকলেও সে সাধারণ user।
+@ depends_on: { db: { condition: service_healthy }, rabbit: { condition: service_healthy } }
+Wait until database and RabbitMQ are really ready, not only started.
+Database আর RabbitMQ শুধু চালু নয়, সত্যি তৈরি হওয়া পর্যন্ত অপেক্ষা।
+@ ports: ["8080:8080"]
+Look closely: only the gateway opens a port for users. Orders and Payments cannot be reached from outside.
+খেয়াল করুন: user-এর জন্য শুধু gateway port খোলে। Orders আর Payments বাইরে থেকে ধরা যায় না।
+# 27
+You believe that nothing gets lost. Now prove it. Big companies break their own systems on purpose on a quiet morning, because otherwise it breaks at night without them.
+আপনি বিশ্বাস করেন কিছু হারায় না। এবার প্রমাণ করুন। বড় company শান্ত সকালে ইচ্ছা করে নিজের system ভাঙে, কারণ না হলে সেটা রাতে নিজেই ভাঙবে।
+@ for i in $(seq 10); do order "$k" >/dev/null & done; wait
+The & starts all ten at once. The same key each time, so the shop must have exactly one order.
+& দশটাকে একসাথে চালায়। প্রতিবার একই key, তাই দোকানে ঠিক একটা order থাকতে হবে।
+@ docker compose stop payments >/dev/null 2>&1
+Kill the payment service and order anyway. The order stays Placed, and the message waits in the queue.
+Payment service বন্ধ করে তবু order দাও। Order Placed থাকে, message queue-তে অপেক্ষা করে।
+@ b=$(order "$(key)"); sleep 2; echo "   the shop still takes orders:  $(status "$b")"
+RabbitMQ is dead and the shop still sells. That is the outbox at work.
+RabbitMQ মৃত, তবু দোকান বিক্রি করছে। এটাই outbox-এর কাজ।
+# 28
+"It works on my computer" ends here. A clean machine at GitHub gets your code, builds it, tests it and plays a full day in the shop. Only then may it be merged.
+"আমার computer-এ তো চলে" কথাটা এখানে শেষ। GitHub-এর একটা পরিষ্কার machine code নেয়, build করে, test করে আর দোকানের পুরো একটা দিন চালায়। তারপরই merge।
+@ permissions: { contents: read }
+The robot may only read the code. If a bad package runs inside, it cannot change your repository.
+Robot শুধু code পড়তে পারে। ভেতরে খারাপ package চললেও repository বদলাতে পারে না।
+@ needs: test
+The slow job starts only when the quick tests are green.
+দ্রুত test সবুজ হলে তবেই ধীর কাজ শুরু।
+@ docker compose up --build -d --wait --wait-timeout 300
+Start everything and wait until all health checks are green, for at most five minutes.
+সব চালু করো আর সব health check সবুজ হওয়া পর্যন্ত অপেক্ষা, সর্বোচ্চ পাঁচ মিনিট।
+@ - if: failure()
+Only when something went wrong: show the last logs, so you can see why.
+শুধু কিছু ভুল হলে: শেষ log দেখাও, যাতে কারণ বোঝা যায়।
+# 29
+Do not try to learn all of this in a week. Take one line a day, open the file, and explain it aloud in Bangla. If you get stuck, that is your lesson for today.
+এক সপ্তাহে সব শিখতে যাবেন না। দিনে একটা লাইন নিন, file খুলুন, জোরে জোরে বাংলায় বোঝান। আটকে গেলে সেটাই আজকের পাঠ।
+@ DATA             EF Core mapping, migrations Orders.Api/Data
+Left the group, in the middle the topic, right the place. Open the file next to the lesson.
+বামে দল, মাঝে বিষয়, ডানে জায়গা। Lesson-এর পাশে file খুলে রাখুন।
+@ NOT IN THIS PROJECT (learn them on this site)
+Honest gaps. Nobody expects all of it from a junior; know the names and one sentence about each.
+সৎভাবে বলা ফাঁক। Junior-এর কাছে কেউ সব আশা করে না; নাম আর প্রতিটার এক বাক্য জানুন।
+# 30
+A project becomes yours when you change it and break it. Task 2 looks tiny, but it goes from the form over an event to another service. After it you understand the whole system.
+নিজে বদলালে আর ভাঙলে তবেই project আপনার হয়। Task 2 ছোট মনে হয়, কিন্তু form থেকে event হয়ে আরেক service-এ যায়। এটা করলে পুরো system বুঝে যাবেন।
+@ 4  A Rider service.                 New service, own database.
+The best exercise here. Copy the Kitchen, change the words, connect two events.
+এখানকার সেরা অনুশীলন। Kitchen copy করুন, শব্দ বদলান, দুইটা event জুড়ুন।
+@ 5  SMS on delivery.                 A service without a database that must not send twice. How?
+A hint: Redis can remember message ids for a day.
+ইঙ্গিত: Redis এক দিন message id মনে রাখতে পারে।
+@ draw the events -> write the test -> code
+Draw first. Ten minutes on paper save a day of coding.
+আগে আঁকুন। কাগজে দশ মিনিট একদিনের coding বাঁচায়।
+# 31
+The interviewer does not count your technologies. He wants to know: do you understand what goes wrong, and what did you do about it? Prepare three stories of two minutes each.
+Interviewer আপনার technology গোনে না। সে জানতে চায়: কী ভুল হতে পারে বোঝেন? আর আপনি কী করেছেন? দুই মিনিটের তিনটা গল্প তৈরি রাখুন।
+@ CV (only after you changed something yourself)
+Be honest here. One question about a line that you did not write, and the interview is over.
+এখানে সৎ থাকুন। নিজে না লেখা একটা লাইন নিয়ে এক প্রশ্নেই interview শেষ।
+@ A  Take the X-Trace-Id, open the trace, look for the last step.
+Shows that you look at facts first. Many people start to guess here.
+দেখায় আপনি আগে তথ্য দেখেন। অনেকে এখানে আন্দাজ শুরু করে।
+@ "For a small team I would start with one modular app and the same outbox, and split later."
+A strong answer: you know the price of what you built.
+শক্ত উত্তর: যা বানিয়েছেন তার দাম আপনি জানেন।

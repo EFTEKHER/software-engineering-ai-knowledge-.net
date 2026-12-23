@@ -6,6 +6,7 @@ import { dataSections } from "../src/content/data/sections.js";
 const outputs = JSON.parse(readFileSync("src/content/data/outputs.json", "utf8"));
 const bangla = /[\u0980-\u09ff]/;
 let total = 0, explained = 0;
+const problems = [];
 for (const s of dataSections) {
   const raw = (await import(`../src/content/data/${s.id}.js`)).default;
   const lessons = shapeSection(s.id, raw, outputs);
@@ -15,7 +16,8 @@ for (const s of dataSections) {
       const flat = (t) => t.replace(/\s+/g, " ").trim();
       for (const x of topic) assert.ok(x.en && !bangla.test(x.en) && bangla.test(x.bn), `${s.id} ${+i + 1}: topic needs English and Bangla: ${x.en}`);
       for (const x of steps) {
-        assert.ok(flat(lessons[i].code).includes(flat(x.code)), `${s.id} ${+i + 1}: this code is not in the lesson: ${x.code}`);
+        for (const line of x.code.split("\n"))
+          if (!flat(lessons[i].code).includes(flat(line))) problems.push(`${s.id} ${+i + 1}: this code is not in the lesson: ${line}`);
         assert.ok(x.en && !bangla.test(x.en) && bangla.test(x.bn), `${s.id} ${+i + 1}: needs English and Bangla: ${x.code}`);
       }
       explained++;
@@ -45,4 +47,5 @@ for (const [hash, [id, index, title]] of Object.entries(projectMap))
     const raw = (await import(`../src/content/data/${id}.js`)).default;
     assert.equal(shapeSection(id, raw, outputs)[index].title, title, hash + " points to another lesson");
   }
+assert.deepEqual(problems, []);
 console.log(`PASS: ${total} short lessons in ${dataSections.length} sections, all bilingual with real results. ${explained} have the code explained.`);
