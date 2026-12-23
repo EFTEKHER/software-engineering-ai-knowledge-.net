@@ -121,6 +121,14 @@ export const dataSections = [
     bn: "সহজ Python-এ agent, workflow ও RAG।",
   },
   {
+    id: "mcp",
+    name: "MCP Servers",
+    icon: "🔌",
+    count: 20,
+    en: "Give AI apps safe tools, with C# and .NET.",
+    bn: "C# ও .NET দিয়ে AI app-কে নিরাপদ tool দিন।",
+  },
+  {
     id: "langgraph",
     name: "LangChain and LangGraph",
     icon: "🦜",

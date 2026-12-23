@@ -169,6 +169,11 @@ export const projectMap = {
     20,
     "Project: your own LLM as a web service · Project: নিজের LLM, web service হিসেবে",
   ],
+  "#learn/mcp": [
+    "mcp",
+    17,
+    "Project: a safe bank desk server · Project: নিরাপদ bank desk server",
+  ],
   "#learn/agents": [
     "agents",
     21,
