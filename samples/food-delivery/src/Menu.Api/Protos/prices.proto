@@ -1,0 +1,9 @@
+syntax = "proto3";
+option csharp_namespace = "Food.Prices";
+package prices;
+
+service Prices { rpc Get (PriceRequest) returns (PriceReply); }
+
+message PriceRequest { repeated int32 dish_ids = 1; }
+message PriceReply { repeated Dish dishes = 1; }
+message Dish { int32 id = 1; string name = 2; int64 poisha = 3; }     // money as a whole number: 100 poisha = 1 taka

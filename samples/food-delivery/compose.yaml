@@ -1,0 +1,80 @@
+# cp env.example .env      (change the values)
+# docker compose up --build
+# shop: http://localhost:8090     gateway: http://localhost:8080     traces: http://localhost:16686
+
+x-service: &service
+  restart: unless-stopped
+  depends_on: { db: { condition: service_healthy }, rabbit: { condition: service_healthy } }
+
+x-settings: &settings
+  Jwt__Key: ${JWT_KEY}
+  ConnectionStrings__Rabbit: amqp://food:${RABBIT_PASSWORD}@rabbit:5672
+  ConnectionStrings__Redis: redis:6379
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://traces:4317
+
+services:
+  gateway:
+    <<: *service
+    build: { context: ., args: { PROJECT: Gateway } }
+    environment: *settings
+    ports: ["8080:8080"]
+
+  web:
+    build: { context: ., args: { PROJECT: Web } }
+    environment: { Gateway: "http://gateway:8080" }
+    ports: ["8090:8080"]
+
+  users:
+    <<: *service
+    build: { context: ., args: { PROJECT: Users.Api } }
+    environment: { <<: *settings, ConnectionStrings__Db: "Host=db;Database=users;Username=food;Password=${DB_PASSWORD}", KitchenPassword: "${KITCHEN_PASSWORD}" }
+
+  menu:
+    <<: *service
+    build: { context: ., args: { PROJECT: Menu.Api } }
+    environment: { <<: *settings, ConnectionStrings__Db: "Host=db;Database=menu;Username=food;Password=${DB_PASSWORD}" }
+
+  orders:
+    <<: *service
+    build: { context: ., args: { PROJECT: Orders.Api } }
+    environment: { <<: *settings, ConnectionStrings__Db: "Host=db;Database=orders;Username=food;Password=${DB_PASSWORD}", MenuGrpc: "http://menu:8081", KitchenTimeoutSeconds: "${KITCHEN_TIMEOUT:-600}" }
+
+  payments:
+    <<: *service
+    build: { context: ., args: { PROJECT: Payments.Worker } }
+    environment: { <<: *settings, ConnectionStrings__Db: "Host=db;Database=payments;Username=food;Password=${DB_PASSWORD}", Bank: "http://bank:8080" }
+
+  kitchen:
+    <<: *service
+    build: { context: ., args: { PROJECT: Kitchen.Api } }
+    environment: { <<: *settings, ConnectionStrings__Db: "Host=db;Database=kitchen;Username=food;Password=${DB_PASSWORD}" }
+
+  live:
+    <<: *service
+    build: { context: ., args: { PROJECT: Live.Api } }
+    environment: *settings
+
+  bank:
+    build: { context: ., args: { PROJECT: FakeBank } }
+
+  db:
+    image: postgres:17-alpine
+    environment: { POSTGRES_USER: food, POSTGRES_PASSWORD: "${DB_PASSWORD}" }
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U food"], interval: 3s, retries: 20 }
+
+  rabbit:
+    image: rabbitmq:4-management-alpine
+    hostname: rabbit                                   # the data folder uses this name
+    environment: { RABBITMQ_DEFAULT_USER: food, RABBITMQ_DEFAULT_PASS: "${RABBIT_PASSWORD}" }
+    volumes: ["rabbit:/var/lib/rabbitmq"]
+    healthcheck: { test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"], interval: 5s, retries: 20 }
+
+  redis:
+    image: redis:7-alpine
+
+  traces:
+    image: jaegertracing/jaeger:2.23.0
+    ports: ["16686:16686"]
+
+volumes: { db: {}, rabbit: {} }

@@ -1,0 +1,112 @@
+@page "/"
+@implements IAsyncDisposable
+@inject Api Api
+@inject Session Session
+
+<main>
+    <h1>Khabar <small>@(Session.Token?.Role)</small></h1>
+    @if (message is not null) { <p class="message" role="alert">@message</p> }
+
+    @if (Session.Token is null)
+    {
+        <section>
+            <h2>Come in</h2>
+            <label>Email <input @bind="email" type="email" /></label>
+            <label>Password <input @bind="password" type="password" /></label>
+            <button @onclick="() => Enter(false)">Log in</button>
+            <button @onclick="() => Enter(true)">New account</button>
+        </section>
+    }
+    else if (Session.Token.Role == "customer")
+    {
+        <section>
+            <h2>Menu</h2>
+            @foreach (var dish in menu)
+            {
+                <div class="row" @key="dish.Id">
+                    <span>@dish.Name</span><b>@dish.Price.ToString("0") tk</b>
+                    <input type="number" min="0" max="20" value="@Count(dish.Id)" aria-label="@($"How many {dish.Name}")" @onchange="e => cart[dish.Id] = int.TryParse(e.Value?.ToString(), out var n) ? n : 0" />
+                </div>
+            }
+            <label>Street <input @bind="street" /></label>
+            <label>Area <input @bind="area" /></label>
+            <label>Phone <input @bind="phone" /></label>
+            <button disabled="@busy" @onclick="PlaceOrder">Order (@menu.Sum(d => d.Price * Count(d.Id)).ToString("0") tk)</button>
+        </section>
+        <section>
+            <h2>My orders <small>live</small></h2>
+            @foreach (var o in orders)
+            {
+                <div class="row" @key="o.Id">
+                    <span>@o.Items<br /><small>@o.Total.ToString("0") tk @(o.Reason is null ? "" : "- " + o.Reason)</small></span>
+                    <b class="status @o.Status">@o.Status</b>
+                    @if (o.Status is "Placed" or "Paid") { <button @onclick='() => Do($"/api/orders/v1/{o.Id}/cancel")'>Cancel</button> }
+                </div>
+            }
+        </section>
+    }
+    else
+    {
+        <section>
+            <h2>Kitchen <small>live</small></h2>
+            @foreach (var t in tickets)
+            {
+                <div class="row" @key="t.Id">
+                    <span>@string.Join(", ", t.Items)</span><b class="status @t.Status">@t.Status</b>
+                    @if (t.Status == "New")
+                    {
+                        <button @onclick='() => Do($"/api/kitchen/tickets/{t.Id}/accept")'>Cook</button>
+                        <button @onclick='() => Do($"/api/kitchen/tickets/{t.Id}/reject", new { reason = "Sold out" })'>Sold out</button>
+                    }
+                    else { <button @onclick='() => Do($"/api/kitchen/tickets/{t.Id}/ready")'>Ready</button> }
+                </div>
+            }
+            @if (tickets.Count == 0) { <p>No orders now.</p> }
+        </section>
+    }
+</main>
+
+@code {
+    string email = "", password = "", street = "", area = "", phone = "";
+    string? message; bool busy;
+    List<Dish> menu = []; List<OrderView> orders = []; List<Ticket> tickets = [];
+    readonly Dictionary<int, int> cart = [];
+    Guid key = Guid.NewGuid();                                     // the same key until the order is really placed
+    HubConnection? live;
+
+    int Count(int dish) => cart.GetValueOrDefault(dish);
+
+    Task Enter(bool isNew) => Try(async () =>
+    {
+        await Api.Enter(isNew, email, password);
+        menu = await Api.Menu();
+        await Load();
+        live = new HubConnectionBuilder().WithUrl(Api.LiveUrl, o => o.AccessTokenProvider = () => Task.FromResult<string?>(Session.Token!.AccessToken)).WithAutomaticReconnect().Build();
+        live.On<Guid, string, string?>("OrderChanged", (_, _, _) => InvokeAsync(async () => { await Load(); StateHasChanged(); }));
+        live.Reconnected += _ => InvokeAsync(async () => { await Load(); StateHasChanged(); });      // what did I miss?
+        await live.StartAsync();
+    });
+
+    Task PlaceOrder() => Try(async () =>
+    {
+        await Api.Order(key, street, area, phone, cart.Where(c => c.Value > 0).Select(c => (c.Key, c.Value)));
+        key = Guid.NewGuid(); cart.Clear();
+        await Load();
+    });
+
+    Task Do(string path, object? body = null) => Try(async () => { await Api.Post(path, body); await Load(); });
+
+    async Task Load()
+    {
+        if (Session.Token!.Role == "customer") orders = await Api.Orders(); else tickets = await Api.Tickets();
+    }
+
+    async Task Try(Func<Task> work)
+    {
+        (busy, message) = (true, null);
+        try { await work(); } catch (Exception e) when (e is InvalidOperationException or HttpRequestException) { message = e.Message; }
+        busy = false;
+    }
+
+    public async ValueTask DisposeAsync() { if (live is not null) await live.DisposeAsync(); }
+}

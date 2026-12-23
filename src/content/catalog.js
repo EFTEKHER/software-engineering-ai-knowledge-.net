@@ -154,6 +154,9 @@ export const groups = [
         ],
       ),
       data("middleware"),
+      data("signalr"),
+      data("rabbitmq"),
+      data("delivery"),
       data("frontend"),
       data("angular"),
       topic(
@@ -555,6 +558,16 @@ export const goals = [
     "SDLC and Testing",
     "Architecture Patterns",
     "Nginx and IIS",
+  ),
+  path(
+    "Senior .NET and microservices · Senior .NET ও microservices",
+    "Architecture Patterns",
+    "Docker",
+    "Microservices",
+    "RabbitMQ with .NET",
+    "SignalR: Live Apps",
+    "Microservices Project: Food Delivery",
+    "Kubernetes",
   ),
   path(
     "Software tester (QA) · Software tester (QA)",

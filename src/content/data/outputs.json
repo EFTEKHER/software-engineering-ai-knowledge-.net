@@ -1539,5 +1539,210 @@
  },
  "mcp-17": {
   "out": "$ dotnet run\nmy_accounts: 101: 8000 taka\n  form: Send 500 taka from 101 to 202? -> yes\nsend_money: Sent 500 taka to 202\nsend_money: An error occurred invoking 'send_money': This is not an account of the person\nsend_money: An error occurred invoking 'send_money': taka must be 1 to 20,000\nmy_accounts: 101: 7500 taka\naudit: asha my_accounts ok | asha send_money ok | asha send_money refused | asha send_money refused | asha my_accounts ok"
+ },
+ "rabbitmq-2": {
+  "out": "$ dotnet run\nwaiting in the queue: 3\ngot: Hello Rahim\ngot: Hello Karim\ngot: Hello Salma\nwaiting in the queue: 0"
+ },
+ "rabbitmq-3": {
+  "out": "$ dotnet run\nsms:\n   order.placed = order 1\n   order.cancelled = order 1\ninvoice:\n   order.placed = order 1"
+ },
+ "rabbitmq-4": {
+  "out": "$ dotnet run\nprefetch 6: fast did 6, slow did 6, about 3.1 s\nprefetch 1: fast did 10, slow did 2, about 1.5 s"
+ },
+ "rabbitmq-5": {
+  "out": "$ dotnet run\nbefore restart: 2\nafter restart:  1\nworker 1 took:  written to disk ... and crashed\nworker 2 got:   written to disk (redelivered: True)"
+ },
+ "rabbitmq-6": {
+  "out": "$ dotnet run\nsms      order 7 placed\ninvoice  order 7 placed\nstock    order 7 placed\nreport   order 8 placed   (it never sees order 7)"
+ },
+ "rabbitmq-7": {
+  "out": "$ dotnet run\ndhaka-office  dhaka.order.placed, dhaka.payment.failed\nmoney-team    dhaka.payment.failed, sylhet.payment.done\nalarm         dhaka.payment.failed\naudit         dhaka.order.placed, dhaka.payment.failed, sylhet.payment.done\nbig-pdf       pdf-big"
+ },
+ "rabbitmq-8": {
+  "out": "$ curl -i -s localhost:5000/orders -H 'Content-Type: application/json' -d '{\"id\":7,\"phone\":\"01711\",\"total\":450}'\nHTTP/1.1 202 Accepted\nLocation: /orders/7\n  app: SMS to 01711: Order 7 received, 450 taka"
+ },
+ "rabbitmq-9": {
+  "out": "$ dotnet run\ntransfer.done: the broker has it\ntranfser.done: NOT delivered (returned: True)\nwaiting together was faster than one by one: True"
+ },
+ "rabbitmq-10": {
+  "out": "$ dotnet run\npaid 1\nto the DLQ: JsonException\nto the DLQ: InvalidOperationException\nDLQ: {broken json  from=payments reason=rejected\nDLQ: {\"id\":3,\"amount\":-5}  from=payments reason=rejected"
+ },
+ "rabbitmq-11": {
+  "out": "$ dotnet run\n 0.0 s  good          try 1: sent\n 0.0 s  slow company  try 1: failed\n 0.0 s  wrong number  try 1: failed\n 0.5 s  slow company  try 2: failed\n 0.5 s  wrong number  try 2: failed\n 1.5 s  slow company  try 3: sent\n 1.5 s  wrong number  try 3: failed\n 3.5 s  wrong number  try 4: failed\nin the DLQ: 1"
+ },
+ "rabbitmq-12": {
+  "out": "$ dotnet run\nmsg-1: added\nmsg-2: added\nmsg-1: seen before, skipped\nbalance: 2000.0 (1000 + 500 + 500)"
+ },
+ "rabbitmq-13": {
+  "out": "$ dotnet run\norder saved ... the app crashes here\nround 1: 1 sent\nround 2: 0 sent\nsms service got order.placed: {\"orderId\":7,\"total\":450}"
+ },
+ "rabbitmq-14": {
+  "out": "$ dotnet run\n3 km: 60 taka\n12 km: 150 taka\n500 km: no answer in 1 second"
+ },
+ "rabbitmq-15": {
+  "out": "$ dotnet run\n0.0 s  try 1, failed before: 0\n0.5 s  try 2, failed before: 1\n1.5 s  try 3, failed before: 2\n3.0 s  try 4, failed before: 3\nin the DLQ: 1\n1 server(s): needs 1 alive, 0 may die\n3 server(s): needs 2 alive, 1 may die\n5 server(s): needs 3 alive, 2 may die"
+ },
+ "rabbitmq-16": {
+  "out": "$ dotnet run\nORDER: worker A stops after 3 messages, B takes over\nA:step 1  A:step 2  A:step 3  B:step 4  B:step 5  B:step 6  \nPRIORITY: a high number goes first\naccident  fever  check-up  \nEXPIRY: an OTP is useless after a moment\nafter 0.1 s: 1 waiting, after 0.6 s: 0 waiting"
+ },
+ "rabbitmq-17": {
+  "out": "$ dotnet run\nreport service, from the start : 0=order 1, 1=order 2, 2=order 3, 3=order 4, 4=order 5\nreport service, again          : 0=order 1, 1=order 2, 2=order 3, 3=order 4, 4=order 5\nsms service, from offset 3     : 3=order 4, 4=order 5"
+ },
+ "rabbitmq-18": {
+  "out": "$ dotnet run\ndone: before\nlost the connection (Peer)\nback online\ndone: after\nlost the connection (Application)\nstopped, nothing half done"
+ },
+ "rabbitmq-20": {
+  "out": "$ docker exec rabbit rabbitmqctl add_vhost live\nAdding vhost \"live\" ...\n$ docker exec rabbit rabbitmqctl add_user orders-api \"$ORDERS_PASSWORD\"\nAdding user \"orders-api\" ...\nDone. Don't forget to grant the user permissions to some virtual hosts! See 'rabbitmqctl help set_permissions' to learn more.\n$ docker exec rabbit rabbitmqctl add_user sms-service \"$SMS_PASSWORD\"\nAdding user \"sms-service\" ...\nDone. Don't forget to grant the user permissions to some virtual hosts! See 'rabbitmqctl help set_permissions' to learn more.\n$ docker exec rabbit rabbitmqctl set_permissions -p live orders-api  '^shop$' '^shop$' '^$'\nSetting permissions for user \"orders-api\" in vhost \"live\" ...\n$ docker exec rabbit rabbitmqctl set_permissions -p live sms-service '^sms'   '^sms'   '^(sms|shop)'\nSetting permissions for user \"sms-service\" in vhost \"live\" ...\n$ docker exec rabbit rabbitmqctl list_permissions -p live --silent\norders-api\t^shop$\t^shop$\t^$\nsms-service\t^sms\t^sms\t^(sms|shop)"
+ },
+ "rabbitmq-21": {
+  "out": "$ dotnet run\ninvoice       waiting=0     consumers=1  ok\ninvoice.dead  waiting=2     consumers=0  ALARM: look at the failed messages\nsms           waiting=1500  consumers=0  ALARM: nobody is reading"
+ },
+ "rabbitmq-22": {
+  "out": "$ dotnet test\nPassed SmsQueueTests.Bad_message_goes_to_the_dead_queue\nPassed SmsQueueTests.Good_message_is_handled\nTotal tests: 2\nPassed: 2"
+ },
+ "rabbitmq-24": {
+  "out": "$ dotnet run\ntransfer 101->202 500: saved\ntransfer 202->101 50: saved\ntransfer 101->202 99999: refused, no event\n   SMS company is down -> wait and try again\n   no phone number -> DLQ\n   SMS company is down -> wait and try again\n   second copy skipped\n   SMS to 01711: 500 taka debited. Balance 4500.0\n   second copy skipped\nDLQ: 1 message(s)"
+ },
+ "rabbitmq-1": {
+  "out": "$ docker exec rabbit rabbitmqctl version\n4.4.2\n$ docker exec rabbit rabbitmqadmin declare queue --name hello --durable true\n\n$ docker exec rabbit rabbitmqadmin publish message --routing-key hello --payload \"my first message\"\nMessage published and routed successfully\n$ docker exec rabbit rabbitmqctl list_queues name messages --silent\nhello\t1"
+ },
+ "rabbitmq-19": {
+  "out": "$ dotnet run\norder 7, try 1\norder 8, try 1\n   SMS sent\norder 8, try 2\norder 8, try 3\n$ rabbitmqctl list_queues name messages\nSendSms\t0\nSendSms_error\t1"
+ },
+ "signalr-1": {
+  "out": "$ dotnet run\n[Salma's screen] Rahim: Hello everybody!\n[Rahim's screen] Rahim: Hello everybody!"
+ },
+ "signalr-3": {
+  "out": "$ dotnet run\nA calls ToAll     -> heard by A, B, C\nA calls ToCaller  -> heard by A\nA calls ToOthers  -> heard by B, C\nA calls ToOne     -> heard by C"
+ },
+ "signalr-4": {
+  "out": "$ dotnet run\nRahim: order 7 is cooking\nSalma: order 8 is on the way"
+ },
+ "signalr-5": {
+  "out": "$ dotnet run\nrice: 72 taka\nsaved"
+ },
+ "signalr-6": {
+  "out": "$ dotnet run\n500 taka sent\ntick from the background\ntick from the background"
+ },
+ "signalr-7": {
+  "out": "$ dotnet run\nrahim is online\nsalma is online\n   (Rahim closed his phone)\nrahim is offline"
+ },
+ "signalr-8": {
+  "out": "$ dotnet run\nball 1: 4 runs\n   ... offline, trying again\nball 2: OUT!\n   ... online, nothing missed\nball 3: 6 runs\n   ... closed"
+ },
+ "signalr-9": {
+  "out": "$ dotnet run\nRahim's phone: balance 4500\nRahim's laptop: balance 4500\nSalma's phone: The bank closes at 4 pm\nRahim's phone: The bank closes at 4 pm\nRahim's laptop: The bank closes at 4 pm\nSalma: Failed to invoke 'Notice' because user is unauthorized\nno token: 401"
+ },
+ "signalr-10": {
+  "out": "$ dotnet run\nSend('hello') -> sent\nSend('') -> ERROR An unexpected error occurred invoking 'Send' on the server. HubException: Please write something\n   log: Crash failed: InvalidOperationException\nCrash('x') -> ERROR An unexpected error occurred invoking 'Crash' on the server.\nSend('spam 0') -> sent\nSend('spam 1') -> sent\nSend('spam 2') -> sent\nSend('spam 3') -> ERROR An unexpected error occurred invoking 'Send' on the server. HubException: Too fast. Wait a little\nSend('spam 4') -> ERROR An unexpected error occurred invoking 'Send' on the server. HubException: Too fast. Wait a little"
+ },
+ "signalr-11": {
+  "out": "$ dotnet run\nYour | loan | is | ready | \nserver: the client left, I stopped\ndriver drove 2.5 km"
+ },
+ "signalr-12": {
+  "out": "$ dotnet run\nAsif: no answer\nBabul: no\nChan: YES"
+ },
+ "signalr-13": {
+  "out": "$ dotnet run\nreceived 23.8103, 90.4125\nJSON 101 bytes, MessagePack 58 bytes (43% smaller)\n1,000 drivers, 1 message a second, 1 day: 8.7 GB or 5.0 GB"
+ },
+ "signalr-14": {
+  "out": "$ dotnet run\nWITHOUT Redis\n   Rahim (server 5212) hears: Is anybody there?\nWITH Redis\n   Rahim (server 5212) hears: Is anybody there?\n   Salma (server 5213) hears: Is anybody there?"
+ },
+ "signalr-15": {
+  "out": "$ dotnet run\n10 KB: 10000 letters arrived\n50 KB: refused, and the server closed the connection\n2000 connections open, under 200 KB each: True"
+ },
+ "signalr-17": {
+  "out": "$ dotnet test\nPassed RoomHubTests.Long_text_is_refused\nPassed RoomHubTests.Same_room_hears_and_other_room_does_not\nTotal tests: 2\nPassed: 2"
+ },
+ "signalr-19": {
+  "out": "$ dotnet run\nagent-mina's screen: new chat 1: My card is lost\nrahim's screen: agent-mina: Hello, I am here to help.\nrahim's screen: agent-mina is typing...\nrahim's screen: agent-mina: I blocked it. A new card comes in 3 days.\nthe thief reads: refused - No such chat\nthe thief takes a chat: refused - Agents only\nrahim missed: agent-mina: Do you need anything else?\nrahim writes after the end: refused - This chat is closed"
+ },
+ "signalr-2": {
+  "out": "$ node chat.js\nstate: Connected\nSalma: Hi from JavaScript (2026)"
+ },
+ "signalr-16": {
+  "out": "$ node chat.js\nport 8080: WebSockets\nport 8081: ServerSentEvents"
+ },
+ "signalr-18": {
+  "out": "$ curl -N localhost:5000/progress\nevent: step\ndata: reading the file\nid: 1\n\nevent: step\ndata: checking 5,000 rows\nid: 2\n\nevent: step\ndata: saved\nid: 3\n$ curl -N -H 'Last-Event-ID: 2' localhost:5000/progress\nevent: step\ndata: saved\nid: 3"
+ },
+ "delivery-2": {
+  "out": "$ docker compose ps\nSERVICE    STATE\nbank       running\ndb         running\ngateway    running\nkitchen    running\nlive       running\nmenu       running\norders     running\npayments   running\nrabbit     running\nredis      running\ntraces     running\nusers      running\nweb        running\n$ KITCHEN_PASSWORD=change-me-too dotnet run demo.cs\n1. A new customer and the kitchen come in\n\n2. Menu\n   1  Kacchi Biryani  350.00 taka\n   2  Beef Tehari  220.00 taka\n   3  Borhani  60.00 taka\n   4  Wedding box for 20  7000.00 taka\n\n3. A good order. The customer clicks twice, only one order is made\n   same order both times: True\n   live on the phone: Placed -> Paid -> Cooking -> Ready -> Delivered\n\n4. Too expensive: the bank says no\n   live on the phone: Placed -> Cancelled (The bank said no: not enough money)\n\n5. The kitchen has no beef: the money goes back\n   live on the phone: Placed -> Paid -> Cancelled (No beef today)\n\n6. Things that must not work\n   order without login            401 Unauthorized\n   Salma reads Rahim's order      404 Not Found\n   a customer opens the kitchen   403 Forbidden\n   cancel after delivery          409 Too late to cancel, the order is Delivered\n   wrong phone number             400 One or more validation errors occurred.\n   order below 100 taka           409 The smallest order is 100 taka\n\n7. The report for the owner\n   Cancelled  7 order(s)  15490 taka\n   Delivered  2 order(s)  1640 taka\n   Ready      1 order(s)  820 taka"
+ },
+ "delivery-3": {
+  "out": "$ dotnet build\nBuild succeeded.\n0 Warning(s)\n0 Error(s)\n$ dotnet list package --vulnerable --include-transitive\n13 projects have no vulnerable packages"
+ },
+ "delivery-4": {
+  "out": "POST /api/users/register  {\"email\": \"not-an-email\", \"password\": \"123\"}   (validation comes from the attributes)\n  400 {\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"Email\":[\"The Email field is not a valid e-mail address.\"],\"Password\":[\"The field Password must be a string or array type with a minimum length of '8'.\"]}}\nPOST /api/users/register  {\"email\": \"rahim0cc7@mail.com\", \"password\": \"biryani-123\"}\n  200 {\"accessToken\":\"eyJhbGciOiJI...\",\"role\":\"customer\"}\nPOST /api/users/register  {\"email\": \"rahim0cc7@mail.com\", \"password\": \"biryani-123\"}   (again)\n  409 {\"title\":\"This email has an account\",\"status\":409}\nPOST /api/users/login  {\"email\": \"rahim0cc7@mail.com\", \"password\": \"wrong-one\"}\n  401 {\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Wrong email or password\"}\nusers=> what the database keeps\n      saved_password      |   Role\n--------------------------+----------\n AQAAAAIAAYagAAAAEA56rSgm | customer"
+ },
+ "delivery-5": {
+  "out": "GET /api/menu\n  200 [{\"id\":1,\"name\":\"Kacchi Biryani\",\"price\":350.00},{\"id\":2,\"name\":\"Beef Tehari\",\"price\":220.00},{\"id\":3,\"name\":\"Borhani\",\"price\":60.00},{\"id\":4,\"name\":\"Wedding box for 20\",\"price\":7000.00}]\nPUT /api/menu/3/price  {\"price\": 1}   (as a customer)\n  403 {\"title\":\"Forbidden\",\"status\":403}\nPUT /api/menu/3/price  {\"price\": 65}   (as the kitchen)\n  204\nGET /api/menu\n  200 [{\"id\":1,\"name\":\"Kacchi Biryani\",\"price\":350.00},{\"id\":2,\"name\":\"Beef Tehari\",\"price\":220.00},{\"id\":3,\"name\":\"Borhani\",\"price\":65.00},{\"id\":4,\"name\":\"Wedding box for 20\",\"price\":7000.00}]"
+ },
+ "delivery-6": {
+  "out": "$ dotnet test tests/Orders.UnitTests --filter Wrong_phone\nPassed OrderTests.Wrong_phone(phone: \"11711000000\")\nPassed OrderTests.Wrong_phone(phone: \"123\")\nPassed OrderTests.Wrong_phone(phone: \"0171100000x\")\nTotal tests: 3\nPassed: 3"
+ },
+ "delivery-7": {
+  "out": "$ dotnet test tests/Orders.UnitTests\nPassed ArchitectureTests.The_domain_uses_only_dotnet_itself\nPassed ArchitectureTests.Nobody_can_set_an_order_from_outside\nPassed OrderTests.Bad_orders_are_refused(quantity: 1, price: 60)\nPassed OrderTests.Bad_orders_are_refused(quantity: 21, price: 350)\nPassed OrderTests.Bad_orders_are_refused(quantity: 0, price: 350)\nPassed OrderTests.Wrong_phone(phone: \"11711000000\")\nPassed OrderTests.Wrong_phone(phone: \"123\")\nPassed OrderTests.Wrong_phone(phone: \"0171100000x\")\nPassed OrderTests.The_good_way\nPassed OrderTests.You_cannot_cook_before_payment\nPassed OrderTests.Total_is_price_times_quantity\nPassed OrderTests.You_cannot_cancel_when_it_is_cooking\nTotal tests: 12\nPassed: 12"
+ },
+ "delivery-8": {
+  "out": "orders=> one order: the address is just columns\n Status | Address_Area | Address_Phone | version\n--------+--------------+---------------+---------\n Paid   | Dhanmondi    | 01711000000   |     995\norders=> its items\n      Name      | Price  | Quantity\n----------------+--------+----------\n Kacchi Biryani | 350.00 |        2\n Borhani        |  60.00 |        1"
+ },
+ "delivery-9": {
+  "out": "POST /api/orders/v1  {\"address\": {\"street\": \"Road 5\", \"area\": \"Dhanmondi\", \"phone\": \"01711000000\"}, \"lines\": [{\"dishId\": 1, \"quantity\": 1}]}   (a command)\n  202 {\"id\":\"01a2a339-ec4b-7ff5-944e-f960a96b3548\"}\nGET /api/orders/v1/01a2a339-ec4b-7ff5-944e-f960a96b3548   (a query)\n  200 {\"id\":\"01a2a339-ec4b-7ff5-944e-f960a96b3548\",\"customerId\":\"01a2a339-ebe1-785e-95dc-1b121a5c172d\",\"status\":\"Placed\",\"reason\":null,\"total\":350,\"items\":\"1 x Kacchi Biryani\",\"placedAt\":\"2026-12-23T14:06:51.979594Z\",\"changedAt\":\"2026-12-23T14:06:51.979594Z\"}\nthe LogStep wrote:\n   PlaceOrder took ... ms\n   OneOrder took ... ms"
+ },
+ "delivery-10": {
+  "out": "ten clicks at the same moment, one key:\n  10 answers, 1 order\nPOST /api/orders/v1  {\"address\": {\"street\": \"Road 5\", \"area\": \"Dhanmondi\", \"phone\": \"01711000000\"}, \"lines\": [{\"dishId\": 3, \"quantity\": 1}]}   (a rule of the domain)\n  409 {\"title\":\"The smallest order is 100 taka\",\"status\":409}\nPOST /api/orders/v1  {\"address\": {\"street\": \"Road 5\", \"area\": \"Dhanmondi\", \"phone\": \"01711000000\"}, \"lines\": [{\"dishId\": 99, \"quantity\": 1}]}   (not on the menu)\n  409 {\"title\":\"Dish 99 is not on the menu\",\"status\":409}\nPOST /api/orders/v1  {\"address\": {\"street\": \"Road 5\", \"area\": \"Dhanmondi\", \"phone\": \"01711000000\"}, \"lines\": [{\"dishId\": 1, \"quantity\": 1}]}   (no key)\n  400 {\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Send an Idempotency-Key header (a new GUID for each new order)\"}"
+ },
+ "delivery-11": {
+  "out": "  1 x Beef Tehari                        220 taka\n  2 x Kacchi Biryani, 2 x Borhani        820 taka\norders=> explain (does it use the index?)\n                                                  QUERY PLAN\n---------------------------------------------------------------------------------------------------------------\n Limit  (cost=0.15..8.17 rows=1 width=192)\n   ->  Index Scan Backward using \"IX_Views_CustomerId_PlacedAt\" on \"Views\"  (cost=0.15..8.17 rows=1 width=192)\n         Index Cond: ((\"CustomerId\" = 'x'::text) AND (\"PlacedAt\" < now()))"
+ },
+ "delivery-12": {
+  "out": "one order, seen in the trace:\n  orders  POST /v1/\n  orders  PlaceOrder\n  menu    POST /prices.Prices/Get\n  menu    postgresql\nPOST /api/orders/v1  {\"address\": {\"street\": \"Road 5\", \"area\": \"Dhanmondi\", \"phone\": \"01711000000\"}, \"lines\": [{\"dishId\": 1, \"quantity\": 1}]}   (the Menu service is dead)\n  503 {\"title\":\"The menu does not answer now. Please try again in a minute\",\"status\":503}\n  answered in under 10 s: True"
+ },
+ "delivery-13": {
+  "out": "orders=> the outbox rows of one order\n     Key      | sent |                                    body\n--------------+------+-----------------------------------------------------------------------------\n order.status | t    | \"customerId\":\"01a2a33c-7e58-71a3-9653-9e917cbc5e9c\",\"status\":\"Placed\",\"reas\n order.placed | t    | \"customerId\":\"01a2a33c-7e58-71a3-9653-9e917cbc5e9c\",\"total\":350}\n order.status | t    | \"customerId\":\"01a2a33c-7e58-71a3-9653-9e917cbc5e9c\",\"status\":\"Paid\",\"reason\n order.paid   | t    | \"items\":[\"1 x Kacchi Biryani\"]}"
+ },
+ "delivery-14": {
+  "out": "12 orders, 2 copies of the Orders service\norders=> rows in the outbox\n     Key      | rows | sent\n--------------+------+------\n order.paid   |   12 |   12\n order.placed |   12 |   12\n order.status |   24 |   24\npayments=> money taken\n payments | orders\n----------+--------\n       12 |     12"
+ },
+ "delivery-15": {
+  "out": "we send the same message twice, then a broken one:\n   Information | orders: payment.done done\n   Information | orders: payment.done seen before, skipped\n   Error | orders: payment.done failed\n$ rabbitmqctl list_queues name messages | grep orders\norders\t0\norders.dead\t1"
+ },
+ "delivery-16": {
+  "out": "3 normal orders (every third call to the bank fails): Paid Paid Paid\na 7,000 taka order: Cancelled - The bank said no: not enough money\nPOST /api/orders/v1/01a2a33c-a7f6-72b8-998f-ad4e3c17e678/cancel  {}   (the customer changes his mind)\n  204\npayments=> the payments\n Amount |  Status\n--------+----------\n 350.00 | Paid\n 350.00 | Paid\n 350.00 | Refunded"
+ },
+ "delivery-17": {
+  "out": "paid:    Paid\n... nobody in the kitchen answers for 25 seconds ...\nafter:   Cancelled - The kitchen did not answer\npayments=> the money\n Amount |  Status\n--------+----------\n 350.00 | Refunded\nPOST /api/orders/v1/01a2a33d-464c-7f15-b5cc-a36673652fd1/cancel  {}   (cancelled at once, the bank may still be working)\n  204\nmoney kept for it: 0"
+ },
+ "delivery-18": {
+  "out": "the ticket: {\"items\": [\"2 x Kacchi Biryani\", \"1 x Borhani\"], \"status\": \"New\"}\nready before cooking: 409\ntwo cooks press Cook together: 204 409\nready: 204\nthe customer sees: Ready"
+ },
+ "delivery-19": {
+  "out": "the SignalR client in demo.cs heard:\n   live on the phone: Placed -> Paid -> Cooking -> Ready -> Delivered\n   live on the phone: Placed -> Cancelled (The bank said no: not enough money)\n   live on the phone: Placed -> Paid -> Cancelled (No beef today)"
+ },
+ "delivery-20": {
+  "out": "customer: pressed Order\nkitchen:  the ticket came by itself\ncustomer: sees Cooking, without a refresh\ncustomer: sees Ready",
+  "img": "/data/delivery-20.webp"
+ },
+ "delivery-21": {
+  "out": "150 menu requests as fast as possible (limit: 60 at once, then 20 each second):\n  200 ok\n  429 too many\npassword guessing:\n401 401 401 401 401 401 401 401 401 401 429 429 429 429\nheaders:\nX-Content-Type-Options: nosniff\nX-Frame-Options: DENY"
+ },
+ "delivery-22": {
+  "out": "live: Healthy | ready: Healthy\nthe database is frozen -> live: Healthy | ready: wget: download timed out\n\nan error in the standard shape:\n{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.2\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Wrong email or password\",\"traceId\":\"00-...-...-03\"}\n\none log line (JSON, so a tool can search it):\n{\"LogLevel\": \"Information\", \"Category\": \"Food.Orders.Cqrs.LogStep\", \"Message\": \"PlaceOrder took ... ms\"}"
+ },
+ "delivery-23": {
+  "out": "one order (database steps left out)\n       0 ms  gateway   POST /api/orders/{**rest}\n       3 ms  orders    POST /v1/\n       4 ms  orders    PlaceOrder\n      12 ms  menu      POST /prices.Prices/Get\n     114 ms  orders    publish food:order.status\n     119 ms  live      deliver food:order.status\n     119 ms  orders    publish food:order.placed\n     126 ms  payments  deliver food:order.placed\n    1916 ms  payments  publish food:payment.done\n    1919 ms  orders    deliver food:payment.done\n    2212 ms  orders    publish food:order.status\n    2214 ms  live      deliver food:order.status\n    2214 ms  orders    publish food:order.paid\n    2218 ms  kitchen   deliver food:order.paid\n    2258 ms  kitchen   publish food:kitchen.ticket\n    2262 ms  live      deliver food:kitchen.ticket"
+ },
+ "delivery-25": {
+  "out": "$ docker compose ps\nSERVICE    STATUS\nbank       Up \ndb         Up (healthy)\ngateway    Up \nkitchen    Up \nlive       Up \nmenu       Up \norders     Up \npayments   Up \nrabbit     Up (healthy)\nredis      Up \ntraces     Up \nusers      Up \nweb        Up\n$ docker compose exec orders id -un     # not root\napp"
+ },
+ "delivery-26": {
+  "out": "$ KITCHEN_TIMEOUT=25 bash chaos.sh\n1. Ten clicks at the same moment\n   orders in the shop: 1\n2. The payment service is dead\n   while it is dead:  Placed\n   after it is back:  Paid\n3. RabbitMQ is dead\n   the shop still takes orders:  Placed\n   after it is back:  Paid\n4. The kitchen never answers (KITCHEN_TIMEOUT=25 seconds)\n   Cancelled (The kitchen did not answer)\n   money: 350.00 Refunded\n5. Messages that nobody could handle\nlive.dead\t0\npayments.dead\t0\norders.dead\t0\nkitchen.dead\t0"
+ },
+ "delivery-27": {
+  "out": "$ actionlint -version\n1.7.12\n$ actionlint .github/workflows/ci.yml\nno mistakes in the file"
+ },
+ "delivery-24": {
+  "out": "$ dotnet test tests/Orders.IntegrationTests\nPassed OrderFlowTests.You_see_only_your_own_orders\nPassed OrderFlowTests.The_same_message_twice_is_done_once\nPassed OrderFlowTests.A_dish_that_is_not_on_the_menu\nPassed OrderFlowTests.Silent_kitchen_means_cancel_and_refund\nPassed OrderFlowTests.Paid_after_the_customer_cancelled_means_refund\nPassed OrderFlowTests.Twenty_clicks_at_once_make_one_order\nPassed OrderFlowTests.A_paid_order_tells_the_kitchen\nTotal tests: 7\nPassed: 7\n$ dotnet test tests/Orders.UnitTests --filter ArchitectureTests\nPassed ArchitectureTests.The_domain_uses_only_dotnet_itself\nPassed ArchitectureTests.Nobody_can_set_an_order_from_outside\nTotal tests: 2\nPassed: 2"
  }
 }

@@ -106,9 +106,24 @@ export const projectMap = {
     "Put a site live on your own server · নিজের server-এ site live করা",
   ],
   "#topic/microservices": [
-    "projects",
+    "delivery",
+    0,
+    "What we build · আমরা কী বানাব",
+  ],
+  "#learn/delivery": [
+    "delivery",
+    2,
+    "Run it on your computer first · আগে নিজের computer-এ চালান",
+  ],
+  "#learn/rabbitmq": [
+    "rabbitmq",
     24,
-    "Shop made of two services · দুই service-এর দোকান",
+    "Project: bank SMS alert service · Project: ব্যাংকের SMS alert service",
+  ],
+  "#learn/signalr": [
+    "signalr",
+    19,
+    "Project: live customer support chat · Project: customer-এর সঙ্গে live chat",
   ],
   "#topic/production": [
     "projects",

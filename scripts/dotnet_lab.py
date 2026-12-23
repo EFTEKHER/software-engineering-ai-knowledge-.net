@@ -155,3 +155,26 @@ def sql_server(limit=None):
             done += ["".join(c.ljust(n) for c, n in zip(g, w)).rstrip() for g in group]; group = []
         group.append(cells)
     return done
+
+def rabbit():
+    """An empty RabbitMQ for each lesson, in a container named rq."""
+    if subprocess.run("docker start rq", shell=True, capture_output=True).returncode:
+        subprocess.run("docker run -d --name rq -p 5672:5672 -p 15672:15672 rabbitmq:4-management-alpine", shell=True, check=True, capture_output=True)
+    subprocess.run("docker exec rq rabbitmqctl await_startup && docker exec rq rabbitmqctl delete_vhost / ; docker exec rq rabbitmqctl add_vhost / && docker exec rq rabbitmqctl set_permissions -p / guest '.*' '.*' '.*'", shell=True, check=True, capture_output=True)
+
+def with_js(packages, node_packages="@microsoft/signalr@10"):
+    """Program.cs plus a chat.js that Node runs against it. SignalR's JavaScript client is the same in Node and in a browser."""
+    project(packages)
+    files = split(pathlib.Path(os.environ["LESSON"]).read_text(), "Program.cs")
+    js = pathlib.Path("/tmp/dotnet-lab/js"); js.mkdir(exist_ok=True)
+    if not (js / "node_modules/@microsoft").exists():
+        subprocess.run(f"npm init -y && npm i {node_packages}", shell=True, cwd=js, check=True, capture_output=True)
+    (js / "chat.js").write_text('const signalR = require("@microsoft/signalr");\n' + files["chat.js"])
+    f = pathlib.Path("/tmp/dotnet-lab/Program.cs"); f.write_text(files["Program.cs"]); os.environ["LESSON"] = str(f)
+    web(f"node chat.js #! cd {js} && timeout 20 node chat.js", packages=packages)
+
+def redis():
+    """An empty Redis in a container named rd."""
+    if subprocess.run("docker start rd", shell=True, capture_output=True).returncode:
+        subprocess.run("docker run -d --name rd -p 6379:6379 redis:7-alpine", shell=True, check=True, capture_output=True)
+    time.sleep(1); subprocess.run("docker exec rd redis-cli flushall", shell=True, check=True, capture_output=True)

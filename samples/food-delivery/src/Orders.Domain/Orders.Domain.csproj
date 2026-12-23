@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- no packages and no other projects: the rules of the business stand alone -->
+  <PropertyGroup><RootNamespace>Food.Orders.Domain</RootNamespace></PropertyGroup>
+</Project>
