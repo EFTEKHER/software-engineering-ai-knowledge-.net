@@ -1879,5 +1879,92 @@
  },
  "webapi-27": {
   "out": "$ POST /forgot  nobody@mail.com\nIf this email has an account, we sent a link. (200)\n$ POST /forgot  rahim@mail.com\nIf this email has an account, we sent a link. (200)\n$ POST /reset  with the token from the mail\n\"Password changed. Please log in on all devices\" (200)\n$ POST /reset  the same link again\nThis link is not valid any more (400)\n$ login, old password\n (401)\n$ login, new password\n\"welcome\" (200)\nmails sent: 1 (only to the real user)"
+ },
+ "java-0": {
+  "out": "$ java Main.java\nHello from Java\nVersion 25\n2 + 3 = 5"
+ },
+ "java-1": {
+  "out": "$ java Main.java\nAsha from Dhaka: 50.0 taka\nopen true, grade A, max 5\n7 / 2 = 3, 7 / 2.0 = 3.5, rest 1\ndouble:     0.30000000000000004\nBigDecimal: 0.3\nbiggest int + 1 = -2147483648"
+ },
+ "java-2": {
+  "out": "$ java Main.java\nCity, 30 years:    40\nAirport, 12 years: 50\nFar, 3 years:      0\n== says false, equals says true\nSold out"
+ },
+ "java-3": {
+  "out": "$ java Main.java\nSaved in a week: 280\nDoubled after 10 years\nHello Asha\nHello Rohan\n* \n* * \n* * *"
+ },
+ "java-4": {
+  "out": "$ java Main.java\nVAT 7.5%: 107.5\nVAT 5%:  105.0\nSum: 15, empty: 0\n5! = 120\na = 1, b = 2"
+ },
+ "java-5": {
+  "out": "$ java Main.java\nasha.begum@mail.com has 19 letters\nuser: asha.begum, site: mail.com\nends with .com? true\n3 items: rice + oil + tea\nTea     | 80.50|007\nDear Asha,\nyour order \"Rice 5 kg\" is on the way.\n5-4-3-2-1"
+ },
+ "java-6": {
+  "out": "$ java Main.java\n[tea, rice, tea], first tea, size 3\nKinds: [rice, tea]\nTotal: 230\nbe x 2\nnot x 1\nor x 1\nto x 2\nList.of cannot be changed"
+ },
+ "java-7": {
+  "out": "$ java Main.java\nType: name price count   (empty line = finish)\n  'Oil abc' is not right, need: name price count\nRice     5 x   70 =   350\nOil      2 x  190 =   380\nTea      5 x   80 =   400\nDiscount            56\nTO PAY            1074"
+ },
+ "java-8": {
+  "out": "$ java Main.java\nTake 1000? false\nTake 300?  true\n1001 Asha: 400 taka\n1002 Rohan: 300 taka"
+ },
+ "java-9": {
+  "out": "$ java Main.java\nOrder[id=1, item=Tea, taka=80, state=NEW]\nOrder[id=1, item=Tea, taka=80, state=PAID]\nSame data is equal: true\nRefused: PAID cannot become NEW\nAll states: [NEW, PAID, SENT, CANCELLED]"
+ },
+ "java-10": {
+  "out": "$ java Main.java\nCash    1000 +   0 fee\nMobile  1000 +  19 fee\n*4411   1000 +  20 fee, pay next month\nCheapest for 300: Cash"
+ },
+ "java-11": {
+  "out": "$ java Main.java\nPay 50\n  open\n  sent 50\n  close\nPay 130\n  tell the user: You need 30 taka more\nPay 13\n  open\n  close\n  log it and try later: network is down"
+ },
+ "java-12": {
+  "out": "$ java Main.java\n9 and tea\nSums 3.0 and 4.0\nAge 30\nError: 'x' is not a number\ntea Optional.empty, oil Optional[190]"
+ },
+ "java-13": {
+  "out": "$ java Main.java\nDhaka: 940\nBig ones: [rice 700, tea 400, rice 350]\nBy item: {oil=190, rice=1050, tea=640}\nAny over 1000? false\nCities: Dhaka, Khulna, Sylhet\nTea with VAT: [460, 92, 184]\nSquares: [1, 4, 9, 16, 25]"
+ },
+ "java-14": {
+  "out": "$ java Main.java\n017 -> DHAKA\n018 -> unknown\n019 -> unknown\nHello Asha\nNo customer 019\nCannot invoke \"Main$Address.city()\" because the return value of \"Main$Customer.address()\" is null"
+ },
+ "java-15": {
+  "out": "$ java Main.java\nDecember: 770.75\nOne third: 256.92\nLoan ends 1 March 2027, 67 days, a MONDAY\nAsia/Dhaka: 10:30\nEurope/London: 04:30"
+ },
+ "java-16": {
+  "out": "$ java Main.java\nAsha got 500\nCHECK: Rohan got 900000\nAsha took 200\nAsha sent 50 to Mina\nnothing happens\na negative number\ntext with 3 letters\nan array of 2\nnothing\nDouble\nDHAKA"
+ },
+ "java-17": {
+  "out": "$ java Main.java\nHello from helper, virtual: true\n200 jobs, 20 normal threads\n   sum 39800\n   about 2 s\n10,000 jobs, one virtual thread for each\n   sum 99990000\n   under 2 s: true"
+ },
+ "java-18": {
+  "out": "$ java Main.java\nAtomic: 1600000, plain lost some: true\nTogether still 20000, nobody below 0: true\n{home=250, shop=750}"
+ },
+ "java-19": {
+  "out": "$ java Main.java\nBest of two: 68\n  broken is out: IllegalStateException\n  slow is out: HttpTimeoutException\nBest of all: 68, quick: true"
+ },
+ "java-20": {
+  "out": "$ java -cp h2.jar Main.java\nSent 200\n  Asha 300  Rohan 300\nNothing changed: No account 9\n  Asha 300  Rohan 300\nNothing changed: Not enough money\n  Asha 300  Rohan 300\nInjection finds 0 people"
+ },
+ "java-21": {
+  "out": "$ java -Xmx64m Main.java\nHeap limit: 64 MB\nMade 500 MB of short-lived objects, grown by 0 MB\nKept objects: full after fewer than 64 MB: true, Java heap space\nThe same work is faster when warm: true\nCollector: G1 Young Generation\nCollector: G1 Concurrent GC\nCollector: G1 Old Generation"
+ },
+ "java-22": {
+  "out": "$ java Main.java\n21  first 1, last 7, turned [7, 6, 5, 4, 3, 2, 1]\n24  groups of 3: [[1, 2, 3], [4, 5, 6], [7]]\n24  running sum: [1, 3, 6, 10, 15, 21, 28]\n25  scoped value\n  asha saved order 1\n25  Savings start at 500"
+ },
+ "java-23": {
+  "out": "$ mvn test\nok   fee(long, long)[1]\nok   fee(long, long)[2]\nok   fee(long, long)[3]\nok   fee(long, long)[4]\nok   fee(long, long)[5]\nok   fee(long, long)[6]\nok   zero\nTests run: 7, Failures: 0\nBUILD SUCCESS"
+ },
+ "java-24": {
+  "out": "$ mvn compile\nBUILD SUCCESS"
+ },
+ "java-25": {
+  "out": "$ mvn test\nok   tooLittle\nok   twice\nok   fiftyClicks\nok   manyAtOnce\nok   transfer\nok   fee(long, long)[1]\nok   fee(long, long)[2]\nok   fee(long, long)[3]\nok   fee(long, long)[4]\nok   fee(long, long)[5]\nok   fee(long, long)[6]\nok   zero\nTests run: 12, Failures: 0\nBUILD SUCCESS"
+ },
+ "java-26": {
+  "out": "$ mvn package\nTests run: 12, Failures: 0\nBUILD SUCCESS\n$ rm -f bank.log\n$ java -jar target/bank.jar bank.log\nRead 0 old orders, asha has 0\n  d1 done\n  t1 done\n  t2 refused: Not enough money\n  t3 done\nStatement of rohan\n  t1    +1,200  =  1,200\n  t3      -707  =    493\nBalances asha 3788, rohan 493, mina 700, fees 19, cash -5000 | sound: true\n$ java -jar target/bank.jar bank.log\nRead 3 old orders, asha has 3,788\n  d1 was done before\n  t1 was done before\n  t2 refused: Not enough money\n  t3 was done before\nStatement of rohan\n  t1    +1,200  =  1,200\n  t3      -707  =    493\nBalances asha 3788, rohan 493, mina 700, fees 19, cash -5000 | sound: true\n$ printf 't9;asha;ro' >> bank.log    # the power fails\n$ java -jar target/bank.jar bank.log | head -2\nRead 3 old orders, asha has 3,788\n  d1 was done before"
+ },
+ "java-27": {
+  "out": "$ java Main.java\ntea,tea = 160\nCannot add up 'tea,rice'\n  Caused by: NullPointerException: Cannot invoke \"Main$Item.price()\" because the return value of \"java.util.Map.get(Object)\" is null\n  at price, line 9\nCannot add up 'tea,oil'\n  Caused by: NullPointerException: Cannot invoke \"java.lang.Integer.intValue()\" because the return value of \"Main$Item.price()\" is null\n  at price, line 9"
+ },
+ "java-28": {
+  "out": "$ java Main.java\nw false\ntrue false\ntrue\ntrue false true"
  }
 }

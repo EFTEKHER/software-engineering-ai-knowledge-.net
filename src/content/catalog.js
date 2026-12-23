@@ -186,6 +186,14 @@ export const groups = [
     ],
   },
   {
+    id: "java",
+    page: "Learning path",
+    name: "Java · Java",
+    items: [
+      data("java"),
+    ],
+  },
+  {
     id: "banking",
     page: "Learning path",
     name: "Banking · ব্যাংকিং",

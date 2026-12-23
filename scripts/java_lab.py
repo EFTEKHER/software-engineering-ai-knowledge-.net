@@ -126,3 +126,28 @@ def psql(query, db="lesson", show=None):
     if r.returncode: raise SystemExit(r.stderr)
     if show: print(f"{db}=> " + show); print("\n".join(l.rstrip() for l in r.stdout.splitlines() if l.strip() and not re.match(r"\(\d+ rows?\)", l)))
     return r.stdout
+
+def libs(*deps):
+    """The class path of some libraries, for lessons that are one file."""
+    d = lab / hashlib.md5(json.dumps(["libs", deps]).encode()).hexdigest()[:10]
+    if not (d / "cp.txt").exists():
+        shutil.rmtree(d, ignore_errors=True); d.mkdir(); (d / "pom.xml").write_text(pom(deps))
+        sh("mvn -q -B dependency:build-classpath -Dmdep.outputFile=cp.txt", d, quiet=True, net=True)
+    return (d / "cp.txt").read_text().strip()
+
+def maven(name="shop", keep=None, *commands):
+    """A plain Maven project exactly as shown. keep saves the files for the next lesson of the same project."""
+    d = lab / ("maven-" + name)
+    if keep != "add": shutil.rmtree(d, ignore_errors=True)
+    for f, body in split(lesson(), "pom.xml").items(): (d / f).parent.mkdir(parents=True, exist_ok=True); (d / f).write_text(body)
+    for c in commands or ("mvn test",):
+        shown, _, real = c.partition(" #! "); real = real or shown
+        if not real.startswith("mvn"): sh(real, d, shown); continue
+        out = sh(real.replace("mvn", "mvn -B"), d, quiet=True, net=True, ok=False)
+        if "BUILD SUCCESS" not in out: raise SystemExit(out[-4000:])
+        print("$ " + shown)
+        for f in sorted((d / "target/surefire-reports").glob("*.xml")) if "test" in shown else []:
+            for n in re.findall(r'<testcase name="([^"]+)"', f.read_text()): print("ok   " + n.replace("&quot;", '"').replace("&gt;", ">"))
+        n = re.findall(r"Tests run: \d+, Failures: \d+", out)
+        if n: print(n[-1])
+        print("BUILD SUCCESS")

@@ -9,6 +9,7 @@ export const levels = [
   ["phd", "Research project, PhD level · গবেষণা project, PhD মান"],
 ];
 const load = {
+  java: () => import("./java.js"),
   python: () => import("./python.js"),
   statistics: () => import("./statistics.js"),
   excel: () => import("./excel.js"),

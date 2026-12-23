@@ -1,0 +1,423 @@
+# 1
+The computer does not understand your text. The compiler first makes "bytecode" out of it, a language that every JVM knows. So the same program runs on Windows, Mac and Linux.
+Computer আপনার লেখা বোঝে না। Compiler আগে সেটাকে "bytecode" বানায়, যা সব JVM বোঝে। তাই একই program Windows, Mac আর Linux-এ চলে।
+@ void main() {
+Here the program starts. Everything between { and } is done from top to bottom.
+এখানে program শুরু। { আর }-এর মাঝের সব উপর থেকে নিচে চলে।
+@ IO.println("Hello from Java");
+Print this line. Each order ends with a semicolon.
+লাইনটা দেখাও। প্রতি আদেশ semicolon-এ শেষ।
+@ "2 + 3 = " + (2 + 3)
+Text plus number is joined to one text. The brackets calculate first; without them you would see 23.
+Text আর সংখ্যা জুড়ে এক text হয়। বন্ধনী আগে হিসাব করে; না দিলে 23 দেখাত।
+@ public static void main(String[] args) {
+You will see this form in every older book and at work. Since Java 25 a beginner can leave all of it out.
+সব পুরোনো বইয়ে আর কাজে এই রূপ দেখবেন। Java 25 থেকে নতুনরা এটা বাদ দিতে পারে।
+# 2
+Why types? The compiler finds the mistake while you write and not when the customer clicks. If you put text into an int box, the program does not even start.
+Type কেন? লেখার সময়ই compiler ভুল ধরে, customer click করার সময় নয়। int বাক্সে text দিলে program শুরুই হয় না।
+@ int cups = 3;                    // whole number
+Read: a box for whole numbers, named cups, with 3 inside.
+পড়ুন: পূর্ণ সংখ্যার বাক্স, নাম cups, ভেতরে 3।
+@ cups = cups + 1;
+Take what is inside, add 1 and put it back. = means "put into", not "is equal".
+ভেতরে যা আছে নাও, 1 যোগ করো, ফেরত রাখো। = মানে "ভেতরে রাখো", "সমান" নয়।
+@ new BigDecimal("0.1").add(new BigDecimal("0.2"))
+Exact calculation for money. Write the number in quotes, or the small error comes in with it.
+টাকার ঠিক হিসাব। সংখ্যা quote-এ লিখুন, না হলে ছোট ভুলটাও ঢোকে।
+@ (Integer.MAX_VALUE + 1)
+An int ends at about 2.1 billion. One more and it jumps to the smallest number, without an error. For big numbers use long.
+int প্রায় 210 কোটিতে শেষ। আরও এক যোগ করলে error ছাড়াই সবচেয়ে ছোট সংখ্যায় লাফায়। বড় সংখ্যায় long।
+# 3
+Every program is a chain of small decisions. Always start with the special case (a small child travels free) and leave the normal case for the end. Then it stays easy to read.
+প্রতিটা program ছোট ছোট সিদ্ধান্তের শিকল। সবসময় বিশেষ অবস্থা আগে (ছোট শিশু বিনা ভাড়ায়), সাধারণটা শেষে। তাহলে পড়া সহজ থাকে।
+@ int full = switch (zone) {
+The switch gives a value back, and it goes directly into full.
+switch একটা মান দেয়, সরাসরি full-এ যায়।
+@ case "far", "airport" -> 100;
+Two words, one answer. With the arrow nothing falls into the next line, as it did in old Java.
+দুই শব্দ, এক উত্তর। তীর দিলে পুরোনো Java-র মতো পরের লাইনে গড়িয়ে পড়ে না।
+@ } else if (age < 18 || age >= 65) {
+Only asked if the first answer was no. Child or old: half the price.
+প্রথমটা "না" হলে তবেই। শিশু বা বৃদ্ধ: অর্ধেক ভাড়া।
+@ typed == "yes"
+Two boxes with the same text are still two boxes: false. equals looks inside.
+একই লেখার দুই বাক্স তবু দুই বাক্স: false। equals ভেতরে দেখে।
+# 4
+A computer never gets tired and never miscounts. That is its real strength: you write the step once, and it is done a million times.
+Computer ক্লান্ত হয় না, গুনতে ভুল করে না। এটাই আসল শক্তি: ধাপ একবার লেখেন, দশ লাখবার হয়।
+@ for (int day = 1; day <= 7; day++) {
+Three parts: begin with 1; go on while at most 7; after each round add 1.
+তিন অংশ: 1 থেকে শুরু; 7 পর্যন্ত চলো; প্রতি চক্রে 1 যোগ।
+@ total += day * 10;
+Short for total = total + day * 10.
+total = total + day * 10-এর ছোট রূপ।
+@ for (String n : names) {
+"For each name in the list." Use this if you do not need the number of the place.
+"তালিকার প্রতি নামে।" জায়গার number না লাগলে এটা।
+@ if (n.isEmpty()) continue;   // skip this one
+@ if (n.equals("STOP")) break; // leave the loop
+continue goes on with the next one, break ends everything. Mina is never greeted.
+continue পরেরটায় যায়, break সব শেষ করে। Mina আর hello পায় না।
+# 5
+If you write the same three lines for the second time, make a method out of them. Later you repair a mistake in one place and not in ten.
+একই তিন লাইন দ্বিতীয়বার লিখলে সেটাকে method বানান। পরে ভুল এক জায়গায় সারান, দশ জায়গায় নয়।
+@ double withVat(double price) {
+Gives back a double, is called withVat, needs one price.
+double ফেরত দেয়, নাম withVat, একটা দাম লাগে।
+@ return withVat(price, 0.075);
+return hands out the result and ends the method. Here it lets the bigger one work.
+return ফল দিয়ে method শেষ করে। এখানে বড়টাকে কাজ করতে দেয়।
+@ return n <= 1 ? 1 : n * factorial(n - 1);
+5! is 5 x 4!, and 4! is 4 x 3! ... until 1. Without this end it would never stop.
+5! মানে 5 x 4!, 4! মানে 4 x 3! ... 1 পর্যন্ত। এই শেষ না থাকলে থামত না।
+@ addOne(a);
+@ addOne(b);
+For a number the method gets a copy, so a stays 1. For an array it gets the address of the same box, so b becomes 2.
+সংখ্যার ক্ষেত্রে method copy পায়, তাই a 1-ই থাকে। Array-তে একই বাক্সের ঠিকানা পায়, তাই b 2 হয়।
+# 6
+Half of all data in this world is badly typed text: spaces, capitals, commas. Cleaning it is daily work in every job.
+পৃথিবীর অর্ধেক data অযত্নে লেখা text: ফাঁকা, বড় হাতের অক্ষর, কমা। পরিষ্কার করা সব চাকরির রোজকার কাজ।
+@ String email = raw.strip().toLowerCase();
+A chain: cut off the spaces, then make all letters small. raw itself stays as it was.
+শিকল: ফাঁকা কাটো, তারপর সব ছোট হাতের। raw নিজে আগের মতোই।
+@ email.substring(0, at)
+From place 0 up to, but without, the @.
+0 থেকে @-এর আগ পর্যন্ত।
+@ "%-8s|%6.2f|%03d".formatted("Tea", 80.5, 7)
+A form with gaps: text 8 wide on the left, a number with 2 places, a number with zeros in front.
+ফাঁকা ঘরের form: বামে 8 ঘর text, 2 দশমিকের সংখ্যা, সামনে শূন্যসহ সংখ্যা।
+@ var text = new StringBuilder();
+For building in a loop. A normal String would be copied completely in every round.
+Loop-এ বানানোর জন্য। সাধারণ String প্রতি চক্রে পুরো copy হতো।
+# 7
+Choose the box by the question that you will ask it. "Who is next?" List. "Is he already in?" Set. "What belongs to this name?" Map. In interviews this choice is asked more often than anything else.
+যে প্রশ্ন করবেন তা দেখে বাক্স বাছুন। "পরে কে?" List। "আছে কি?" Set। "এই নামের সাথে কী?" Map। Interview-তে এটাই সবচেয়ে বেশি জিজ্ঞেস করে।
+@ List<String> cart = new ArrayList<>(List.of("tea", "rice", "oil"));
+<String>: only text may in. ArrayList grows by itself, an array cannot.
+<String>: শুধু text ঢোকে। ArrayList নিজে বাড়ে, array পারে না।
+@ Set<String> kinds = new TreeSet<>(cart);
+The second tea disappears. Tree keeps them sorted, Hash is faster but without order.
+দ্বিতীয় tea উধাও। Tree সাজিয়ে রাখে, Hash দ্রুত কিন্তু ক্রম নেই।
+@ price.getOrDefault(item, 0)
+Unknown item: 0. With get you would have received null and then a crash.
+অচেনা item: 0। get দিলে null আসত, তারপর crash।
+@ count.merge(word, 1, Integer::sum);
+Not there yet? Put 1. Already there? Add 1. The shortest way to count.
+নেই? 1 রাখো। আছে? 1 যোগ করো। গোনার সবচেয়ে ছোট উপায়।
+# 8
+Everything from the first lessons is in here: variables, if, loop, methods, list. Build it once without looking. Whoever can do this has passed the beginner's level.
+প্রথম পাঠগুলোর সব এখানে: variable, if, loop, method, list। না দেখে একবার বানান। পারলে beginner ধাপ শেষ।
+@ record Line(String name, int price, int count) {
+A small bag for three values that belong together. You will learn more about it soon.
+একসাথে থাকা তিন মানের ছোট ব্যাগ। একটু পরেই আরও শিখবেন।
+@ Line read(String text) {
+Turns one typed line into a Line, or throws an error with a reason.
+লেখা একটা লাইনকে Line বানায়, না পারলে কারণসহ error ছোড়ে।
+@ } catch (IllegalArgumentException e) {
+The error lands here and not at the user. NumberFormatException belongs to the same family, so "abc" is caught too.
+Error এখানে পড়ে, user-এর গায়ে নয়। NumberFormatException একই পরিবারের, তাই "abc"-ও ধরা পড়ে।
+# 9
+Until now data and methods lay about loosely. A class puts both into one box with a lock: the balance can only be changed through deposit and withdraw, and these two know the rules.
+এতক্ষণ data আর method আলাদা পড়ে ছিল। Class দুটোকে এক তালাবন্ধ বাক্সে রাখে: balance শুধু deposit আর withdraw দিয়ে বদলায়, আর এই দুজন নিয়ম জানে।
+@ private long taka;
+Nobody outside can write asha.taka = 1000000.
+বাইরের কেউ asha.taka = 1000000 লিখতে পারে না।
+@ this.owner = owner;
+this.owner is the field of the object, owner is the value that was handed in.
+this.owner হলো object-এর field, owner হলো হাতে আসা মান।
+@ private static int nextNumber = 1001;      // one for the whole class
+static belongs to the class and not to one account. So all share the same counter.
+static class-এর, একটা account-এর নয়। তাই সবার এক counter।
+@ public String toString() { return number + " " + owner + ": " + taka + " taka"; }
+Java calls this by itself when you print the object. Without it you would see something like Account@1b6d3586.
+Object দেখালে Java নিজেই এটা ডাকে। না থাকলে Account@1b6d3586-এর মতো কিছু দেখতেন।
+# 10
+Before records you wrote 40 lines for such a class: constructor, getters, equals, hashCode, toString. Now it is one line, and Java writes the rest without mistakes.
+Record-এর আগে এমন class-এ 40 লাইন লাগত: constructor, getter, equals, hashCode, toString। এখন এক লাইন, বাকিটা Java ভুল ছাড়া লেখে।
+@ record Order(int id, String item, int taka, State state) {
+Four values. You read them with a.id(), a.item() and so on.
+চার মান। পড়েন a.id(), a.item() দিয়ে।
+@ Order {                                    // checks before it is made
+A guard at the door: no wrong order can ever exist, no matter who makes it.
+দরজার পাহারাদার: যে-ই বানাক, ভুল order কখনো থাকতে পারে না।
+@ case NEW -> next == PAID || next == CANCELLED;
+The rule of the business in one line. If you add a new state, the compiler shows you each switch that forgot it.
+ব্যবসার নিয়ম এক লাইনে। নতুন state যোগ করলে compiler দেখায় কোন switch ভুলে গেছে।
+@ return new Order(id, item, taka, next);
+Not changed but new. The old one a still says NEW, so nobody is surprised.
+বদলানো নয়, নতুন। পুরোনো a এখনো NEW, তাই কেউ চমকায় না।
+# 11
+The loop at the bottom knows nothing about cards or mobile money. Next year a new way of paying comes: you write one new class and touch nothing old. This is the main idea of object-oriented programming.
+নিচের loop card বা mobile টাকার কিছুই জানে না। আগামী বছর নতুন উপায় এলে একটা নতুন class লেখেন, পুরোনো কিছু ছোঁন না। Object-oriented programming-এর মূল ধারণা এটাই।
+@ interface Payment {
+@ long fee(long taka);
+A promise without content: "Whoever is a Payment can tell his fee."
+ভেতর ছাড়া একটা কথা দেওয়া: "যে Payment, সে নিজের fee বলতে পারে।"
+@ default String pay(long taka) {                 // same for all
+A finished method inside the interface. All get it for free.
+Interface-এর ভেতরে তৈরি method। সবাই বিনা খরচে পায়।
+@ abstract class Card implements Payment {            // half finished
+Holds what all cards have in common. new Card() is not possible.
+সব card-এর মিল এখানে। new Card() করা যায় না।
+@ @Override public String pay(long taka) { return super.pay(taka) + ", pay next month"; }
+Replaces the method; super.pay still uses the old one inside. @Override lets the compiler check the spelling.
+Method বদলায়; ভেতরে super.pay পুরোনোটা ব্যবহার করে। @Override দিলে compiler বানান দেখে।
+# 12
+There are two families. Checked ones (extends Exception) are expected: the compiler forces the caller to think about them. Unchecked ones (RuntimeException) mostly mean a bug or a broken network.
+দুই পরিবার আছে। Checked (extends Exception) আশা করা যায়: compiler ডাকা জনকে ভাবতে বাধ্য করে। Unchecked (RuntimeException) বেশির ভাগ bug বা network সমস্যা।
+@ throw new NotEnoughMoney(taka - balance)
+Stop here at once and hand the problem upwards, with all the facts.
+এখানেই থামো, সব তথ্যসহ সমস্যা উপরে দাও।
+@ void pay(long balance, long taka) throws NotEnoughMoney {
+A warning on the label: whoever calls me must deal with this.
+Label-এ সাবধানবাণী: যে আমাকে ডাকবে তাকে এটা সামলাতে হবে।
+@ try (var c = new Connection()) {        // is closed in any case
+Look at the result: also in the run with the error there is "close". Use this for files, databases, networks.
+ফল দেখুন: error-এর বারেও "close" আছে। File, database, network-এ এটা ব্যবহার করুন।
+# 13
+Without generics you would need IntCache, StringCache, OrderCache... or one for "anything", in which mistakes only show up when the program runs. With generics: one class, all types, full control.
+Generics না থাকলে IntCache, StringCache, OrderCache... লাগত, বা "যেকোনো কিছু"-র একটা, যার ভুল চলার সময়ই ধরা পড়ে। Generics-এ: এক class, সব type, পুরো নিয়ন্ত্রণ।
+@ class Cache<K, V> {
+Two gaps to fill in: K for the key, V for the value.
+পূরণের দুই ফাঁকা: key-র জন্য K, value-র জন্য V।
+@ var cache = new Cache<String, Integer>(2);
+Now filled in. cache.put(5, "x") would not compile any more.
+এবার পূরণ হলো। cache.put(5, "x") আর compile হবে না।
+@ <T extends Comparable<T>> T biggest(List<T> list) {
+Any type, but only if its values can be compared. Otherwise "biggest" has no meaning.
+যেকোনো type, তবে মান তুলনা করা যেতে হবে। না হলে "সবচেয়ে বড়"-র অর্থ নেই।
+@ double sum(List<? extends Number> list) {
+A list of any kind of number: Integer, Double, Long.
+যেকোনো ধরনের সংখ্যার list: Integer, Double, Long।
+# 14
+With a loop you say how: take, check, add, next. With a stream you say what: "the big ones, sorted, as text". It reads like a sentence, and most Java code at work looks like this.
+Loop-এ বলেন কীভাবে: নাও, দেখো, যোগ করো, পরেরটা। Stream-এ বলেন কী: "বড়গুলো, সাজানো, text হিসেবে"। বাক্যের মতো পড়া যায়, কাজের বেশির ভাগ Java code এমন।
+@ filter(s -> s.city().equals("Dhaka"))
+Read -> as "becomes": given a sale s, is its city Dhaka? Only yes goes on.
+-> পড়ুন "থেকে": sale s দিলে, শহর কি Dhaka? শুধু হ্যাঁ এগোয়।
+@ .mapToInt(Sale::taka).sum()
+Sale::taka is short for s -> s.taka(). From each sale only the number stays, then add.
+Sale::taka হলো s -> s.taka()-র ছোট রূপ। প্রতি sale থেকে শুধু সংখ্যা, তারপর যোগ।
+@ Collectors.groupingBy(Sale::item, TreeMap::new, Collectors.summingInt(Sale::taka))
+Make heaps by item, keep them sorted, and add up each heap. GROUP BY of SQL, only in Java.
+Item ধরে স্তূপ, সাজানো, প্রতি স্তূপ যোগ। SQL-এর GROUP BY, শুধু Java-তে।
+@ Predicate<Sale> isTea = s -> s.item().equals("tea");
+A question in a box with a name. You can hand it to other methods.
+নামওয়ালা বাক্সে একটা প্রশ্ন। অন্য method-কে দেওয়া যায়।
+# 15
+The man who invented null calls it his billion-dollar mistake. In real Java programs the NullPointerException is still the most common crash. If a method returns an Optional, nobody can forget the empty case any more.
+null-এর আবিষ্কারক একে বলেন তাঁর শত কোটি ডলারের ভুল। আসল Java program-এ এখনো সবচেয়ে সাধারণ crash NullPointerException। Method Optional ফেরত দিলে খালি অবস্থা আর কেউ ভুলতে পারে না।
+@ return Optional.ofNullable(all.get(phone));
+get gives null for an unknown phone. ofNullable turns that into an empty box.
+অচেনা phone-এ get null দেয়। ofNullable সেটাকে খালি বাক্স বানায়।
+@ .map(Customer::address)
+Only if somebody is in the box, look at his address. An empty box simply stays empty. So there are no ifs.
+বাক্সে কেউ থাকলে তবেই ঠিকানা দেখো। খালি বাক্স খালিই থাকে। তাই if লাগে না।
+@ .orElse("unknown")
+At the end: what if it was empty? You must decide.
+শেষে: খালি হলে কী? আপনাকে ঠিক করতেই হবে।
+@ IO.println(e.getMessage());
+Modern Java tells exactly what was null. Read this line in the result slowly; it saves you an hour of searching.
+আধুনিক Java ঠিক বলে কী null ছিল। ফলে এই লাইনটা ধীরে পড়ুন; এক ঘণ্টা খোঁজা বাঁচে।
+# 16
+Dates look easy and are not: months with 28 days, leap years, summer time. Never calculate with "30 days times 24 hours" yourself; java.time knows all the exceptions.
+তারিখ সহজ দেখায়, আসলে নয়: 28 দিনের মাস, leap year, summer time। নিজে "30 দিন গুণ 24 ঘণ্টা" করবেন না; java.time সব ব্যতিক্রম জানে।
+@ try (var lines = Files.lines(file)) {                    // also good for huge files
+Reads line by line, so even 10 GB does not fill the memory. The try closes the file again.
+লাইন ধরে পড়ে, তাই 10 GB-ও memory ভরে না। try file বন্ধ করে।
+@ sum = sum.add(new BigDecimal(p[1]))
+A BigDecimal never changes. Forget "sum =", and the result is lost.
+BigDecimal বদলায় না। "sum =" ভুললে ফল হারায়।
+@ sum.divide(BigDecimal.valueOf(3), 2, RoundingMode.HALF_UP)
+Two places, and from 5 upwards round up. For money you must always say how to round.
+দুই ঘর, 5 থেকে উপরে। টাকায় কীভাবে round হবে সবসময় বলতে হয়।
+@ sent.atZone(ZoneId.of(zone)).toLocalTime()
+One and the same moment, shown on two clocks.
+একই মুহূর্ত, দুই ঘড়িতে।
+# 17
+Old Java needed: ask for the type, cast it, read the fields, and hope that you have thought of all. Now one switch does all four, and if a new event is added, each switch that does not know it turns red.
+পুরোনো Java-তে লাগত: type জিজ্ঞেস, cast, field পড়া, আর আশা করা সব ভেবেছি। এখন এক switch চারটাই করে, আর নতুন event যোগ হলে না-চেনা সব switch লাল হয়।
+@ sealed interface Event permits Deposit, Withdraw, Transfer {}
+Exactly these three, nobody else.
+ঠিক এই তিনজন, আর কেউ নয়।
+@ case Deposit(String to, long taka) when taka > 100_000
+Is it a deposit? Take out both values. And is it big? The special case must stand above the normal one.
+এটা কি deposit? দুই মান বের করো। আর বড় কি? বিশেষটা সাধারণের উপরে থাকতে হবে।
+@ case Transfer(String from, String to, _) when from.equals(to)
+_ means: there is a value, but I do not need it.
+_ মানে: একটা মান আছে, আমার লাগবে না।
+@ if (x instanceof String s && s.length() > 3)
+Ask and give it a name at once. No cast is needed any more.
+জিজ্ঞেস আর নাম দেওয়া একসাথে। আর cast লাগে না।
+# 18
+A normal thread takes about 1 MB, so some thousands are the end. But most of the time it only waits for an answer. A virtual thread steps aside while waiting and lets another one use the processor. In Spring Boot one setting turns this on.
+সাধারণ thread প্রায় 1 MB নেয়, তাই কয়েক হাজারেই শেষ। অথচ বেশির ভাগ সময় শুধু উত্তরের অপেক্ষা। Virtual thread অপেক্ষায় সরে দাঁড়ায়, অন্যজন processor নেয়। Spring Boot-এ এক setting-এ চালু হয়।
+@ pool.submit(() -> askDatabase(i))
+Hand the job over and go on at once. You get a Future: a ticket for the answer.
+কাজটা দিয়ে সাথে সাথে এগোও। একটা Future পান: উত্তরের token।
+@ for (Future<Integer> a : answers) sum += a.get();
+get waits until this ticket is called.
+get এই token ডাকা পর্যন্ত অপেক্ষা করে।
+@ Executors.newFixedThreadPool(20)
+20 workers, 200 jobs of 0.2 s: ten rounds, so 2 seconds.
+20 কর্মী, 0.2 s-এর 200 কাজ: দশ চক্র, তাই 2 সেকেন্ড।
+@ Executors.newVirtualThreadPerTaskExecutor()
+10,000 workers who all wait at the same time. 50 times more jobs in less time.
+10,000 কর্মী একসাথে অপেক্ষা করে। 50 গুণ কাজ, কম সময়ে।
+# 19
+plain++ looks like one step but is three: read, add, write back. If two threads both read 5, both write 6, and one visit is lost. In a bank this would be money.
+plain++ এক ধাপ দেখায়, আসলে তিন: পড়া, যোগ, ফেরত লেখা। দুই thread-ই 5 পড়লে দুজনেই 6 লেখে, একটা visit হারায়। ব্যাংকে সেটা টাকা।
+@ atomic.incrementAndGet()
+All three steps in one, nobody comes in between. The simplest remedy for counters.
+তিন ধাপ একসাথে, মাঝে কেউ ঢোকে না। Counter-এর সবচেয়ে সহজ সমাধান।
+@ first.lock.lock();                       // always the smaller id first
+A key for the account. All take them in the same order, so there is never a circle of waiting.
+Account-এর চাবি। সবাই একই ক্রমে নেয়, তাই অপেক্ষার চক্র হয় না।
+@ } finally { first.lock.unlock(); }
+Give the key back in any case, also after an error. Otherwise the account stays closed for ever.
+যা-ই হোক চাবি ফেরত, error হলেও। না হলে account চিরকাল বন্ধ।
+@ visits.merge(page, 1, Integer::sum)
+ConcurrentHashMap does this safely. With a normal HashMap some visits would be missing.
+ConcurrentHashMap এটা নিরাপদে করে। সাধারণ HashMap হলে কিছু visit হারাত।
+# 20
+Your program is seldom alone: it asks a payment service, a map, an AI model. These calls are the slowest and the most unreliable part. So always decide three things: how long do I wait, what if it fails, and can I ask at the same time?
+আপনার program কমই একা: payment service, map, AI model ডাকে। এই call-গুলোই সবচেয়ে ধীর আর অনির্ভরযোগ্য। তাই সবসময় তিনটা ঠিক করুন: কতক্ষণ অপেক্ষা, ব্যর্থ হলে কী, আর একসাথে ডাকা যায় কি?
+@ .timeout(Duration.ofMillis(500))
+After half a second we give up. The slow shop is simply left out.
+আধা সেকেন্ড পরে হাল ছাড়ি। ধীর দোকান বাদ পড়ে।
+@ client.sendAsync(request, HttpResponse.BodyHandlers.ofString())
+Goes off and gives you a ticket at once; send would wait here.
+চলে যায় আর সাথে সাথে token দেয়; send এখানে অপেক্ষা করত।
+@ .thenApply(r -> {
+"When the answer comes, do this with it."
+"উত্তর এলে এটা করো।"
+@ .exceptionally(e -> {
+"And if something went wrong, use this instead." So one bad shop does not spoil the search.
+"আর কিছু ভুল হলে এটা নাও।" তাই এক খারাপ দোকান পুরো খোঁজ নষ্ট করে না।
+# 21
+Spring and Hibernate hide this layer, but it is always there. Whoever knows JDBC understands their error messages. H2 is a small database which lives in the memory of the program; with PostgreSQL only the address changes.
+Spring আর Hibernate এই স্তর লুকায়, কিন্তু সবসময় আছে। JDBC জানলে ওদের error বোঝা যায়। H2 program-এর memory-তে থাকা ছোট database; PostgreSQL-এ শুধু ঠিকানা বদলায়।
+@ db.setAutoCommit(false);
+From now on nothing is final until commit.
+এখন থেকে commit পর্যন্ত কিছু চূড়ান্ত নয়।
+@ take.setInt(1, taka); take.setInt(2, from); take.setInt(3, taka);
+Fill the question marks, counted from 1. Values travel separately from the command.
+প্রশ্নচিহ্ন ভরা, 1 থেকে গোনা। মান command থেকে আলাদা যায়।
+@ if (take.executeUpdate() != 1) throw new SQLException("Not enough money");
+How many rows were changed? 0 means: too little money or no such account.
+কয়টা row বদলাল? 0 মানে: টাকা কম বা account নেই।
+@ db.rollback();
+In the second try Asha had already lost 100. The rollback gave it back: compare the lines.
+দ্বিতীয় চেষ্টায় Asha-র 100 কেটে গিয়েছিল। rollback ফেরত দিয়েছে: লাইনগুলো মেলান।
+# 22
+In Java you make objects and never clean up yourself. This works as long as nobody holds on to an object. So a leak in Java does not mean "forgotten to delete", but "forgotten to let go".
+Java-তে object বানান, পরিষ্কার নিজে করেন না। কেউ object ধরে না রাখলে এটা চলে। তাই Java-তে leak মানে "মুছতে ভোলা" নয়, "ছাড়তে ভোলা"।
+@ for (int i = 0; i < 500; i++) { byte[] short_ = new byte[1024 * 1024]; short_[0] = 1; }
+500 MB in a heap of 64 MB: possible, because each one is free again at once.
+64 MB heap-এ 500 MB: সম্ভব, কারণ প্রতিটা সাথে সাথে মুক্ত।
+@ while (true) forgotten.add(new byte[1024 * 1024]);
+Now each one stays in the list, and the collector may not touch it.
+এবার প্রতিটা list-এ থাকে, collector ছুঁতে পারে না।
+@ long later = System.nanoTime(); work(); later = System.nanoTime() - later;
+Never measure only the first run. The JVM first looks what is used often and then makes it fast.
+শুধু প্রথমবার মাপবেন না। JVM আগে দেখে কী বেশি চলে, তারপর দ্রুত করে।
+# 23
+You need not learn everything at once. But you should recognise it when you read code of others, and know since which version it exists. The first question in a new job is: "Which Java do we run?"
+সব একসাথে শিখতে হয় না। কিন্তু অন্যের code পড়ার সময় চিনতে হবে, আর জানতে হবে কোন version থেকে আছে। নতুন চাকরির প্রথম প্রশ্ন: "আমরা কোন Java চালাই?"
+@ import module java.base;
+One line in place of ten imports. For learning and small programs very pleasant.
+দশ import-এর বদলে এক লাইন। শেখা আর ছোট program-এ আরামের।
+@ list.stream().gather(Gatherers.windowFixed(3))
+Your own steps in the middle of a stream. Here: always three together.
+Stream-এর মাঝে নিজের ধাপ। এখানে: সবসময় তিনটা একসাথে।
+@ ScopedValue.where(USER, "asha").run(() -> save("order 1"));
+Everything called inside knows who the user is, without passing the name from method to method. Afterwards it is gone.
+ভেতরে ডাকা সবাই জানে user কে, method থেকে method-এ নাম না পাঠিয়েই। পরে থাকে না।
+@ if (taka < 500) throw new IllegalArgumentException("Savings start at 500");   // 25: check before super()
+Until now super(...) had to be the very first line. Now you may check before you build.
+আগে super(...) প্রথম লাইন হতেই হতো। এখন বানানোর আগে যাচাই করা যায়।
+# 24
+At work nobody types javac. One folder structure, one pom.xml, and each colleague builds the same with "mvn test". Gradle does the same job with another file; Android uses that one.
+কাজে কেউ javac লেখে না। এক folder গঠন, এক pom.xml, আর "mvn test" দিয়ে সবাই একই build পায়। Gradle অন্য file দিয়ে একই কাজ করে; Android সেটা ব্যবহার করে।
+@ <groupId>com.asha</groupId>
+@ <artifactId>bank</artifactId>
+@ <version>1.0</version>
+The full name of your program, like surname, name and birthday. Libraries are found in the same way.
+আপনার program-এর পুরো নাম, যেমন বংশ, নাম, জন্মদিন। Library-ও এভাবেই খোঁজা হয়।
+@ <scope>test</scope>
+Only needed for testing, does not travel with the finished program.
+শুধু test-এ লাগে, তৈরি program-এর সাথে যায় না।
+@ @CsvSource({"1, 5", "500, 5", "501, 5", "2000, 20", "10000, 100", "999999, 100"})
+One test, six runs. Always test the edges: the smallest, the largest and where something changes.
+এক test, ছয়বার চলে। সবসময় কিনারা test করুন: সবচেয়ে ছোট, সবচেয়ে বড়, আর যেখানে কিছু বদলায়।
+@ assertThrows(IllegalArgumentException.class, () -> Fee.of(0))
+The test is green only if the error really comes.
+Error সত্যি এলে তবেই test সবুজ।
+# 25
+Read it from the outside in: open, deposit, transfer are the counter windows. All go through one single door, move. So the rules stand in one place, and nobody can go around them.
+বাইরে থেকে ভেতরে পড়ুন: open, deposit, transfer হলো কাউন্টার। সবাই এক দরজা move দিয়ে যায়। তাই নিয়ম এক জায়গায়, কেউ পাশ কাটাতে পারে না।
+@ public sealed interface Result {
+Three possible answers. "Refused" is no exception, because too little money is quite normal in a bank.
+তিন সম্ভাব্য উত্তর। "Refused" exception নয়, কারণ ব্যাংকে টাকা কম থাকা স্বাভাবিক।
+@ var names = new TreeSet<>(List.of(from, to, FEES));                    // sorted: no deadlock
+All keys in alphabetical order. Two transfers in opposite directions thus never block each other.
+সব চাবি বর্ণক্রমে। তাই উল্টো দিকের দুই transfer একে অন্যকে আটকায় না।
+@ if (seen.contains(transferId)) return new Result.AlreadyDone(a.taka);
+Asked behind the lock. If two equal requests come at once, the second one waits and then finds the id.
+Lock-এর ভেতরে জিজ্ঞেস। দুই সমান request একসাথে এলে দ্বিতীয়টা অপেক্ষা করে, তারপর id পায়।
+@ write(transferId, a, -(taka + fee));
+@ write(transferId, b, taka);
+Minus here, plus there, the rest to the fee account. The sum is always 0: money moves but is never made.
+এখানে বিয়োগ, ওখানে যোগ, বাকিটা fee account-এ। যোগফল সবসময় 0: টাকা সরে, তৈরি হয় না।
+# 26
+These tests are the insurance of the bank. Whoever changes the code later sees within seconds whether money could be lost.
+এই test-গুলো ব্যাংকের বীমা। পরে যে code বদলাবে সে কয়েক সেকেন্ডে দেখবে টাকা হারাতে পারে কি না।
+@ void start() {
+Runs before each test: a fresh bank with 10,000 taka. So no test disturbs another.
+প্রতি test-এর আগে চলে: 10,000 টাকার নতুন bank। তাই এক test আরেকটাকে ঘাঁটায় না।
+@ void theBookIsAlwaysRight() { assertTrue(bank.isSound()); }
+After each test the evening check. One line, and it watches over all.
+প্রতি test-এর পরে দিন শেষের হিসাব। এক লাইন, সবাইকে পাহারা দেয়।
+@ bank.transfer("t1", "asha", "rohan", 9_902)
+9,902 and the fee of 99 make 10,001: one taka too much. With 9,901 it fits exactly. Mistakes love to live at such borders.
+9,902 আর 99 fee মিলে 10,001: এক টাকা বেশি। 9,901 হলে ঠিক মেলে। ভুল এমন সীমানাতেই থাকে।
+@ go.countDown();
+All 50 stand at the starting line, and this is the shot. Otherwise they would run one after another and the test would prove nothing.
+50 জনই শুরুর রেখায়, আর এটা গুলির শব্দ। না হলে একের পর এক চলত, test কিছুই প্রমাণ করত না।
+# 27
+Real databases work in exactly this way: first a line into the log, then the answer to the customer. After a crash the log is played again. PostgreSQL calls it WAL, SQL Server the transaction log.
+আসল database ঠিক এভাবেই চলে: আগে log-এ লাইন, তারপর customer-কে উত্তর। Crash-এর পরে log আবার চালানো হয়। PostgreSQL একে বলে WAL, SQL Server বলে transaction log।
+@ if (p.length != 5 || !line.endsWith("ok\n")) break;            // half a line: stop here
+"ok" and the end of the line are written last. If they are missing, the line was never finished.
+"ok" আর লাইনের শেষ সবার পরে লেখা হয়। না থাকলে লাইন শেষ হয়নি।
+@ file.force(false);                                                      // now it is really on the disk
+Without it the text may still be in the memory of the system. Slower, but this is about money.
+না দিলে লেখা system-এর memory-তে থাকতে পারে। ধীর, কিন্তু এটা টাকার ব্যাপার।
+@ journal.old().forEach(o -> run(bank, o));
+Do all old orders once more, in the same order. The balances arise by themselves.
+সব পুরোনো order একই ক্রমে আবার করো। Balance নিজেই তৈরি হয়।
+@ case Result.Done d -> { journal.add(o); IO.println("  " + o.id() + " done"); }
+Only what worked gets into the journal. On the second start all of it "was done before".
+যা সফল শুধু তা journal-এ যায়। দ্বিতীয়বার সব "আগেই হয়েছে"।
+# 28
+Beginners fear the red text, professionals are glad about it: the program itself tells them where it hurts. Only the errors without a message are bad ones.
+নতুনরা লাল লেখাকে ভয় পায়, পেশাদাররা খুশি হয়: program নিজেই বলে কোথায় ব্যথা। শুধু বার্তা ছাড়া error-ই খারাপ।
+@ return items.get(name).price();                 // two possible mistakes in one line
+rice: get gives null. oil: the price is null and cannot become an int. The same line, two reasons, and the message tells them apart.
+rice: get null দেয়। oil: price null, int হতে পারে না। একই লাইন, দুই কারণ, বার্তায় আলাদা বোঝা যায়।
+@ throw new IllegalStateException("Cannot add up '" + text + "'", e);     // keep the reason
+Pass e along. Without it the "Caused by" is missing, and with it the real place.
+e সাথে দিন। না দিলে "Caused by" থাকে না, আসল জায়গাও না।
+# 29
+They often give small tasks like these three. Speak while you write: "First I count, then I look for the first with one." They want to hear how you think.
+প্রায়ই এমন তিনটার মতো ছোট কাজ দেয়। লিখতে লিখতে বলুন: "আগে গুনি, তারপর প্রথম একবার থাকা খুঁজি।" আপনি কীভাবে ভাবেন তারা সেটাই শুনতে চায়।
+@ var count = new LinkedHashMap<Character, Integer>();
+Linked: it remembers the order in which the letters came. A normal HashMap would mix them up.
+Linked: অক্ষর যে ক্রমে এসেছে মনে রাখে। সাধারণ HashMap মিশিয়ে ফেলত।
+@ case '(' -> open.push(')');
+Do not remember what was opened but what must come next. Then the check is only one comparison.
+কী খোলা হলো নয়, কী আসা উচিত তা মনে রাখো। তাহলে যাচাই এক তুলনাতেই শেষ।
+@ Integer a = 127, b = 127, c = 1000, d = 1000;
+A favourite trap: Java keeps small numbers up to 127 only once, so == is true by accident. For objects always use equals.
+প্রিয় ফাঁদ: Java 127 পর্যন্ত ছোট সংখ্যা একবারই রাখে, তাই == ভাগ্যক্রমে true। Object-এ সবসময় equals।

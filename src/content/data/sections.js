@@ -217,6 +217,14 @@ export const dataSections = [
     bn: "Customer-এর পাশে বসে code ও AI দিয়ে আসল সমস্যা সমাধান।",
   },
   {
+    id: "java",
+    name: "Java",
+    icon: "☕",
+    count: 29,
+    en: "From the first line to Java 25, streams, threads and tests.",
+    bn: "প্রথম লাইন থেকে Java 25, stream, thread ও test।",
+  },
+  {
     id: "projects",
     name: "Real Projects",
     icon: "🏆",
