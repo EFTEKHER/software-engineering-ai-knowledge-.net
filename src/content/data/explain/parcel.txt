@@ -1,0 +1,189 @@
+# 1
+Everything hangs on the arrows at the top. They are the rules of the business. Each request is only the wish to follow one arrow, and the server says yes or no.
+সব ঝুলে আছে উপরের তীরগুলোতে। ওগুলোই ব্যবসার নিয়ম। প্রতি request শুধু একটা তীর ধরে যাওয়ার ইচ্ছা, server বলে হ্যাঁ বা না।
+@ two riders for one parcel                  state in the filter of each update
+The trick from the lesson about updates, used here everywhere.
+Update-এর পাঠের কৌশল, এখানে সবখানে ব্যবহার।
+@ 4 digits that only the receiver knows
+The rider asks at the door for the code. Without it he cannot press "delivered".
+Rider দরজায় code চায়। Code ছাড়া "delivered" চাপতে পারে না।
+# 2
+Read main.js like a list of contents: settings, database, services, workers, clock, web server, and at the end how to stop politely. A new colleague understands the project from this one file.
+main.js সূচিপত্রের মতো পড়ুন: setting, database, service, worker, ঘড়ি, web server, শেষে ভদ্রভাবে থামা। নতুন সহকর্মী এই এক file থেকেই project বোঝে।
+@ return Object.freeze(r.data);
+From here on nobody can change the settings by mistake.
+এরপর কেউ ভুলে setting বদলাতে পারে না।
+@ createIndex({ place: "2dsphere", online: 1, carrying: 1 })
+A special index for places on the globe.
+পৃথিবীর জায়গার জন্য বিশেষ index।
+@ createIndex({ parcel: 1, account: 1 }, { unique: true })
+For each parcel an account can be booked only once. The last guard for the money.
+প্রতি parcel-এ এক account একবারই লেখা যায়। টাকার শেষ পাহারা।
+# 3
+All protection hangs on one word in the route: needs(). If a new route forgets it, a test must notice. So write for each route the question: who may do this?
+সব নিরাপত্তা route-এর এক শব্দে ঝোলে: needs()। নতুন route ভুলে গেলে test-কে ধরতে হবে। তাই প্রতি route-এ লিখুন: এটা কে পারে?
+@ needs: (...roles) => async (req, res, next) => {
+Give it roles and get a guard back. No roles means: anybody who is logged in.
+Role দিন, পাহারাদার পান। Role না দিলে: login করা যে কেউ।
+@ role: z.enum(["customer", "rider"])
+Only these two can be chosen. An admin is made by hand in the database.
+শুধু এই দুইটা বাছা যায়। Admin হাতে database-এ বানানো হয়।
+@ || req.query.token
+A compromise for the live page, because EventSource knows no headers. A token in an address can land in logs, so in a real product take a cookie or a short extra ticket. Our own log writes only the path.
+Live পাতার জন্য আপস, কারণ EventSource header জানে না। ঠিকানার token log-এ যেতে পারে, তাই আসল product-এ cookie বা ছোট আলাদা ticket নিন। আমাদের log শুধু path লেখে।
+# 4
+In the last command somebody tries to send "price": 1. It is simply ignored, because the form does not know this field and the server calculates by itself.
+শেষ command-এ কেউ "price": 1 পাঠানোর চেষ্টা করেছে। উপেক্ষা হয়েছে, কারণ form এই field চেনে না, server নিজে হিসাব করে।
+@ const at = z.tuple([z.number().min(88).max(93), z.number().min(20).max(27)]);          // Bangladesh, [longitude, latitude]
+If somebody mixes up the order, the point lies outside Bangladesh and is refused at once: see the second command.
+কেউ ক্রম গুলিয়ে ফেললে বিন্দু বাংলাদেশের বাইরে পড়ে, সাথে সাথে ফেরত: দ্বিতীয় command দেখুন।
+@ const road = km(from, to) * 1.3;                             // streets are never straight
+Good enough for a price. For the exact way ask a map service.
+দামের জন্য যথেষ্ট। ঠিক পথের জন্য map service-কে জিজ্ঞেস করুন।
+@ addJob(db, `find:${parcel._id}:0`, "findRider", { id: parcel._id })
+The customer gets his answer at once. The search for a rider goes on behind it.
+Customer সাথে সাথে উত্তর পায়। Rider খোঁজা পেছনে চলে।
+# 5
+The rider carries at most three. The fourth parcel finds nobody, the job fails, and the queue tries it again later by itself. No special code was needed for this, only throw.
+Rider সর্বোচ্চ তিনটা নেয়। চতুর্থ parcel কাউকে পায় না, job ব্যর্থ, queue পরে নিজেই আবার চেষ্টা করে। এর জন্য আলাদা code লাগেনি, শুধু throw।
+@ $geoNear: { near: p.from.place, key: "place", distanceField: "meters", maxDistance: 5000
+Within 5 km, sorted, and the distance is written into meters.
+5 km-এর ভেতরে, সাজানো, আর দূরত্ব লেখা হয় meters-এ।
+@ _id: { $nin: p.no }
+Not those who have already said no to this parcel.
+এই parcel-এ আগে না বলা কেউ নয়।
+@ const reserved = await riders.updateOne({ _id: r._id, online: true, carrying: { $lt: 3 } }, { $inc: { carrying: 1 } });
+The list is a photo from before. Only this line decides, and it checks everything once more.
+তালিকাটা একটু আগের ছবি। ঠিক করে শুধু এই লাইন, আর সব আবার যাচাই করে।
+@ if (!asked.modifiedCount) { await riders.updateOne({ _id: r._id }, { $inc: { carrying: -1 } });
+The customer has cancelled in this moment. So give the place back.
+ঠিক এই মুহূর্তে customer বাতিল করেছে। তাই জায়গা ফেরত।
+# 6
+If the boss wants a new rule tomorrow ("the customer may cancel until it is picked"), you change one line in the table and not ten routes.
+কাল boss নতুন নিয়ম চাইলে ("তোলা পর্যন্ত customer বাতিল করতে পারে") table-এর এক লাইন বদলান, দশ route নয়।
+@ state: { $in: [m.from].flat() }
+Only if the parcel still stands where this move begins. Of three clicks one succeeds, two get 409.
+Parcel এখনো এই চালের শুরুর জায়গায় থাকলেই। তিন click-এর একটা সফল, দুইটা 409।
+@ $push: { history: step(m.to, user.name)
+State and history change in the same step. So the story of the parcel has no gaps.
+State আর history একই ধাপে বদলায়। তাই parcel-এর গল্পে ফাঁক নেই।
+@ const { _id, customer, no, wrongCodes, askedUntil, code, ...rest } = p;
+Take out the inner things first. Only the customer gets the code back at the end.
+আগে ভেতরের জিনিস বের করো। শেষে শুধু customer code ফেরত পায়।
+# 7
+The second job, find:...:1, finds no rider, because the only one has not answered. It will try again and again with longer pauses. As soon as another rider comes near, the parcel goes to him, without anybody pressing a button.
+দ্বিতীয় job, find:...:1, কোনো rider পায় না, কারণ একমাত্রজন উত্তর দেয়নি। লম্বা বিরতি দিয়ে বারবার চেষ্টা করে। অন্য rider কাছে এলেই parcel তার কাছে যায়, কেউ button না চাপলেও।
+@ updateOne({ key }, { $setOnInsert:
+The same key twice is one job. So nobody gets two SMS.
+একই key দুইবার মানে এক job। তাই কেউ দুই SMS পায় না।
+@ { state: "working", until: { $lt: new Date() } }
+A worker took it and died. After 30 seconds another one helps.
+কোনো worker নিয়ে মরেছে। 30 সেকেন্ড পরে অন্যজন সাহায্য করে।
+@ runAt: new Date(Date.now() + wait(job.tries))
+Wait longer after each failure: half a second, one, two, four...
+প্রতি ব্যর্থতায় বেশি অপেক্ষা: আধা সেকেন্ড, এক, দুই, চার...
+@ [{ $set: { state: "placed", no: { $concatArrays: ["$no", ["$rider"]] }
+An update written as a pipeline. So it can use the present rider of the document itself.
+Pipeline হিসেবে লেখা update। তাই document-এর এখনকার rider-কে ব্যবহার করতে পারে।
+# 8
+Look at the result: the first move of the rider does not appear. He had not said yes yet, so his place was nobody's business. This is one line of code, but it protects a person.
+ফলে দেখুন: rider-এর প্রথম নড়া নেই। তখনো সে হ্যাঁ বলেনি, তাই তার জায়গা কারও জানার কথা নয়। এটা এক লাইন code, কিন্তু একজন মানুষকে রক্ষা করে।
+@ stream = db.watch(
+Listens to the whole database but lets only parcels and riders through.
+পুরো database শোনে, তবে শুধু parcels আর riders যেতে দেয়।
+@ after = c._id;
+Remember the last news. After a break we go on exactly behind it.
+শেষ খবর মনে রাখো। বিরতির পরে ঠিক তার পর থেকে চলি।
+@ follow(["assigned", "picked"].includes(p.state) ? p.rider : null);        // the way to work is private
+Listen to the rider only in these two states.
+শুধু এই দুই অবস্থায় rider-কে শোনো।
+@ onParcel(await db.collection("parcels").findOne({ _id: parcel._id }));       // first listen, then read
+In the other order a change between reading and listening would be lost.
+উল্টো ক্রমে পড়া আর শোনার মাঝের বদল হারাত।
+# 9
+Read the ledger: the parcel cost some taka, the rider keeps 70% of them. But he holds 1000 taka of the customer in his pocket, so his account is far below zero until he hands it in. The office sees at each moment who owes what.
+Ledger পড়ুন: parcel-এর কিছু দাম, rider তার 70% রাখে। কিন্তু তার পকেটে customer-এর 1000 টাকা, তাই জমা না দেওয়া পর্যন্ত তার হিসাব শূন্যের অনেক নিচে। কে কত দেনা, অফিস সব সময় দেখে।
+@ if (p.code !== code) throw Object.assign(refused("Wrong code"), { wrongCode: true });
+Four digits have 9,000 possibilities. That is why there are at most five tries.
+চার অঙ্কে 9,000 সম্ভাবনা। তাই সর্বোচ্চ পাঁচ চেষ্টা।
+@ if (e.wrongCode) await parcels.updateOne({ _id: id }, { $inc: { wrongCodes: 1 } });       // outside: this must stay
+After the rollback, in its own update.
+Rollback-এর পরে, নিজের আলাদা update-এ।
+@ await addJob(db, `sms:${id}:delivered`, "sms"
+The SMS is only noted, inside the transaction. It is sent later, and only if all has worked: an outbox again.
+SMS শুধু লেখা হয়, transaction-এর ভেতরে। পরে যায়, সব ঠিক হলে তবেই: আবার outbox।
+# 10
+Compare the log lines with the answers: the same number stands in both. If a customer calls and reads out his number, you have the line in seconds.
+Log-এর লাইন আর উত্তর মেলান: দুটোতেই একই number। Customer phone-এ number পড়লে কয়েক সেকেন্ডে লাইন পান।
+@ res.on("close", () => log(
+Path, status, time, role. No body, no name, no token.
+Path, status, সময়, role। Body নয়, নাম নয়, token নয়।
+@ if (res.headersSent) return next(err);
+The answer has already begun, for example on the live page. Then we can only hang up.
+উত্তর শুরু হয়ে গেছে, যেমন live পাতায়। তখন শুধু লাইন কাটা যায়।
+@ n > max ? res.status(429)
+Counted for each server alone. With many servers take Redis, as in the lesson about it.
+প্রতি server আলাদা গোনে। অনেক server হলে Redis নিন, সেই পাঠের মতো।
+# 11
+The most valuable field is the smallest: booksAreRight. If it is ever false, everything else has to wait. Show such a field in each system that handles money.
+সবচেয়ে দামি field সবচেয়ে ছোট: booksAreRight। কখনো false হলে বাকি সব অপেক্ষা করবে। টাকা সামলানো প্রতি system-এ এমন field রাখুন।
+@ const when = (state) => ({ $getField:
+A small helper: look into the history and take the time of this state. It gives back a piece of query, and we use it three times.
+ছোট সাহায্যকারী: history-তে দেখে এই অবস্থার সময় নেয়। এটা query-র টুকরো ফেরত দেয়, আমরা তিনবার ব্যবহার করি।
+@ $median: { input:
+The one in the middle: half were quicker, half slower.
+মাঝেরটা: অর্ধেক দ্রুত, অর্ধেক ধীর।
+@ timezone: "Asia/Dhaka"
+Otherwise the day would begin at six in the morning.
+না হলে দিন শুরু হতো সকাল ছয়টায়।
+# 12
+This is what "stateless" means. It sounds dry, and it is the reason why you can release at noon: start the new one, send the old one home, and no customer notices.
+"Stateless" মানে এটাই। শুনতে শুকনো, কিন্তু এজন্যই দুপুরে release করা যায়: নতুনটা চালান, পুরোনোটাকে বাড়ি পাঠান, কোনো customer টের পায় না।
+@ deploy: { replicas: 2 }                  # two servers side by side
+One number. Make 5 of it before Eid.
+এক সংখ্যা। ঈদের আগে 5 করুন।
+@ proxy_buffering off;              # live news must not wait in a buffer
+Otherwise Nginx collects the news and delivers them in one heap.
+না হলে Nginx খবর জমিয়ে একসাথে দেয়।
+@ setTimeout(() => server.closeAllConnections(), 2_000).unref();         // open live pages connect again elsewhere
+A live page would never end by itself. After two seconds we hang up, and the browser calls the other server.
+Live পাতা নিজে কখনো শেষ হতো না। দুই সেকেন্ড পরে লাইন কাটি, browser অন্য server-কে ডাকে।
+# 13
+Notice how little the page decides: it does not know the price rules, not the states, not the nearest rider. It shows and it asks. That is why the Flutter app in the next section can do the same with the same server.
+দেখুন পাতা কত কম ঠিক করে: দামের নিয়ম, অবস্থা, কাছের rider কিছুই জানে না। দেখায় আর জিজ্ঞেস করে। তাই পরের section-এর Flutter app একই server-এ একই কাজ করতে পারে।
+@ const live = new EventSource(
+Opens the line. If it breaks, the browser connects again by itself.
+লাইন খোলে। ছিঁড়লে browser নিজেই আবার জোড়ে।
+@ g.setAttribute("style", `transition: transform 1s linear; transform: translate(${x}px, ${y}px)`);
+We get a new place only now and then. The transition lets the point glide in between.
+নতুন জায়গা মাঝে মাঝে আসে। transition মাঝের সময়ে বিন্দুকে ভাসায়।
+@ g.lastChild.textContent = label;                                                       // never innerHTML with a name
+Text stays text.
+Text text-ই থাকে।
+# 14
+Seven tests, a few seconds, and all fears of the first lesson are covered. The best one is "20 parcels at once": it would have found a mistake that you never see when you click by hand.
+সাত test, কয়েক সেকেন্ড, প্রথম পাঠের সব ভয় ঢাকা। সেরা হলো "20 parcels at once": এমন ভুল ধরত যা হাতে click করে কখনো দেখতেন না।
+@ const until = async (token, id, state) => {
+Asks again and again until the state is reached. Quick when it is quick, patient when it is slow.
+অবস্থায় না পৌঁছানো পর্যন্ত বারবার জিজ্ঞেস। দ্রুত হলে দ্রুত, ধীর হলে ধৈর্য।
+@ assert.equal(all.filter((r) => r.status === 200).length, 1);                           // three clicks, one delivery
+The money moves once.
+টাকা একবারই সরে।
+@ assert.deepEqual(riders.map((r) => r.carrying), [3, 3, 3, 3]);
+4 riders with 3 places: 12 parcels are taken, 8 wait. Not one more.
+3 জায়গার 4 rider: 12 parcel নেওয়া, 8 অপেক্ষায়। একটাও বেশি নয়।
+# 15
+The four questions at the end are the real result: all delivered, the ledger sums to 0, no rider carries anything any more, and some parcels had to be offered more than once and still arrived.
+শেষের চার প্রশ্নই আসল ফল: সব পৌঁছেছে, ledger-এর যোগফল 0, কোনো rider আর কিছু বহন করছে না, আর কিছু parcel একাধিকবার দিতে হয়েছে, তবু পৌঁছেছে।
+@ if (mood > 0.1) await call(token, `/parcels/${p.id}/${mood > 0.2 ? "accept" : "reject"}`, {}); }      // 10% simply do not answer
+Eight of ten say yes, one says no, one is silent.
+দশে আটজন হ্যাঁ, একজন না, একজন চুপ।
+@ if (r.status >= 500) throw new Error(path + " " + r.status);
+409 is a normal answer, 500 is a failure of ours.
+409 স্বাভাবিক উত্তর, 500 আমাদের ব্যর্থতা।
+# 16
+Take one thing out and rebuild it alone, without looking: for example "find the nearest rider". Only then does it belong to you, and in the interview you can draw it.
+একটা জিনিস বের করে না দেখে একা আবার বানান: যেমন "কাছের rider খোঁজা"। তখনই সেটা আপনার, interview-তে এঁকে দেখাতে পারবেন।
+@ What would break first?   One change stream sees all riders. With 10,000 riders: send places
+The question that separates beginners from others. Know the limit of your own work.
+এই প্রশ্নই নতুনদের আলাদা করে। নিজের কাজের সীমা জানুন।

@@ -257,6 +257,14 @@ export const dataSections = [
     bn: "Server-এ JavaScript: API, middleware, MongoDB, live update।",
   },
   {
+    id: "parcel",
+    name: "Node Project: Parcel Delivery",
+    icon: "🛵",
+    count: 16,
+    en: "Send a parcel, find the nearest rider, watch it live.",
+    bn: "Parcel পাঠান, কাছের rider খুঁজুন, live দেখুন।",
+  },
+  {
     id: "projects",
     name: "Real Projects",
     icon: "🏆",

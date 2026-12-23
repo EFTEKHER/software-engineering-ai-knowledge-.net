@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parcel</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 26rem; margin: 1rem auto; padding: 0 1rem; color: #14202b }
+  input, button { font: inherit; padding: .5rem .7rem; border: 1px solid #9fb0bb; border-radius: 8px; width: 100%; box-sizing: border-box; margin: .2rem 0 }
+  button { background: #8a3b12; color: #fff; border: 0; cursor: pointer }
+  svg { width: 100%; background: #eef4f1; border-radius: 12px; touch-action: manipulation }
+  text { font-size: 9px; fill: #55656f }
+  ol { padding-left: 1.2rem } [hidden] { display: none !important }
+</style>
+<h1>Parcel</h1>
+<form id="login"><input name="phone" placeholder="phone 017..." required><input name="password" type="password" placeholder="password" minlength="8" required><input name="name" placeholder="name (only the first time)"><button>Start</button></form>
+<div id="order" hidden>
+  <p id="hint">Tap the map: where from?</p>
+  <svg id="map" viewBox="0 0 240 300" role="img" aria-label="Map of Dhaka"></svg>
+  <form id="send" hidden><input id="phone" placeholder="phone of the receiver" required pattern="01[3-9]\d{8}"><button id="go">Send</button></form>
+  <h2 id="state"></h2><ol id="history"></ol>
+</div>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const box = { west: 90.33, east: 90.45, south: 23.70, north: 23.88 };                     // what the map shows
+const toXY = ([lng, lat]) => [(lng - box.west) / (box.east - box.west) * 240, (box.north - lat) / (box.north - box.south) * 300];
+const toAt = (x, y) => [box.west + x / 240 * (box.east - box.west), box.north - y / 300 * (box.north - box.south)].map((n) => Number(n.toFixed(5)));
+let token = "", from, to;
+
+async function api(path, body) {
+  const r = await fetch("/api" + path, { method: body ? "POST" : "GET", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: body && JSON.stringify(body) });
+  const data = await r.json().catch(() => null);
+  if (!r.ok) throw new Error(data?.error ?? "Error " + r.status);
+  return data;
+}
+function mark(id, at, color, label) {
+  let g = document.getElementById(id);
+  if (!g) { g = document.createElementNS("http://www.w3.org/2000/svg", "g"); g.id = id; g.innerHTML = `<circle r="7" fill="${color}"/><text x="10" y="4"></text>`; g.style.transition = "transform 1s linear"; $("map").append(g); }
+  const [x, y] = toXY(at);
+  g.setAttribute("style", `transition: transform 1s linear; transform: translate(${x}px, ${y}px)`);
+  g.lastChild.textContent = label;                                                       // never innerHTML with a name
+}
+for (const [name, ...at] of [["Uttara", 90.40, 23.865], ["Mirpur", 90.366, 23.805], ["Gulshan", 90.415, 23.79], ["Dhanmondi", 90.375, 23.745], ["Motijheel", 90.417, 23.733]]) {
+  const t = document.createElementNS("http://www.w3.org/2000/svg", "text"), [x, y] = toXY(at);
+  t.setAttribute("x", x); t.setAttribute("y", y); t.setAttribute("text-anchor", "middle"); t.textContent = name; $("map").append(t);
+}
+$("login").onsubmit = async (e) => {
+  e.preventDefault();
+  const f = Object.fromEntries(new FormData(e.target));
+  try { token = (f.name ? await api("/register", { ...f, role: "customer" }) : await api("/login", f)).token; } catch (x) { return alert(x.message); }
+  $("login").hidden = true; $("order").hidden = false;
+};
+$("map").onclick = async (e) => {
+  const r = $("map").getBoundingClientRect(), at = toAt((e.clientX - r.left) / r.width * 240, (e.clientY - r.top) / r.height * 300);
+  if (!from) { from = at; mark("from", at, "#8a3b12", "from"); $("hint").textContent = "And where to?"; }
+  else if (!to) {
+    to = at; mark("to", at, "#0b6b53", "to"); $("send").hidden = false;
+    const { price } = await api("/price", { from, to, kg: 1 });
+    $("hint").textContent = `Up to 1 kg: ${price} taka`; $("go").textContent = `Send for ${price} taka`;
+  }
+};
+$("send").onsubmit = async (e) => {
+  e.preventDefault();
+  const p = await api("/parcels", { from: { text: "from the map", at: from }, to: { text: "from the map", at: to, phone: $("phone").value }, kg: 1 });
+  $("send").hidden = true; $("hint").textContent = `Parcel ${p.id}. Code for the receiver: ${p.code}`;
+  const live = new EventSource(`/api/parcels/${p.id}/live?token=${encodeURIComponent(token)}`);
+  live.addEventListener("state", (m) => {
+    const s = JSON.parse(m.data);
+    $("state").textContent = s.state + (s.rider ? `, ${s.rider}` : "");
+    $("history").replaceChildren(...s.history.map((h) => Object.assign(document.createElement("li"), { textContent: `${h.state} (${h.by})` })));
+    if (["delivered", "cancelled"].includes(s.state)) live.close();
+  });
+  live.addEventListener("rider", (m) => { const r = JSON.parse(m.data); mark("rider", r.at, "#1f4f8f", r.name); });
+};
+</script>
+</html>

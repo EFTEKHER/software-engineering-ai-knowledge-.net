@@ -2234,5 +2234,48 @@
  },
  "node-18": {
   "out": "$ node --max-old-space-size=80 app.js\nSaved 199960 bad 40\nMemory stayed under 80 MB of objects: true"
+ },
+ "parcel-1": {
+  "out": "$ curl -s localhost:3000/ready\nok\n$ curl -s -w ' %{http_code}' localhost:3000/api/nothing\n{\"error\":\"No such page\"} 404\n$ JWT_KEY=short node src/main.js\n  if (!r.success) throw new Error(\"Settings: \" + r.error.issues.map((i) => i.path + \" \" + i.message).join(\"; \"));\nError: Settings: JWT_KEY 32 letters or more\n$ which indexes?\nriders place_2dsphere_online_1_carrying_1\nparcels state_1_askedUntil_1  customer_1__id_-1  rider_1_state_1\nledger parcel_1_account_1\njobs key_1  state_1_runAt_1"
+ },
+ "parcel-2": {
+  "out": "$ curl -s -w ' %{http_code}' $A/register -H \"$J\" -d '{\"phone\":\"01511111111\",\"name\":\"Eve\",\"password\":\"long-enough\",\"role\":\"admin\"}'\n{\"error\":\"Please correct the form\",\"fields\":{\"role\":\"Invalid option: expected one of \\\"customer\\\"|\\\"rider\\\"\"}} 400\n$ curl -s $A/login -H \"$J\" -d '{\"phone\":\"01711111111\",\"password\":\"long-enough\"}' | cut -c1-50\n{\"token\":\"eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiY3VzdG9\n$ curl -s -w ' %{http_code}' $A/login -H \"$J\" -d '{\"phone\":\"01711111111\",\"password\":{\"$ne\":\"\"}}'\n{\"error\":\"Please correct the form\",\"fields\":{\"password\":\"Invalid input: expected string, received object\"}} 400\n$ curl -s -w ' %{http_code}' $A/parcels\n{\"error\":\"Please log in\"} 401\n$ curl -s -w ' %{http_code}' $A/admin/report -H \"Authorization: Bearer $ASHA\"\n{\"error\":\"Not for you\"} 403"
+ },
+ "parcel-3": {
+  "out": "$ curl -s $A/price -H \"$J\" -d '{\"from\":[90.366,23.805],\"to\":[90.415,23.79],\"kg\":1}'\n{\"price\":125}\n$ curl -s $A/price -H \"$J\" -d '{\"from\":[23.805,90.366],\"to\":[90.415,23.79],\"kg\":1}'\n{\"error\":\"Please correct the form\",\"fields\":{\"from.0\":\"Too small: expected number to be >=88\",\"from.1\":\"Too big: expected number to be <=27\"}}\n$ curl -s $A/parcels -H \"Authorization: Bearer $ASHA\" -H \"$J\" -d '{\"from\":{\"text\":\"Mirpur 10\",\"at\":[90.366,23.805]},\"to\":{\"text\":\"Gulshan 1\",\"at\":[90.415,23.79],\"phone\":\"01911111111\"},\"kg\":2,\"collect\":1000,\"price\":1}'\n{\"id\":\"<parcel>\",\"customerName\":\"Asha\",\"from\":{\"text\":\"Mirpur 10\",\"at\":[90.366,23.805]},\"to\":{\"text\":\"Gulshan 1\",\"at\":[90.415,23.79],\"phone\":\"01911111111\"},\"kg\":2,\"collect\":1000,\"price\":140,\"state\":\"placed\",\"rider\":null,\"history\":[{\"state\":\"placed\",\"by\":\"Asha\",\"at\":\"<now>\"}],\"code\":\"<4 digits>\"}"
+ },
+ "parcel-4": {
+  "out": "$ the rider is 420 m away: curl -s -w '%{http_code}' $A/rider/here -d '{\"at\":[90.37,23.806]}'\n204\n$ Asha sends a parcel from Mirpur 10\n201\n  app: job findRider <parcel>: asked Rider, 422 m away\n$ what does the rider see?\n\"price\":125\n\"state\":\"asked\"\n\"state\":\"placed\"\n\"state\":\"asked\"\n\"riderName\":\"Rider\"}]\n$ three more parcels\n      3 \"state\":\"asked\",\"rider\n      1 \"state\":\"placed\",\"rider\n  app: job findRider <parcel>: asked Rider, 422 m away\n  app: job findRider <parcel>: asked Rider, 422 m away"
+ },
+ "parcel-5": {
+  "out": "$ a parcel is made and the rider is asked\nok\n$ the rider wants to pick it before he said yes\n{\"error\":\"The parcel is asked\"}\n$ the customer wants to accept\n{\"error\":\"Not for you\"}\n$ accept, 3 clicks at once\n      1 200\n      2 409\n$ pick\n\"history\":[{\"state\":\"placed\",\"by\":\"Asha\",\"at\":\"<now>\"},{\"state\":\"asked\",\"by\":\"Rider\",\"at\":\"<now>\"},{\"state\":\"assigned\",\"by\":\"Rider\",\"at\":\"<now>\"},{\"state\":\"picked\",\"by\":\"Rider\",\"at\":\"<now>\"}]\n$ Asha wants to cancel now\n{\"error\":\"The parcel is picked\"}"
+ },
+ "parcel-6": {
+  "out": "$ the rider is here, a parcel comes, he does not answer\n  app: job findRider <parcel>: asked Rider, 422 m away\n$ after 3 seconds (we have set ACCEPT_SECONDS=2)\n\"history\":[{\"state\":\"placed\",\"by\":\"Asha\",\"at\":\"<now>\"},{\"state\":\"asked\",\"by\":\"Rider\",\"at\":\"<now>\"},{\"state\":\"placed\",\"by\":\"no answer\",\"at\":\"<now>\"}]\n$ the jobs\nfind:<parcel>:0 done first try asked Rider, 422 m away\nfind:<parcel>:1 waiting tried again no rider near"
+ },
+ "parcel-7": {
+  "out": "$ Asha opens the live page of her parcel\n$ the rider moves, says yes, moves again\n$ what the page got\nevent: state\ndata: {\"state\":\"asked\",\"rider\":\"Rider\" ...\nevent: state\ndata: {\"state\":\"assigned\",\"rider\":\"Rider\" ...\nevent: rider\ndata: {\"name\":\"Rider\",\"at\":[90.372,23.806]}\nevent: rider\ndata: {\"name\":\"Rider\",\"at\":[90.374,23.806]}\nevent: rider\ndata: {\"name\":\"Rider\",\"at\":[90.376,23.806]}\n$ a stranger tries it\n{\"error\":\"Parcel was not found\"}"
+ },
+ "parcel-8": {
+  "out": "$ a parcel with 1000 taka to collect is on its way\npicked\n$ deliver with code 0000\n{\"error\":\"Wrong code\"}\n$ deliver with the right code, 3 clicks at once\n      1 200\n      2 409\n  app: SMS to 01911111111: Parcel <parcel> is delivered\n$ the ledger\nrider       -912\ncustomer     875\ncompany       37\nsum            0\ncash in the pocket of the rider: 1000"
+ },
+ "parcel-9": {
+  "out": "$ curl -s -i $A/parcels/XYZ -H \"Authorization: Bearer $ASHA\" | grep -iE '^HTTP|x-|error'\nHTTP/1.1 404 Not Found\nX-Request-Id: 6e1998ba\nX-Content-Type-Options: nosniff\nX-Frame-Options: DENY\n{\"error\":\"Parcel was not found\"}\n  app: 6e1998ba GET /api/parcels/XYZ -> 404 5 ms customer\n$ a broken body\n{\"error\":\"Expected property name or '}' in JSON at position 1 (line 1 column 2)\"} 400\n  app: c3353bad POST /api/login -> 400 2 ms -\n$ for i in $(seq 9); do ...login with a wrong password...; done\n401 401 401 401 401 401 401 401 401\n  app: 79467435 POST /api/login -> 401 29 ms -\n  app: dd93c3bf POST /api/login -> 401 29 ms -\n  app: d3fdb2d7 POST /api/login -> 401 28 ms -\n  app: 4e1da728 POST /api/login -> 401 33 ms -\n  app: 29b65de7 POST /api/login -> 401 28 ms -\n  app: 27e0c732 POST /api/login -> 401 29 ms -\n  app: 9d75a4e1 POST /api/login -> 401 27 ms -\n  app: aa6b2b2a POST /api/login -> 401 27 ms -\n  app: b64e1f2b POST /api/login -> 401 30 ms -"
+ },
+ "parcel-10": {
+  "out": "$ five parcels are delivered, one is cancelled\nok\n$ curl -s $A/admin/report -H \"Authorization: Bearer $BOSS\"\n{\n \"states\": [\n  { \"_id\": \"delivered\", \"count\": 5\n  },\n  { \"_id\": \"cancelled\", \"count\": 1\n  }\n],\n \"days\": [\n  { \"_id\": \"<today>\", \"parcels\": 5, \"taka\": 775, \"minutes\": 0\n  }\n],\n \"riders\": [\n  { \"name\": \"Rider\", \"parcels\": 5\n  }\n],\n \"money\": {\n  \"company\": 231,\n  \"booksAreRight\": true\n }\n}"
+ },
+ "parcel-11": {
+  "out": "$ a second server on port 3001\nready on 3001\n$ the rider talks to 3000, Asha to 3001\n\"state\":\"asked\",\"rider\":\"Rider\"\n\"state\":\"assigned\",\"rider\":\"Rider\"\n$ 20 parcels from far away, sent to both: is a job done twice?\njobs 21 different parcels 21 failed and waiting 20\n$ stop the second one: kill -TERM\nf9279b98 GET /parcels/<parcel>/live -> 200 4624 ms customer\ngood bye\nok"
+ },
+ "parcel-13": {
+  "out": "$ node --test\n▶ price\n  ✔ knows the distance\n  ✔ heavier is dearer, always in steps of 5\n✔ price\n▶ the whole way of a parcel\n  ✔ asks the nearest rider, and the money is right at the end\n  ✔ goes to the next rider after a no, and after no answer\n  ✔ 20 parcels at once: no rider carries more than 3\n  ✔ cancel is possible until the rider has it\n  ✔ the open page sees the rider move\n✔ the whole way of a parcel\nℹ tests 7\nℹ pass 7\nℹ fail 0"
+ },
+ "parcel-14": {
+  "out": "$ docker compose up -d --build\napi running\napi running\ndb running\nweb running\n$ node simulate.js http://localhost:8091\n60 parcels delivered in 5 seconds, 901 requests, no 5xx, slowest 442 ms\n$ and what does the database say?\n[{\"_id\":\"delivered\",\"count\":60}]\nledger sum 0 in 180 lines\nriders still carry 0\nasked more than once: 8"
+ },
+ "parcel-12": {
+  "out": "Up to 1 kg: 150 taka\npicked, Rider\nplaced (Mina) > asked (Rider) > assigned (Rider) > picked (Rider)",
+  "img": "/data/parcel-12.webp"
  }
 }

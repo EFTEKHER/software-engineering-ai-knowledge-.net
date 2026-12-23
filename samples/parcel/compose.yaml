@@ -1,0 +1,26 @@
+services:
+  api:
+    build: ./server
+    deploy: { replicas: 2 }                  # two servers side by side
+    environment:
+      MONGO_URL: mongodb://db:27017/?replicaSet=rs0
+      JWT_KEY: ${JWT_KEY:?set JWT_KEY, 32 letters or more}
+      ACCEPT_SECONDS: ${ACCEPT_SECONDS:-60}
+      LIMIT_PER_MINUTE: ${LIMIT_PER_MINUTE:-120}
+    depends_on: { db: { condition: service_healthy } }
+    init: true
+    restart: unless-stopped
+  web:
+    image: nginx:alpine
+    ports: ["8091:80"]
+    volumes: ["./nginx.conf:/etc/nginx/conf.d/default.conf:ro"]
+    depends_on: { api: { condition: service_healthy } }
+  db:
+    image: mongo:8
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    volumes: ["data:/data/db"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "try { rs.status().ok } catch { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'db:27017' }] }).ok }; if (!db.hello().isWritablePrimary) quit(1)"]
+      interval: 3s
+      retries: 30
+volumes: { data: {} }

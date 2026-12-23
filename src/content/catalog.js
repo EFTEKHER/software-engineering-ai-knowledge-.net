@@ -198,6 +198,7 @@ export const groups = [
     name: "Node.js and Flutter · Node.js ও Flutter",
     items: [
       data("node"),
+      data("parcel"),
     ],
   },
   {
@@ -598,6 +599,14 @@ export const goals = [
     "Spring Boot",
     "Docker",
     "Java Project: Bus Tickets",
+  ),
+  path(
+    "Node.js developer · Node.js developer",
+    "Frontend",
+    "Git",
+    "Node.js and MongoDB",
+    "Docker",
+    "Node Project: Parcel Delivery",
   ),
   path(
     "Software tester (QA) · Software tester (QA)",

@@ -1,0 +1,9 @@
+{
+  "name": "parcel",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=26" },
+  "scripts": { "start": "node src/main.js", "dev": "node --watch --env-file=.env src/main.js", "test": "node --test" },
+  "dependencies": { "express": "^5.3.0", "jose": "^6.3.1", "mongodb": "^8.0.0", "zod": "^4.6.7" }
+}

@@ -4,5 +4,6 @@ work/
 playwright-report/
 .vercel/
 .env*
+!.env.example
 public/sql-wasm.wasm
 __pycache__/
