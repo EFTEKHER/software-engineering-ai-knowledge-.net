@@ -1744,5 +1744,140 @@
  },
  "delivery-24": {
   "out": "$ dotnet test tests/Orders.IntegrationTests\nPassed OrderFlowTests.You_see_only_your_own_orders\nPassed OrderFlowTests.The_same_message_twice_is_done_once\nPassed OrderFlowTests.A_dish_that_is_not_on_the_menu\nPassed OrderFlowTests.Silent_kitchen_means_cancel_and_refund\nPassed OrderFlowTests.Paid_after_the_customer_cancelled_means_refund\nPassed OrderFlowTests.Twenty_clicks_at_once_make_one_order\nPassed OrderFlowTests.A_paid_order_tells_the_kitchen\nTotal tests: 7\nPassed: 7\n$ dotnet test tests/Orders.UnitTests --filter ArchitectureTests\nPassed ArchitectureTests.The_domain_uses_only_dotnet_itself\nPassed ArchitectureTests.Nobody_can_set_an_order_from_outside\nTotal tests: 2\nPassed: 2"
+ },
+ "mvc-1": {
+  "out": "$ curl localhost:5000/\n<h1>2 products</h1>\n<ul>\n    <li><a href=\"/Products/Details/1\">Pen</a>: 10 taka</li>\n    <li><a href=\"/Products/Details/2\">Khata &lt;big&gt;</a>: 60 taka</li>\n</ul>\n$ curl localhost:5000/Products/Details/2\n<h1>Khata &lt;big&gt;</h1>\n<p>Expensive</p>\n$ curl -i localhost:5000/Products/Details/9\nHTTP/1.1 404 Not Found"
+ },
+ "mvc-2": {
+  "out": "--- on the server (Production)\n$ curl localhost:5000\n{\"environmentName\":\"Production\",\"shop\":\"Efte Store\",\"tax\":5,\"database\":\"Server=.;Database=Shop;Trusted_Connection=True;TrustServerCertificate=True\"}\n--- on my computer (Development)\n$ curl localhost:5000\n{\"environmentName\":\"Development\",\"shop\":\"Efte Store\",\"tax\":0,\"database\":\"Server=.;Database=Shop;Trusted_Connection=True;TrustServerCertificate=True\"}\n--- with environment variables\n$ curl localhost:5000\n{\"environmentName\":\"Production\",\"shop\":\"Dhaka Branch\",\"tax\":5,\"database\":\"from-the-vault\"}"
+ },
+ "mvc-3": {
+  "out": "$ curl localhost:5000\n<!DOCTYPE html>\n<html>\n<head><title>Home - Efte Store</title></head>\n<body>\n  <nav>Efte Store | Cart: 3</nav>\n      <div class=\"card\">Pen</div>\n    <div class=\"card\">Khata</div>\n  <footer>Dhaka</footer>\n   <script>console.log(\"only on this page\")</script> \n</body>\n</html>"
+ },
+ "mvc-4": {
+  "out": "$ curl -X POST localhost:5000/Account/Register -d Name=Thief\nHTTP/1.1 400 Bad Request\n$ in the browser\nerror: This email has an account\nerror: The two passwords are different\nthe name is still there: Salma\nWelcome Salma",
+  "img": "/data/mvc-4.webp"
+ },
+ "mvc-5": {
+  "out": "$ in the browser\nstart -> Orders: 0\nBad pressed -> Orders: 1\nrefresh -> Orders: 2\nGood pressed -> Orders: 3 | Khata is ordered\nrefresh -> Orders: 3"
+ },
+ "mvc-6": {
+  "out": "$ dotnet ef migrations add Start\nDone. Files: <time>_Start.Designer.cs, <time>_Start.cs, ShopDbModelSnapshot.cs\n$ dotnet ef migrations script\nCREATE TABLE \"Categories\" (\n    \"Id\" INTEGER NOT NULL CONSTRAINT \"PK_Categories\" PRIMARY KEY AUTOINCREMENT,\n    \"Name\" TEXT NOT NULL\n);\n\nCREATE TABLE \"Products\" (\n    \"Id\" INTEGER NOT NULL CONSTRAINT \"PK_Products\" PRIMARY KEY AUTOINCREMENT,\n    \"Name\" TEXT NOT NULL,\n    \"Note\" TEXT NULL,\n    \"Price\" TEXT NOT NULL,\n    \"CategoryId\" INTEGER NOT NULL,\n    CONSTRAINT \"FK_Products_Categories_CategoryId\" FOREIGN KEY (\"CategoryId\") REFERENCES \"Categories\" (\"Id\") ON DELETE CASCADE\n);\n\nCREATE UNIQUE INDEX \"IX_Categories_Name\" ON \"Categories\" (\"Name\");\n\nCREATE INDEX \"IX_Products_CategoryId\" ON \"Products\" (\"CategoryId\");\n$ dotnet ef database update\nDone.\n$ curl localhost:5000\n[{\"id\":1,\"name\":\"Pen\",\"price\":10.0,\"category\":\"Office\"}]"
+ },
+ "mvc-7": {
+  "out": "$ curl localhost:5000/cheap\n[{\"id\":1,\"name\":\"Pen\",\"price\":10}]\n$ curl localhost:5000/life\ntransient same inside one request: False | scoped: True | singleton same as last request: -\n$ curl localhost:5000/life\ntransient same inside one request: False | scoped: True | singleton same as last request: True"
+ },
+ "mvc-8": {
+  "out": "$ in the browser\na stranger goes to: /Account/Login\nwrong password: Wrong email or password\nright password: Hello staff@mail.com\ncookie: httpOnly=true, text starts with CfDJ8AP8...\nstaff opens the report: You may not open this page\nafter logout: /Account/Login"
+ },
+ "mvc-9": {
+  "out": "$ in the browser\nno file:            Choose a picture\na script in a .png: Only PNG or JPG, up to 2 MB\na real picture:     saved as /pictures/<new name>.png, loads: true"
+ },
+ "mvc-10": {
+  "out": "$ in the browser\nstart: Pen 10, Khata 60\nempty name, inside the popup: The Name field is required.\nafter edit: Gel Pen 15, Khata 60\nafter delete: Gel Pen 15",
+  "img": "/data/mvc-10.webp"
+ },
+ "mvc-11": {
+  "out": "$ Rahim: POST /cart/pen\n{\"pen\":1}\n$ Rahim: POST /cart/pen\n{\"pen\":2}\n$ Salma: POST /cart/bag\n{\"bag\":1}\n$ Rahim: GET /cart\n{\"pen\":2}\n$ Rahim: POST /logout, then GET /cart\n{}"
+ },
+ "mvc-12": {
+  "out": "$ curl localhost:5000/dev/actions\nANY   /{controller=Home}/{action=Index}/{id?}     HomeController.Index\nANY   /{controller=Home}/{action=Index}/{id?}     LoanController.Details\nGET   /customers/{phone}/loans                    LoanController.ByPhone\n$ curl -i localhost:5000/customers/01711/loans\nX-Action: LoanController.ByPhone\nloans of 01711\n--- live server\n$ curl -i localhost:5000/dev/actions\nHTTP/1.1 404 Not Found"
+ },
+ "mvc-13": {
+  "out": "$ in the browser\npage 1: Khata 1, Pen 2, Khata 3, Pen 4, Khata 5\npage 5: Khata 21, Pen 22, Khata 23\nprice 0: The field Price must be between 1 and 1000000.\nGel Pen is saved -> Gel Pen\nDeleted\nsearch Pen: Pen 2, Pen 4, Pen 6, Pen 8, Pen 10",
+  "img": "/data/mvc-13.webp"
+ },
+ "mvc-14": {
+  "out": "$ dotnet test\nPassed ProductsControllerTests.Details_shows_the_product\nPassed ProductsControllerTests.Bad_price_shows_the_form_again_and_saves_nothing\nPassed ProductsControllerTests.Good_price_saves_and_redirects\nPassed ProductsControllerTests.Unknown_product_is_404\nTotal tests: 4\nPassed: 4"
+ },
+ "webapi-1": {
+  "out": "$ dotnet run\ncopy: 100\nref:  150\nout:  tax 50.0\nin:   I may only read 150\nobject: 999\nnew object inside: 999\ngold, no name, letters: 0\ndo-while: 2 tries\nAction (gives nothing back): add = 5, even = True"
+ },
+ "webapi-2": {
+  "out": "$ GET /api/employees?department=IT\n[{\"id\":1,\"name\":\"Rahim\",\"department\":\"IT\",\"salary\":50000}] (200)\n$ POST /api/employees\nHTTP/1.1 201 Created\nLocation: http://127.0.0.1:5000/api/employees/3\n{\"id\":3,\"name\":\"Karim\",\"department\":\"IT\",\"salary\":45000}\n$ POST with salary 0\n400 errors\":{\"Salary\":[\"The field Salary must be between 1 and 1000000.\"]\n$ PUT /api/employees/3\n (204)\n$ GET /api/employees/3\n{\"id\":3,\"name\":\"Karim\",\"department\":\"IT\",\"salary\":48000} (200)\n$ DELETE /api/employees/3\n (204)\n$ DELETE /api/employees/3 again\n(404)"
+ },
+ "webapi-3": {
+  "out": "$ request 1: POST /api/login\n{\"token\":\"abc-rahim@mail.com\"}\n$ request 2: GET /api/me with the token\n\"Rahim\"\n$ without the token\n401\n$ the addresses in /openapi/v1.json\nPOST /api/login Log in and get a token\nGET /api/me"
+ },
+ "webapi-4": {
+  "out": "$ dotnet run\nrecord equal: True\nclass equal:  False\nrecord text:  MoneyRecord { Amount = 100, Currency = BDT }\nclass text:   MoneyClass\nwith:         MoneyRecord { Amount = 250, Currency = BDT }, the old one is still 100\nparts:        250 and BDT\nshared list:  Rahim, Salma"
+ },
+ "webapi-5": {
+  "out": "$ GET /customer\n{\"fullName\":\"Rahim Uddin\",\"nid_no\":\"1990...\",\"level\":\"Gold\"}\n$ POST /customer\nI read: Salma, 77, Gold"
+ },
+ "webapi-6": {
+  "out": "$ dotnet build\nBuild succeeded.\n0 Error(s)\n$ dotnet list Ems.Api reference\nProject reference(s)\n--------------------\n../Ems.Application/Ems.Application.csproj\n../Ems.Infrastructure/Ems.Infrastructure.csproj\n$ dotnet list Ems.Application reference\nProject reference(s)\n--------------------\n../Ems.Domain/Ems.Domain.csproj"
+ },
+ "webapi-11": {
+  "out": "$ GET /a/employees/1\n{\"success\":true,\"message\":\"ok\",\"data\":\"Rahim\"} (200)\n$ GET /a/employees/9\n{\"success\":false,\"message\":\"No such employee\",\"data\":null} (404)\n$ GET /a/employees?page=2\n{\"success\":true,\"message\":\"ok\",\"data\":{\"items\":[\"Karim\"],\"page\":2,\"size\":2,\"total\":3}} (200)\n$ GET /b/employees/9\n{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.5\",\"title\":\"No such employee\",\"status\":404,\"code\":\"EMP-404\"} (404)"
+ },
+ "webapi-12": {
+  "out": "$ POST /loans/1000\n{\"id\":7,\"amount\":1000}\n$ POST /loans/0\n{\"title\":\"The amount must be more than 0\",\"status\":400}\n$ POST /loans/900000\n{\"title\":\"Your limit is 500,000 taka\",\"status\":409}\n$ POST /loans/13\n{\"title\":\"Something went wrong. Tell the help desk number 42939a7b\",\"status\":500}\n  app: LOG 42939a7b: InvalidOperationException: Login failed for user 'sa', password 'secret'\n$ GET /loans/5\n{\"title\":\"Loan 5 does not exist\",\"status\":404}"
+ },
+ "webapi-13": {
+  "out": "$ POST /hand  (bad)\n  name: Write a name\n  amount: More than 0\n$ POST /fluent  (bad)\n  Name: 'Name' must not be empty.\n  Email: This email has a loan already\n  Months: 6, 12, 18 ... months\n  Guarantor: Above 100,000 taka you need a guarantor\n$ POST /fluent  (good)\nsaved"
+ },
+ "webapi-14": {
+  "out": "$ POST /register\n (201)\n$ POST /login, wrong password\n (401)\n$ the data inside the token (anybody can read it)\n{'sub': 'rahim@mail.com', 'role': 'staff', 'iss': 'ems', 'aud': 'ems-app'} lives 15 minutes\n$ GET /me with the token\nHello rahim@mail.com\n$ GET /me, the data changed a little\n401"
+ },
+ "webapi-15": {
+  "out": "$ good token\nHTTP/1.1 200 OK\nwelcome\n$ good token in a cookie\nwelcome\n$ no token\nHTTP/1.1 401 Unauthorized\nX-Token-Error: missing\n$ expired\nHTTP/1.1 401 Unauthorized\nX-Token-Error: expired\n  app: LOG: SecurityTokenExpiredException\n$ made with another key\nHTTP/1.1 401 Unauthorized\nX-Token-Error: invalid\n  app: LOG: SecurityTokenSignatureKeyNotFoundException\n$ from another company\nHTTP/1.1 401 Unauthorized\nX-Token-Error: invalid\n  app: LOG: SecurityTokenInvalidIssuerException\n$ after 'log out everywhere'\nHTTP/1.1 401 Unauthorized\nX-Token-Error: invalid"
+ },
+ "webapi-7": {
+  "out": "$ dotnet ef dbcontext scaffold ...\nData/: Department.cs, Employee.cs, EmsDb.cs\n--- Data/Employee.cs\nnamespace app.Data;\npublic partial class Employee\n{\n    public int Id { get; set; }\n    public string FullName { get; set; } = null!;\n    public string? Email { get; set; }\n    public decimal Salary { get; set; }\n    public int DepartmentId { get; set; }\n    public virtual Department Department { get; set; } = null!;\n}"
+ },
+ "webapi-8": {
+  "out": "$ GET /tour\nlist = [{\"id\": 1, \"fullName\": \"Rahim\", \"salary\": 50000.0}, {\"id\": 2, \"fullName\": \"Salma\", \"salary\": 60000.0}]\none = null\ncount = 3\nnewId = 4\nchanged = 2\ntotal = 4\ntop = [\"Salma\", \"Rahim\"]\n$ GET /good?name=x' OR '1'='1\n[]\n$ GET /bad?name=x' OR '1'='1\n[\"Rahim\",\"Salma\",\"Karim\",\"Mina\"]"
+ },
+ "webapi-9": {
+  "out": "$ GET /employees?department=IT\n[{\"id\":1,\"fullName\":\"Rahim\",\"salary\":50000.00}]\n$ POST /raise/1/10\n{\"id\":1,\"newSalary\":55000.00} (200)\n$ POST /raise/9/10\n{\"message\":\"No such employee\"} (404)\n$ POST /raise/1/50\n{\"message\":\"20 percent is the limit\"} (409)"
+ },
+ "webapi-10": {
+  "out": "$ GET /accounts\n[{\"id\":101,\"owner\":\"Rahim\",\"balance\":1000.00,\"branch\":{\"id\":1,\"name\":\"Motijheel\"}},{\"id\":202,\"owner\":\"Salma\",\"balance\":50.00,\"branch\":{\"id\":2,\"name\":\"Sylhet\"}}]\n$ 101 -> 202, 300 taka\n\"done\" (200)\n$ 101 -> 202, 9000 taka\n\"Not enough money\" (409)\n$ 101 -> 999, 100 taka\n\"The other account does not exist\" (404)\n$ balances now\n101 700.0\n202 350.0"
+ },
+ "webapi-16": {
+  "out": "$ /public  as nobody\nrates (200)\n$ /staff  as nobody\n (401)\n$ /staff  as staff/dhaka\nstaff page (200)\n$ /salaries  as staff/dhaka\n (403)\n$ /salaries  as manager/dhaka\n (403)\n$ /salaries  as manager/head-office\nall salaries (200)\n$ /loans/1  as staff/dhaka\n{\"id\":1,\"branch\":\"dhaka\"} (200)\n$ /loans/2  as staff/dhaka\n (404)"
+ },
+ "webapi-17": {
+  "out": "$ GET /\n{\"host\":\"smtp.bank.local\",\"port\":587,\"from\":\"info@bank.local\"}\n--- with bad settings: Smtp__From=nobody  Smtp__Port=25\nTHE APP DOES NOT START:\n - DataAnnotation validation failed for 'SmtpOptions' members: 'From' with the error: 'The From field is not a valid e-mail address.'.\n - Port 25 has no safe login. Use 587"
+ },
+ "webapi-18": {
+  "out": "$ GET /dollar\n{\"taka\":122.5}\n  app: other company: call 1, key ok\n  app: other company: call 2, key ok\n  app: other company: call 3, key ok"
+ },
+ "webapi-19": {
+  "out": "$ POST /send/good\n200 m-77\n$ POST /send/wrong\n422 The phone number is not valid\n$ POST /send/html\n503 SMS does not work now, please try later\n  app: LOG sms company: not JSON: <html>Maintenance</html>\n$ POST /send/busy\n503 SMS does not work now, please try later\n  app: LOG sms company: status 429\n$ POST /send/slow\n503 SMS does not work now, please try later\n  app: LOG sms company: no answer in 1 second"
+ },
+ "webapi-20": {
+  "out": "the envelope we send:\n<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\">\n<s:Body>\n<GetBalance xmlns=\"http://bank.local/\">\n<account>101</account>\n</GetBalance>\n</s:Body>\n</s:Envelope>\n$ methods in the WSDL\n<wsdl:operation name=\"GetBalance\n$ POST /Bank.asmx\n<Account>101\n<Taka>5000\n(200)\n$ POST /Bank.asmx  account 999\n<faultstring>Account not found\n(500)\n$ GET /api/balance/101\n{\"account\":101,\"taka\":5000}\n$ GET /api/balance/999\ndetail: \"Account not found\"} (404)"
+ },
+ "webapi-22": {
+  "out": "$ GET /api/employees?page=2\n[{\"id\":3,\"name\":\"Karim\"}] (200)\n  app: GET /api/employees was called\n$ GET /api/employees?size=500\nerrors: {\"Size\":[\"The field Size must be between 1 and 100.\"]}} (400)\n$ GET /api/employees/9\n (404)\n  app: GET /api/employees/9 was called\n$ POST name=X\nerrors: {\"Name\":[\"The field Name must be a string with a minimum length of 2 and a maximum length of 50.\"]}} (400)\n$ POST name=Mina\n{\"id\":4,\"name\":\"Mina\"} (201)\n  app: POST /api/employees was called"
+ },
+ "webapi-23": {
+  "out": "$ Accept: application/json\n[{\"id\":1,\"name\":\"Rahim\",\"salary\":50000},{\"id\":2,\"name\":\"=Salma, Loan\",\"salary\":60000}] (200)\n$ Accept: application/xml\n<ArrayOfEmployee xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\"><Employee><Id>1</Id><Name>Rahim</Name><Salary>50000</Salary></Employee><Employee><Id>2</Id><Name>=Salma, Loan</Name><Salary>60000</Salary></Employee></ArrayOfEmployee> (200)\n$ Accept: text/csv\nId,Name,Salary\n1,Rahim,50000\n2,\"'=Salma, Loan\",60000\n (200)\n$ Accept: application/pdf\n (406)\n$ POST XML\nread Karim"
+ },
+ "webapi-24": {
+  "out": "$ dotnet run\nnew char[]: 53 MB for the garbage collector\nstackalloc: 0 MB for the garbage collector\n4111********4444"
+ },
+ "webapi-26": {
+  "out": "$ dotnet run\ncode has 6 digits\nagain at once:        wait 60 seconds\nwrong code:           Wrong\nfor another transfer: Wrong\nright code:           Ok\nthe same code again:  Wrong\nafter 6 minutes:      Expired\nright, after 5 wrong: TooManyTries"
+ },
+ "webapi-21": {
+  "out": "$ the real company\nthey answered 200: \"thanks\"\n  app: order 101 is paid: 500 taka\n$ the same event again\nthey answered 200: \"seen before\"\n$ a thief with another secret\nthey answered 401: refused\n$ an old message sent again\nthey answered 401: refused"
+ },
+ "webapi-28": {
+  "out": "$ dotnet run\ntime 59         -> 287082  same as the standard\ntime 1111111109 -> 081804  same as the standard\ntime 2000000000 -> 279037  same as the standard\nQR text: otpauth://totp/MyBank%3Arahim%40mail.com?secr...   (draw it with the package QRCoder)\ncode from the phone:   True\nthe same code again:   False\nphone clock a bit late: True\n5 minutes old:         False"
+ },
+ "webapi-30": {
+  "out": "$ dotnet publish -c Release -o out\nEms.Api\nEms.Api.deps.json\nEms.Api.dll\nEms.Api.pdb\nEms.Api.runtimeconfig.json\nEms.Api.staticwebassets.endpoints.json\nMicrosoft.AspNetCore.OpenApi.dll\nMicrosoft.OpenApi.dll\nappsettings.Development.json\nappsettings.json\nweb.config\n--- web.config was made for IIS\n<aspNetCore processPath=\"dotnet\" arguments=\".\\Ems.Api.dll\" stdoutLogEnabled=\"false\" stdoutLogFile=\".\\logs\\stdout\" hostingModel=\"inprocess\" />\n$ dotnet publish -c Release -t:PublishContainer ...\nPushed image 'ems-api:1.0' to local registry via 'docker'.\n$ curl localhost:5088/weatherforecast\n[{\"date\":\"2026-12-24..."
+ },
+ "webapi-31": {
+  "out": "$ GET /api/employees  without login\n(401)\n$ GET /api/employees?search=Sal  as staff\n{\"items\":[{\"id\":2,\"fullName\":\"Salma Khatun\",\"department\":\"Loan\"}],\"total\":1} (200)\n$ POST /1/raise 10%  as staff\n (403)\n$ POST a bad employee  as HR\nerrors: {\"FullName\":[\"'Full Name' must not be empty.\"],\"Department\":[\"IT, Loan or HR\"],\"Salary\":[\"'Salary' must be between 15000 and 1000000. You entered 1.\"]}} (400)\n$ POST a good one  as HR\n{\"id\":3} (201)\n$ POST /1/raise 10%  as HR\n{\"salary\":55000.00} (200)\n$ POST /1/raise 90%  as HR\n{\"title\":\"A raise is 1 to 20 percent\",\"status\":409} (409)\n$ POST /99/raise\n{\"title\":\"Employee 99 does not exist\",\"status\":404} (404)\n$ GET /1/salary-history\n[{\"oldSalary\":50000.00,\"newSalary\":55000.00,\"changedBy\":\"mina@hr.com\"}] (200)"
+ },
+ "webapi-25": {
+  "out": "$ POST /welcome?to=rahim@mail.com&name=Rahim\n202, the user did not wait\n  app: mail sent, attempt 1\n--- what the mail server got\nFrom: My Bank <info@bank.local>\nTo: rahim@mail.com\nSubject: Welcome to the bank\nParts: text/plain, text/html\nText: Dear Rahim, your account is ready.\n--- now the mail server is off\n$ POST /welcome again\n202\n  app: attempt 1 failed: SocketException\n  app: attempt 2 failed: SocketException\n  app: gave up: Connection refused"
+ },
+ "webapi-27": {
+  "out": "$ POST /forgot  nobody@mail.com\nIf this email has an account, we sent a link. (200)\n$ POST /forgot  rahim@mail.com\nIf this email has an account, we sent a link. (200)\n$ POST /reset  with the token from the mail\n\"Password changed. Please log in on all devices\" (200)\n$ POST /reset  the same link again\nThis link is not valid any more (400)\n$ login, old password\n (401)\n$ login, new password\n\"welcome\" (200)\nmails sent: 1 (only to the real user)"
  }
 }

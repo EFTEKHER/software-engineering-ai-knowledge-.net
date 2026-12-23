@@ -46,6 +46,7 @@ def web(*commands, environment="Production", settings=None, packages=()):
             shown, _, real = c.partition(" #! ")
             print("$ " + shown)
             out = subprocess.run((real or shown), shell=True, env=env, capture_output=True, text=True).stdout.replace("\r", "").rstrip()
+            if "STEP FAILED" in out: raise SystemExit(out)
             if out: print(out)
             app_lines()
     finally:
@@ -178,3 +179,50 @@ def redis():
     if subprocess.run("docker start rd", shell=True, capture_output=True).returncode:
         subprocess.run("docker run -d --name rd -p 6379:6379 redis:7-alpine", shell=True, check=True, capture_output=True)
     time.sleep(1); subprocess.run("docker exec rd redis-cli flushall", shell=True, check=True, capture_output=True)
+
+def site(*commands, packages=(), js=None, settings=None, environment="Production", before=None):
+    """An app of many files: '// === Views/Home/Index.cshtml' starts each one. js: Playwright steps with page `p` and `say(text)`.
+    Playwright also saves /tmp/dotnet-lab/shot.png when the steps call shot(), and the lesson then shows that picture."""
+    import shutil
+    project(packages)
+    for x in ("Views", "Controllers", "Migrations", "wwwroot", "uploads", "Data", "Models"): shutil.rmtree(app / x, ignore_errors=True)
+    (app / "wwwroot").mkdir(); shutil.rmtree(app / "obj/Release", ignore_errors=True)
+    for x in [*app.glob("*.db*"), *(y for y in app.glob("*.cs"))]: x.unlink()
+    files = split(pathlib.Path(os.environ["LESSON"]).read_text(), "Program.cs")
+    if any(f.endswith(".cshtml") for f in files):                      # the two small files that "dotnet new mvc" makes for you
+        files.setdefault("Views/_ViewImports.cshtml", "@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers\n@addTagHelper *, app\n")
+        if "Views/Shared/_Layout.cshtml" in files: files.setdefault("Views/_ViewStart.cshtml", '@{ Layout = "_Layout"; }\n')
+    for f, body in files.items():
+        if f == "Program.cs": continue
+        (app / f).parent.mkdir(parents=True, exist_ok=True); (app / f).write_text(body)
+    main = pathlib.Path("/tmp/dotnet-lab/Program.cs"); main.write_text(files["Program.cs"]); os.environ["LESSON"] = str(main)
+    if before: (app / "Program.cs").write_text(files["Program.cs"]); before(app)
+    if js:
+        root = pathlib.Path(__file__).resolve().parent.parent; f = root / "_site.mjs"; pic = pathlib.Path("/tmp/dotnet-lab/shot.png"); pic.unlink(missing_ok=True)
+        f.write_text('import { chromium } from "@playwright/test";\nconst b = await chromium.launch({ executablePath: process.env.CH || "/opt/pw-browsers/chromium" });\n'
+            'const p = await (await b.newContext({ viewport: { width: 460, height: 560 } })).newPage(); p.setDefaultTimeout(6000); const u = "http://127.0.0.1:5000"; const say = (t) => console.log(t);\n'
+            'const shot = () => p.screenshot({ path: "/tmp/dotnet-lab/shot.png" });\ntry {\n' + js + '\n} catch (e) { console.log("STEP FAILED " + e.message.split("\\n")[0]); process.exitCode = 1; }\nawait b.close();\n')
+        try: web(*commands, f"in the browser #! cd {root} && node _site.mjs 2>&1", packages=packages, settings=settings, environment=environment)
+        finally: f.unlink()
+        if pic.exists():
+            from PIL import Image
+            Image.open(pic).save(os.environ["CHART"], "WEBP", quality=85)
+    else: web(*commands, packages=packages, settings=settings, environment=environment)
+
+SQL = {"ConnectionStrings__Db": "Server=localhost,1433;Database=Lesson;User Id=sa;Password=" + os.environ.get("MSSQL_PASSWORD", "Str0ng!Pass") + ";TrustServerCertificate=True"}
+def setup_sql():
+    """Runs the '=== setup.sql' part of a lesson in an empty database named Lesson."""
+    files = split(pathlib.Path(os.environ["LESSON"]).read_text(), "Program.cs"); keep = os.environ["LESSON"]
+    f = pathlib.Path("/tmp/dotnet-lab/setup.sql"); f.write_text(files["setup.sql"]); os.environ["LESSON"] = str(f)
+    sql_server(); os.environ["LESSON"] = keep
+
+def mail_server(port=2525):
+    """A small mail server that keeps what it gets in .box.mails (needs: pip install aiosmtpd)."""
+    import email, email.policy
+    from aiosmtpd.controller import Controller
+    class Box:
+        mails = []
+        async def handle_DATA(self, server, session, envelope):
+            self.mails.append(email.message_from_bytes(envelope.content, policy=email.policy.default)); return "250 OK"
+    box = Box(); c = Controller(box, hostname="127.0.0.1", port=port); c.start(); c.box = box
+    return c

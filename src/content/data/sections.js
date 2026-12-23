@@ -169,6 +169,22 @@ export const dataSections = [
     bn: "Clean, hexagonal, CQRS, saga ও আরও, code-সহ।",
   },
   {
+    id: "mvc",
+    name: "ASP.NET Core MVC",
+    icon: "🖼️",
+    count: 16,
+    en: "Build a full website with login, forms, pictures and a database.",
+    bn: "Login, form, ছবি ও database সহ পুরো website বানান।",
+  },
+  {
+    id: "webapi",
+    name: ".NET Web API Complete",
+    icon: "🔗",
+    count: 33,
+    en: "From the first API to Dapper, JWT, SMTP email, OTP, 2FA, SOAP and webhooks.",
+    bn: "প্রথম API থেকে Dapper, JWT, SMTP email, OTP, 2FA, SOAP ও webhook পর্যন্ত।",
+  },
+  {
     id: "rabbitmq",
     name: "RabbitMQ with .NET",
     icon: "🐇",

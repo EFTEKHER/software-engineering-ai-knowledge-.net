@@ -110,6 +110,16 @@ export const projectMap = {
     0,
     "What we build · আমরা কী বানাব",
   ],
+  "#learn/mvc": [
+    "mvc",
+    13,
+    "Project: product admin panel · Project: product-এর admin panel",
+  ],
+  "#learn/webapi": [
+    "webapi",
+    31,
+    "Project: Employee Management API · Project: কর্মী ব্যবস্থাপনার API",
+  ],
   "#learn/delivery": [
     "delivery",
     2,
