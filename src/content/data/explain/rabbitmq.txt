@@ -1,0 +1,369 @@
+# 1
+Broker means "the one in the middle". Think of a post office: you drop the letter and go home. The post office keeps it safe until the other person is there. You never meet each other.
+Broker মানে "মাঝখানের জন"। Post office ভাবুন: চিঠি ফেলে বাড়ি চলে যান। অন্যজন না আসা পর্যন্ত post office সেটা নিরাপদে রাখে। আপনাদের দেখা হতে হয় না।
+You gain three things: a quick answer for the user, no lost work when one service is down, and a buffer for busy hours. The price is one more server to look after.
+লাভ তিনটা: user দ্রুত উত্তর পায়, এক service বন্ধ থাকলেও কাজ হারায় না, আর ব্যস্ত সময়ে চাপ জমা রাখা যায়। বিনিময়ে আরেকটা server দেখাশোনা করতে হয়।
+@ Customer -> API -> save order -> SMS company (slow or down!) -> PDF -> answer
+Here the customer waits for everything. If the SMS company needs 20 seconds, he looks at a spinning circle for 20 seconds.
+এখানে customer সবকিছুর জন্য বসে থাকে। SMS company 20 সেকেন্ড নিলে সে 20 সেকেন্ড ঘুরন্ত চাকা দেখে।
+@ EXCHANGE   the sorting desk. It decides which box gets the message
+The producer never puts a message straight into a box. It gives it to the sorting desk with a word on it, and the desk knows the rules.
+Producer সরাসরি বাক্সে message রাখে না। একটা শব্দ লিখে বাছাইয়ের টেবিলে দেয়, নিয়ম টেবিল জানে।
+@ ACK        "I finished this one, you may delete it"
+Until the ACK comes, RabbitMQ keeps the message. If the program dies while working, another one gets it.
+ACK না আসা পর্যন্ত RabbitMQ message রেখে দেয়। কাজের মাঝে program মরে গেলে আরেকজন সেটা পায়।
+# 2
+Docker gives you RabbitMQ in one line, without installing anything on your computer. Delete the container and it is gone completely. The web page on port 15672 is the best place to learn: you see each queue and can look at messages.
+Docker এক লাইনে RabbitMQ দেয়, computer-এ কিছু install করতে হয় না। Container মুছলে সব শেষ। শেখার সেরা জায়গা port 15672-এর web page: প্রতিটা queue আর message দেখা যায়।
+@ docker run -d --name rabbit -p 5672:5672 -p 15672:15672 rabbitmq:4-management-alpine
+Two ports: 5672 is for programs, 15672 is the web page for people. "management" in the name means that the web page is inside.
+দুইটা port: 5672 program-এর জন্য, 15672 মানুষের web page। নামের "management" মানে web page সাথে আছে।
+@ declare queue --name hello --durable true
+Makes a box named hello. durable means the box itself is still there after a restart.
+hello নামে একটা বাক্স বানায়। durable মানে restart-এর পরেও বাক্সটা থাকে।
+@ publish message --routing-key hello --payload "my first message"
+Puts one message in. No C# yet, only to see it working.
+একটা message রাখে। এখনো C# নেই, শুধু কাজ করে কি না দেখা।
+@ list_queues name messages --silent
+Shows each queue and how many messages wait in it. You will use this often.
+প্রতিটা queue আর তাতে কতগুলো message অপেক্ষা করছে দেখায়। এটা প্রায়ই লাগবে।
+# 3
+Always three steps: connect, open a channel, declare the queue. "Declare" means: make it if it is not there. So both programs may declare it, and it does not matter which one starts first.
+সবসময় তিন ধাপ: connect, channel খোলা, queue declare। Declare মানে: না থাকলে বানাও। তাই দুই program-ই declare করতে পারে, কে আগে চালু হলো তাতে কিছু আসে যায় না।
+@ await using var connection = await factory.CreateConnectionAsync();
+The connection is a real network line. It is slow to open, so make one and keep it.
+Connection হলো আসল network line। খুলতে সময় লাগে, তাই একটা বানিয়ে রেখে দিন।
+@ await channel.BasicPublishAsync(exchange: "", routingKey: "hello", body: Encoding.UTF8.GetBytes("Hello " + name));
+An empty exchange name means: straight to the queue with this name. A message is only bytes, so we turn the text into bytes.
+Exchange-এর নাম খালি মানে: এই নামের queue-তে সরাসরি। Message শুধু byte, তাই লেখাকে byte বানাই।
+@ consumer.ReceivedAsync += async (_, message) =>
+This code runs once for each message. You do not ask "is there something?"; RabbitMQ pushes it to you.
+প্রতিটা message-এর জন্য এই code একবার চলে। আপনি "কিছু আছে?" জিজ্ঞেস করেন না; RabbitMQ নিজে পাঠায়।
+@ await channel.BasicAckAsync(message.DeliveryTag, multiple: false);
+"Number so-and-so is done." Only now does RabbitMQ delete it. Always at the end, after the real work.
+"এত নম্বরটা শেষ।" এখনই RabbitMQ সেটা মোছে। সবসময় শেষে, আসল কাজের পরে।
+@ await channel.BasicConsumeAsync("hello", autoAck: false, consumer);
+Start reading. autoAck: false means: wait for my ack. With true a message would be gone the moment it is sent out.
+পড়া শুরু। autoAck: false মানে আমার ack-এর জন্য অপেক্ষা করো। true হলে পাঠানো মাত্র message মুছে যেত।
+# 4
+Three words, one picture. The exchange is the desk. The binding is the rule on the desk: "letters with this word go to that box". The routing key is the word on the letter.
+তিনটা শব্দ, একটা ছবি। Exchange হলো টেবিল। Binding হলো টেবিলের নিয়ম: "এই শব্দ লেখা চিঠি ওই বাক্সে"। Routing key হলো চিঠির উপরের শব্দ।
+@ await channel.ExchangeDeclareAsync("shop", ExchangeType.Direct, durable: true);
+A desk named shop. Direct means: the word must match exactly.
+shop নামের টেবিল। Direct মানে শব্দ হুবহু মিলতে হবে।
+@ await channel.QueueBindAsync("sms", "shop", routingKey: "order.placed");
+@ await channel.QueueBindAsync("invoice", "shop", routingKey: "order.placed");
+The same word leads to two boxes, so both get their own copy of the message.
+একই শব্দ দুই বাক্সে যায়, তাই দুটোই নিজের copy পায়।
+@ "order.lost", Encoding.UTF8.GetBytes("nobody asked for this key")
+No rule for this word. RabbitMQ throws the message away and says nothing! Lesson 10 shows how to notice it.
+এই শব্দের কোনো নিয়ম নেই। RabbitMQ message ফেলে দেয় আর কিছু বলেও না! কীভাবে টের পাবেন lesson 10-এ আছে।
+# 5
+Put more workers on the same queue and the work goes faster, without changing any code. Each message goes to exactly one of them. This is how a system grows on a busy day.
+একই queue-তে বেশি worker দিলে code না বদলেই কাজ দ্রুত হয়। প্রতিটা message ঠিক একজন পায়। ব্যস্ত দিনে system এভাবেই বড় হয়।
+@ await channel.BasicQosAsync(0, prefetch, global: false);
+Prefetch: how many messages one worker may hold at the same time. RabbitMQ gives no more until he acks one.
+Prefetch: একজন worker একসাথে কতটা message হাতে রাখতে পারে। একটা ack না করা পর্যন্ত আর দেয় না।
+@ foreach (ushort prefetch in new ushort[] { 6, 1 })
+With 6 the messages are dealt out like cards, 6 and 6, and the slow one still works while the fast one is bored. With 1 the fast one simply takes more.
+6 হলে message তাসের মতো ভাগ হয়, 6 আর 6; ধীরজন খাটে, দ্রুতজন বসে থাকে। 1 হলে দ্রুতজন বেশি নেয়।
+@ Task.WhenAll(Work("fast", 50, prefetch), Work("slow", 400, prefetch));
+Two workers at the same time: one needs 50 ms for a PDF, the other 400 ms.
+একসাথে দুই worker: একজনের একটা PDF-এ 50 ms লাগে, অন্যজনের 400 ms।
+# 6
+A message can be lost in three places: the server restarts, the worker crashes, or the network breaks while sending. This lesson closes the first two. Lesson 10 closes the third.
+Message তিন জায়গায় হারাতে পারে: server restart, worker crash, অথবা পাঠানোর সময় network কাটা। এই lesson প্রথম দুইটা বন্ধ করে। তৃতীয়টা lesson 10।
+@ DeliveryMode = persistent ? DeliveryModes.Persistent : DeliveryModes.Transient
+Persistent: write the message to disk. Transient: keep it only in memory. See the result: after the restart only one is left.
+Persistent: message disk-এ লেখো। Transient: শুধু memory-তে রাখো। ফল দেখুন: restart-এর পরে একটাই আছে।
+@ await channel.QueueDeclareAsync("orders", durable: true
+You need both: a durable queue and a persistent message. A strong box with a letter in vanishing ink does not help.
+দুটোই লাগে: durable queue আর persistent message। শক্ত বাক্সে মুছে যাওয়া কালির চিঠি রেখে লাভ নেই।
+@ var got = await dying.BasicGetAsync("orders", autoAck: false);
+Worker 1 takes the message and dies before the ack. The message was only lent to him.
+Worker 1 message নিয়ে ack-এর আগেই মরে যায়। Message তাকে শুধু ধার দেওয়া ছিল।
+@ (redelivered: {again.Redelivered})
+true is a warning: somebody may have started this work already. So the work must be safe to do two times.
+true একটা সতর্কতা: কেউ হয়তো কাজটা শুরু করেছিল। তাই কাজ দুইবার হলেও যেন ক্ষতি না হয়।
+# 7
+Fanout is a loudspeaker: everybody who has a queue on it hears everything, and the key does not matter. The producer says "order 7 was placed" and does not know who listens.
+Fanout হলো মাইক: যার queue এতে লাগানো সে সব শোনে, key কোনো ব্যাপার না। Producer বলে "order 7 হয়েছে", কে শুনছে জানে না।
+Say it as something that happened (OrderPlaced), not as an order to somebody (SendSms). Then a new team can use it without asking you.
+ঘটে যাওয়া খবরের মতো বলুন (OrderPlaced), কাউকে হুকুমের মতো নয় (SendSms)। তাহলে নতুন team আপনাকে না বলেই ব্যবহার করতে পারে।
+@ await channel.QueueBindAsync(service, "order-events", routingKey: "");
+Each service has its own queue. If two services shared one queue, each would get only half of the messages.
+প্রতিটা service-এর নিজের queue। দুই service এক queue ভাগ করলে প্রত্যেকে অর্ধেক message পেত।
+@ await channel.QueueBindAsync("report", "order-events", "");
+The report team joins later. Only this one line is new; the producer is not touched.
+Report team পরে যোগ দেয়। শুধু এই এক লাইন নতুন; producer-এ হাত লাগে না।
+@ (it never sees order 7)
+A queue gets only what comes after its binding. If a new reader needs the past, use a stream (lesson 18).
+Queue শুধু যুক্ত হওয়ার পরের message পায়। নতুন reader-এর পুরোনোগুলো লাগলে stream (lesson 18)।
+# 8
+Direct is one exact word. Topic is a word with empty places. Write your keys from big to small, like an address: city.thing.what happened. Good keys save you from new exchanges later.
+Direct মানে হুবহু এক শব্দ। Topic মানে ফাঁকা জায়গাসহ শব্দ। Key বড় থেকে ছোট লিখুন, ঠিকানার মতো: city.thing.what happened। ভালো key পরে নতুন exchange বানানো থেকে বাঁচায়।
+@ ["dhaka-office"] = "dhaka.#"
+# means any number of words, also none. So everything that starts with dhaka.
+# মানে যত খুশি শব্দ, শূন্যও হতে পারে। তাই dhaka দিয়ে শুরু সবকিছু।
+@ ["money-team"] = "*.payment.*"
+* is exactly one word. Any city, then payment, then any end.
+* মানে ঠিক একটা শব্দ। যেকোনো শহর, তারপর payment, তারপর যেকোনো শেষ।
+@ ["audit"] = "#"
+Only #: this queue gets everything. Good for a record of all events.
+শুধু #: এই queue সব পায়। সব ঘটনার হিসাব রাখতে ভালো।
+@ ["x-match"] = "all", ["type"] = "pdf", ["size"] = "big"
+A headers exchange looks at labels on the message and not at the key. Both labels must fit. You will need it rarely.
+Headers exchange key নয়, message-এর গায়ের label দেখে। দুইটাই মিলতে হবে। এটা কমই লাগে।
+# 9
+In a real app the sending and the reading live in different places: a small Bus class sends, a BackgroundService reads. The controller knows neither RabbitMQ nor queues.
+আসল app-এ পাঠানো আর পড়া আলাদা জায়গায়: ছোট Bus class পাঠায়, BackgroundService পড়ে। Controller RabbitMQ বা queue কিছুই চেনে না।
+@ builder.Services.AddSingleton<IConnection>(_ =>
+One connection for the whole app, made at the first use.
+পুরো app-এর জন্য একটা connection, প্রথমবার লাগলে তৈরি হয়।
+@ return Results.Accepted($"/orders/{order.Id}");
+202 Accepted: "I have your order, the SMS comes soon." The user does not wait for the SMS.
+202 Accepted: "Order পেয়েছি, SMS একটু পরে।" User SMS-এর জন্য বসে থাকে না।
+@ MessageId = Guid.NewGuid().ToString(), Type = typeof(T).Name
+Give each message a number and a name. The number helps to find copies, the name tells the reader what is inside.
+প্রতিটা message-এ একটা number আর নাম দিন। Number দিয়ে copy ধরা যায়, নাম বলে ভেতরে কী।
+@ await using var scope = scopes.CreateAsyncScope();
+The worker lives as long as the app, but a DbContext must live short. So we open a small scope for each message, like a web request.
+Worker পুরো app-এর সমান বাঁচে, কিন্তু DbContext ছোট সময়ের। তাই প্রতিটা message-এর জন্য ছোট scope খুলি, web request-এর মতো।
+@ await Task.Delay(Timeout.Infinite, stop);
+Without this line the method ends, the channel closes, and the worker reads nothing.
+এই লাইন না থাকলে method শেষ, channel বন্ধ, worker কিছুই পড়ে না।
+# 10
+Publishing without a confirm is like posting a letter with closed eyes. A publisher confirm is the receipt: the broker says "I have it". mandatory asks one more question: did any queue want it?
+Confirm ছাড়া পাঠানো মানে চোখ বন্ধ করে চিঠি ফেলা। Publisher confirm হলো রসিদ: broker বলে "পেয়েছি"। mandatory আরেকটা প্রশ্ন করে: কোনো queue এটা চেয়েছে কি?
+@ publisherConfirmationsEnabled: true, publisherConfirmationTrackingEnabled: true
+Now the await on publish ends only when the broker has answered.
+এখন broker উত্তর দেওয়ার পরেই publish-এর await শেষ হয়।
+@ await channel.BasicPublishAsync("bank", key, mandatory: true
+mandatory: true: if no queue takes the message, send it back to me and do not throw it away.
+mandatory: true: কোনো queue না নিলে ফেলে না দিয়ে আমাকে ফেরত দাও।
+@ catch (PublishException e)
+The key with the typing mistake lands here. Without the two settings above you would never know.
+টাইপের ভুল করা key এখানে ধরা পড়ে। উপরের দুই setting না থাকলে কখনো জানতেন না।
+@ for (int i = 0; i < 2000; i++) many.Add(Publish().AsTask());
+@ await Task.WhenAll(many);
+Send many and wait for all receipts together. Waiting for each one alone is much slower.
+অনেকগুলো পাঠিয়ে সব রসিদের জন্য একসাথে অপেক্ষা। একটা একটা করে অপেক্ষা অনেক ধীর।
+# 11
+Some messages can never work, for example broken JSON. If you put it back, it comes again at once, a thousand times per second. This is a "poison message". The dead-letter queue is the shelf where you put it aside for a person to look at.
+কিছু message কখনোই চলবে না, যেমন ভাঙা JSON। ফেরত রাখলে সাথে সাথে আবার আসে, সেকেন্ডে হাজারবার। একে বলে poison message। Dead-letter queue হলো তাক, যেখানে সরিয়ে রাখেন, মানুষ পরে দেখে।
+@ ["x-dead-letter-exchange"] = "",                       // the default exchange
+@     ["x-dead-letter-routing-key"] = "payments.dead"
+A rule on the queue: refused messages go to payments.dead. RabbitMQ does this by itself.
+Queue-র নিয়ম: ফেরত দেওয়া message payments.dead-এ যাবে। RabbitMQ নিজেই করে।
+@ await channel.BasicNackAsync(m.DeliveryTag, multiple: false, requeue: false);
+Nack: "I could not do it." requeue: false: do not give it to me again. So it goes to the dead queue.
+Nack: "পারলাম না।" requeue: false: আবার দিও না। তাই dead queue-তে যায়।
+@ dead.BasicProperties.Headers!["x-death"]
+RabbitMQ writes a note on it: from which queue, why, and when. This helps you to find the reason.
+RabbitMQ একটা নোট লেখে: কোন queue থেকে, কেন, কখন। কারণ খুঁজতে কাজে লাগে।
+# 12
+The SMS company is down for a minute. Trying again after a millisecond is useless and makes it worse. So wait, and wait longer each time. In the meantime your worker does other messages.
+SMS company এক মিনিট বন্ধ। এক millisecond পরে আবার চেষ্টা বৃথা, বরং খারাপ। তাই অপেক্ষা করুন, প্রতিবার আরও বেশি। এর মধ্যে worker অন্য message করে।
+@ ["x-message-ttl"] = ms, ["x-dead-letter-exchange"] = "", ["x-dead-letter-routing-key"] = "sms"
+The trick: a waiting room without a reader. After ms the message expires and "dies", and the dead go back to the sms queue. So it comes back later.
+কৌশল: পাঠকবিহীন অপেক্ষার ঘর। ms পার হলে message-এর মেয়াদ শেষ, আর "মৃত" message sms queue-তে ফেরে। তাই পরে আবার আসে।
+@ int tries = m.BasicProperties.Headers?.TryGetValue("tries", out var t) == true ? (int)t! : 0;
+We write on the message how often we tried. No note yet means zero.
+কতবার চেষ্টা হয়েছে message-এই লিখে রাখি। লেখা না থাকলে শূন্য।
+@ string next = tries < waits.Length ? $"sms.wait.{waits[tries]}" : "sms.dead";
+First failure: the short room. Then a longer one. After the last room: the dead queue.
+প্রথমবার fail: ছোট অপেক্ষার ঘর। তারপর আরও লম্বা। শেষ ঘরের পরে: dead queue।
+@ await channel.BasicAckAsync(m.DeliveryTag, false);          // the old copy is finished
+We sent a new copy into the waiting room, so the old one is done. First send, then ack; the other way round you could lose it.
+নতুন copy অপেক্ষার ঘরে গেছে, তাই পুরোনোটা শেষ। আগে পাঠান, পরে ack; উল্টো করলে হারাতে পারে।
+# 13
+RabbitMQ promises "at least once". So sometimes twice. This is not a bug, it is the price for never losing one. Your code must make a second copy harmless. The word for that is idempotent.
+RabbitMQ কথা দেয় "অন্তত একবার"। মানে মাঝে মাঝে দুইবার। এটা bug নয়, কখনো না হারানোর দাম। দ্বিতীয় copy এলেও যেন ক্ষতি না হয়, সেটা আপনার code-এর কাজ। এর নাম idempotent।
+@ db.Inbox.Add(new InboxRow { MessageId = id });
+Write the number of the message into a table named Inbox. The number is the primary key, so it fits only once.
+Message-এর number Inbox table-এ লেখো। Number-টা primary key, তাই একবারই বসে।
+@ try { await db.SaveChangesAsync(); Console.WriteLine($"{id}: added"); }
+The number and the money are saved in one transaction: both or none. That is the whole secret.
+Number আর টাকা এক transaction-এ save হয়: দুটোই, না হয় কোনোটাই না। এটাই আসল কথা।
+@ catch (DbUpdateException) { Console.WriteLine($"{id}: seen before, skipped"); }
+The database refuses the second copy, so the money is not added again. We still ack, because the work is done.
+Database দ্বিতীয় copy নেয় না, তাই টাকা আবার যোগ হয় না। তবু ack দিই, কারণ কাজ তো হয়েই আছে।
+# 14
+You must do two things: save the order and send the message. Between them the app can crash. Then either an order without an SMS, or an SMS for an order that does not exist. You cannot put a database and RabbitMQ in one transaction. So write both into the database.
+দুইটা কাজ করতে হবে: order save আর message পাঠানো। মাঝখানে app crash হতে পারে। তখন হয় SMS ছাড়া order, না হয় order ছাড়া SMS। Database আর RabbitMQ এক transaction-এ রাখা যায় না। তাই দুটোই database-এ লিখুন।
+@ db.Orders.Add(new Order { Id = 7, Total = 450 });
+@     db.Outbox.Add(
+The message is first only a row in the table Outbox, next to the order. One SaveChanges saves both.
+Message প্রথমে শুধু Outbox table-এর একটা row, order-এর পাশে। এক SaveChanges দুটোই save করে।
+@ db.Outbox.Where(x => x.SentAt == null).OrderBy(x => x.Id).Take(100)
+A small job looks for rows that are not sent yet, the oldest first.
+ছোট একটা job এখনো না পাঠানো row খোঁজে, পুরোনোটা আগে।
+@ row.SentAt = DateTime.UtcNow;            // only after the broker confirmed
+Marked as sent only when the broker has it. A crash just before this line sends it again, and the inbox of lesson 13 catches the copy.
+Broker পাওয়ার পরেই "পাঠানো" লেখা হয়। ঠিক এই লাইনের আগে crash হলে আবার যাবে, আর lesson 13-এর inbox সেই copy ধরবে।
+# 15
+RPC over RabbitMQ is a letter with a return envelope. It works, but be honest: if you need the answer now, HTTP or gRPC is simpler. Use this when the other side can only be reached through RabbitMQ.
+RabbitMQ-তে RPC মানে ফেরত খামসহ চিঠি। কাজ করে, কিন্তু সৎভাবে: এখনই উত্তর লাগলে HTTP বা gRPC সহজ। অন্য পক্ষকে শুধু RabbitMQ দিয়ে পাওয়া গেলে এটা ব্যবহার করুন।
+@ var replies = (await client.QueueDeclareAsync("", durable: false, exclusive: true, autoDelete: true)).QueueName;
+A private box for answers. The empty name lets RabbitMQ choose one, and the box disappears with us.
+উত্তরের জন্য নিজের বাক্স। নাম খালি দিলে RabbitMQ একটা দেয়, আর আমরা গেলে বাক্সও যায়।
+@ new BasicProperties { ReplyTo = replies, CorrelationId = id, Expiration = "1000" }
+ReplyTo: where to send the answer. CorrelationId: the number of my question. Expiration: after a second the question is worth nothing.
+ReplyTo: উত্তর কোথায় পাঠাবে। CorrelationId: আমার প্রশ্নের নম্বর। Expiration: এক সেকেন্ড পরে প্রশ্নের আর দাম নেই।
+@ if (open.TryRemove(m.BasicProperties.CorrelationId ?? "", out var question))
+Many questions can be open at once. The number tells which question this answer belongs to.
+একসাথে অনেক প্রশ্ন খোলা থাকতে পারে। Number বলে এই উত্তর কোন প্রশ্নের।
+@ try { return await question.Task.WaitAsync(TimeSpan.FromSeconds(1)); }
+Never wait without a limit. The far place needs 2 seconds, so we say "no answer".
+সীমা ছাড়া কখনো অপেক্ষা নয়। দূরের জায়গায় 2 সেকেন্ড লাগে, তাই আমরা "no answer" বলি।
+# 16
+A quorum queue has copies on several servers. A message counts as saved when more than half of them have it. One server can burn down and nothing is lost. For money and orders this is the normal choice today.
+Quorum queue-র copy কয়েকটা server-এ থাকে। অর্ধেকের বেশি পেলে message save হয়েছে ধরা হয়। এক server পুড়ে গেলেও কিছু হারায় না। টাকা আর order-এর জন্য এখন এটাই স্বাভাবিক পছন্দ।
+@ ["x-queue-type"] = "quorum"
+One word chooses the kind. You cannot change it later on an existing queue; you make a new one.
+এক শব্দে ধরন ঠিক হয়। থাকা queue-তে পরে বদলানো যায় না; নতুন বানাতে হয়।
+@ ["x-delivery-limit"] = 3
+RabbitMQ counts the failures for you. After the limit the message goes to the dead queue.
+RabbitMQ নিজেই fail গোনে। সীমা পার হলে message dead queue-তে যায়।
+@ ["x-delayed-retry-min"] = 500
+New since 4.3: waiting before the next try is built in, so the waiting rooms of lesson 12 are not needed here.
+4.3 থেকে নতুন: পরের চেষ্টার আগে অপেক্ষা ভেতরেই আছে, তাই lesson 12-র অপেক্ষার ঘর এখানে লাগে না।
+@ needs {n / 2 + 1} alive
+More than half must live: 2 of 3, or 3 of 5. That is why people use 3 or 5 servers, never 2.
+অর্ধেকের বেশি বেঁচে থাকতে হবে: 3-এর 2, বা 5-এর 3। তাই মানুষ 3 বা 5 server নেয়, কখনো 2 নয়।
+# 17
+One queue with one reader keeps the order. With two readers message 2 can be finished before message 1. For most work this is fine. For steps on one bank account it is not.
+এক queue, এক reader হলে ক্রম ঠিক থাকে। দুই reader হলে message 2 আগে শেষ হতে পারে। বেশির ভাগ কাজে সমস্যা নেই। একই bank account-এর ধাপে সমস্যা।
+@ ["x-single-active-consumer"] = true
+Two workers are ready, but only one gets messages. When he stops, the other takes over. Safe and in order.
+দুই worker তৈরি, কিন্তু message পায় একজন। সে থামলে অন্যজন নেয়। নিরাপদ আর ক্রম ঠিক।
+@ ["x-max-priority"] = 5
+Messages with a higher number go first. It works only while messages are waiting; an empty queue has nothing to sort.
+বড় number-এর message আগে যায়। Message জমে থাকলেই শুধু কাজ করে; খালি queue-তে সাজানোর কিছু নেই।
+@ new BasicProperties { Expiration = "300" }
+This message dies after 300 ms. It is a text, not a number, and it is in milliseconds. A typical trap.
+এই message 300 ms পরে মরে। এটা সংখ্যা নয়, লেখা, আর হিসাব millisecond-এ। পরিচিত ফাঁদ।
+# 18
+A queue is a to-do list: done means deleted. A stream is a diary: reading does not delete anything. Many readers can read the same pages, each at his own speed, also from last week.
+Queue হলো কাজের তালিকা: শেষ মানে মোছা। Stream হলো ডায়েরি: পড়লে কিছু মোছে না। অনেকে একই পাতা পড়তে পারে, যে যার গতিতে, গত সপ্তাহ থেকেও।
+@ ["x-max-age"] = "7D"
+A diary grows forever, so say when old pages may go: after 7 days, or when it is over 1 GB.
+ডায়েরি বাড়তেই থাকে, তাই বলে দিন পুরোনো পাতা কখন যাবে: 7 দিন পরে, বা 1 GB পার হলে।
+@ await Read("report service, again          ", "first");
+Read everything a second time. Very useful after a bug: fix the code and count again.
+সব আবার পড়া। Bug-এর পরে খুব কাজে লাগে: code ঠিক করে আবার গোনা।
+@ new Dictionary<string, object?> { ["x-stream-offset"] = offset }
+The offset is the page number where you start. Save your last one, so you can go on there after a restart.
+Offset হলো কোন পাতা থেকে শুরু। শেষটা save রাখুন, যাতে restart-এর পরে সেখান থেকে চলে।
+# 19
+Networks break, that is normal. The library reconnects by itself and sets up your channels, queues and consumers again. But the very first connection is your job.
+Network কাটে, এটা স্বাভাবিক। Library নিজে reconnect করে আর channel, queue, consumer আবার সাজায়। কিন্তু একদম প্রথম connection আপনার দায়িত্ব।
+@ for (int wait = 1; ; wait = Math.Min(wait * 2, 30))
+RabbitMQ may start slower than your app. Try after 1, 2, 4, 8 seconds, never longer than 30.
+RabbitMQ আপনার app-এর চেয়ে দেরিতে চালু হতে পারে। 1, 2, 4, 8 সেকেন্ড পরে চেষ্টা, 30-এর বেশি নয়।
+@ ClientProvidedName = "sms-service"
+A name for your line on the web page. When something is wrong at night, you see at once whose it is.
+Web page-এ আপনার line-এর নাম। রাতে সমস্যা হলে সাথে সাথে বোঝা যায় কারটা।
+@ await channel.BasicCancelAsync(tag);                            // 1. no new work
+@ while (Volatile.Read(ref working) > 0) await Task.Delay(50);    // 2. finish what is in my hand
+A new version means the old app stops. Stop like a shop: close the door, serve the people inside, then turn off the light.
+নতুন version মানে পুরোনো app থামবে। দোকানের মতো থামুন: দরজা বন্ধ, ভেতরের লোকদের কাজ শেষ, তারপর বাতি নেভান।
+# 20
+A library like MassTransit hides queues, retries and dead letters. You write only the message and the consumer. Learn the plain way first (lessons 1 to 19), then you understand what the library does when something breaks.
+MassTransit-এর মতো library queue, retry, dead letter সব আড়াল করে। আপনি শুধু message আর consumer লেখেন। আগে সাধারণ উপায় শিখুন (lesson 1 থেকে 19), তাহলে কিছু ভাঙলে বুঝবেন library কী করছে।
+@ x.AddConsumer<SendSms>();
+Register your class that handles the message. The library finds out which message it wants.
+Message সামলানোর class-টা জানান। কোন message চায় library নিজে বুঝে নেয়।
+@ cfg.UseMessageRetry(retry => retry.Interval(2, TimeSpan.FromMilliseconds(300)));
+One line in place of all our retry code: 2 more tries, 300 ms apart.
+আমাদের পুরো retry code-এর বদলে এক লাইন: 300 ms পরপর আরও 2 বার চেষ্টা।
+@ class SendSms : IConsumer<OrderPlaced>
+@ {
+@     public Task Consume(ConsumeContext<OrderPlaced> context)
+No bytes, no JSON, no ack. If the method ends well, the ack is sent. If it throws, the retry begins.
+Byte, JSON, ack কিছুই নেই। Method ঠিকমতো শেষ হলে ack যায়। Error দিলে retry শুরু।
+@ // Failed messages wait in the queue "SendSms_error"
+The dead queue is made for you. Remember to look into it.
+Dead queue নিজেই তৈরি হয়। সেটা দেখতে ভুলবেন না।
+# 21
+A vhost is a separate room in the same RabbitMQ: "test" and "live" do not see each other. And each service gets its own user that may only do its own job. If one password leaks, the damage stays small.
+Vhost হলো একই RabbitMQ-তে আলাদা ঘর: "test" আর "live" একে অন্যকে দেখে না। প্রতিটা service-এর নিজের user, শুধু নিজের কাজ করতে পারে। একটা password ফাঁস হলেও ক্ষতি ছোট থাকে।
+@ set_permissions -p live orders-api  '^shop$' '^shop$' '^$'
+Three patterns: configure, write, read. This user may write to shop and read nothing at all.
+তিনটা pattern: configure, write, read। এই user shop-এ লিখতে পারে, কিছুই পড়তে পারে না।
+@ '^sms'   '^sms'   '^(sms|shop)'
+The SMS service may make its own queues that start with sms, and read from shop.
+SMS service sms দিয়ে শুরু নিজের queue বানাতে পারে, আর shop থেকে পড়তে পারে।
+@ docker exec rabbit rabbitmqctl delete_user guest
+Everybody knows guest / guest. Delete it on a real server.
+guest / guest সবাই জানে। আসল server-এ মুছে দিন।
+@ amqps://orders-api:PASSWORD@mq.bank.local:5671/live
+amqps with s is encrypted, port 5671. The last part is the vhost.
+s-সহ amqps মানে encrypted, port 5671। শেষ অংশ হলো vhost।
+# 22
+A broken queue makes no noise. The website works, orders come in, only no SMS goes out. So watch three numbers: how many wait, how many readers there are, and is anything in the dead queue.
+নষ্ট queue শব্দ করে না। Website চলে, order আসে, শুধু SMS যায় না। তাই তিনটা সংখ্যা দেখুন: কত অপেক্ষায়, কতজন reader, আর dead queue-তে কিছু আছে কি না।
+@ await http.GetFromJsonAsync<JsonArray>("/api/queues")
+The web page of RabbitMQ also has an API. Everything you see there, your program can read too.
+RabbitMQ-র web page-এর API-ও আছে। সেখানে যা দেখেন, program-ও পড়তে পারে।
+@ consumers == 0 ? "ALARM: nobody is reading"
+Zero readers: the worker is down. This is the most urgent alarm.
+Reader শূন্য: worker বন্ধ। এটাই সবচেয়ে জরুরি alarm।
+@ waiting > 1000 ? "ALARM: the workers are too slow" : "ok"
+The number to choose depends on your work. More important: does it grow for ten minutes without coming down?
+কোন সংখ্যা নেবেন তা কাজের উপর। আরও জরুরি: দশ মিনিট ধরে বাড়ছেই, কমছে না?
+# 23
+A fake RabbitMQ in a test says yes to everything, also to your wrong settings. Testcontainers starts a real one in Docker for the test and deletes it afterwards.
+Test-এ নকল RabbitMQ সবকিছুতে হ্যাঁ বলে, ভুল setting-এও। Testcontainers test-এর জন্য Docker-এ আসলটা চালায়, পরে মুছে দেয়।
+@ new RabbitMqBuilder("rabbitmq:4-management-alpine").Build();
+Use the same version as on your live server.
+Live server-এ যে version, এখানেও সেটা।
+@ : IClassFixture<RabbitFixture>
+Start it one time for all tests of this class, because starting takes some seconds.
+এই class-এর সব test-এর জন্য একবার চালু, কারণ চালু হতে কয়েক সেকেন্ড লাগে।
+@ Assert.Equal("01711", await seen.Task.WaitAsync(TimeSpan.FromSeconds(5)));
+The good way: the message comes in, the worker sees it, and we wait for at most 5 seconds.
+ভালো পথ: message আসে, worker দেখে, আমরা সর্বোচ্চ 5 সেকেন্ড অপেক্ষা করি।
+@ Assert.Equal(1u, await channel.MessageCountAsync("bad.dead"));
+The bad way must be tested too: the broken message has to be in the dead queue. This proves the settings of the queue.
+খারাপ পথও test করতে হবে: ভাঙা message dead queue-তে থাকতে হবে। এতে queue-র setting প্রমাণ হয়।
+# 24
+Do not choose by fame. Kafka is great, but for sending 5,000 SMS a day it is a truck for one bag of rice. Start with the smallest thing that fits.
+নাম দেখে বাছবেন না। Kafka দারুণ, কিন্তু দিনে 5,000 SMS-এর জন্য সেটা এক বস্তা চালের জন্য ট্রাক। যেটুকুতে চলে সেটুকু দিয়ে শুরু করুন।
+@ Kafka            a huge log that is kept,
+Kafka is the diary (stream) made very big. RabbitMQ is the to-do list with clever sorting.
+Kafka হলো খুব বড় ডায়েরি (stream)। RabbitMQ হলো বুদ্ধিমান বাছাইসহ কাজের তালিকা।
+@ Channel<T>       inside one process, no server
+Built into .NET, no server. But when the app restarts, waiting work is gone.
+.NET-এর ভেতরেই আছে, server লাগে না। তবে app restart হলে জমা কাজ শেষ।
+@ Hangfire/Quartz  jobs at a time, saved in the DB
+A different question: not "when a message comes" but "at 2 o'clock at night".
+আলাদা প্রশ্ন: "message এলে" নয়, "রাত 2টায়"।
+# 25
+Follow one transfer: money moves and an outbox row is saved together, the job sends the row, the worker sends the SMS, a failure waits and comes back, a copy is skipped, a bad number goes to the dead queue. Lessons 8 to 14 in one program.
+একটা transfer ধরে দেখুন: টাকা সরা আর outbox row একসাথে save, job row পাঠায়, worker SMS দেয়, fail হলে অপেক্ষা করে ফেরে, copy বাদ যায়, ভুল number যায় dead queue-তে। Lesson 8 থেকে 14 এক program-এ।
+@ a.Balance -= amount; b.Balance += amount;
+@     db.Outbox.Add(
+The money and the message in one SaveChanges. There is never an SMS without a transfer.
+টাকা আর message এক SaveChanges-এ। Transfer ছাড়া SMS কখনো হয় না।
+@ await SendOutbox(again: true);
+On purpose we send everything two times, like after a crash. The result shows that nobody gets two SMS.
+ইচ্ছা করে সব দুইবার পাঠাই, crash-এর পরে যেমন হয়। ফলে দেখা যায় কেউ দুইটা SMS পায় না।
+@ bool final = error is ArgumentException || tries >= 3;
+Two kinds of errors: a missing number never gets better, so give up at once. "Company is down" can get better, so try again.
+দুই রকম error: number না থাকলে কখনো ঠিক হবে না, তাই সাথে সাথে বাদ। "Company বন্ধ" ঠিক হতে পারে, তাই আবার চেষ্টা।
+@ if (await db.Inbox.AnyAsync(x => x.MessageId == id)) Console.WriteLine("   second copy skipped");
+First look in the inbox: did we do this message already?
+আগে inbox দেখি: এই message কি করা হয়ে গেছে?
+# 26
+Draw while you talk. A box for the producer, a desk, two queues, a dead queue. A picture shows that you have really built it.
+বলতে বলতে আঁকুন। Producer-এর একটা বাক্স, একটা টেবিল, দুইটা queue, একটা dead queue। ছবি দেখায় আপনি সত্যি এটা বানিয়েছেন।
+@ A  Outbox + publisher confirms + durable quorum queue + persistent message + manual ack.
+Say it along the way of the message: leaving the app (outbox, confirm), waiting (quorum, persistent), arriving (ack).
+Message-এর পথ ধরে বলুন: app থেকে বের হওয়া (outbox, confirm), অপেক্ষা (quorum, persistent), পৌঁছানো (ack)।
+@ A  Are there consumers? Are they failing? Then add workers, raise prefetch, make the work faster.
+They want to see that you look first and act second. Adding workers does not help when every message fails.
+তারা দেখতে চায় আপনি আগে দেখেন, পরে করেন। সব message fail করলে worker বাড়িয়ে লাভ নেই।
+@ A  Only add optional fields.
+Old and new versions run side by side for a while. A removed field breaks the old one.
+কিছুদিন পুরোনো আর নতুন version পাশাপাশি চলে। কোনো field বাদ দিলে পুরোনোটা ভাঙে।

@@ -352,6 +352,11 @@ aside nav button {
   border-left: 3px solid var(--d-accent);
   background: var(--d-card);
 }
+.topic-card div {
+  margin-top: 10px;
+  padding-left: 14px;
+  border-left: 3px solid var(--d-line);
+}
 .explain-card ol {
   margin: 10px 0 0;
   padding: 0;
@@ -388,6 +393,7 @@ aside nav button {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.data-lesson .topic-card p,
 .data-lesson .explain-card p {
   color: var(--d-ink);
   font-size: 15px;

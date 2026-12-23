@@ -1,4 +1,6 @@
 # 1
+Why split it? So that three people can work at once, and a change of colour never breaks a money rule. If you see SQL inside a view, the split is broken.
+ভাগ করা কেন? যাতে তিনজন একসাথে কাজ করতে পারে, আর রং বদলালে টাকার নিয়ম না ভাঙে। View-এর ভেতরে SQL দেখলে বুঝবেন ভাগটা ভেঙে গেছে।
 @ Routing      "Products" -> ProductsController, "Details" -> method, 5 -> id
 Routing cuts the address into pieces. Each piece has a job: which class, which method, which number.
 Routing address-টা টুকরো করে। প্রতিটা টুকরোর কাজ আছে: কোন class, কোন method, কোন number।
@@ -12,6 +14,8 @@ Model হলো শুধু সেই data যা page-এর দরকার�
 The view puts the data into HTML. The browser gets only finished HTML and never sees your C#.
 View data-টা HTML-এ বসায়। Browser শুধু তৈরি HTML পায়, আপনার C# কখনো দেখে না।
 # 2
+Razor is HTML with small pieces of C#. The sign @ means: now comes C#. Everything you print with @ is made safe first, so <big> is shown as text and does not become HTML.
+Razor হলো HTML-এর ভেতরে ছোট C#। @ মানে: এখন C# আসছে। @ দিয়ে যা দেখান তা আগে নিরাপদ করা হয়, তাই <big> লেখা হিসেবেই দেখায়, HTML হয় না।
 @ builder.Services.AddControllersWithViews();
 Turns on MVC: controllers and also .cshtml pages. For a pure API, AddControllers is enough.
 MVC চালু করে: controller আর .cshtml page দুটোই। শুধু API হলে AddControllers-ই যথেষ্ট।
@@ -31,6 +35,8 @@ View-এর প্রথম লাইন বলে কোন type-এর data �
 asp-action makes the link by itself: /Products/Details/2. Change the route later and all links still work.
 asp-action নিজেই link বানায়: /Products/Details/2। পরে route বদলালেও সব link ঠিক থাকে।
 # 3
+Environment means: where is the app running? Development is your computer, Production is the live server. The name comes from ASPNETCORE_ENVIRONMENT. If nobody sets it, it is Production, so the safe choice is the default.
+Environment মানে app কোথায় চলছে। Development আপনার computer, Production live server। নামটা আসে ASPNETCORE_ENVIRONMENT থেকে। কেউ না দিলে Production, মানে নিরাপদটাই default।
 @ wwwroot/            css, js, pictures. The ONLY folder the world can open
 Never put a file with secrets here. Everything in wwwroot can be opened by its address.
 গোপন কিছু আছে এমন file এখানে রাখবেন না। wwwroot-এর সবকিছু address দিয়ে খোলা যায়।
@@ -44,6 +50,8 @@ Setting আসলে লেখা। GetValue<int> সেটাকে সংখ�
 On your own computer this file is read after the first one and wins. So tax is 0 there and 5 on the live server.
 নিজের computer-এ এই file পরে পড়া হয়, তাই এটাই জেতে। সেখানে tax 0, live server-এ 5।
 # 4
+Which one? The same frame around all pages: layout. A piece that gets its data from the page: partial. A piece that must fetch its own data, like cart, menu or news: view component.
+কোনটা কখন? সব page-এর চারপাশের frame: layout। Page থেকে data পাওয়া টুকরো: partial। নিজে data আনে এমন টুকরো, যেমন cart, menu, খবর: view component।
 @ @RenderBody()
 The layout is the frame of all pages. The content of each page comes in at this place.
 Layout হলো সব page-এর frame। প্রতিটা page-এর নিজের লেখা এই জায়গায় বসে।
@@ -60,6 +68,8 @@ Partial শুধু দেওয়া data দেখায়। View componen
 A second place that a page may fill, here for its own JavaScript. required: false means that a page can leave it empty.
 আরেকটা জায়গা যা page ভরতে পারে, এখানে নিজের JavaScript-এর জন্য। required: false মানে খালি রাখলেও চলে।
 # 5
+The browser can check too, and that feels fast. But anybody can turn off JavaScript or send a request by hand. So the check on the server is the real one; the browser is only help.
+Browser-ও যাচাই করতে পারে, দ্রুত লাগে। কিন্তু যে কেউ JavaScript বন্ধ করতে পারে বা হাতে request পাঠাতে পারে। তাই server-এর যাচাইটাই আসল; browser শুধু সাহায্য।
 @ [Required(ErrorMessage = "Write your name"), StringLength(50)] public string Name
 The rules stand on the property. The same rules give the error text to the page.
 নিয়মগুলো property-র উপরে লেখা। এখান থেকেই page error-এর লেখা পায়।
@@ -79,6 +89,8 @@ Email ঘরের error এখানে আসে। Error না থাকল�
 Each form gets a hidden secret number. A fake form on another site does not have it, so it is refused.
 প্রতিটা form-এ একটা লুকানো গোপন number থাকে। অন্য site-এর নকল form-এ সেটা নেই, তাই ফেরত যায়।
 # 6
+This habit has a name: Post, Redirect, Get (PRG). You have seen the browser message "Send the form again?" That page forgot PRG.
+এই অভ্যাসের নাম Post, Redirect, Get (PRG)। Browser-এর "আবার form পাঠাবেন?" বার্তা নিশ্চয়ই দেখেছেন। সেই page PRG ভুলে গেছে।
 @ ViewBag.Count = orders.Count; return View();
 ViewBag carries small things from controller to page. It lives for this one page only.
 ViewBag controller থেকে page-এ ছোট জিনিস নেয়। শুধু এই একটা page-এর জন্য বাঁচে।
@@ -92,6 +104,10 @@ Good: we send the browser to a normal GET page. Refresh now only loads that page
 A redirect is a new request, so ViewBag would be lost. TempData waits for the next page and then disappears.
 Redirect মানে নতুন request, তাই ViewBag হারিয়ে যেত। TempData পরের page পর্যন্ত থাকে, তারপর মুছে যায়।
 # 7
+The three commands: "dotnet ef migrations add First" writes the steps, you read them, "dotnet ef database update" runs them. Each migration is like a commit for your tables: the whole team gets the same database.
+তিনটা কাজ: "dotnet ef migrations add First" ধাপগুলো লেখে, আপনি পড়েন, "dotnet ef database update" চালায়। প্রতিটা migration table-এর commit-এর মতো: পুরো team একই database পায়।
+Always read a migration before you run it. A renamed property can look to EF like "delete the old column, make a new one", and the data is gone.
+চালানোর আগে migration পড়ুন। Property-র নাম বদলালে EF ভাবতে পারে "পুরোনো column মোছো, নতুন বানাও", আর data শেষ।
 @ public class ShopDb(DbContextOptions<ShopDb> options) : DbContext(options)
 The DbContext is your door to the database. Each DbSet in it is one table.
 DbContext হলো database-এ ঢোকার দরজা। এর প্রতিটা DbSet একটা table।
@@ -112,6 +128,10 @@ Ten digits, two of them after the point. Without this SQL Server gives a warning
 Two categories with the same name are impossible. The database itself guards this.
 একই নামের দুই category হতে পারে না। Database নিজেই এটা পাহারা দেয়।
 # 8
+DI means: do not make your tools yourself, ask for them. A cook does not build the oven; he finds it in the kitchen. The kitchen is Program.cs.
+DI মানে: নিজের যন্ত্র নিজে বানাবেন না, চেয়ে নিন। রাঁধুনি চুলা বানায় না, রান্নাঘরে পায়। সেই রান্নাঘর হলো Program.cs।
+A rule to remember: a long-living object must not hold a short-living one. A singleton with a scoped database context inside is a famous bug.
+মনে রাখার নিয়ম: দীর্ঘজীবী object-এর ভেতরে স্বল্পজীবী object রাখবেন না। Singleton-এর ভেতরে scoped database context একটা বিখ্যাত bug।
 @ public interface IProductRepository { Task<List<Product>> CheaperThan(decimal price); }
 The interface says what can be asked, not how it is done. The controller needs to know nothing more.
 Interface বলে কী চাওয়া যায়, কীভাবে হবে তা নয়। Controller-এর এর বেশি জানার দরকার নেই।
@@ -125,6 +145,10 @@ We never write new. The controller only says what it needs, and DI gives it.
 We ask for each kind two times. Transient: two different objects. Scoped: the same one inside a request. Singleton: one for the whole app.
 প্রতিটা দুইবার করে চাই। Transient: দুইটা আলাদা object। Scoped: এক request-এ একটাই। Singleton: পুরো app-এ একটা।
 # 9
+Cookie or JWT? A website in a browser: cookie, because the browser sends it by itself and JavaScript cannot touch it. A mobile app or another system: JWT.
+Cookie না JWT? Browser-এর website: cookie, কারণ browser নিজে পাঠায় আর JavaScript ধরতে পারে না। Mobile app বা অন্য system: JWT।
+In a real project use ASP.NET Core Identity. It has registration, lock after wrong tries and 2FA ready. This lesson shows what it does inside.
+আসল project-এ ASP.NET Core Identity ব্যবহার করুন। Registration, বারবার ভুলে lock, 2FA তৈরি আছে। এই lesson দেখায় ভেতরে সে কী করে।
 @ o.LoginPath = "/Account/Login";
 Somebody without a login opens a closed page: he is sent here.
 Login ছাড়া কেউ বন্ধ page খুললে তাকে এখানে পাঠানো হয়।
@@ -145,6 +169,10 @@ Login-এর পরে আগের page-এ ফেরত, তবে শুধ�
 [Authorize] on the class: login needed. This line adds: only the role Admin.
 Class-এর উপরে [Authorize] মানে login লাগবে। এই লাইন যোগ করে: শুধু Admin role।
 # 10
+An upload is one of the most dangerous parts of a site: a stranger writes a file on your disk. So never keep his name, never trust his type, limit the size, and never let the folder run programs.
+Upload site-এর সবচেয়ে বিপজ্জনক অংশের একটা: অচেনা লোক আপনার disk-এ file লেখে। তাই তার দেওয়া নাম রাখবেন না, type বিশ্বাস করবেন না, size-এর সীমা দিন, আর folder থেকে program চলতে দেবেন না।
+In the database save only the address of the picture, not the picture. With two servers keep the files in shared storage.
+Database-এ ছবি নয়, শুধু ছবির address রাখুন। দুই server হলে file রাখুন ভাগ করা storage-এ।
 @ [Required(ErrorMessage = "Choose a picture")] public IFormFile? Picture { get; set; }
 IFormFile is the uploaded file: its size, its name and its content.
 IFormFile হলো upload করা file: তার size, নাম আর ভেতরের data।
@@ -161,6 +189,8 @@ Our own new name. Two people can upload pen.png, and a dangerous name like ../..
 Not a real picture: show the form again with a message under it.
 আসল ছবি না: একটা বার্তা নিয়ে form আবার দেখাও।
 # 11
+The server still makes the HTML, and JavaScript only carries it. So you write the form one time in Razor, with the same rules and error messages as on a normal page.
+HTML এখনো server বানায়, JavaScript শুধু বহন করে। তাই form একবারই Razor-এ লেখেন, সাধারণ page-এর মতো একই নিয়ম আর error সহ।
 @ PartialView("_Edit", p)
 Gives only the small form, without menu and footer. That is what we want inside a popup.
 Menu আর footer ছাড়া শুধু ছোট form দেয়। Popup-এর ভেতরে এটাই দরকার।
@@ -177,6 +207,8 @@ Form-এর সাধারণ পাঠানো থামাও। আমর�
 Delete is POST, never GET. A link that deletes could be opened by a search robot, and your products are gone.
 Delete সবসময় POST, কখনো GET নয়। Delete-এর link search robot খুলে ফেললে সব product শেষ।
 # 12
+The cookie holds only a ticket number, like at a cloakroom. Your coat (the data) stays with the server. If the server restarts and the data was in memory, the coats are gone.
+Cookie-তে শুধু একটা token number, cloakroom-এর মতো। আপনার কোট (data) server-এর কাছে থাকে। Data memory-তে থাকলে server restart হলে কোট শেষ।
 @ builder.Services.AddDistributedMemoryCache();
 The place where sessions are kept, here the memory of one server. With two servers use Redis, or users lose their cart.
 Session কোথায় থাকবে, এখানে এক server-এর memory-তে। দুই server হলে Redis লাগবে, না হলে user-এর cart হারাবে।
@@ -192,6 +224,8 @@ Three steps: read the cart (or start an empty one), add one, write it back. With
 A session cannot hold objects. So we turn the object into JSON text, and back when we read.
 Session object রাখতে পারে না। তাই object-কে JSON লেখা বানাই, পড়ার সময় আবার object।
 # 13
+The first week in a big old project is mostly reading. This trick saves hours: from the screen to the address, from the address to the method, from the method to the database.
+বড় পুরোনো project-এ প্রথম সপ্তাহ মূলত পড়া। এই কৌশল অনেক সময় বাঁচায়: screen থেকে address, address থেকে method, method থেকে database।
 @ if (app.Environment.IsDevelopment())
 All this help is only for your own computer. A live site must not show its inside.
 এই সব সাহায্য শুধু নিজের computer-এ। Live site নিজের ভেতরটা দেখাবে না।
@@ -205,6 +239,8 @@ Each answer now carries the name of its method. Open F12, Network, and you know 
 This method has its own address, so the controller name is not in it. For such pages search the text of the address in the code.
 এই method-এর নিজের address, তাতে controller-এর নাম নেই। এমন page-এর জন্য address-এর লেখা code-এ খুঁজুন।
 # 14
+Follow one click: the user types "pen" and presses Find. The browser opens /?search=pen, Index builds the query, the database gives five rows, the view draws the table. Every admin panel in the world works like this.
+একটা click ধরে এগোন: user "pen" লিখে Find চাপল। Browser খোলে /?search=pen, Index query বানায়, database পাঁচটা row দেয়, view table আঁকে। দুনিয়ার সব admin panel এভাবেই চলে।
 @ if (!string.IsNullOrWhiteSpace(search)) query = query.Where(p => p.Name.Contains(search));
 query is only a plan, not yet data. We add the filter only when something was typed.
 query এখনো শুধু পরিকল্পনা, data নয়। কিছু লেখা থাকলেই filter যোগ করি।
@@ -225,6 +261,8 @@ Post, Redirect, Get again: save, go to the list, show one message there.
 Sends one DELETE directly, without loading the product first.
 Product আগে না এনে সরাসরি একটা DELETE পাঠায়।
 # 15
+Test what the controller decides: which page, which redirect, was it saved. Do not test that MVC itself works; Microsoft did that already.
+Controller কী সিদ্ধান্ত নেয় সেটা test করুন: কোন page, কোন redirect, save হলো কি না। MVC নিজে কাজ করে কি না test করবেন না; Microsoft সেটা করেছে।
 @ class Fake : IProducts
 A small pretend store in memory. The test needs no database, so it takes milliseconds.
 Memory-তে ছোট একটা নকল store। Test-এ database লাগে না, তাই মুহূর্তে শেষ হয়।
@@ -238,6 +276,8 @@ Test-এর জরুরি অংশ: দাম ভুল হলে কিছ�
 A good price: the controller must redirect, and exactly one product is saved.
 দাম ঠিক হলে controller redirect করবে, আর ঠিক একটা product save হবে।
 # 16
+Practise with a friend: he asks in a mixed order, you answer in 30 seconds. Mark the ones where you stop, and read only those lessons again.
+বন্ধুর সাথে অনুশীলন করুন: সে এলোমেলো প্রশ্ন করবে, আপনি 30 সেকেন্ডে উত্তর দেবেন। যেখানে আটকান সেগুলো দাগ দিন, শুধু সেই lesson আবার পড়ুন।
 @ Middleware or filter?      middleware: every request.
 Say an example: logging all requests is middleware. Checking the model before one action is a filter.
 উদাহরণ দিন: সব request-এর log রাখা middleware। একটা action-এর আগে model দেখা filter।

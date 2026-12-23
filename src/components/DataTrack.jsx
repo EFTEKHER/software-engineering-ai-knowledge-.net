@@ -272,6 +272,18 @@ function Lesson({ section, lesson: l, lessons, lang, mark, done }) {
           <Pair en={l.storyEn} bn={l.storyBn} lang={lang} />
         </div>
       </div>
+      {l.topic?.length > 0 && (
+        <section className="topic-card">
+          <h2>
+            <T>Understand the topic · বিষয়টা বুঝুন</T>
+          </h2>
+          {l.topic.map((s, i) => (
+            <div key={i}>
+              <Pair en={s.en} bn={s.bn} lang={lang} />
+            </div>
+          ))}
+        </section>
+      )}
       {l.grid && <Sheet grid={l.grid} formulas={l.formulas} />}
       {l.formulas.length > 0 && (
         <ul className="formula-list">
@@ -354,7 +366,7 @@ function Lesson({ section, lesson: l, lessons, lang, mark, done }) {
           )}
         </section>
       )}
-      {l.explain && (
+      {l.explain?.length > 0 && (
         <section className="explain-card">
           <h2>
             <T>Code explained · কোড বুঝে নিন</T>

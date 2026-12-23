@@ -89,20 +89,28 @@ export function shapeSection(id, raw, outputs) {
       };
     });
 }
-/* explain/<section>.txt: "# 3" starts lesson 3 (counted from 1), "@ code" is a piece of its code,
-   and the next two lines explain it in English and in Bangla. */
+/* explain/<section>.txt: "# 3" starts lesson 3 (counted from 1). First come pairs of lines (English, Bangla)
+   about the topic. Then "@ code" is a piece of its code, and the next two lines explain it. */
 export function readExplain(text) {
   const all = {};
-  let steps = null;
+  let topic = null,
+    steps = null;
   for (const line of text.split("\n")) {
-    if (/^# \d+$/.test(line)) steps = all[+line.slice(2) - 1] = [];
-    else if (line.startsWith("@ ")) {
+    if (/^# \d+$/.test(line)) {
+      topic = [];
+      steps = [];
+      all[+line.slice(2) - 1] = { topic, steps };
+    } else if (line.startsWith("@ ")) {
       const last = steps.at(-1);
       if (last && !last.en) last.code += "\n" + line.slice(2);
       else steps.push({ code: line.slice(2), en: "", bn: "" });
     } else if (line.trim()) {
-      const last = steps.at(-1);
-      last[last.en ? "bn" : "en"] = line.trim();
+      if (!steps.length && topic.at(-1)?.bn !== "")
+        topic.push({ en: line.trim(), bn: "" });
+      else {
+        const last = steps.at(-1) || topic.at(-1);
+        last[last.en ? "bn" : "en"] = line.trim();
+      }
     }
   }
   return all;
@@ -120,7 +128,8 @@ export async function loadSection(id) {
   const steps = readExplain(text);
   return shapeSection(id, raw.default, outputs.default).map((l) => ({
     ...l,
-    explain: steps[l.index],
+    topic: steps[l.index]?.topic,
+    explain: steps[l.index]?.steps,
   }));
 }
 export async function loadTitles() {

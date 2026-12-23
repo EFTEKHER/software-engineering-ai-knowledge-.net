@@ -1,0 +1,311 @@
+# 1
+Think of a phone call and letters. HTTP is letters: you write, you get one answer, finished. SignalR is a phone call: the line stays open and both can talk at any time.
+চিঠি আর phone call ভাবুন। HTTP হলো চিঠি: লেখেন, একটা উত্তর পান, শেষ। SignalR হলো phone call: line খোলা থাকে, দুজনেই যখন খুশি কথা বলতে পারে।
+An open line costs memory for each user. So use it only on pages that really change by themselves.
+খোলা line-এ প্রতি user-এর জন্য memory লাগে। তাই যে page সত্যিই নিজে নিজে বদলায় শুধু সেখানেই ব্যবহার করুন।
+@ Polling cost: 10,000 users x 1 question every 5 s = 2,000 requests per second,
+Do the sum: 10,000 users ask every 5 seconds. The server works hard only to say "nothing new".
+হিসাবটা করুন: 10,000 user প্রতি 5 সেকেন্ডে জিজ্ঞেস করে। Server খেটে মরে শুধু "নতুন কিছু নেই" বলতে।
+@ CONNECTION   one open tab or one phone. It has a ConnectionId
+The id belongs to the line, not to the person. After a refresh the same person has a new id.
+Id-টা line-এর, মানুষের নয়। Page refresh করলে একই মানুষের নতুন id হয়।
+# 2
+"Hub" means the middle point where all lines meet. A client never talks to another client directly. It tells the hub, and the hub tells the others.
+Hub মানে মাঝখানের জায়গা যেখানে সব line মেলে। এক client কখনো সরাসরি আরেক client-কে বলে না। সে hub-কে বলে, hub বাকিদের জানায়।
+@ builder.Services.AddSignalR();
+@ var app = builder.Build();
+@ app.MapHub<ChatHub>("/chat");
+Turn SignalR on and give the hub an address. Clients connect to /chat.
+SignalR চালু করে hub-কে একটা address দেওয়া। Client /chat-এ যুক্ত হয়।
+@ connection.On<string, string>("Receive", (from, text) =>
+The client says: when you call me with the name "Receive", run this code. The two strings are the values that come with it.
+Client বলে: "Receive" নামে ডাকলে এই code চালাও। দুইটা string হলো সাথে আসা মান।
+@ await rahim.InvokeAsync("Send", "Rahim", "Hello everybody!");
+Rahim calls the method Send on the server, as if it were in his own program.
+Rahim server-এর Send method ডাকে, যেন সেটা তার নিজের program-এই আছে।
+@ => await Clients.All.SendAsync("Receive", from, text);
+The hub calls "Receive" on every open line. Both screens show the text, Rahim's too.
+Hub প্রতিটা খোলা line-এ "Receive" ডাকে। দুই screen-এই লেখা আসে, Rahim-এরটাতেও।
+# 3
+The JavaScript client works the same in plain HTML, React and Angular. In React open the connection in useEffect and stop it when the component goes away, otherwise you get two lines and every message comes twice.
+JavaScript client সাধারণ HTML, React, Angular সবখানে একই। React-এ useEffect-এ connection খুলুন আর component গেলে বন্ধ করুন, না হলে দুইটা line হবে আর প্রতিটা message দুইবার আসবে।
+@ .WithOrigins("http://localhost:5173").AllowAnyHeader().AllowAnyMethod().AllowCredentials()
+The web page comes from another address than the API, so the browser asks for permission (CORS). SignalR sends cookies, so you must name the site; a * is not allowed.
+Web page আর API-র address আলাদা, তাই browser অনুমতি চায় (CORS)। SignalR cookie পাঠায়, তাই site-এর নাম লিখতে হয়; * চলে না।
+@ .withAutomaticReconnect()
+If the line breaks, try again by itself. Without it one weak moment of Wi-Fi ends the chat.
+Line কাটলে নিজে আবার চেষ্টা করে। না থাকলে এক মুহূর্তের দুর্বল Wi-Fi-তেই chat শেষ।
+@ connection.on("Receive", (from, text, year) => {
+Written before start(). A message could arrive in the first moment, and somebody must be listening.
+start()-এর আগে লেখা। প্রথম মুহূর্তেই message আসতে পারে, তখন কাউকে শুনতে হবে।
+@ await connection.invoke("Send", "Salma", "Hi from JavaScript");
+invoke waits until the server is done. Its sister send only throws the message and does not wait.
+invoke server-এর কাজ শেষ হওয়া পর্যন্ত অপেক্ষা করে। আরেকটা আছে send, সেটা পাঠিয়েই চলে যায়।
+# 4
+Before you write Clients.All, ask: may everybody read this? A bank balance sent to All is a data leak, even if the screens do not show it.
+Clients.All লেখার আগে ভাবুন: সবাই কি এটা পড়তে পারে? Bank balance All-এ পাঠালে তা data ফাঁস, screen না দেখালেও।
+@ public Task ToAll() => Clients.All.SendAsync("Ping");
+Everybody with an open line hears it: A, B and C.
+যার line খোলা সবাই শোনে: A, B আর C।
+@ public Task ToCaller() => Clients.Caller.SendAsync("Ping");
+Only the one who called. Good for "your order is saved".
+যে ডেকেছে শুধু সে। "আপনার order save হয়েছে" বলার জন্য ভালো।
+@ public Task ToOthers() => Clients.Others.SendAsync("Ping");
+All except the caller. Good for "Rahim is typing", because Rahim knows that himself.
+যে ডেকেছে সে বাদে সবাই। "Rahim is typing"-এর জন্য ভালো, কারণ Rahim নিজে তো জানেই।
+@ public Task ToOne(string connectionId) => Clients.Client(connectionId).SendAsync("Ping");
+One single line, by its id. For a person use User (login lesson), because he can have several lines.
+id দিয়ে শুধু একটা line। মানুষের জন্য User ব্যবহার করুন (login lesson), কারণ তার কয়েকটা line থাকতে পারে।
+# 5
+Without groups you would keep a list yourself: which connection looks at which order. SignalR keeps this list for you. But it is not saved: after a reconnect the client must join again.
+Group না থাকলে নিজে তালিকা রাখতে হতো: কোন connection কোন order দেখছে। SignalR সেটা রাখে। তবে save থাকে না: reconnect হলে client-কে আবার join করতে হয়।
+@ Groups.AddToGroupAsync(Context.ConnectionId, $"order-{order}");
+Put this line into the room "order-7". The room is born with its first member.
+এই line-কে "order-7" ঘরে ঢোকাও। প্রথম সদস্য এলেই ঘরটা তৈরি হয়।
+@ Clients.Group($"order-{order}").SendAsync("Status", order, status);
+Only people in this room hear it. Salma follows order 8, so she hears nothing about order 7.
+শুধু এই ঘরের লোক শোনে। Salma order 8 দেখছে, তাই order 7-এর কিছুই শোনে না।
+@ await rahim.InvokeAsync("Unfollow", 7);
+Rahim leaves the page, so he leaves the room. Look at the result: "delivered" reaches nobody.
+Rahim page ছেড়ে গেলে ঘরও ছাড়ে। ফল দেখুন: "delivered" কারও কাছে যায় না।
+# 6
+A "magic string" is a name that the compiler cannot check. The mistake shows up only when the program runs, or worse, never: the message just does not arrive.
+Magic string হলো এমন নাম যা compiler যাচাই করতে পারে না। ভুল ধরা পড়ে program চললে, অথবা কখনোই না: message শুধু আসে না।
+@ public interface IPriceClient                    // put this in a shared project
+A list of everything the server may say to a client. Nobody writes a class for it; SignalR makes it.
+Server client-কে যা যা বলতে পারে তার তালিকা। এর class কেউ লেখে না; SignalR বানিয়ে নেয়।
+@ public class PriceHub : Hub<IPriceClient>
+Now Clients.All has the methods of the interface in place of SendAsync("...").
+এখন Clients.All-এ SendAsync("...")-এর বদলে interface-এর method থাকে।
+@ await Clients.All.PriceChanged(price);
+Write PriceChange by mistake and the project does not build. That is what we want.
+ভুলে PriceChange লিখলে project build-ই হয় না। এটাই তো চাই।
+@ client.On<Price>(nameof(IPriceClient.PriceChanged),
+nameof gives the name as text, but checked. Rename the method and this line changes with it.
+nameof নামটা লেখা হিসেবে দেয়, কিন্তু যাচাই করা। Method-এর নাম বদলালে এটাও বদলায়।
+# 7
+A hub object lives only while one client call runs. So you cannot keep a hub and use it later. IHubContext is the way to speak without any client calling you.
+Hub object শুধু একটা client call চলার সময় বাঁচে। তাই hub জমিয়ে রেখে পরে ব্যবহার করা যায় না। কোনো client না ডাকলেও কথা বলার উপায় IHubContext।
+@ async (int amount, IHubContext<NewsHub, INewsClient> hub) =>
+Ask for IHubContext like any other service. The API endpoint can now talk to all screens.
+অন্য service-এর মতোই IHubContext চেয়ে নিন। এখন API endpoint সব screen-এর সাথে কথা বলতে পারে।
+@ await hub.Clients.All.News($"{amount} taka sent");
+There is no Caller here, because no client called. All, Group and User work.
+এখানে Caller নেই, কারণ কোনো client ডাকেনি। All, Group আর User চলে।
+@ while (await timer.WaitForNextTickAsync(stop)) await hub.Clients.All.News("tick from the background");
+A background job that speaks every 400 ms. In real life: new prices, or a finished report.
+প্রতি 400 ms-এ কথা বলা background কাজ। আসলে হবে: নতুন দাম, বা তৈরি হওয়া report।
+# 8
+A phone that loses its signal does not say goodbye. The server notices only after about 30 seconds of silence. So "online" is never perfectly exact, not even in big apps.
+Signal হারানো phone বিদায় বলে না। Server প্রায় 30 সেকেন্ড চুপ থাকার পরে বোঝে। তাই "online" কখনো পুরো নিখুঁত নয়, বড় app-এও না।
+@ public bool CameOnline(string name) => open.AddOrUpdate(name, 1, (_, n) => n + 1) == 1;
+Count one more line for this person. Only if the count is now 1 did he really come online.
+এই মানুষের line একটা বাড়াও। সংখ্যা এখন 1 হলে তবেই সে সত্যি online হলো।
+@ public bool WentOffline(string name) => open.AddOrUpdate(name, 0, (_, n) => n - 1) == 0;
+One line less. At 0 he has no tab and no phone open.
+একটা line কমাও। 0 হলে তার কোনো tab বা phone খোলা নেই।
+@ public override async Task OnConnectedAsync()
+SignalR calls this by itself for each new line. OnDisconnectedAsync is the same for the end.
+প্রতিটা নতুন line-এ SignalR নিজে এটা ডাকে। শেষ হলে একইভাবে OnDisconnectedAsync।
+@ builder.Services.AddSingleton<Presence>();
+One counter for the whole app. Inside the hub the count would be lost after each call.
+পুরো app-এর জন্য একটা গণনাকারী। Hub-এর ভেতরে রাখলে প্রতি call-এর পরে হারিয়ে যেত।
+# 9
+SignalR does not promise that a message arrives. It is like a radio: who is not listening now, misses it. The solution is old and simple: number the messages and save them.
+Message পৌঁছাবেই, SignalR এমন কথা দেয় না। এটা radio-র মতো: এখন যে শুনছে না সে মিস করে। সমাধান পুরোনো আর সহজ: message-এ number দিন আর save করুন।
+@ .WithAutomaticReconnect([TimeSpan.FromMilliseconds(600), TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(10)])
+Our own waiting times: try after 0.6 seconds, then 2, then 10. After that it gives up and Closed runs.
+নিজেদের অপেক্ষার সময়: 0.6 সেকেন্ড, তারপর 2, তারপর 10। এরপর হাল ছাড়ে আর Closed চলে।
+@ foreach (var ball in await fan.InvokeAsync<List<Ball>>("Since", last)) Show(ball);
+Back online: "the last ball I saw was number 1, give me everything after it."
+আবার online: "আমি শেষ দেখেছি 1 নম্বর বল, তার পরের সব দাও।"
+@ if (b.No <= last) return; last = b.No;
+A ball can come twice, once live and once from the list. We have seen this number, so we skip it.
+একই বল দুইবার আসতে পারে, একবার live আর একবার তালিকা থেকে। এই number দেখা, তাই বাদ দিই।
+@ lock (all) all.Add(b = new(all.Count + 1, what)); return hub.Clients.All.SendAsync("Ball", b);
+First save with a number, then send. The other way round a message could be sent but never saved.
+আগে number দিয়ে save, তারপর পাঠানো। উল্টো করলে message যেত কিন্তু save থাকত না।
+# 10
+The user id must come from the token, never from a parameter. If the hub has a method Send(userId, text), a thief simply writes somebody else's id.
+User id আসবে token থেকে, কখনো parameter থেকে নয়। Hub-এ Send(userId, text) থাকলে চোর অন্যের id লিখে দেবে।
+@ c.Token ??= c.Request.Query["access_token"];
+The browser puts the token in the address of the hub. We read it there, but only for this one path.
+Browser hub-এর address-এ token বসায়। আমরা সেখান থেকে পড়ি, তবে শুধু এই path-এর জন্য।
+@ .Clients.User("101").SendAsync("Balance", 4500);
+Goes to phone and laptop of person 101, and to nobody else. The number is the NameIdentifier in the token.
+101 নম্বর মানুষের phone আর laptop-এ যায়, আর কারও কাছে না। এই number token-এর NameIdentifier।
+@ [Authorize]
+@ public class AccountHub : Hub
+Without a token you cannot even open the line. The result shows 401.
+Token ছাড়া line-ই খোলা যায় না। ফলে 401 দেখা যায়।
+@ [Authorize(Roles = "staff")]
+@     public Task Notice(string text)
+One method can be stricter than the hub. Salma has a line but may not call this.
+একটা method hub-এর চেয়ে কড়া হতে পারে। Salma-র line আছে, কিন্তু এটা ডাকতে পারে না।
+@ o.AccessTokenProvider = () => Task.FromResult<string?>(Token(id, role))
+SignalR asks this function for a token each time it connects. So after a reconnect it can use a fresh one.
+প্রতিবার connect-এর সময় SignalR এই function থেকে token নেয়। তাই reconnect-এ নতুন token ব্যবহার হয়।
+# 11
+The normal middleware of ASP.NET sees only the first request that opens the line. The messages after that do not pass through it. That is why hubs have their own filter.
+ASP.NET-এর সাধারণ middleware শুধু line খোলার প্রথম request দেখে। পরের message সেখান দিয়ে যায় না। তাই hub-এর নিজের filter আছে।
+@ throw new HubException("Please write something")
+The text of a HubException reaches the user. Use it for things that he can fix.
+HubException-এর লেখা user-এর কাছে যায়। সে ঠিক করতে পারে এমন ভুলে এটা দিন।
+@ throw new InvalidOperationException("password of the database is 1234");
+A normal exception. Look at the result: the client only sees that something failed. The secret stays inside.
+সাধারণ exception। ফল দেখুন: client শুধু জানে কিছু fail হয়েছে। গোপন কথা ভেতরেই থাকে।
+@ (Queue<DateTime>)(call.Context.Items["times"] ??= new Queue<DateTime>());
+For each line we remember the times of the last calls. Items is a small bag that belongs to one line.
+প্রতিটা line-এর শেষ call-গুলোর সময় মনে রাখি। Items হলো এক line-এর নিজের ছোট থলে।
+@ if (times.Count >= 6) throw new HubException("Too fast. Wait a little");
+Six calls in ten seconds are enough. This stops spam before it reaches your code.
+দশ সেকেন্ডে ছয়টা call যথেষ্ট। Spam আপনার code পর্যন্ত আসার আগেই থামে।
+@ try { return await next(call); }
+next runs the real hub method. Before it we count, after it we log.
+next আসল hub method চালায়। তার আগে গুনি, পরে log রাখি।
+# 12
+Without streaming the user looks at an empty screen for ten seconds. With it he sees the first word at once. The total time is the same, but it feels much faster.
+Streaming ছাড়া user দশ সেকেন্ড খালি screen দেখে। থাকলে সাথে সাথে প্রথম শব্দ। মোট সময় একই, কিন্তু অনেক দ্রুত লাগে।
+@ foreach (var word in text.Split(' ')) { await Task.Delay(50, stop); yield return word; }
+yield return gives one word now and then goes on. The method does not end after the first word.
+yield return এখন একটা শব্দ দেয়, তারপর কাজ চালিয়ে যায়। প্রথম শব্দেই method শেষ হয় না।
+@ await foreach (var word in client.StreamAsync<string>("Answer", "Your loan is ready"))
+await foreach takes each piece when it arrives.
+await foreach প্রতিটা টুকরো আসা মাত্র নেয়।
+@ [EnumeratorCancellation] CancellationToken stop
+When the client leaves, this token is cancelled. Without it the server would count forever for nobody.
+Client চলে গেলে এই token বাতিল হয়। না থাকলে server কারও জন্য না হয়েও অনন্তকাল গুনত।
+@ public async Task<double> Drive(IAsyncEnumerable<double> points)
+The other direction: the client sends many small points, and the server adds them while they come.
+উল্টো দিক: client অনেক ছোট point পাঠায়, server আসার সাথে সাথে যোগ করে।
+# 13
+A normal message is "here is some news". A client result is a question with an answer. Use it for one client only; you cannot ask a whole group this way.
+সাধারণ message মানে "এই নাও খবর"। Client result মানে উত্তরসহ প্রশ্ন। শুধু একজন client-এর জন্য; পুরো group-কে এভাবে জিজ্ঞেস করা যায় না।
+@ public interface IDriver { Task<bool> AcceptRide(string place, CancellationToken stop); }
+Task<bool> means: the client gives back yes or no. A plain Task would mean: only tell him.
+Task<bool> মানে client হ্যাঁ বা না ফেরত দেয়। শুধু Task হলে মানে কেবল জানানো।
+@ new CancellationTokenSource(TimeSpan.FromMilliseconds(500));
+We wait half a second. In a real app give the driver about 15 seconds.
+আধা সেকেন্ড অপেক্ষা করি। আসল app-এ driver-কে প্রায় 15 সেকেন্ড দিন।
+@ catch (Exception) when (limit.IsCancellationRequested) { answer = "no answer"; }
+Asif does not look at his phone. That is not an error, it is a normal case: ask the next driver.
+Asif phone দেখছে না। এটা error নয়, সাধারণ ঘটনা: পরের driver-কে জিজ্ঞেস করো।
+@ x.On("AcceptRide", answer);
+On the client this handler returns a value, and SignalR carries it back to the server.
+Client-এর এই handler একটা মান ফেরত দেয়, SignalR সেটা server-এ নিয়ে যায়।
+# 14
+JSON repeats the names and writes numbers as letters, so people can read it. MessagePack writes numbers as bytes, so only programs can read it. While you are learning, stay with JSON: you can see the messages in F12.
+JSON নামগুলো বারবার লেখে আর সংখ্যাও অক্ষরে লেখে, তাই মানুষ পড়তে পারে। MessagePack সংখ্যা byte-এ লেখে, শুধু program পড়ে। শেখার সময় JSON-এই থাকুন: F12-এ message দেখা যায়।
+@ builder.Services.AddSignalR().AddMessagePackProtocol();
+The server now speaks both. Each client chooses when it connects.
+Server এখন দুই ভাষাই বলে। প্রতিটা client connect করার সময় বেছে নেয়।
+@ new JsonHubProtocol().GetMessageBytes(message).Length;
+We ask both writers how many bytes the same message needs. Measure first, then decide.
+একই message-এ কত byte লাগে দুটোকেই জিজ্ঞেস করি। আগে মাপুন, পরে সিদ্ধান্ত।
+@ json * 86_400_000L / 1e9
+1,000 drivers x 86,400 seconds in a day = 86.4 million messages. Now a few bytes less make many gigabytes.
+1,000 driver x দিনে 86,400 সেকেন্ড = 8 কোটি 64 লাখ message। এখন কয়েক byte কম মানে অনেক gigabyte কম।
+# 15
+"Backplane" is a wire behind all servers. One server says a message into it, and all the others hear it and pass it on to their own clients.
+Backplane হলো সব server-এর পেছনের তার। এক server সেখানে message বলে, বাকিরা শুনে নিজের client-দের দেয়।
+Redis only passes the message on, it does not keep it. If Redis is down for a minute, those messages are lost. So the rule "save first" stays.
+Redis শুধু message এগিয়ে দেয়, রাখে না। এক মিনিট বন্ধ থাকলে সেই message হারায়। তাই "আগে save" নিয়ম থাকছেই।
+@ await using var server1 = await Server(5212, redis);
+@     await using var server2 = await Server(5213, redis);
+Two real servers in one program. Rahim is on the first, Salma on the second.
+এক program-এ সত্যিকারের দুইটা server। Rahim প্রথমটায়, Salma দ্বিতীয়টায়।
+@ if (redis) signalr.AddStackExchangeRedis("localhost:6379",
+The only change: one line. The hub code stays the same.
+একমাত্র বদল: এক লাইন। Hub-এর code একই থাকে।
+@ RedisChannel.Literal("shop")
+A name for our app. Without it two apps on the same Redis would hear each other.
+আমাদের app-এর নাম। না দিলে একই Redis-এর দুই app একে অন্যের message শুনত।
+# 16
+Three things can kill a live server: too many lines (memory), too big messages, and dead lines that nobody closes. Each setting here is against one of them.
+তিনটা জিনিস live server মেরে ফেলে: বেশি line (memory), বেশি বড় message, আর মরা line যা কেউ বন্ধ করে না। এখানকার প্রতিটা setting এদের একটার বিরুদ্ধে।
+@ o.KeepAliveInterval = TimeSpan.FromSeconds(15);
+Every 15 seconds the server says "I am still here". This also stops routers from closing a quiet line.
+প্রতি 15 সেকেন্ডে server বলে "আমি আছি"। এতে router-ও চুপচাপ line বন্ধ করে দেয় না।
+@ o.ClientTimeoutInterval = TimeSpan.FromSeconds(30);
+No sign from the client for 30 seconds: the line is dead, clean it up. Two missed signals, not one.
+30 সেকেন্ড client-এর কোনো সাড়া নেই: line মৃত, পরিষ্কার করো। একবার নয়, দুইবার মিস হলে।
+@ o.MaximumReceiveMessageSize = 32 * 1024;
+Nobody may send more than 32 KB in one message. In the result 10 KB passes and 50 KB closes the line.
+এক message-এ কেউ 32 KB-র বেশি পাঠাতে পারে না। ফলে 10 KB যায়, 50 KB-তে line বন্ধ হয়।
+@ .WithStatefulReconnect().WithAutomaticReconnect()
+Both sides keep the last messages for a moment. After a very short break they are sent again by themselves.
+দুই পক্ষই শেষ message-গুলো একটু রাখে। খুব ছোট বিরতির পরে সেগুলো নিজে আবার যায়।
+# 17
+The first request says: "I would like to change from HTTP to WebSocket." These words are in two headers that are meant only for the next machine. Nginx is the next machine, so it eats them, unless you tell it to pass them on.
+প্রথম request বলে: "HTTP থেকে WebSocket-এ যেতে চাই।" কথাটা থাকে দুইটা header-এ, যা শুধু পরের machine-এর জন্য। পরের machine হলো Nginx, তাই সে রেখে দেয়, যদি না এগিয়ে দিতে বলেন।
+@ proxy_set_header Upgrade $http_upgrade;           # the two important lines
+@       proxy_set_header Connection $connection_upgrade;
+Pass the wish on to our app. Forget these two and the chat still works, but slower, and nobody tells you why.
+ইচ্ছাটা app-কে পৌঁছে দাও। এই দুইটা ভুললেও chat চলে, কিন্তু ধীরে, আর কেউ কারণ বলে না।
+@ upstream app { ip_hash; server 127.0.0.1:5000; }
+SignalR may need several requests to connect, and all must reach the same server. ip_hash sends the same visitor to the same server.
+Connect করতে SignalR-এর কয়েকটা request লাগতে পারে, সব একই server-এ যেতে হবে। ip_hash একই visitor-কে একই server-এ পাঠায়।
+@ proxy_read_timeout 100s;
+Nginx closes a quiet line after 60 seconds. Our server speaks every 15, so 100 is safe.
+Nginx চুপচাপ line 60 সেকেন্ডে বন্ধ করে। আমাদের server প্রতি 15-তে কথা বলে, তাই 100 নিরাপদ।
+@ console.log("port " + port + ": " + (await c.invoke("How")));
+We ask which way was used. Port 8080 says WebSockets, port 8081 a slower way.
+কোন পথে গেল জিজ্ঞেস করি। Port 8080 বলে WebSockets, 8081 বলে ধীর একটা পথ।
+# 18
+A hub test answers two questions: does the right person hear it, and does the wrong person not hear it? The second is the more important one.
+Hub test দুই প্রশ্নের উত্তর দেয়: ঠিক মানুষ শোনে কি না, আর ভুল মানুষ শোনে না কি না। দ্বিতীয়টা বেশি জরুরি।
+@ builder.WebHost.UseTestServer();
+The app runs in memory without a port. Many tests can run at once and do not disturb each other.
+App port ছাড়া memory-তে চলে। অনেক test একসাথে চললেও কেউ কাউকে বিরক্ত করে না।
+@ var heard = new TaskCompletionSource<string>();
+@         c.On<string>("Receive", t => heard.TrySetResult(t));
+A box that waits for one message. As soon as it comes, the box is full and the test goes on.
+একটা message-এর জন্য অপেক্ষা করা বাক্স। আসা মাত্র বাক্স ভরে আর test এগোয়।
+@ await same.Task.WaitAsync(TimeSpan.FromSeconds(5))
+Wait for the message, but at most 5 seconds. A fixed Delay is either too long or too short.
+Message-এর জন্য অপেক্ষা, তবে সর্বোচ্চ 5 সেকেন্ড। বাঁধা Delay হয় বেশি লম্বা, না হয় বেশি ছোট।
+@ Assert.False(other.Task.IsCompleted);
+The person in Sylhet heard nothing. This line guards against a data leak.
+Sylhet-এর মানুষ কিছু শোনেনি। এই লাইন data ফাঁস থেকে বাঁচায়।
+# 19
+SSE is a normal HTTP answer that does not end. The server writes one more line when there is news. The browser reconnects by itself and tells which number it saw last.
+SSE হলো সাধারণ HTTP উত্তর যা শেষ হয় না। খবর এলে server আরেক লাইন লেখে। Browser নিজে reconnect করে আর বলে শেষ কোন number দেখেছে।
+@ request.Headers["Last-Event-ID"]
+After a break the browser brings back the last number. We go on from there and not from the start.
+বিরতির পরে browser শেষ number ফেরত আনে। আমরা শুরু থেকে নয়, সেখান থেকে এগোই।
+@ return TypedResults.ServerSentEvents(Steps(from, stop));
+One line turns a C# stream into SSE.
+এক লাইনে C# stream হয়ে যায় SSE।
+@ yield return new SseItem<string>(steps[i], "step") { EventId = (i + 1).ToString() };
+Each message has a text, a kind ("step") and a number. The number makes the catch-up possible.
+প্রতিটা message-এর লেখা, ধরন ("step") আর number আছে। Number থাকাতেই বাদ পড়াগুলো পাওয়া যায়।
+@ const line = new EventSource("/progress");
+Everything the browser needs. No package, no build step.
+Browser-এর এটুকুই লাগে। Package নেই, build নেই।
+# 20
+Follow one chat through the code: Rahim opens it, it is saved, all agents see it, Mina takes it, both write, Rahim loses the line, comes back and gets the missed line. Every lesson of this section is in this story.
+একটা chat ধরে code পড়ুন: Rahim খোলে, save হয়, সব agent দেখে, Mina নেয়, দুজনে লেখে, Rahim-এর line যায়, ফিরে এসে বাদ পড়া লেখা পায়। এই section-এর সব lesson এই গল্পে আছে।
+@ public bool Allows(string user) => user == customer || user == Agent;
+Only these two may read or write. Each method asks this first through desk.Get.
+শুধু এই দুজন পড়তে বা লিখতে পারে। প্রতিটা method আগে desk.Get দিয়ে এটা জিজ্ঞেস করে।
+@ lock (c) { if (c.Agent is not null) throw new HubException("Somebody was faster"); c.Agent = agent; }
+Two agents press "Take" at the same moment. lock lets one in at a time, so only the first gets the chat.
+দুই agent একসাথে "Take" চাপল। lock একবারে একজনকে ঢোকায়, তাই প্রথমজনই chat পায়।
+@ if (Context.User!.IsInRole("agent")) await Groups.AddToGroupAsync(Context.ConnectionId, "agents");
+Every agent goes into the room "agents" on arrival. New chats are shouted into this room only.
+প্রতিটা agent আসা মাত্র "agents" ঘরে ঢোকে। নতুন chat শুধু এই ঘরেই জানানো হয়।
+@ chat.Lines.Add(line = new(chat.Lines.Count + 1, Me, text));
+Save first, with a number. Then tell the other side. So nothing gets lost when he is offline.
+আগে number দিয়ে save। তারপর অন্যজনকে জানানো। তাই সে offline থাকলেও কিছু হারায় না।
+@ public List<Line> Since(int id, int no)
+"Give me all lines after number 3." This is what Rahim calls when he is back.
+"3 নম্বরের পরের সব লাইন দাও।" Rahim ফিরে এসে এটাই ডাকে।
+# 21
+Interviewers like to go deeper on one point: "And if the server restarts?" The honest answer: all lines break, clients reconnect by themselves, and they fetch what they missed from the database.
+Interviewer এক জায়গায় গভীরে যেতে পছন্দ করে: "Server restart হলে?" সৎ উত্তর: সব line কাটে, client নিজে reconnect করে, আর বাদ পড়াগুলো database থেকে আনে।
+@ A  No. Save first, send second. Give each message a number.
+Remember the order: save, send, catch up. With these three words you can answer half of all SignalR questions.
+ক্রমটা মনে রাখুন: save, send, catch up। এই তিন শব্দে SignalR-এর অর্ধেক প্রশ্নের উত্তর হয়।
+@ ConnectionId = one tab, changes often. User = one person, all devices. Group = one topic.
+Give an example: the balance goes to the User, a chat goes to the Group, "saved" goes to the Caller.
+উদাহরণ দিন: balance যায় User-এ, chat যায় Group-এ, "saved" যায় Caller-এ।

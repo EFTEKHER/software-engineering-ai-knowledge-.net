@@ -11,8 +11,9 @@ for (const s of dataSections) {
   const lessons = shapeSection(s.id, raw, outputs);
   assert.equal(lessons.length, s.count, s.id + " count");
   if (existsSync(`src/content/data/explain/${s.id}.txt`))
-    for (const [i, steps] of Object.entries(readExplain(readFileSync(`src/content/data/explain/${s.id}.txt`, "utf8")))) {
+    for (const [i, { topic, steps }] of Object.entries(readExplain(readFileSync(`src/content/data/explain/${s.id}.txt`, "utf8")))) {
       const flat = (t) => t.replace(/\s+/g, " ").trim();
+      for (const x of topic) assert.ok(x.en && !bangla.test(x.en) && bangla.test(x.bn), `${s.id} ${+i + 1}: topic needs English and Bangla: ${x.en}`);
       for (const x of steps) {
         assert.ok(flat(lessons[i].code).includes(flat(x.code)), `${s.id} ${+i + 1}: this code is not in the lesson: ${x.code}`);
         assert.ok(x.en && !bangla.test(x.en) && bangla.test(x.bn), `${s.id} ${+i + 1}: needs English and Bangla: ${x.code}`);

@@ -1,0 +1,339 @@
+# 1
+A program is a list of orders for the computer. It does exactly what you write, in the order you write it, and nothing more. It never guesses what you mean.
+Program হলো computer-এর জন্য হুকুমের তালিকা। আপনি যা লেখেন ঠিক তা-ই করে, যে ক্রমে লেখেন সেই ক্রমে। আপনার মনের কথা আন্দাজ করে না।
+@ print("Hello, Dhaka!")
+print is the order "show this". The round brackets hold what to show. The quotes say: this is text, not code.
+print মানে "এটা দেখাও"। গোল bracket-এর ভেতরে থাকে কী দেখাবে। Quote বলে: এটা লেখা, code নয়।
+@ print(2 + 3)
+No quotes here, so Python calculates first and shows 5. With quotes it would show 2 + 3.
+এখানে quote নেই, তাই Python আগে হিসাব করে 5 দেখায়। Quote দিলে 2 + 3-ই দেখাত।
+# 2
+Think of boxes with a name on them. You put a value in, and later you use the name to get it. The type tells what is inside, because you can divide numbers but not names.
+নাম লেখা বাক্স ভাবুন। ভেতরে মান রাখেন, পরে নাম দিয়ে বের করেন। Type বলে ভেতরে কী আছে, কারণ সংখ্যা ভাগ করা যায়, নাম যায় না।
+@ name = "Rafi"
+@ age = 21
+= does not mean "is equal". It means: put the right side into the box on the left.
+= মানে "সমান" নয়। মানে: ডান দিকেরটা বাম দিকের বাক্সে রাখো।
+@ is_student = True
+True and False start with a big letter. A name with two words gets an underscore between them.
+True আর False বড় হাতের অক্ষরে শুরু। দুই শব্দের নামে মাঝে underscore দিন।
+@ print(type(age), type(height))
+type tells you what is in the box. Use it whenever something behaves strangely.
+type বলে বাক্সে কী আছে। কিছু অদ্ভুত আচরণ করলে এটা দিয়ে দেখুন।
+# 3
+Most signs are like in school. Two are new: // and %. Together they share things out: 7 sweets for 2 children give 3 each (//) and 1 is left (%).
+বেশির ভাগ চিহ্ন স্কুলের মতোই। নতুন দুইটা: // আর %। একসাথে এরা ভাগ করে: 7টা চকলেট 2 জনকে দিলে প্রত্যেকে 3টা (//), বাকি 1টা (%)।
+@ print(7 / 2)
+A normal division always gives a decimal: 3.5. Even 6 / 2 gives 3.0.
+সাধারণ ভাগ সবসময় দশমিক দেয়: 3.5। 6 / 2-ও দেয় 3.0।
+@ print(7 % 2)
+What is left over: 1. If n % 2 is 0, the number is even. You will use this again and again.
+ভাগশেষ: 1। n % 2 যদি 0 হয়, সংখ্যাটা জোড়। এটা বারবার লাগবে।
+@ print(round(10 / 3, 2))
+Two decimals only. Good for showing, but for real money use Decimal, not float.
+শুধু দুই দশমিক। দেখানোর জন্য ভালো, কিন্তু আসল টাকার জন্য float নয়, Decimal ব্যবহার করুন।
+# 4
+Text from people is always a little dirty: extra spaces, small and big letters. Cleaning is the first step of nearly every data job.
+মানুষের দেওয়া লেখা সবসময় একটু অগোছালো: বাড়তি space, ছোট-বড় অক্ষর। প্রায় সব data কাজের প্রথম ধাপ হলো পরিষ্কার করা।
+@ clean = name.strip().title()
+strip cuts the spaces at both ends. title makes the first letters big. You can chain them: the second works on the result of the first.
+strip দুই পাশের space কাটে। title প্রথম অক্ষর বড় করে। পরপর লেখা যায়: দ্বিতীয়টা প্রথমটার ফলের উপর কাজ করে।
+@ print(f"Hello, {clean}!")
+The f before the quote turns on the curly brackets: Python puts the value there.
+Quote-এর আগের f থাকলে { } কাজ করে: Python সেখানে মানটা বসায়।
+@ print(clean[0], clean[-1])
+Letters have numbers starting at 0. A minus counts from the end, so -1 is the last one.
+অক্ষরের number 0 থেকে শুরু। Minus হলে শেষ থেকে গোনে, তাই -1 মানে শেষ অক্ষর।
+@ print(clean.replace("Khan", "Roy"))
+Gives a new text. The old one in clean does not change; text in Python never changes.
+নতুন একটা লেখা দেয়। clean-এর পুরোনোটা বদলায় না; Python-এ লেখা কখনো নিজে বদলায় না।
+# 5
+Python tests from the top and takes the first answer that is true. Then it jumps over the rest. So the order is important: ask for 80 before you ask for 60.
+Python উপর থেকে দেখে আর প্রথম সত্যিটা নেয়। বাকিগুলো টপকে যায়। তাই ক্রম জরুরি: 60-এর আগে 80 জিজ্ঞেস করুন।
+@ if marks >= 80:
+@     grade = "A+"
+The colon opens a block, and the four spaces show what belongs to it. In Python the spaces are part of the grammar.
+Colon একটা block খোলে, আর চারটা space দেখায় কী তার ভেতরে। Python-এ space ব্যাকরণের অংশ।
+@ elif marks >= 60:
+elif means "otherwise, if". We come here only when the marks are under 80, so no need to write "and less than 80".
+elif মানে "না হলে, যদি"। নম্বর 80-র কম হলেই এখানে আসে, তাই "আর 80-র কম" লিখতে হয় না।
+@ else:
+@     grade = "Fail"
+Everything that is left. else has no question.
+বাকি সব। else-এ কোনো প্রশ্ন নেই।
+# 6
+Computers never get tired of repeating. Use for when you know what you go through: a list, a file, ten numbers. Use while when you only know when to stop.
+Computer বারবার করতে ক্লান্ত হয় না। কিসের উপর দিয়ে যাবেন জানা থাকলে for: list, file, দশটা সংখ্যা। শুধু কখন থামবেন জানলে while।
+@ for day in ["Sat", "Sun", "Mon"]:
+Take the items one by one. In each round day has the next one.
+একটা একটা করে নাও। প্রতি চক্রে day-তে পরেরটা থাকে।
+@ for n in range(1, 6):
+range(1, 6) gives 1, 2, 3, 4, 5. The last number is never included. This surprises everybody once.
+range(1, 6) দেয় 1, 2, 3, 4, 5। শেষ সংখ্যাটা কখনো থাকে না। সবাই একবার এতে অবাক হয়।
+@ total += n
+Short for total = total + n. Before the loop we set total to 0, otherwise there is nothing to add to.
+total = total + n-এর ছোট রূপ। Loop-এর আগে total 0 করি, না হলে যোগ করার কিছু থাকে না।
+@ water -= 1
+Without this line water stays 3 and the loop never ends. Every while needs something that changes.
+এই লাইন না থাকলে water 3-ই থাকে, loop থামে না। প্রতিটা while-এ কিছু একটা বদলাতে হবে।
+# 7
+A function is a small machine: something goes in, something comes out. Write the work once, use it a hundred times. If the rule changes, you repair one place.
+Function ছোট একটা যন্ত্র: কিছু ঢোকে, কিছু বের হয়। কাজ একবার লিখুন, একশবার ব্যবহার করুন। নিয়ম বদলালে এক জায়গায় ঠিক করলেই হয়।
+@ def total_price(price, qty=1, discount=0):
+def makes the machine. price must be given. qty and discount have a default, so you can leave them out.
+def যন্ত্রটা বানায়। price দিতেই হবে। qty আর discount-এর default আছে, তাই না দিলেও চলে।
+@ return total - total * discount / 100
+return hands the answer back and ends the function. print only shows something; return gives a value you can use further.
+return উত্তর ফেরত দেয় আর function শেষ করে। print শুধু দেখায়; return-এর মান পরে কাজে লাগানো যায়।
+@ print(total_price(50, qty=3, discount=10))
+Values with a name are easy to read. Nobody has to guess what 3 and 10 mean.
+নামসহ মান পড়তে সহজ। 3 আর 10 মানে কী কাউকে আন্দাজ করতে হয় না।
+# 8
+A list is a row of numbered places. It can grow and shrink. It is the most used thing in Python after text and numbers.
+List হলো নম্বর দেওয়া জায়গার সারি। বাড়তে আর কমতে পারে। লেখা আর সংখ্যার পরে Python-এ সবচেয়ে বেশি এটাই লাগে।
+@ prices.append(80)
+@ prices.remove(45)
+append puts a new one at the end. remove looks for the value 45, not for place 45, and deletes the first one it finds.
+append শেষে নতুনটা যোগ করে। remove 45 নম্বর জায়গা নয়, 45 মানটা খোঁজে, আর প্রথম যেটা পায় মোছে।
+@ prices[0] = 110
+Place 0 is the first one. Here its value is replaced.
+জায়গা 0 মানে প্রথমটা। এখানে তার মান বদলে যায়।
+@ print(sorted(prices))
+sorted gives a new sorted list. prices itself stays as it was. prices.sort() would change it.
+sorted নতুন সাজানো list দেয়। prices আগের মতোই থাকে। prices.sort() দিলে সেটাই বদলে যেত।
+@ prices[0:2]
+A slice: from place 0 up to, but not including, place 2. So the first two.
+Slice: জায়গা 0 থেকে 2-এর আগ পর্যন্ত। মানে প্রথম দুইটা।
+# 9
+In a list you search by place. In a dictionary you search by name, and it finds the name at once, even among a million. Whenever you say "for each X I need its Y", use a dictionary.
+List-এ খোঁজেন জায়গা দিয়ে। Dictionary-তে নাম দিয়ে, আর দশ লাখের মধ্যেও সাথে সাথে পায়। "প্রতিটা X-এর Y লাগবে" বললেই dictionary।
+@ stock = {"rice": 10, "oil": 4}
+Pairs of key and value with a colon between them. Each key exists only once.
+Key আর value-র জোড়া, মাঝে colon। প্রতিটা key একবারই থাকে।
+@ stock["egg"] = 30
+A new key: the pair is added. An old key: the value is replaced. The same sign does both.
+নতুন key হলে জোড়া যোগ হয়। পুরোনো key হলে মান বদলায়। একই চিহ্নে দুই কাজ।
+@ for item, qty in stock.items():
+items() gives both parts in each round, so we have the name and the number.
+items() প্রতি চক্রে দুই অংশই দেয়, তাই নাম আর সংখ্যা দুটোই পাই।
+@ print(stock.get("milk", 0))
+We have no milk. stock["milk"] would stop with an error; get gives 0 in its place.
+দুধ নেই। stock["milk"] error দিয়ে থেমে যেত; get তার বদলে 0 দেয়।
+# 10
+Choose the container by the question. Order matters and it changes: list. Belongs together and never changes: tuple. "Is it in there?" or "without doubles": set.
+প্রশ্ন দেখে পাত্র বাছুন। ক্রম জরুরি আর বদলায়: list। একসাথে থাকে, বদলায় না: tuple। "এটা কি আছে?" বা "একটা করে": set।
+@ point = (23.8, 90.4)
+@ lat, lon = point
+Two numbers that make no sense alone. The second line takes them apart into two names.
+দুইটা সংখ্যা, একা একা অর্থ নেই। দ্বিতীয় লাইনে দুই নামে ভাগ হয়।
+@ morning = {"Rafi", "Asha", "Rafi"}
+Rafi is written twice but counted once. A set also has no order, that is why we use sorted to print it.
+Rafi দুইবার লেখা, গোনা হয় একবার। Set-এ ক্রমও নেই, তাই দেখাতে sorted ব্যবহার করি।
+@ print(sorted(morning & evening))
+@ print(sorted(morning | evening))
+& means in both groups. | means in at least one. Like the circles in school maths.
+& মানে দুই দলেই আছে। | মানে অন্তত একটায় আছে। স্কুলের ভেন চিত্রের মতো।
+# 11
+A comprehension is a loop that makes a list, written in one line. Read it from the middle: "for each p in prices, give me p * 1.15".
+Comprehension হলো list বানানো loop, এক লাইনে লেখা। মাঝ থেকে পড়ুন: "prices-এর প্রতিটা p-এর জন্য p * 1.15 দাও"।
+If it does not fit on one line or needs two loops, write a normal loop. Short is good, but clear is better.
+এক লাইনে না ধরলে বা দুইটা loop লাগলে সাধারণ loop লিখুন। ছোট ভালো, পরিষ্কার আরও ভালো।
+@ with_vat = [round(p * 1.15) for p in prices]
+The front part says what goes into the new list. The number of items stays the same.
+সামনের অংশ বলে নতুন list-এ কী যাবে। কয়টা item তা একই থাকে।
+@ cheap = [p for p in prices if p < 100]
+With if at the end only some come in. So this list is shorter.
+শেষে if থাকলে শুধু কিছু ঢোকে। তাই এই list ছোট।
+@ sizes = {word: len(word) for word in ["tea", "sugar"]}
+Curly brackets and a colon: the same idea makes a dictionary.
+{ } আর colon: একই কায়দায় dictionary।
+# 12
+Variables disappear when the program ends. A file stays. "w" means write and empties an old file first; "a" adds at the end; no letter means read.
+Program শেষ হলে variable মুছে যায়। File থাকে। "w" মানে লেখা, আর পুরোনো file আগে খালি করে; "a" শেষে যোগ করে; কিছু না দিলে পড়া।
+@ with open("sales.txt", "w") as f:
+with closes the file at the end of the block, also when an error happens. So nothing gets lost.
+with block শেষে file বন্ধ করে, error হলেও। তাই কিছু হারায় না।
+@ f.write("tea,20\n")
+\n is the Enter key. write does not add it by itself.
+\n মানে Enter। write নিজে এটা যোগ করে না।
+@ for line in f:
+Reads one line at a time. So even a file bigger than your memory works.
+একবারে এক লাইন পড়ে। তাই memory-র চেয়ে বড় file-ও চলে।
+@ item, price = line.strip().split(",")
+strip removes the \n, split cuts at the comma. "tea,20" becomes "tea" and "20".
+strip \n সরায়, split comma-তে কাটে। "tea,20" হয় "tea" আর "20"।
+@ total += int(price)
+From a file everything comes as text. int turns "20" into the number 20.
+File থেকে সব আসে লেখা হিসেবে। int "20"-কে সংখ্যা 20 বানায়।
+# 13
+Errors from outside are normal: a user types letters, a file is missing, the internet is gone. Plan for them. But do not hide errors of your own code; those you want to see.
+বাইরের error স্বাভাবিক: user অক্ষর লেখে, file নেই, internet নেই। এর জন্য তৈরি থাকুন। কিন্তু নিজের code-এর ভুল লুকাবেন না; সেগুলো দেখা দরকার।
+@ try:
+@         return int(text)
+Try the risky line. If it works, the function ends here.
+ঝুঁকির লাইনটা চেষ্টা করো। কাজ হলে function এখানেই শেষ।
+@ except ValueError:
+Only this kind of error is caught. A plain except catches everything, even your typing mistakes, and then you search for hours.
+শুধু এই ধরনের error ধরা হয়। শুধু except লিখলে সব ধরে, নিজের টাইপের ভুলও, তখন ঘণ্টার পর ঘণ্টা খুঁজবেন।
+@ print(sum(to_number(v) for v in values))
+"abc" became 0, so the sum still works: 12 + 0 + 30.
+"abc" হলো 0, তাই যোগফল তবু হয়: 12 + 0 + 30।
+# 14
+Do not write everything yourself. Before you build something, search: somebody has probably made it already. Python's own modules need no installing.
+সব নিজে লিখবেন না। বানানোর আগে খুঁজুন: কেউ হয়তো বানিয়ে রেখেছে। Python-এর নিজের module install করতে হয় না।
+@ import math
+Brings the whole tool box. You then write math.sqrt, so everybody sees where sqrt comes from.
+পুরো যন্ত্রের বাক্স আনে। এরপর math.sqrt লেখেন, তাই sqrt কোথা থেকে এল সবাই বোঝে।
+@ from datetime import date, timedelta
+Takes only two tools out of the box. Now you can write date without a word in front.
+বাক্স থেকে শুধু দুইটা যন্ত্র নেয়। এখন সামনে কিছু না লিখে date লেখা যায়।
+@ random.seed(1)
+Random numbers come from a formula. The same seed gives the same numbers, so others can repeat your result.
+Random সংখ্যা আসে একটা সূত্র থেকে। একই seed দিলে একই সংখ্যা, তাই অন্যরা আপনার ফল আবার পেতে পারে।
+@ print(exam - timedelta(days=30))
+Dates can be calculated. Python knows how long February is.
+তারিখ দিয়ে হিসাব হয়। February কত দিনের Python জানে।
+# 15
+A class puts data and the work on this data together. Account is the plan; acc is one real account made from it. You can make a thousand accounts from one plan.
+Class data আর তার উপরের কাজ একসাথে রাখে। Account হলো নকশা; acc সেই নকশার একটা আসল account। এক নকশা থেকে হাজারটা বানানো যায়।
+@ def __init__(self, owner, balance=0):
+Runs by itself when you write Account(...). It fills the new object with its first values.
+Account(...) লিখলে নিজে চলে। নতুন object-এ প্রথম মানগুলো ভরে।
+@ self.owner = owner
+self means "this object here". So each account keeps its own owner.
+self মানে "এই object-টা"। তাই প্রতিটা account নিজের owner রাখে।
+@ raise ValueError("Not enough money")
+raise stops the method with an error. The rule sits in the class, so nobody can go below zero by accident.
+raise error দিয়ে method থামায়। নিয়মটা class-এর ভেতরে, তাই ভুল করেও শূন্যের নিচে যাওয়া যায় না।
+@ print(acc.withdraw(200))
+You do not write self; Python puts acc there for you.
+self লিখতে হয় না; Python নিজে সেখানে acc বসায়।
+# 16
+A list is a full plate: everything is there at once. A generator is a cook who makes the next piece only when you ask. For a million numbers this saves a lot of memory.
+List হলো ভরা প্লেট: সব একসাথে। Generator হলো রাঁধুনি, চাইলে তবেই পরেরটা বানায়। দশ লাখ সংখ্যায় অনেক memory বাঁচে।
+@ yield items[i:i + size]
+yield gives one part and pauses. In the next round the function goes on right after this line.
+yield এক অংশ দিয়ে থেমে থাকে। পরের চক্রে function ঠিক এই লাইনের পর থেকে চলে।
+@ for i in range(0, len(items), size):
+The third number is the step: 0, 2, 4. So we jump from part to part.
+তৃতীয় সংখ্যা হলো ধাপ: 0, 2, 4। তাই অংশ থেকে অংশে লাফাই।
+@ big_sum = sum(n * n for n in range(1_000_000))
+Like a comprehension, but in round brackets: no list is made. Remember that a generator can be used only once.
+Comprehension-এর মতো, কিন্তু গোল bracket: কোনো list তৈরি হয় না। মনে রাখুন generator একবারই ব্যবহার করা যায়।
+# 17
+In Python a function is a value, like a number. You can give it to another function and get a new one back. A decorator does only that: takes your function, gives back a wrapped one.
+Python-এ function-ও একটা মান, সংখ্যার মতো। আরেক function-কে দেওয়া যায়, নতুন একটা ফেরত পাওয়া যায়। Decorator ঠিক এটাই করে: function নেয়, মোড়ানো একটা ফেরত দেয়।
+You meet them everywhere: FastAPI uses @app.get, pytest uses @fixture. You will use them long before you write one.
+সবখানে দেখবেন: FastAPI-তে @app.get, pytest-এ @fixture। নিজে লেখার অনেক আগে থেকেই ব্যবহার করবেন।
+@ @log
+@ def add(a, b):
+The same as add = log(add). From now on the name add means the wrapped version.
+add = log(add) লেখার সমান। এখন থেকে add নামে মোড়ানোটাই চলে।
+@ def wrapper(*args, **kwargs):
+*args takes all values, **kwargs takes all named values. So the wrapper fits around any function.
+*args সব মান নেয়, **kwargs নামসহ সব মান। তাই wrapper যেকোনো function-এ লাগে।
+@ result = func(*args, **kwargs)
+Here the real function runs. We do something before it and something after it.
+আসল function এখানে চলে। আগে কিছু করি, পরে কিছু করি।
+@ @functools.wraps(func)
+Keeps the old name. Without it every wrapped function would be called "wrapper" in error messages.
+পুরোনো নাম রাখে। না দিলে error-এ সব function-এর নাম দেখাত "wrapper"।
+# 18
+A Python list can hold anything, so Python must look at each item. A NumPy array holds only one type, side by side in memory. So the work is done in fast C code, for all numbers together.
+Python list-এ যা খুশি থাকে, তাই প্রতিটা দেখে নিতে হয়। NumPy array-তে এক type, memory-তে পাশাপাশি। তাই দ্রুত C code-এ সব সংখ্যার কাজ একসাথে হয়।
+@ print(prices * qty)
+First with first, second with second. No loop. With normal lists this gives an error.
+প্রথমের সাথে প্রথম, দ্বিতীয়ের সাথে দ্বিতীয়। Loop নেই। সাধারণ list-এ এটা error দেয়।
+@ print(prices[prices > 150])
+Inside comes an array of True and False. Only the places with True are kept.
+ভেতরেরটা True আর False-এর array হয়। শুধু True-এর জায়গাগুলো থাকে।
+@ table = np.arange(6).reshape(2, 3)
+The numbers 0 to 5, put into 2 rows and 3 columns.
+0 থেকে 5, সাজানো 2 row আর 3 column-এ।
+@ print(table.mean(axis=0))
+axis=0 goes down through the rows, so you get one average for each column. axis=1 gives one for each row.
+axis=0 row ধরে নিচে নামে, তাই প্রতিটা column-এর একটা গড়। axis=1 দেয় প্রতিটা row-এর।
+# 19
+If you know Excel, you know the idea: rows, columns, a formula for the whole column, a pivot table. The difference: the steps are written down, so next month you only run them again.
+Excel জানলে ধারণাটা চেনা: row, column, পুরো column-এ formula, pivot table। পার্থক্য: ধাপগুলো লেখা থাকে, তাই পরের মাসে শুধু আবার চালান।
+@ df = pd.DataFrame({
+Each key becomes a column, each list its values. Usually you read a file: pd.read_csv("sales.csv").
+প্রতিটা key একটা column, প্রতিটা list তার মান। সাধারণত file পড়বেন: pd.read_csv("sales.csv")।
+@ df["total"] = df["price"] * df["qty"]
+A new column, calculated for all rows at once.
+নতুন column, সব row-এর হিসাব একবারে।
+@ df.groupby("item")["total"].sum()
+Three steps: make a heap for each item, take the column total, add it up. This is the pivot table.
+তিন ধাপ: প্রতি item-এর একটা ভাগ, total column নাও, যোগ করো। এটাই pivot table।
+# 20
+You test anyway: you run the program and look. A written test does this for you in a second, today and after every change.
+আপনি এমনিতেই test করেন: program চালিয়ে দেখেন। লেখা test সেটা এক সেকেন্ডে করে, আজ আর প্রতিটা বদলের পরে।
+@ assert discount(200, 10) == 180
+assert says: this must be true. If not, the program stops and shows this line.
+assert বলে: এটা সত্যি হতেই হবে। না হলে program থামে আর এই লাইন দেখায়।
+@ assert discount(200, 0) == 200
+Test the edges too: 0, 100, empty, very big. Mistakes love the edges.
+কিনারাও test করুন: 0, 100, খালি, খুব বড়। ভুল কিনারায় থাকতে ভালোবাসে।
+@ discount(200, 150)
+@         assert False
+150 percent must fail. If it does not, we reach assert False, and the test is red.
+150 শতাংশে fail করতেই হবে। না করলে assert False-এ পৌঁছায়, test লাল হয়।
+# 21
+Project A needs pandas 2, project B needs pandas 3. With one shared place they fight. So each project gets its own folder of libraries.
+Project A-র লাগে pandas 2, B-র pandas 3। সব এক জায়গায় হলে ঝগড়া লাগে। তাই প্রতিটা project-এর নিজের library folder।
+@ python -m venv .venv
+Makes this private folder. Its name starts with a dot, and it does not go to Git.
+নিজের folder-টা বানায়। নাম dot দিয়ে শুরু, আর Git-এ যায় না।
+@ source .venv/bin/activate
+Go into the box. From now on pip installs only here. On Windows: .venv\Scripts\activate
+বাক্সে ঢোকা। এখন থেকে pip শুধু এখানেই install করে। Windows-এ: .venv\Scripts\activate
+@ pip freeze > requirements.txt
+Writes the exact versions into a file. A friend runs pip install -r requirements.txt and has the same.
+ঠিক কোন version তা file-এ লেখে। বন্ধু pip install -r requirements.txt চালালে একই জিনিস পায়।
+# 22
+JSON is text that looks almost like a Python dictionary. All languages can read it. That is why a Python program can talk with a phone app or a .NET server.
+JSON এমন লেখা যা দেখতে প্রায় Python dictionary। সব ভাষা পড়তে পারে। তাই Python program phone app বা .NET server-এর সাথে কথা বলতে পারে।
+@ data = json.loads(text)
+From text to Python. loads ends with s for "string". json.load without s reads a file.
+লেখা থেকে Python। loads-এর s মানে string। s ছাড়া json.load file পড়ে।
+@ hottest = max(data["days"], key=lambda x: x["t"])
+max needs to know what to compare. The small function says: look at t.
+max-কে জানতে হয় কী তুলনা করবে। ছোট function-টা বলে: t দেখো।
+@ print(json.dumps({"ok": True}))
+The way back. Look closely: Python's True becomes true with a small t.
+উল্টো পথ। খেয়াল করুন: Python-এর True হয়ে যায় ছোট t-এর true।
+# 23
+Real data is never clean: one amount is missing, "Tea" and "tea" are the same thing. More than half of the work is this. And always say how many rows you left out; otherwise people trust a wrong number.
+আসল data কখনো পরিষ্কার নয়: একটা amount নেই, "Tea" আর "tea" একই জিনিস। অর্ধেকের বেশি কাজ এটাই। আর কতগুলো row বাদ দিলেন সবসময় বলুন; না হলে মানুষ ভুল সংখ্যা বিশ্বাস করে।
+@ totals = defaultdict(int)
+A dictionary that starts every new key at 0. So we can add at once, without asking if the key exists.
+এমন dictionary যা নতুন key 0 থেকে শুরু করে। তাই key আছে কি না না দেখেই যোগ করা যায়।
+@ csv.DictReader(io.StringIO(raw))
+Reads the first line as names, so row["item"] works. StringIO lets a text play the role of a file.
+প্রথম লাইনকে নাম ধরে, তাই row["item"] চলে। StringIO লেখাকে file-এর মতো ব্যবহার করতে দেয়।
+@ skipped += 1
+@         continue
+No amount: count it and go to the next row. continue jumps to the next round.
+Amount নেই: গুনে পরের row-তে যাও। continue পরের চক্রে লাফ দেয়।
+@ key=lambda x: -x[1]
+Sort by the number, biggest first. The minus turns the order around.
+সংখ্যা দিয়ে সাজাও, বড়টা আগে। Minus ক্রম উল্টে দেয়।
+@ {item:<6}{total:>6}
+<6 means left, 6 places wide. >6 means right. So the columns stand in line.
+<6 মানে বামে, 6 ঘর চওড়া। >6 মানে ডানে। তাই column সোজা থাকে।
+# 24
+Interviewers watch how you think. Start with the simple slow way, say why it is slow, then make it better. A quiet perfect answer is worth less than a spoken good one.
+Interviewer দেখে আপনি কীভাবে ভাবেন। সহজ ধীর উপায় দিয়ে শুরু করুন, কেন ধীর বলুন, তারপর ভালো করুন। চুপচাপ নিখুঁত উত্তরের চেয়ে বলে বলে ভালো উত্তর দামি।
+@ counts = Counter(text)
+Counts each letter in one walk. Counter is a dictionary made for this.
+একবার হেঁটেই প্রতিটা অক্ষর গোনে। Counter এই কাজের জন্যই বানানো dictionary।
+@ for ch in text:
+@         if counts[ch] == 1:
+A second walk in the old order, because we want the first one that appears once.
+আগের ক্রমে দ্বিতীয় হাঁটা, কারণ একবার আসা অক্ষরের মধ্যে প্রথমটা চাই।
+@ if target - n in seen:
+We stand at n and ask: did I already meet its partner? The dictionary answers at once.
+n-এ দাঁড়িয়ে জিজ্ঞেস করি: এর জোড়াটা কি আগে দেখেছি? Dictionary সাথে সাথে বলে।
+@ seen[n] = i
+Not found: remember this number and its place for those who come later.
+পাইনি: পরে যারা আসবে তাদের জন্য এই সংখ্যা আর তার জায়গা মনে রাখি।

@@ -1,0 +1,246 @@
+# 1
+Think of an airport: ticket check, bag check, passport, gate. Each desk does one job and may send you back. On the way home you pass the desks again in the opposite order.
+Airport ভাবুন: ticket, ব্যাগ, passport, gate। প্রতিটা desk একটা কাজ করে আর আপনাকে ফেরতও পাঠাতে পারে। ফেরার পথে উল্টো ক্রমে আবার সেই desk।
+Why have it? Without middleware you would write the login check and the log in each of your 200 endpoints. And you would forget one.
+কেন দরকার? না থাকলে login check আর log 200টা endpoint-এ লিখতে হতো। আর একটায় ভুলে যেতেন।
+@ 2. call the next one, or stop here and answer itself
+This is the whole power: a middleware can say "no" before your code even starts.
+আসল ক্ষমতা এটাই: আপনার code শুরু হওয়ার আগেই middleware "না" বলতে পারে।
+# 2
+One middleware has two halves with next() between them. It is like a sandwich: your part, everything else, your part again. Look at the result and follow the order with a finger.
+এক middleware-এর দুই ভাগ, মাঝে next()। Sandwich-এর মতো: আপনার অংশ, বাকি সব, আবার আপনার অংশ। ফলের দিকে তাকিয়ে আঙুল দিয়ে ক্রমটা ধরুন।
+@ app.Use(async (context, next) =>
+context has everything about this request and its answer. next is the rest of the row.
+context-এ এই request আর উত্তরের সব আছে। next হলো সারির বাকি অংশ।
+@ await next();
+Go to the next part and wait until all of them are finished. Without await your second half would run too early.
+পরের অংশে যাও আর সব শেষ হওয়া পর্যন্ত অপেক্ষা করো। await না দিলে দ্বিতীয় ভাগ আগেই চলে যেত।
+@ Console.WriteLine("  2 out");
+"2 out" comes before "1 out". Who came in last goes out first.
+"2 out" আসে "1 out"-এর আগে। যে শেষে ঢুকেছে সে আগে বের হয়।
+# 3
+Good reasons to stop early: the site is closed, no login, too many requests, a file is found. Each request that stops here costs almost nothing.
+আগেই থামানোর ভালো কারণ: site বন্ধ, login নেই, বেশি request, file পাওয়া গেছে। এখানে থামা request-এ প্রায় কোনো খরচ নেই।
+@ !context.Request.Path.StartsWithSegments("/health")
+The health page must stay open. Otherwise the load balancer thinks that the server is dead.
+Health page খোলা থাকতে হবে। না হলে load balancer ভাবে server মরে গেছে।
+@ context.Response.Headers.RetryAfter = "600";
+Tells programs and search engines: come back in 600 seconds.
+Program আর search engine-কে বলে: 600 সেকেন্ড পরে এসো।
+@ return;                          // no next(): the request stops here
+We answered ourselves. The endpoint never hears of this request.
+উত্তর আমরাই দিলাম। Endpoint এই request-এর কথা জানেই না।
+# 4
+Three words to learn: Use = a desk on the main road, Map = a side road, Run = the end of a road.
+তিনটা শব্দ শিখুন: Use = বড় রাস্তার desk, Map = পাশের রাস্তা, Run = রাস্তার শেষ।
+@ app.Map("/admin", admin =>
+Everything that starts with /admin turns off here and does not come back to the main road.
+/admin দিয়ে শুরু সবকিছু এখানে মোড় নেয়, আর বড় রাস্তায় ফেরে না।
+@ "admin area, path is now " + context.Request.Path
+On the side road the part /admin is cut off. This surprises people who compare paths.
+পাশের রাস্তায় /admin অংশটা কাটা থাকে। যারা path মেলায় তারা এতে অবাক হয়।
+@ app.Run(context => context.Response.WriteAsync("main road"));
+The end for everybody else. What you write after it in the row never runs.
+বাকি সবার শেষ। সারিতে এর পরে লেখা কিছু কখনো চলে না।
+# 5
+The compiler does not warn you here. Both versions build, both start, and one of them gives the salary file to the whole world. So test the closed door too.
+Compiler এখানে সতর্ক করে না। দুটোই build হয়, চালু হয়, আর একটা সবার হাতে বেতনের file দেয়। তাই বন্ধ দরজাটাও test করুন।
+@ road.Use(SecretFile);          // answers first
+@     road.Use(CheckLogin);          // too late
+SecretFile answers and does not call next. The guard stands behind the open door.
+SecretFile উত্তর দেয়, next ডাকে না। পাহারাদার খোলা দরজার পেছনে দাঁড়িয়ে।
+@ road.Use(CheckLogin);          // guard first
+@     road.Use(SecretFile);
+The same two parts, turned around. Now nobody reaches the file without the check.
+একই দুই অংশ, উল্টো ক্রমে। এখন যাচাই ছাড়া কেউ file পর্যন্ত যায় না।
+@ if (context.Request.Headers["X-User"] == "asha") { await next(context); return; }
+The right person goes on. The return is needed: otherwise the 401 below would be written as well.
+ঠিক মানুষ এগোয়। return দরকার: না হলে নিচের 401-ও লেখা হতো।
+# 6
+A lambda is fine for three lines. When it grows, give it a class: it gets a name, its own file and its own test.
+তিন লাইনের জন্য lambda ঠিক আছে। বড় হলে class দিন: নাম, নিজের file আর নিজের test পায়।
+@ public class TimingMiddleware(RequestDelegate next)
+ASP.NET makes one object of this class for the whole life of the app, and gives it the rest of the row as next.
+ASP.NET পুরো app-এর জন্য এই class-এর একটাই object বানায়, আর সারির বাকি অংশ next হিসেবে দেয়।
+@ public async Task InvokeAsync(HttpContext context)
+This name is fixed. ASP.NET searches for it and calls it for each request.
+এই নামটা বাঁধা। ASP.NET এটাই খোঁজে আর প্রতি request-এ ডাকে।
+@ var watch = Stopwatch.StartNew();
+@         await next(context);
+@         var ms = watch.ElapsedMilliseconds;
+Start the clock, let all others work, stop the clock. The sandwich again.
+ঘড়ি চালু, বাকিদের কাজ করতে দাও, ঘড়ি বন্ধ। আবার সেই sandwich।
+@ public static IApplicationBuilder UseTiming(this IApplicationBuilder app)
+Only for nicer reading: app.UseTiming() looks like the built-in ones.
+শুধু সুন্দর পড়ার জন্য: app.UseTiming() দেখতে তৈরি middleware-এর মতো।
+# 7
+One middleware object serves all users at the same time. So never keep data of a request in a field of the class: user A would see the data of user B.
+এক middleware object একসাথে সব user-এর কাজ করে। তাই request-এর data class-এর field-এ রাখবেন না: A user B-এর data দেখে ফেলবে।
+@ public class CountMiddleware(RequestDelegate next, Counter counter)      // singleton: here
+What lives as long as the app may come in the constructor.
+যা app-এর সমান বাঁচে তা constructor-এ আসতে পারে।
+@ public async Task InvokeAsync(HttpContext context, Basket basket)    // scoped: here
+What lives for one request comes here. ASP.NET gives a new one each time.
+যা এক request বাঁচে তা এখানে আসে। ASP.NET প্রতিবার নতুন দেয়।
+@ Interlocked.Increment(ref n)
+Many requests count at the same moment. This adds safely, without losing a number.
+অনেক request একই মুহূর্তে গোনে। এটা নিরাপদে যোগ করে, কোনো সংখ্যা হারায় না।
+# 8
+The error handler is a try/catch around the whole app. That is why it stands first: it can only catch what happens behind it.
+Error handler হলো পুরো app ঘিরে একটা try/catch। তাই সবার আগে দাঁড়ায়: শুধু পেছনের ঘটনাই ধরতে পারে।
+@ throw new NotEnoughMoney(500)
+Our own error. Its text is written for the user, so we may show it.
+আমাদের নিজের error। লেখাটা user-এর জন্যই, তাই দেখানো যায়।
+@ throw new Exception("password=123 at server 7")
+An accident with a secret in the text. In the result the user sees only "Something went wrong".
+দুর্ঘটনা, লেখায় গোপন কথা। ফলে user দেখে শুধু "Something went wrong"।
+@ context.Response.StatusCode = error is NotEnoughMoney ? 409 : 500;
+409 means: your request is fine but it does not fit now. 500 means: our fault.
+409 মানে: request ঠিক, কিন্তু এখন হবে না। 500 মানে: দোষ আমাদের।
+# 9
+Two sisters, one difference. UseWhen: a short way around and back. MapWhen: a way that never comes back.
+দুই বোন, এক পার্থক্য। UseWhen: একটু ঘুরে ফেরে। MapWhen: যায়, আর ফেরে না।
+@ context => context.Request.Path.StartsWithSegments("/api"),
+The question for each request. True: it takes the extra part.
+প্রতিটা request-এর জন্য প্রশ্ন। True হলে বাড়তি অংশ দিয়ে যায়।
+@ context.Response.Headers.CacheControl = "no-store";
+Do not save this answer anywhere. A bank balance must not stay in the browser of a shared computer.
+এই উত্তর কোথাও রেখো না। ভাগের computer-এর browser-এ bank balance থাকা ঠিক নয়।
+@ context => context.Request.Query.ContainsKey("old"),
+You can ask for anything: the path, the query, a header, the time.
+যেকোনো কিছু জিজ্ঞেস করা যায়: path, query, header, সময়।
+# 10
+Do not learn it by heart, learn the reasons. Errors first, to catch all. Files before login, because pictures are not secret. "Who are you" before "may you".
+মুখস্থ করবেন না, কারণ শিখুন। Error আগে, যাতে সব ধরে। File login-এর আগে, কারণ ছবি গোপন নয়। "কে আপনি" আগে, "পারবেন কি" পরে।
+@ app.UseForwardedHeaders();
+Behind Nginx every visitor seems to be Nginx. This line reads the note with the real address. In a live app also say which proxy you trust.
+Nginx-এর পেছনে সব visitor-কে Nginx মনে হয়। এই লাইন আসল address-এর নোট পড়ে। Live app-এ কোন proxy বিশ্বাস করেন সেটাও বলুন।
+@ app.UseAuthentication();                         // 7 who are you?
+@ app.UseAuthorization();                          // 8 may you do this?
+The first reads the cookie or token and finds the person. The second looks at the rules for this person.
+প্রথমটা cookie বা token পড়ে মানুষটাকে চেনে। দ্বিতীয়টা তার নিয়ম দেখে।
+@ .RequireAuthorization();
+Only endpoints with this mark are closed. The page / stays open.
+শুধু এই চিহ্নওয়ালা endpoint বন্ধ। / page খোলা থাকে।
+# 11
+An API key says which program is calling, not which person. Good between servers. Not for a website or a phone app, because everybody can read the key there.
+API key বলে কোন program ডাকছে, কোন মানুষ নয়। Server থেকে server-এ ভালো। Website বা phone app-এ নয়, কারণ সেখানে key সবাই পড়তে পারে।
+@ settings["ApiKey"] ?? throw new InvalidOperationException(
+No key in the settings: stop at once. Otherwise an empty key would open the door.
+Setting-এ key নেই: সাথে সাথে থামো। না হলে খালি key-ই দরজা খুলে দিত।
+@ context.GetEndpoint()?.Metadata.GetMetadata<OpenToAll>() is null
+Has this endpoint the label OpenToAll? If not, we check. So a forgotten label means closed, not open.
+এই endpoint-এ OpenToAll label আছে? না থাকলে যাচাই হয়। তাই label ভুলে গেলে বন্ধ থাকে, খোলা নয়।
+@ CryptographicOperations.FixedTimeEquals(given, right)
+A normal == stops at the first wrong letter, and a thief can measure this. This one always takes the same time.
+সাধারণ == প্রথম ভুল অক্ষরেই থামে, চোর সেই সময় মাপতে পারে। এটা সবসময় সমান সময় নেয়।
+# 12
+A thousand requests write into the same log. Without a number nobody can tell which lines belong together. With it you search for one id and read the whole story of one customer.
+হাজার request একই log-এ লেখে। Number না থাকলে কোন লাইন কার বোঝা যায় না। থাকলে একটা id খুঁজে এক customer-এর পুরো ঘটনা পড়া যায়।
+@ if (id.Length is 0 or > 64 || !id.All(
+The caller may send his own id, but we check it. Strange text could write fake lines into your log.
+যে ডাকে সে নিজের id দিতে পারে, তবে আমরা দেখে নিই। অদ্ভুত লেখা log-এ নকল লাইন ঢোকাতে পারে।
+@ context.Response.Headers[Name] = id;
+The customer gets the number too. He can tell it to the help desk.
+Customer-ও number পায়। Help desk-কে বলতে পারে।
+@ using (log.BeginScope("id {Id}", id))
+All log lines inside this block carry the id by themselves. You do not write it each time.
+এই block-এর ভেতরের সব log লাইনে id নিজে বসে। প্রতিবার লিখতে হয় না।
+# 13
+The body is like water in a pipe: after it has passed, it is gone. If you read it in a middleware, the endpoint gets nothing. Buffering catches the water in a bucket.
+Body pipe-এর জলের মতো: বয়ে গেলে শেষ। Middleware-এ পড়লে endpoint কিছু পায় না। Buffering সেই জল বালতিতে ধরে।
+@ if (context.Request.ContentLength is null or > 10_000)
+First look at the size. Nobody shall send one gigabyte into your memory.
+আগে size দেখো। কেউ যেন memory-তে এক gigabyte না পাঠায়।
+@ context.Request.EnableBuffering();
+The bucket. Without this line you cannot go back to the start.
+বালতি। এই লাইন না থাকলে শুরুতে ফেরা যায় না।
+@ context.Request.Body.Position = 0;
+Back to the start, so the endpoint can read the same body again. Forgetting this is the classic mistake.
+শুরুতে ফেরা, যাতে endpoint একই body আবার পড়তে পারে। এটা ভোলা সবচেয়ে পরিচিত ভুল।
+@ HMACSHA256.HashData("test-secret"u8, Encoding.UTF8.GetBytes(body))
+We sign the body with the shared secret ourselves. The same signature proves that the text came from our partner and was not changed.
+ভাগ করা গোপন key দিয়ে নিজেরা সই বানাই। সই মিললে প্রমাণ হয় লেখাটা partner-এর আর বদলানো হয়নি।
+# 14
+An answer is sent like a letter: first the envelope (status and headers), then the page (body). When the envelope is on its way, you cannot write on it any more.
+উত্তর যায় চিঠির মতো: আগে খাম (status আর header), তারপর পাতা (body)। খাম রওনা হলে তাতে আর লেখা যায় না।
+@ context.Response.OnStarting(() =>
+"Call me in the last moment before the envelope leaves." The status is known by then.
+"খাম রওনা হওয়ার ঠিক আগে আমাকে ডাকো।" ততক্ষণে status জানা।
+@ context.Response.HasStarted
+After next() the answer is often already gone. This tells you.
+next()-এর পরে উত্তর প্রায়ই চলে গেছে। এটা সেটা বলে।
+@ catch (InvalidOperationException) { Console.WriteLine("cannot add a header now"); }
+This is the famous error "response has already started". Now you know where it comes from.
+এটাই সেই বিখ্যাত error "response has already started"। কোথা থেকে আসে এখন জানেন।
+# 15
+A limit protects against three things: guessing passwords, a program that runs wild, and one customer who takes all the power from the others.
+Limit তিনটা জিনিস থেকে বাঁচায়: password আন্দাজ, পাগল হয়ে যাওয়া program, আর এক customer সব শক্তি নিয়ে নেওয়া।
+@ context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+The key of the counter: one counter for each address. After login better use the user id, because an office shares one address.
+গণনার চাবি: প্রতিটা address-এর আলাদা হিসাব। Login-এর পরে user id ভালো, কারণ একটা office এক address ভাগ করে।
+@ PermitLimit = 3, Window = TimeSpan.FromMinutes(1)
+Three tries a minute. When the minute is over, the counter starts again.
+মিনিটে তিনবার। মিনিট শেষ হলে গোনা আবার শুরু।
+@ .RequireRateLimiting("login");
+Only this endpoint has the rule. A login needs a hard limit, a normal page does not.
+শুধু এই endpoint-এ নিয়ম। Login-এ কড়া সীমা লাগে, সাধারণ page-এ না।
+# 16
+Ask what you need to know. Only the address, headers, time? Middleware. The value of a parameter, or only two endpoints? Filter.
+কী জানা দরকার ভাবুন। শুধু address, header, সময়? Middleware। Parameter-এর মান, বা শুধু দুইটা endpoint? Filter।
+@ Console.WriteLine($"middleware: {context.Request.Path}");
+For the middleware the amount is only a piece of text in the address.
+Middleware-এর কাছে amount শুধু address-এর এক টুকরো লেখা।
+@ var amount = call.GetArgument<int>(0);
+The filter runs after model binding, so it gets a real int.
+Filter model binding-এর পরে চলে, তাই আসল int পায়।
+@ ? Results.Problem("Limit is 5000", statusCode: 400)
+@            : await next(call);
+The same idea as in a middleware: answer yourself, or go on.
+Middleware-এর মতোই: নিজে উত্তর দাও, অথবা এগিয়ে যাও।
+# 17
+A middleware is a normal class. So you can play the role of ASP.NET yourself: make a context, give a fake next, call the method, look at the result.
+Middleware সাধারণ class। তাই ASP.NET-এর কাজটা নিজেই করা যায়: context বানান, নকল next দিন, method ডাকুন, ফল দেখুন।
+@ var context = new DefaultHttpContext();
+An empty request without network.
+Network ছাড়া খালি একটা request।
+@ _ => { reached = true; return Task.CompletedTask; }
+The fake next. It only remembers that somebody called it.
+নকল next। কেউ ডাকলে শুধু সেটা মনে রাখে।
+@ return context.Response.StatusCode == 503 && !reached;
+Two questions: is the number right, and was the rest really not reached? The second is the important one.
+দুই প্রশ্ন: number ঠিক? আর বাকি অংশে সত্যি পৌঁছায়নি? দ্বিতীয়টাই জরুরি।
+# 18
+Read the row from top to bottom and ask at each part: why here? The limit stands after the key check, because it needs the name of the client. The log stands before it, so refused requests are written down too.
+উপর থেকে নিচে পড়ুন, প্রতিটায় ভাবুন: এখানে কেন? Limit key-যাচাইয়ের পরে, কারণ client-এর নাম লাগে। Log তার আগে, তাই ফেরত দেওয়া request-ও লেখা হয়।
+@ try { await next(); }
+@     finally
+finally runs also when an error flies through. So every request gets its log line.
+Error হলেও finally চলে। তাই প্রতিটা request-এর log থাকে।
+@ context.Items["client"] = name;
+Items is a small bag that travels with this one request. Later parts can look into it.
+Items হলো এই request-এর সাথে চলা ছোট থলে। পরের অংশগুলো সেটা দেখতে পারে।
+@ await Results.Problem("Unknown client", statusCode: 401).ExecuteAsync(context);
+An unknown key: answer and stop. The limiter and the endpoint are not reached.
+অচেনা key: উত্তর দিয়ে থামো। Limiter আর endpoint পর্যন্ত যায় না।
+@ RateLimitPartition.GetFixedWindowLimiter((string?)c.Items["client"] ?? "nobody",
+Each client has his own counter. When the mobile app uses up its three, the ATM still works.
+প্রতিটা client-এর আলাদা গণনা। Mobile app তার তিনটা শেষ করলেও ATM চলে।
+# 19
+Find middleware bugs like a plumber: at which point does the water stop? Put one log line after each part, send one request, and see which line is the last.
+Middleware bug মিস্ত্রির মতো খুঁজুন: জল কোথায় থামে? প্রতিটা অংশের পরে একটা log দিন, একটা request পাঠান, শেষ কোন লাইন এল দেখুন।
+@ CORS error only when the API fails        an error answer left without CORS headers
+A nasty one: the browser says CORS, but the real problem is a 500. Look into the server log first.
+কঠিন একটা: browser বলে CORS, আসল সমস্যা 500। আগে server log দেখুন।
+@ Redirects for ever behind Nginx
+Nginx speaks https outside and http inside. The app sees http and sends the visitor to https, again and again.
+Nginx বাইরে https, ভেতরে http বলে। App http দেখে visitor-কে https-এ পাঠায়, বারবার।
+# 20
+Take a pen. Draw boxes in a row, one arrow in, one arrow back. Most questions answer themselves on this picture.
+কলম নিন। এক সারিতে বাক্স আঁকুন, একটা তীর ভেতরে, একটা ফেরত। বেশির ভাগ প্রশ্নের উত্তর এই ছবিতেই।
+@ 5. Why not put a DbContext in the constructor?
+The favourite trap. Say also what happens: the app does not start, or all users share one old DbContext.
+প্রিয় ফাঁদ। কী হয় সেটাও বলুন: app চালুই হয় না, অথবা সব user এক পুরোনো DbContext ভাগ করে।
+@ 7. Middleware or filter?
+Give one example of each: request log is middleware, checking an amount is a filter.
+দুটোর একটা করে উদাহরণ দিন: request-এর log middleware, amount দেখা filter।

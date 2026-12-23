@@ -399,4 +399,5 @@ test("a lesson explains its code piece by piece", async ({ page }) => {
   expect(await steps.count()).toBeGreaterThan(4);
   await expect(steps.first()).toContainText("AddOpenApi");
   await expect(steps.first()).toContainText("তালিকা");
+  await expect(page.locator(".topic-card")).toContainText("wrong input");
 });
