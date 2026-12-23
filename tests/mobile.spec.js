@@ -41,9 +41,25 @@ for (const vp of [{ width: 390, height: 844 }, { width: 360, height: 740 }]) {
 
 test("Sandbox runs JavaScript and fits a phone screen", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/", { waitUntil: "domcontentloaded" });
-  await page.getByRole("button", { name: /Sandbox|Run code/ }).filter({ visible: true }).first().click();
+  await page.goto("/#sandbox", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("heading", { name: /Code sandbox/ })).toBeVisible();
   const r = await overflowing(page);
   expect(r).toEqual({ pageScroll: false, bad: [] });
+});
+
+test("Home, sections and data lessons fit a phone screen", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  const problems = [];
+  const pages = ["#", "#data", "#tools", "#software", "#learn/python"];
+  for (const id of ["python", "statistics", "excel", "analyst", "ml", "dl", "cv", "mlops"])
+    pages.push(`#learn/${id}/1`, `#learn/${id}/9`, `#learn/${id}/20`);
+  for (const hash of pages) {
+    await page.goto("about:blank");
+    await page.goto("/" + hash);
+    await expect(page.locator("main h1").first()).toBeVisible();
+    await page.waitForTimeout(150);
+    const r = await overflowing(page);
+    if (r.pageScroll || r.bad.length) problems.push(`${hash}: ${JSON.stringify(r)}`);
+  }
+  expect(problems).toEqual([]);
 });

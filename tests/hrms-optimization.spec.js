@@ -164,7 +164,7 @@ test("runs the HRMS exercises and compares indexed plans", async ({ page }) => {
     }
   }
 
-  await page.getByRole("button", { name: "Playground", exact: true }).click();
+  await page.getByRole("button", { name: "Practice lab", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "SQL Query Optimization" }),
   ).toHaveCount(0);
@@ -178,7 +178,11 @@ test("opens the module from mobile navigation without page overflow", async ({
   await page.goto("/");
   await page
     .getByRole("navigation", { name: "Mobile workspace" })
-    .getByRole("button", { name: "SQL Optimization" })
+    .getByRole("button", { name: "Software" })
+    .click();
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: /^SQL Optimization/ })
     .click();
   await expect(
     page.getByRole("heading", { name: "SQL Query Optimization" }),
@@ -242,7 +246,8 @@ test("adapts the lab across portrait, landscape, tablet and desktop layouts", as
     [390, 844, true],
     [667, 375, true],
     [768, 1024, true],
-    [834, 1194, true],
+    // No side menu at this width, so the lab has room for two columns.
+    [834, 1194, false],
     [1024, 768, false],
     [1440, 900, false],
     [2560, 1440, false],

@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 test("C# spotlight opens its separate module and backend lessons load", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/#software");
   await expect(
     page.getByRole("region", { name: "C# study module" }),
   ).toContainText("39 focused lessons");
@@ -22,7 +22,7 @@ test("C# spotlight opens its separate module and backend lessons load", async ({
 });
 test("C# spotlight fits a mobile screen", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  await page.goto("/#software");
   await expect(
     page.getByRole("button", { name: "Start C#", exact: true }),
   ).toBeVisible();

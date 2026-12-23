@@ -115,7 +115,7 @@ test("Progress, topic notes, bookmarks and notebook export persist", async ({
   await page
     .getByRole("button", { name: "Learning path", exact: true })
     .click();
-  await page.getByRole("button", { name: "My notebook", exact: true }).click();
+  await page.getByRole("button", { name: "My notes", exact: true }).click();
   await expect(page.locator(".saved-topic-grid")).toContainText(
     "আমার Git শেখার প্রথম নোট",
   );
@@ -226,14 +226,22 @@ test("Mobile workspace navigation opens the beginner guide and lab", async ({
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await page
     .getByRole("navigation", { name: "Mobile workspace" })
-    .getByRole("button", { name: "Start here", exact: true })
+    .getByRole("button", { name: "Software" })
+    .click();
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: /^Start here/ })
     .click();
   await expect(page.locator(".beginner-guide")).toContainText(
     "Variables and types",
   );
   await page
     .getByRole("navigation", { name: "Mobile workspace" })
-    .getByRole("button", { name: "Lab", exact: true })
+    .getByRole("button", { name: "Tools" })
+    .click();
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: /^Practice lab/ })
     .click();
   await expect(page.locator(".lab-selectors")).toBeVisible();
   expect(
@@ -246,7 +254,7 @@ test("Notebook import validates format and merges exported notes", async ({
   page,
 }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
-  await page.getByRole("button", { name: "My notebook", exact: true }).click();
+  await page.getByRole("button", { name: "My notes", exact: true }).click();
   const payload = {
     format: "dotnet-mastery-notebook",
     version: 1,

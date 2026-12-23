@@ -1,0 +1,78 @@
+// Data & AI track: section list, loading, and lesson shape.
+import { dataSections } from "./sections.js";
+export const levels = [
+  ["basic", "From scratch · একদম শুরু"],
+  ["mid", "Intermediate · মাঝারি"],
+  ["adv", "Advanced · উন্নত"],
+  ["job", "Job ready · চাকরির জন্য তৈরি"],
+];
+const load = {
+  python: () => import("./python.js"),
+  statistics: () => import("./statistics.js"),
+  excel: () => import("./excel.js"),
+  analyst: () => import("./analyst.js"),
+  ml: () => import("./ml.js"),
+  dl: () => import("./dl.js"),
+  cv: () => import("./cv.js"),
+  mlops: () => import("./mlops.js"),
+};
+export const isSection = (id) => Object.hasOwn(load, id);
+export function shapeSection(id, raw, outputs) {
+  return levels
+    .flatMap(([level]) => raw[level].map((x) => ({ level, x })))
+    .map(({ level, x }, index) => {
+      const o = x[12] || {};
+      const result = outputs[`${id}-${index}`] || {};
+      return {
+        id: `${id}-${index}`,
+        index,
+        level,
+        // "List · List" would say the same word twice.
+        title: /[ঀ-৿]/.test(x[0]) ? x[0] : x[0].split(" · ")[0],
+        en: x[1],
+        bn: x[2],
+        storyEn: x[3],
+        storyBn: x[4],
+        code: x[5],
+        mistakeEn: x[6],
+        mistakeBn: x[7],
+        askEn: x[8],
+        askBn: x[9],
+        answerEn: x[10],
+        answerBn: x[11],
+        lang: o.lang || "python",
+        canRun: !o.lang && !o.norun && Boolean(x[5]),
+        noTry: o.noTry,
+        grid: o.grid,
+        formulas: (o.f || []).map(([cell, formula, fixed]) => ({
+          cell,
+          formula,
+          value: fixed ?? result.cells?.[cell],
+        })),
+        steps: o.steps,
+        stepsBn: o.stepsBn,
+        note: o.note,
+        output: result.out,
+        image: result.img,
+      };
+    });
+}
+export async function loadSection(id) {
+  const [raw, outputs] = await Promise.all([
+    load[id](),
+    import("./outputs.json"),
+  ]);
+  return shapeSection(id, raw.default, outputs.default);
+}
+export async function loadTitles() {
+  const all = await Promise.all(dataSections.map((s) => loadSection(s.id)));
+  return all.flatMap((lessons, i) =>
+    lessons.map((l) => ({
+      key: l.id,
+      title: l.title,
+      section: dataSections[i].name,
+      hash: `${dataSections[i].hash}/${l.index + 1}`,
+      text: `${dataSections[i].name} ${l.title} ${l.en} ${l.bn}`.toLowerCase(),
+    })),
+  );
+}

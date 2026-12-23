@@ -202,7 +202,7 @@ onmessage = async (e) => {
 // Python runs with Pyodide (CPython compiled to WebAssembly), loaded on first use.
 const pyWorkerSource = `
 importScripts("https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js");
-let ready = loadPyodide().then((py) => { postMessage({ type: "ready" }); return py; });
+let ready = loadPyodide({ env: { MPLBACKEND: "AGG" } }).then((py) => { postMessage({ type: "ready" }); return py; });
 onmessage = async (e) => {
   const py = await ready;
   py.setStdout({ batched: (t) => postMessage({ type: "out", kind: "log", text: t }) });
@@ -210,8 +210,22 @@ onmessage = async (e) => {
   try {
     const scope = py.globals.get("dict")();
     await py.loadPackagesFromImports(e.data);
+    postMessage({ type: "packages" });
+    py.runPython("import warnings; warnings.filterwarnings('ignore', message='.*non-interactive.*')");
     const result = await py.runPythonAsync(e.data, { globals: scope });
-    if (result !== undefined && result !== null) postMessage({ type: "out", kind: "log", text: "← " + String(result) });
+    const charts = py.runPython(\`
+import sys, io, base64
+_c = []
+if "matplotlib.pyplot" in sys.modules:
+    _p = sys.modules["matplotlib.pyplot"]
+    for _n in _p.get_fignums():
+        _b = io.BytesIO(); _p.figure(_n).savefig(_b, format="png", dpi=90, bbox_inches="tight")
+        _c.append(base64.b64encode(_b.getvalue()).decode())
+    _p.close("all")
+_c
+\`).toJs();
+    if (!charts.length && result !== undefined && result !== null) postMessage({ type: "out", kind: "log", text: "← " + String(result) });
+    for (const c of charts) postMessage({ type: "out", kind: "chart", text: "data:image/png;base64," + c });
   } catch (err) {
     const lines = String(err.message || err).trim().split("\\n");
     postMessage({ type: "out", kind: "error", text: lines.slice(-3).join("\\n") });
@@ -353,12 +367,15 @@ export default function Sandbox({ lang: uiLang }) {
           w.pyReady = true;
           setStatus("Running… · চলছে…");
           started.current = performance.now();
-          armTimeout(15000);
+          // The first import of pandas or scikit-learn downloads the package.
+          armTimeout(120000, "The libraries could not load. Check your internet and try again. · Library আসেনি, internet দেখে আবার চেষ্টা করুন।");
+        } else if (data.type === "packages") {
+          armTimeout(30000);
         } else if (data.type === "out") setOutput((o) => [...o, { kind: data.kind, text: data.text }]);
         else if (data.type === "done") finish();
       };
       w.postMessage(code);
-      if (language === "javascript" || w.pyReady) armTimeout(language === "python" ? 15000 : 5000);
+      if (language === "javascript" || w.pyReady) armTimeout(language === "python" ? 120000 : 5000);
     }
   };
 
@@ -504,11 +521,15 @@ export default function Sandbox({ lang: uiLang }) {
               {!output.length && !tables.length && (
                 <p className="sandbox-empty"><T>Press Run to see output here. · Run চাপলে ফল এখানে দেখাবে।</T></p>
               )}
-              {output.map((o, i) => (
-                <pre key={i} className={"sandbox-line " + o.kind}>
-                  {o.text}
-                </pre>
-              ))}
+              {output.map((o, i) =>
+                o.kind === "chart" ? (
+                  <img key={i} className="sandbox-chart" src={o.text} alt="Chart from your code" />
+                ) : (
+                  <pre key={i} className={"sandbox-line " + o.kind}>
+                    {o.text}
+                  </pre>
+                ),
+              )}
               {tables.map((t, i) => (
                 <div className="sandbox-table" key={i}>
                   <table>

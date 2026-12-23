@@ -1,4 +1,4 @@
-import React, { useState, useEffect, lazy, Suspense } from "react";
+import React, { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import {
   ArrowRight,
@@ -22,7 +22,6 @@ import {
   Sparkles,
   Target,
   Layers,
-  Puzzle,
   Server,
 } from "lucide-react";
 import ThemeToggle, { ThemeProvider } from "./components/ThemeToggle";
@@ -36,7 +35,16 @@ import "@fontsource/manrope/latin-700.css";
 import "@fontsource/noto-sans-bengali/bengali-400.css";
 import "@fontsource/noto-sans-bengali/bengali-500.css";
 import "./style.css";
+import Home, { Cards } from "./components/Home";
+import {
+  dataSections,
+  softwareSections,
+  toolSections,
+} from "./content/data/sections";
+import { readDone, saveLast } from "./components/progress";
+import "./components/data.css";
 import { allLessons } from "./content/lessons";
+const DataTrack = lazy(() => import("./components/DataTrack"));
 const LessonReader = lazy(() => import("./components/LessonReader"));
 const Notebook = lazy(() => import("./components/Notebook"));
 const PracticeLab = lazy(() => import("./components/PracticeLab"));
@@ -84,7 +92,7 @@ function readRoute() {
     t = +match[2];
   return m && t >= 0 && t < m.topics.length ? { m, t } : null;
 }
-function useLessonRoute() {
+function useLessonRoute(homeHash) {
   const [value, setValue] = useState(readRoute);
   useEffect(() => {
     const sync = () => setValue(readRoute());
@@ -93,7 +101,7 @@ function useLessonRoute() {
   }, []);
   const update = (v) => {
     setValue(v);
-    const hash = v ? "#lesson/" + v.m.id + "/" + v.t : "";
+    const hash = v ? "#lesson/" + v.m.id + "/" + v.t : homeHash.current;
     // Closing a lesson only clears lesson hashes, so Escape on other pages keeps their route.
     if (
       v
@@ -108,21 +116,37 @@ const hrmsPage = "SQL Optimization";
 const hrmsHash = "#sql-optimization";
 const sqlmPage = "SQL Server Mastery";
 const sqlmHash = "#sql-server";
-const isSqlmHash = (hash) =>
-  hash === sqlmHash || hash.startsWith(sqlmHash + "/");
-
+const pageHash = {
+  Home: "",
+  "Data & AI": "#data",
+  "Learning path": "#software",
+  Tools: "#tools",
+  "Beginner guide": "#start",
+  "Banking .NET": "#bank",
+  "DSA Patterns": "#dsa",
+  [hrmsPage]: hrmsHash,
+  [sqlmPage]: sqlmHash,
+  Playground: "#lab",
+  Sandbox: "#sandbox",
+  "My notebook": "#notes",
+};
+const isDataHash = (hash) =>
+  dataSections.some((s) => hash === s.hash || hash.startsWith(s.hash + "/"));
+// Every page has its own address, so Back and refresh always work.
+function pageFromHash(hash) {
+  if (hash === "" || hash === "#") return "Home";
+  if (isDataHash(hash)) return "Data lesson";
+  if (hash.startsWith("#bank")) return "Banking .NET";
+  if (hash.startsWith("#dsa")) return "DSA Patterns";
+  if (hash === sqlmHash || hash.startsWith(sqlmHash + "/")) return sqlmPage;
+  return Object.keys(pageHash).find((p) => pageHash[p] === hash) || null;
+}
 function App() {
-  const [page, setPage] = useState(() =>
-      window.location.hash.startsWith("#bank")
-        ? "Banking .NET"
-        : window.location.hash.startsWith("#dsa")
-          ? "DSA Patterns"
-          : window.location.hash === hrmsHash
-            ? hrmsPage
-            : isSqlmHash(window.location.hash)
-              ? sqlmPage
-              : "Learning path",
+  const [page, setPage] = useState(
+      () => pageFromHash(window.location.hash) || "Learning path",
     ),
+    [hash, setHash] = useState(() => window.location.hash),
+    [dataTitles, setDataTitles] = useState([]),
     [stage, setStage] = useState(-1),
     [level, setLevel] = useState("All levels"),
     [lang, setLang] = useState(() => {
@@ -134,7 +158,8 @@ function App() {
     }),
     [query, setQuery] = useState(""),
     [search, setSearch] = useState(false),
-    [lesson, setLesson] = useLessonRoute(),
+    homeHash = useRef("#software"),
+    [lesson, setLesson] = useLessonRoute(homeHash),
     [done, setDone] = useState(() => {
       try {
         const saved = JSON.parse(
@@ -158,6 +183,7 @@ function App() {
   useEffect(() => {
     const go = () => {
       setLesson(null);
+      window.location.hash = pageHash.Sandbox;
       setPage("Sandbox");
       setSandboxKey((k) => k + 1);
       window.scrollTo({ top: 0 });
@@ -166,32 +192,33 @@ function App() {
     return () => window.removeEventListener("open-sandbox", go);
   }, []);
   useEffect(() => {
-    const syncWorkspaceRoute = (event) => {
-      if (window.location.hash.startsWith("#bank")) {
-        setPage("Banking .NET");
-        setStage(-1);
-      } else if (window.location.hash.startsWith("#dsa")) {
-        setPage("DSA Patterns");
-        setStage(-1);
-      } else if (window.location.hash === hrmsHash) {
-        setPage(hrmsPage);
-        setStage(-1);
-      } else if (isSqlmHash(window.location.hash)) {
-        setPage(sqlmPage);
-        setStage(-1);
-      } else if (new URL(event.oldURL).hash === hrmsHash) {
-        setPage((current) =>
-          current === hrmsPage ? "Learning path" : current,
-        );
-      } else if (isSqlmHash(new URL(event.oldURL).hash)) {
-        setPage((current) =>
-          current === sqlmPage ? "Learning path" : current,
-        );
-      }
+    const syncWorkspaceRoute = () => {
+      const next = pageFromHash(window.location.hash);
+      setHash(window.location.hash);
+      if (!next) return;
+      setPage(next);
+      setStage(-1);
     };
     window.addEventListener("hashchange", syncWorkspaceRoute);
     return () => window.removeEventListener("hashchange", syncWorkspaceRoute);
   }, []);
+  // Closing a lesson returns to the page behind it.
+  homeHash.current = pageHash[page] ?? hash;
+  useEffect(() => {
+    if (lesson)
+      saveLast(
+        `#lesson/${lesson.m.id}/${lesson.t}`,
+        lesson.m.topics[lesson.t],
+        lesson.m.title,
+      );
+  }, [lesson]);
+  useEffect(() => {
+    if (!search || dataTitles.length) return;
+    import("./content/data")
+      .then((x) => x.loadTitles())
+      .then(setDataTitles)
+      .catch(() => {});
+  }, [search]);
   useEffect(() => {
     try {
       localStorage.setItem("mastery-progress", JSON.stringify(done));
@@ -216,26 +243,13 @@ function App() {
       localStorage.setItem("mastery-language", lang);
     } catch {}
   }, [lang]);
-  const navigateWorkspace = (destination) => {
-    setPage(destination);
-    if (destination === hrmsPage) window.location.hash = hrmsHash;
-    else if (destination === sqlmPage) {
-      if (!isSqlmHash(window.location.hash)) window.location.hash = sqlmHash;
-    } else if (destination === "Banking .NET") window.location.hash = "bank";
-    else if (
-      window.location.hash.startsWith("#bank") ||
-      window.location.hash === hrmsHash ||
-      isSqlmHash(window.location.hash)
-    ) {
-      window.history.replaceState(
-        null,
-        "",
-        window.location.pathname + window.location.search,
-      );
-    }
-    setStage(-1);
+  const go = (target) => {
+    if (window.location.hash !== target) window.location.hash = target;
+    window.scrollTo({ top: 0 });
     setQuery("");
   };
+  const searchCount =
+    allLessons.length + dataSections.reduce((n, s) => n + s.count, 0);
   const open = (m, t = 0) => setLesson({ m, t });
   const mark = () => {
     let k = `${lesson.m.id}-${lesson.t}`;
@@ -257,67 +271,49 @@ function App() {
     <LangContext.Provider value={lang}>
       <div className="app">
         <aside inert={!!lesson || search}>
-          <a
-            className="brand"
-            href="#"
-            onClick={() => {
-              setPage("Learning path");
-              setStage(-1);
-            }}
-          >
+          <a className="brand" href="#">
             <span className="brandmark">⌘</span>
             <span>
               .NET<span className="light">mastery</span>
             </span>
           </a>
-          <nav>
+          <nav aria-label="Main">
+            <button
+              className={page === "Home" ? "active" : ""}
+              onClick={() => go("")}
+            >
+              <span className="nav-emoji">🏠</span>Home
+            </button>
             {[
-              [BookOpen, "Beginner guide"],
-              [Shield, "Banking .NET"],
-              [Map, "Learning path"],
-              [Puzzle, "DSA Patterns"],
-              [Database, hrmsPage],
-              [Server, sqlmPage],
-              [Code2, "Playground"],
-              [Terminal, "Sandbox"],
-              [BookOpen, "My notebook"],
-            ].map(([I, n]) => (
-              <button
-                key={n}
-                className={page === n ? "active" : ""}
-                onClick={() => navigateWorkspace(n)}
-              >
-                <I size={18} />
-                {n}
-                {n === "Learning path" && (
-                  <span className="tiny">{modules.length}</span>
-                )}
-                {n === "DSA Patterns" && <span className="new">39</span>}
-                {n === sqlmPage && <span className="new">25</span>}
-                {n === "Sandbox" && <span className="new">NEW</span>}
-              </button>
+              ["DATA & AI", dataSections],
+              ["SOFTWARE", softwareSections],
+              ["TOOLS", toolSections],
+            ].map(([label, items]) => (
+              <React.Fragment key={label}>
+                <div className="nav-label">{label}</div>
+                {items.map((s) => (
+                  <button
+                    key={s.hash}
+                    className={
+                      (
+                        s.page
+                          ? page === s.page
+                          : hash === s.hash || hash.startsWith(s.hash + "/")
+                      )
+                        ? "active"
+                        : ""
+                    }
+                    onClick={() => go(s.hash)}
+                  >
+                    <span className="nav-emoji" aria-hidden="true">
+                      {s.icon}
+                    </span>
+                    {s.name}
+                  </button>
+                ))}
+              </React.Fragment>
             ))}
           </nav>
-          <div className="nav-label stages-label">STAGES</div>
-          <div className="stage-nav">
-            {stages.map((s, i) => (
-              <button
-                key={s}
-                className={stage === i ? "chosen" : ""}
-                onClick={() => {
-                  navigateWorkspace("Learning path");
-                  setStage(i);
-                }}
-              >
-                <span className={"stage-dot c" + i}></span>
-                <span>
-                  {s}
-                  <small>STAGE 0{i + 1}</small>
-                </span>
-                <ChevronRight size={13} />
-              </button>
-            ))}
-          </div>
         </aside>
         <div
           className={
@@ -331,8 +327,19 @@ function App() {
         >
           <header>
             <div className="breadcrumb">
-              Workspace <ChevronRight size={13} />
-              <strong>{page}</strong>
+              <a href="#">Home</a>
+              {page !== "Home" && (
+                <>
+                  <ChevronRight size={13} />
+                  <strong>
+                    {dataSections.find((s) => hash.startsWith(s.hash))?.name ||
+                      [...softwareSections, ...toolSections].find(
+                        (s) => s.page === page,
+                      )?.name ||
+                      page}
+                  </strong>
+                </>
+              )}
             </div>
             <div className="header-actions">
               <ThemeToggle />
@@ -357,27 +364,51 @@ function App() {
           </header>
           <nav className="mobile-navigation" aria-label="Mobile workspace">
             {[
-              ["Learning path", "Roadmap"],
-              ["Beginner guide", "Start here"],
-              ["Banking .NET", "Banking"],
-              ["DSA Patterns", "DSA"],
-              [hrmsPage, "SQL Optimization"],
-              [sqlmPage, "SQL Server"],
-              ["Playground", "Lab"],
-              ["Sandbox", "Run code"],
-              ["My notebook", "Notes"],
-            ].map(([p, n]) => (
+              ["Home", "🏠", "Home", "হোম"],
+              ["Data & AI", "📊", "Data & AI", "ডেটা ও AI"],
+              ["Learning path", "💻", "Software", "সফটওয়্যার"],
+              ["Tools", "🧰", "Tools", "টুলস"],
+            ].map(([p, icon, en, bn]) => (
               <button
                 key={p}
-                className={page === p ? "selected" : ""}
-                onClick={() => navigateWorkspace(p)}
+                className={
+                  page === p ||
+                  (p === "Data & AI" && page === "Data lesson") ||
+                  (p === "Tools" &&
+                    toolSections.some((s) => s.page === page)) ||
+                  (p === "Learning path" &&
+                    softwareSections.some((s) => s.page === page))
+                    ? "selected"
+                    : ""
+                }
+                onClick={() => go(pageHash[p])}
               >
-                {n}
+                <span aria-hidden="true">{icon}</span>
+                {lang === "বাংলা" ? bn : en}
               </button>
             ))}
           </nav>
           <main>
-            {page === hrmsPage ? (
+            {page === "Home" ? (
+              <Home lang={lang} onSearch={() => setSearch(true)} />
+            ) : page === "Data lesson" ? (
+              <DataTrack hash={hash} lang={lang} />
+            ) : page === "Data & AI" || page === "Tools" ? (
+              <div className="pick">
+                <h1>
+                  <T>
+                    {page === "Tools" ? "Tools · টুলস" : "Data & AI · ডেটা ও AI"}
+                  </T>
+                </h1>
+                <section className="pick-group">
+                  <Cards
+                    items={page === "Tools" ? toolSections : dataSections}
+                    lang={lang}
+                    done={readDone()}
+                  />
+                </section>
+              </div>
+            ) : page === hrmsPage ? (
               <HrmsOptimization lang={lang} />
             ) : page === sqlmPage ? (
               <SqlServerMastery lang={lang} />
@@ -385,35 +416,20 @@ function App() {
               <>
                 {page === "Learning path" ? (
                   <>
-                    <section className="intro">
-                      <div>
-                        <h1>
-                          {lang === "বাংলা" ? (
-                            <>
-                              সহজে শিখুন <em>C# ও .NET</em>
-                            </>
-                          ) : (
-                            <>
-                              Learn C# and .NET, <em>the easy way.</em>
-                            </>
+                    <div className="pick">
+                      <h1>
+                        <T>Software engineering · সফটওয়্যার ইঞ্জিনিয়ারিং</T>
+                      </h1>
+                      <section className="pick-group">
+                        <Cards
+                          items={softwareSections.filter(
+                            (s) => s.hash !== "#software",
                           )}
-                        </h1>
-                        <p>
-                          <T>{`${modules.length} modules, ${allLessons.length} short lessons. Each starts with an easy story. · ${modules.length}টি module, ${allLessons.length}টি ছোট পাঠ। প্রতিটি শুরু হয় একটি সহজ গল্প দিয়ে।`}</T>
-                        </p>
-                      </div>
-                      <div className="orbit-art" aria-hidden="true">
-                        <div className="orbit o1" />
-                        <div className="orbit o2" />
-                        <div className="orbit o3" />
-                        <span className="orb a">{"</>"}</span>
-                        <span className="orb b">C#</span>
-                        <span className="orb c">◇</span>
-                        <span className="core">.NET</span>
-                        <span className="star s1">✦</span>
-                        <span className="star s2">+</span>
-                      </div>
-                    </section>
+                          lang={lang}
+                          done={[]}
+                        />
+                      </section>
+                    </div>
                     <section className="continue" aria-label="Next lesson">
                       <div className="continue-icon">
                         <BookOpen size={27} />
@@ -488,7 +504,7 @@ function App() {
                     <section className="path-heading">
                       <div>
                         <h2>
-                          <T>Your learning path · আপনার শেখার পথ</T>
+                          <T>All 22 modules · সব ২২টি module</T>
                         </h2>
                       </div>
                       <div className="overall">
@@ -606,7 +622,7 @@ function App() {
                 <Search size={21} />
                 <input
                   autoFocus
-                  placeholder={`Search ${allLessons.length} concepts, commands, and modules...`}
+                  placeholder={`Search ${searchCount} concepts, commands, and modules...`}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                 />
@@ -615,6 +631,26 @@ function App() {
                 </button>
               </div>
               <div className="search-results">
+                {query &&
+                  dataTitles
+                    .filter((x) => x.text.includes(query.toLowerCase()))
+                    .slice(0, 15)
+                    .map((x) => (
+                      <button
+                        key={x.key}
+                        onClick={() => {
+                          setSearch(false);
+                          go(x.hash);
+                        }}
+                      >
+                        <BrainCircuit size={17} />
+                        <span>
+                          {tr(x.title, lang)}
+                          <small>{x.section}</small>
+                        </span>
+                        <ArrowUpRight size={15} />
+                      </button>
+                    ))}
                 {allLessons
                   .map((l) => ({
                     m: l.module,

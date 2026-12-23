@@ -1,0 +1,29 @@
+// Checks that every Data & AI lesson is complete, bilingual and has a real result.
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { levels, shapeSection } from "../src/content/data/index.js";
+import { dataSections } from "../src/content/data/sections.js";
+const outputs = JSON.parse(readFileSync("src/content/data/outputs.json", "utf8"));
+const bangla = /[\u0980-\u09ff]/;
+let total = 0;
+for (const s of dataSections) {
+  const raw = (await import(`../src/content/data/${s.id}.js`)).default;
+  const lessons = shapeSection(s.id, raw, outputs);
+  assert.equal(lessons.length, s.count, s.id + " count");
+  for (const [level] of levels) assert.ok(lessons.filter((l) => l.level === level).length >= 4, `${s.id} ${level}`);
+  assert.equal(new Set(lessons.map((l) => l.title)).size, lessons.length, s.id + " repeated title");
+  for (const l of lessons) {
+    for (const k of ["en", "storyEn", "mistakeEn", "askEn", "answerEn"]) {
+      assert.ok(l[k], `${l.id} ${k}`);
+      assert.ok(!bangla.test(l[k]), `${l.id} ${k} has Bangla`);
+    }
+    for (const k of ["bn", "storyBn", "mistakeBn"]) assert.match(l[k], bangla, `${l.id} ${k}`);
+    if (l.canRun) assert.ok(l.output, l.id + " needs a real output");
+    if (l.image) assert.ok(existsSync("public" + l.image), l.image);
+    for (const f of l.formulas) assert.ok(f.value !== undefined && f.value !== null, `${l.id} ${f.cell}`);
+    if (l.steps) assert.equal(l.steps.length, l.stepsBn.length, l.id);
+    assert.ok(l.code || l.grid || l.steps, l.id + " is empty");
+  }
+  total += lessons.length;
+}
+console.log(`PASS: ${total} Data & AI lessons in ${dataSections.length} sections, all bilingual with real results.`);
