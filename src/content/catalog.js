@@ -193,6 +193,14 @@ export const groups = [
     items: [data("java")],
   },
   {
+    id: "nodeflutter",
+    page: "Learning path",
+    name: "Node.js and Flutter · Node.js ও Flutter",
+    items: [
+      data("node"),
+    ],
+  },
+  {
     id: "banking",
     page: "Learning path",
     name: "Banking · ব্যাংকিং",

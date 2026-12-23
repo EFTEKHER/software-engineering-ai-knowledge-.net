@@ -249,6 +249,14 @@ export const dataSections = [
     bn: "C#-এর ভেতরে machine learning: প্রথম আন্দাজ থেকে live API।",
   },
   {
+    id: "node",
+    name: "Node.js and MongoDB",
+    icon: "🟢",
+    count: 29,
+    en: "JavaScript on the server: APIs, middleware, MongoDB, live updates.",
+    bn: "Server-এ JavaScript: API, middleware, MongoDB, live update।",
+  },
+  {
     id: "projects",
     name: "Real Projects",
     icon: "🏆",

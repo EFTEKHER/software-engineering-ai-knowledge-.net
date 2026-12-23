@@ -1,0 +1,361 @@
+# 1
+The same language in front and behind. Whoever knows some JavaScript from web pages can write a server on the same day. That is why Node is so popular with small teams.
+সামনে আর পেছনে একই ভাষা। Web page-এর JavaScript জানলে একই দিনে server লেখা যায়। তাই ছোট দলে Node এত জনপ্রিয়।
+@ import os from "node:os";
+node: means built in, nothing to install.
+node: মানে ভেতরেই আছে, install লাগে না।
+@ process.argv[2] ?? "friend"
+What was typed behind the command. ?? means: if there is nothing, take this.
+Command-এর পেছনে যা লেখা হয়েছে। ?? মানে: কিছু না থাকলে এটা।
+@ Object.values(prices).reduce((sum, p) => sum + p, 0)
+Take only the prices and add them up, beginning with 0.
+শুধু দামগুলো নাও, 0 থেকে শুরু করে যোগ করো।
+# 2
+Older code says require("x") and module.exports. That is the old system (CommonJS), and it still works. For new things take import and export, as in the browser.
+পুরোনো code-এ require("x") আর module.exports দেখবেন। সেটা পুরোনো পদ্ধতি (CommonJS), এখনো চলে। নতুন কাজে import আর export নিন, browser-এর মতো।
+@ import prices, { withVat } from "./prices.js";      // our own file: starts with ./
+Without brackets the default thing, in brackets the named ones.
+বন্ধনী ছাড়া default জিনিস, বন্ধনীতে নাম দেওয়াগুলো।
+@ z.coerce.number().int().max(100)
+Settings always come as text. This makes a number of it and checks it at the start.
+Setting সবসময় text হয়ে আসে। এটা সংখ্যা বানায় আর শুরুতেই যাচাই করে।
+@ other === prices
+A module is run only once. All who import it share the same object.
+Module একবারই চলে। যারা import করে সবাই একই object ভাগ করে।
+# 3
+This is the heart of Node. There is only one thread for your code, but it never waits idly. So one small server can hold ten thousand open connections.
+এটাই Node-এর মূল। আপনার code-এর জন্য এক thread, কিন্তু সে অলস অপেক্ষা করে না। তাই এক ছোট server দশ হাজার connection ধরে রাখে।
+@ await sleep(ms);                                   // plays a slow answer
+await pauses only this function. Meanwhile others may run.
+await শুধু এই function থামায়। ততক্ষণে অন্যরা চলে।
+@ await Promise.all([price("Karim", 72, 100), price("Rahim", 68, 100), price("Salam", 75, 100)]);
+Start all three first and then wait for all of them.
+আগে তিনটাই শুরু, তারপর সবার অপেক্ষা।
+@ Promise.allSettled([price("Karim", 72, 50), price("Mina", null, 50)])
+all gives up at the first error. allSettled brings every answer, good or bad.
+all প্রথম error-এই হাল ছাড়ে। allSettled ভালো-খারাপ সব উত্তর আনে।
+# 4
+A JSON file is the smallest database there is. Good for settings and small tools. As soon as two people write at once, you need a real one: MongoDB is coming in two lessons.
+JSON file সবচেয়ে ছোট database। Setting আর ছোট tool-এ ভালো। দুজন একসাথে লিখলেই আসলটা লাগে: দুই পাঠ পরে MongoDB।
+@ if (e.code === "ENOENT") return [];               // no file yet: that is fine
+Error No Entry: there is no such file. All other errors go on upwards.
+Error No Entry: এমন file নেই। বাকি সব error উপরে যায়।
+@ await rename(file + ".tmp", file);                  // one step, never half a file
+Renaming is a single small step for the system.
+নাম বদলানো system-এর কাছে একটাই ছোট ধাপ।
+@ Object.groupBy(await load(), (e) => e.item)
+Makes heaps by name: { Tea: [...], Bus: [...] }.
+নাম ধরে স্তূপ বানায়: { Tea: [...], Bus: [...] }।
+# 5
+Method, path, body in; status, headers, body out. This is all that HTTP is. Express, Fastify and NestJS only make this more comfortable.
+Method, path, body ঢোকে; status, header, body বের হয়। HTTP এতটুকুই। Express, Fastify, NestJS শুধু এটাকে আরামদায়ক করে।
+@ for await (const piece of req) {
+Takes one piece after the other, and stops if it becomes too big.
+একটার পর একটা টুকরো নেয়, বেশি বড় হলে থামে।
+@ const url = new URL(req.url, "http://localhost");
+Takes the address apart: pathname is /hello, searchParams holds name=Asha.
+ঠিকানা ভাঙে: pathname হলো /hello, searchParams-এ name=Asha।
+@ send(res, e.status ?? 500, { error: e.status ? e.message : "Something went wrong" });
+Our own errors may be shown. Unknown ones stay secret.
+নিজের error দেখানো যায়। অজানাগুলো গোপন থাকে।
+# 6
+Compare it with the lesson before: the same work, half the lines, and each route reads like a sentence.
+আগের পাঠের সাথে মেলান: একই কাজ, অর্ধেক লাইন, প্রতি route বাক্যের মতো পড়া যায়।
+@ api.get("/:id", (req, res) => {
+:id is a gap in the address. What stands there comes as text in req.params.id.
+:id হলো ঠিকানার ফাঁকা ঘর। সেখানে যা থাকে text হয়ে req.params.id-তে আসে।
+@ res.status(201).location(`/items/${item.id}`).json(item);
+Created, where to find it, and the thing itself.
+তৈরি হয়েছে, কোথায় আছে, আর জিনিসটা।
+@ const { name, price } = req.body ?? {};
+Without a body req.body is empty in Express 5. The ?? {} saves you from a crash.
+Express 5-এ body না থাকলে req.body খালি। ?? {} crash থেকে বাঁচায়।
+@ app.use((err, req, res, next) => {                     // four parameters: this is the error handler
+All thrown errors land here. The log gets the truth, the user a polite sentence.
+ছোড়া সব error এখানে পড়ে। Log পায় সত্য, user পায় ভদ্র বাক্য।
+# 7
+In SQL Asha's two phones would need a second table and a join. Here they simply stand in her document. One read, and all is there. But this freedom has a price: the rules must come from your code.
+SQL-এ Asha-র দুই phone-এর জন্য দ্বিতীয় table আর join লাগত। এখানে তার document-এই আছে। একবার পড়লেই সব। কিন্তু স্বাধীনতার দাম আছে: নিয়ম আপনার code থেকে আসতে হবে।
+@ const customers = client.db("shop").collection("customers");
+Database and collection appear by themselves with the first document.
+প্রথম document-এর সাথে database আর collection নিজেই তৈরি হয়।
+@ insertedId.getTimestamp()
+The _id is made by the driver, unique in the whole world, and holds the time.
+_id বানায় driver, পুরো পৃথিবীতে একটাই, আর ভেতরে সময় থাকে।
+@ find({ "address.city": "Dhaka" })
+With a point you go into the object. Do not forget the quotes.
+Dot দিয়ে object-এর ভেতরে যান। Quote ভুলবেন না।
+# 8
+Each change to one document is all or nothing, and two changes to it stand in a queue. Use this: put the condition into the filter, and the last tea is never sold twice.
+এক document-এর প্রতি বদল সব অথবা কিছুই না, আর দুই বদল লাইনে দাঁড়ায়। এটা কাজে লাগান: শর্ত filter-এ দিন, শেষ চা কখনো দুইবার বিক্রি হয় না।
+@ { name, stock: { $gte: n } },
+Which one? Tea with at least 3 left. The second time only 2 are there: nothing fits, so null comes back.
+কোনটা? অন্তত 3টা আছে এমন Tea। দ্বিতীয়বার মাত্র 2: কিছু মেলে না, তাই null আসে।
+@ $push: { history: { $each: [{ sold: n }], $slice: -10 } }
+Add to the list, but keep only the last ten. Without a limit the document grows for ever (16 MB is the end).
+তালিকায় যোগ, তবে শেষ দশটাই রাখো। সীমা না দিলে document বাড়তেই থাকে (16 MB-তে শেষ)।
+@ { upsert: true }
+The first visitor creates the counter, the others count up.
+প্রথম visitor counter বানায়, বাকিরা বাড়ায়।
+@ .catch(() => visit("home"))
+If two first visitors come at the very same moment, both may want to create it. With a unique index one fails and simply tries again.
+দুই প্রথম visitor ঠিক একই মুহূর্তে এলে দুজনেই বানাতে চাইতে পারে। Unique index থাকলে একজন ব্যর্থ হয়ে আবার চেষ্টা করে।
+# 9
+Always compare two numbers: documents read and documents given. Reading 50,000 to give 20 is a waste; 20 for 20 is perfect. SORT in the plan means: it had to sort by itself, in memory.
+সবসময় দুই সংখ্যা মেলান: পড়া document আর দেওয়া document। 20 দিতে 50,000 পড়া অপচয়; 20-তে 20 নিখুঁত। Plan-এ SORT মানে: নিজে memory-তে সাজাতে হয়েছে।
+@ .explain("executionStats")
+Does not only answer but tells how it worked.
+শুধু উত্তর নয়, কীভাবে কাজ করেছে তাও বলে।
+@ createIndex({ city: 1, day: -1, taka: 1 });       // equal, sort, range
+First Dhaka, there already sorted by day, and taka is checked inside the index.
+আগে Dhaka, সেখানে আগেই দিন ধরে সাজানো, আর taka index-এর ভেতরেই দেখা হয়।
+@ { unique: true }
+A rule that the database itself guards. Code 11000 is the famous "duplicate key".
+Database নিজে পাহারা দেয় এমন নিয়ম। Code 11000 হলো বিখ্যাত "duplicate key"।
+# 10
+The file items.js knows nothing of Express, and app.js knows nothing of $set. So each can be tested alone, and each can be exchanged.
+items.js Express-এর কিছু জানে না, app.js $set-এর কিছু জানে না। তাই প্রতিটা আলাদা test হয়, আলাদা বদলানো যায়।
+@ const out = ({ _id, ...rest }) => ({ id: _id.toString(), ...rest });       // outside nobody sees _id
+Takes _id out, gives everything else back and calls it id.
+_id বের করে, বাকি সব ফেরত দেয়, নাম দেয় id।
+@ limit(limit + 1)
+Fetch one more than needed. If it is there, a next page exists. This saves counting.
+দরকারের চেয়ে একটা বেশি আনো। থাকলে পরের পাতা আছে। আলাদা গুনতে হয় না।
+@ { _id: { $gt: id(after) } }
+"Everything after this one." With skip, page 5,000 would first read 100,000 documents and throw them away.
+"এর পরের সব।" skip দিলে 5,000 নম্বর পাতা আগে 100,000 document পড়ে ফেলে দিত।
+@ { name: String(req.body.name), price: Number(req.body.price) }
+Take only the fields that you know, never the whole body.
+শুধু চেনা field নিন, পুরো body কখনো নয়।
+# 11
+Express itself is hardly more than such a row. Log, security headers, login, limits, JSON: all are middleware, your own or from npm (helmet, cors, express-rate-limit).
+Express নিজেই এমন একটা সারি ছাড়া প্রায় কিছু নয়। Log, security header, login, সীমা, JSON: সবই middleware, নিজের বা npm-এর (helmet, cors, express-rate-limit)।
+@ res.on("finish", () =>
+"When the answer has been sent, do this." So the log knows status and user.
+"উত্তর চলে গেলে এটা করো।" তাই log status আর user জানে।
+@ const only = (role) => (req, res, next) =>
+First you say the role, then you get the finished middleware. only("admin") reads like a sentence.
+আগে role বলেন, তারপর তৈরি middleware পান। only("admin") বাক্যের মতো পড়া যায়।
+@ app.get("/admin", only("admin"), limit(2, 60_000), (req, res) => res.json({ secret: 42 }));      // only here
+Between path and handler you may put as many as you like. They run from left to right.
+Path আর handler-এর মাঝে যত খুশি রাখা যায়। বাম থেকে ডানে চলে।
+# 12
+Look at the third command: no password known, and still {"in":true}. The attacker sent an object in place of text, and MongoDB read it as "password is not null". This is NoSQL injection. One line of Zod stops it.
+তৃতীয় command দেখুন: password জানে না, তবু {"in":true}। আক্রমণকারী text-এর বদলে object পাঠিয়েছে, MongoDB পড়েছে "password null নয়"। এটাই NoSQL injection। Zod-এর এক লাইনেই বন্ধ।
+@ const r = schema.safeParse(req.body);
+safeParse gives an answer, parse throws an error.
+safeParse উত্তর দেয়, parse error ছোড়ে।
+@ req.body = r.data;                                           // only what is allowed, cleaned
+"role": "admin" is gone, " Tea " has no spaces any more, and gift got its default.
+"role": "admin" নেই, " Tea "-র ফাঁকা নেই, gift তার default পেয়েছে।
+@ const Login = z.object({ name: z.string(), password: z.string().min(1) });
+Text must be text. An object is refused.
+Text মানে text-ই। Object ফেরত যায়।
+# 13
+In SQL you ask: what things are there? In MongoDB you ask: what does the page show? If one read brings all that a page needs, your model is good.
+SQL-এ ভাবেন: কী কী জিনিস আছে? MongoDB-তে ভাবেন: পাতা কী দেখায়? এক পড়ায় পাতার সব এলে model ভালো।
+@ customerId: asha,                                             // many orders for one customer: only a reference
+@ customerName: "Asha",                                         // a copy, because every list shows it
+Reference and copy together. If Asha changes her name, old orders may keep the old one, or a job corrects them.
+Reference আর copy একসাথে। Asha নাম বদলালে পুরোনো order-এ আগেরটা থাকতে পারে, বা একটা job ঠিক করে।
+@ { $lookup: { from: "customers", localField: "customerId", foreignField: "_id", as: "customer" } },     // the join
+Works like LEFT JOIN. Good now and then; if you need it on every page, think about the model again.
+LEFT JOIN-এর মতো। মাঝে মাঝে ভালো; প্রতি পাতায় লাগলে model আবার ভাবুন।
+@ validator: { $jsonSchema:
+The last guard. "payed" and the empty list are refused, whoever writes them.
+শেষ পাহারা। "payed" আর খালি তালিকা ফেরত যায়, যে-ই লিখুক।
+# 14
+Write such a pipeline step by step: first only $match, look at the result, then the next step. Whoever writes ten at once searches for an hour.
+এমন pipeline ধাপে ধাপে লিখুন: আগে শুধু $match, ফল দেখুন, তারপর পরের ধাপ। একসাথে দশটা লিখলে এক ঘণ্টা ভুল খোঁজেন।
+@ { $group: { _id: "$lines.name", pieces: { $sum: "$lines.count" }, taka: { $sum: taka } } },
+_id says how the heaps are made. The rest is calculated for each heap. GROUP BY, only spelled differently.
+_id বলে স্তূপ কীভাবে হবে। বাকিটা প্রতি স্তূপে হিসাব। GROUP BY-ই, শুধু বানান আলাদা।
+@ $setWindowFields: { sortBy: { _id: 1 }, output: { before: { $shift: { output: "$taka", by: -1 } } } }
+Each row may look at the row before it, like LAG in SQL.
+প্রতি row আগের row দেখতে পারে, SQL-এর LAG-এর মতো।
+@ { $facet: {
+Several reports from one read, for a dashboard.
+এক পড়ায় কয়েকটা report, dashboard-এর জন্য।
+# 15
+Rule of thumb: many forms and rules, a team of changing people: Mongoose. Few collections, heavy reports, highest speed: the driver. Both together in one app is fine as well.
+সহজ নিয়ম: অনেক form আর নিয়ম, বদলাতে থাকা দল: Mongoose। কম collection, ভারী report, সর্বোচ্চ গতি: driver। এক app-এ দুটোও চলে।
+@ orderSchema.virtual("taka").get(function () {
+A field that is not stored but calculated. Use function here, not =>, or this is empty.
+যে field রাখা হয় না, হিসাব হয়। এখানে => নয়, function দিন, না হলে this খালি।
+@ { timestamps: true, optimisticConcurrency: true }
+createdAt and updatedAt come by themselves. And if somebody saved in between, the second save is refused with a VersionError.
+createdAt আর updatedAt নিজে আসে। আর মাঝে কেউ save করলে দ্বিতীয় save VersionError-এ ফেরত যায়।
+@ .populate("customer", "name -_id")
+Fetches the customer for the id. Careful: this is one more query.
+Id থেকে customer আনে। সাবধান: এতে আরেকটা query যায়।
+# 16
+Read the login once more from an attacker's view: the same text for "unknown email" and "wrong password", the same time for both, and nothing readable in the database. Each line closes one door.
+আক্রমণকারীর চোখে login আরেকবার পড়ুন: "অচেনা email" আর "ভুল password"-এ একই লেখা, একই সময়, আর database-এ পড়ার মতো কিছু নেই। প্রতি লাইন এক দরজা বন্ধ করে।
+@ slow("argon2id", { message: password, nonce: salt
+Needs 19 MB of memory and some time for each try. For one login nothing, for a billion tries impossible.
+প্রতি চেষ্টায় 19 MB memory আর কিছু সময় লাগে। এক login-এ কিছুই নয়, শত কোটি চেষ্টায় অসম্ভব।
+@ randomBytes(16)
+The salt: two people with the same password get different hashes.
+Salt: একই password-এর দুজন আলাদা hash পায়।
+@ jwtVerify((req.get("Authorization") ?? "").replace(/^Bearer /, ""), key, { algorithms: ["HS256"] })
+Checks signature and end date. Always say which method is allowed.
+সই আর মেয়াদ দেখে। কোন পদ্ধতি অনুমোদিত সবসময় বলুন।
+@ if (e.code === 11000) return res.status(409).json({ error: "This email is taken" });
+The unique index has decided, also if two register at the same moment.
+Unique index ঠিক করেছে, দুজন একই মুহূর্তে register করলেও।
+# 17
+In MongoDB you need this less often than in SQL, because one document already holds much. If you need a transaction everywhere, your model is still too much like tables.
+MongoDB-তে SQL-এর চেয়ে এটা কম লাগে, কারণ এক document-এই অনেক থাকে। সবখানে transaction লাগলে model এখনো table-এর মতো।
+@ session.withTransaction(async () => {
+Begins, commits, and tries again by itself if two transactions get in each other's way. So nothing but database work belongs inside, no mail and no payment.
+শুরু করে, commit করে, আর দুই transaction মুখোমুখি হলে নিজেই আবার চেষ্টা করে। তাই ভেতরে শুধু database-এর কাজ, mail বা payment নয়।
+@ if (give.modifiedCount !== 1) throw new Error("no account " + to);
+The 100 taka were already taken from Asha. The error brings them back.
+Asha-র 100 টাকা আগেই কাটা। Error সেটা ফেরত আনে।
+@ e.code === 11000 ? "was sent before"
+The unique index on transfer and account knows the same transfer again.
+transfer আর account-এর unique index একই transfer চিনে ফেলে।
+# 18
+Files, network and database do not block: Node hands them on and goes back to the queue. Only your own long loops do: huge JSON, pictures, encryption, big sorts.
+File, network, database আটকায় না: Node সেগুলো হাতে দিয়ে লাইনে ফেরে। আটকায় শুধু আপনার লম্বা loop: বিশাল JSON, ছবি, encryption, বড় sort।
+@ Promise.resolve().then(() => console.log("2 promise"));
+First all normal code, then finished promises, then timers. This order is asked in nearly each interview.
+আগে সব সাধারণ code, তারপর শেষ হওয়া promise, তারপর timer। প্রায় প্রতি interview-তে এই ক্রম জিজ্ঞেস করে।
+@ new Worker(new URL("./worker.js", import.meta.url))
+A second JavaScript with its own thread. They speak only through messages.
+নিজের thread-সহ দ্বিতীয় JavaScript। শুধু message দিয়ে কথা বলে।
+@ #next() { if (this.#free.length && this.#waiting.length) this.#free.pop().postMessage(this.#waiting.shift()); }
+Is a worker free and a job waiting? Then bring them together.
+Worker খালি আর কাজ অপেক্ষায়? তাহলে মিলিয়ে দাও।
+# 19
+The same picture as with the factory line: read, take apart, check, save. Each station holds only what is in its hands. With readFile the whole file would stand in the hall first.
+কারখানার লাইনের একই ছবি: পড়া, ভাঙা, যাচাই, রাখা। প্রতি station শুধু হাতের জিনিস ধরে। readFile হলে পুরো file আগে হলঘরে জমত।
+@ await pipeline(createReadStream("sales.csv"), parse({ columns: true }), check, save);
+Joins the stations. If one breaks, all are closed and the error comes to you.
+Station-গুলো জোড়ে। একটা ভাঙলে সব বন্ধ হয়, error আপনার কাছে আসে।
+@ if (group.push(row) === 1000) { await sales.insertMany(group, { ordered: false }); group = []; }
+200 trips with 1000 rows in place of 200,000 trips with one. The await holds back the reader: this is backpressure.
+এক row নিয়ে 200,000 বারের বদলে 1000 নিয়ে 200 বার। await পাঠককে আটকে রাখে: এটাই backpressure।
+@ sales.find({ city: "Dhaka" }).batchSize(1000).stream()
+Works in the other direction too: from the database straight into a file or an answer. Without batchSize the driver fetches 16 MB at once, and our small memory overflows. We have tried it.
+উল্টো দিকেও চলে: database থেকে সরাসরি file বা উত্তরে। batchSize না দিলে driver একসাথে 16 MB আনে, ছোট memory উপচে যায়। আমরা চেষ্টা করে দেখেছি।
+# 20
+The one who changes the order knows nothing about the listeners. It may be another server, a nightly job or you by hand: the page learns of it in any case, because the database itself tells.
+যে order বদলায় সে শ্রোতাদের কথা জানে না। অন্য server, রাতের job বা আপনার হাতে, যা-ই হোক: পাতা জানতে পারে, কারণ database নিজেই বলে।
+@ orders.watch([{ $match: { operationType: "update" } }], { fullDocument: "updateLookup", resumeAfter: after });
+Only updates, together with the whole new document. resumeAfter goes on where we were before a break.
+শুধু update, পুরো নতুন document-সহ। বিরতির আগে যেখানে ছিলাম resumeAfter সেখান থেকে চলে।
+@ res.write(`data: ${JSON.stringify(data)}\n\n`)
+The whole protocol: "data: ", the text, an empty line. The answer is simply never ended.
+পুরো protocol: "data: ", লেখা, খালি লাইন। উত্তর শুধু শেষ করা হয় না।
+@ res.on("close", () => { news.off(req.params.id, show); clearInterval(beat); });
+The visitor has left: stop talking to him. Otherwise the memory fills up slowly. Write it on res and not on req: a req closes as soon as it has been read.
+Visitor চলে গেছে: তার সাথে কথা বন্ধ। না হলে memory ধীরে ভরে। এটা res-এ দিন, req-এ নয়: req-এর body পড়া হলেই সেটা বন্ধ।
+# 21
+With one server this is enough. With several, Rohan may be connected to another one than Asha. Then the servers need a common loudspeaker, mostly Redis pub/sub. Socket.IO brings rooms, reconnecting and this Redis part ready-made.
+এক server-এ এটাই যথেষ্ট। কয়েকটা হলে Rohan হয়তো Asha-র চেয়ে অন্য server-এ। তখন server-গুলোর এক সাধারণ loudspeaker লাগে, সাধারণত Redis pub/sub। Socket.IO-তে room, আবার জোড়া আর এই Redis অংশ তৈরিই থাকে।
+@ if (!user) return socket.end("HTTP/1.1 401 Unauthorized\r\n\r\n");
+Refused before the call even begins.
+Call শুরুর আগেই ফেরত।
+@ if (c.room === room && c.readyState === 1) c.send(JSON.stringify(data));
+Only to those in the same room whose line is open. Mina's text stays in order-8.
+শুধু একই room-এর, যাদের লাইন খোলা। Mina-র লেখা order-8-এই থাকে।
+@ if (!c.alive) { c.terminate(); continue; } c.alive = false; c.ping();
+"Are you still there?" Whoever has not answered since the last round is dropped.
+"আছ?" আগের চক্র থেকে উত্তর না দিলে বাদ।
+# 22
+Three workers, thirty-two mails, none sent twice, none forgotten. All this with a single clever query, take. Look at it slowly: "one that waits and whose time has come, or one whose worker has died".
+তিন worker, বত্রিশ mail, একটাও দুইবার নয়, একটাও ভোলা নয়। সবই এক চালাক query, take দিয়ে। ধীরে দেখুন: "যেটা অপেক্ষায় আর সময় হয়েছে, বা যার worker মরেছে"।
+@ { $setOnInsert: { kind, data, state: "waiting", tries: 0
+Written only if it is new. So the same key twice makes one job.
+নতুন হলে তবেই লেখে। তাই একই key দুইবার দিলে এক job।
+@ until: new Date(Date.now() + 1_000)
+A promise: "In one second I am finished." After that another one may take it.
+কথা দেওয়া: "এক সেকেন্ডে শেষ করব।" এরপর অন্যজন নিতে পারে।
+@ runAt: new Date(Date.now() + 50 * 2 ** job.tries)
+Wait longer after each failure. After three tries it goes to the dead ones.
+প্রতি ব্যর্থতার পরে বেশি অপেক্ষা। তিন চেষ্টার পরে dead।
+# 23
+50 people, one query. That is the whole purpose. But remember: a cache is a copy. Each time you change the real thing you must think of the copy.
+50 জন, এক query। উদ্দেশ্য এটাই। তবে মনে রাখুন: cache একটা copy। আসলটা বদলালে প্রতিবার copy-র কথা ভাবতে হয়।
+@ redis.set(key + ":lock", me, { NX: true, PX: 5_000 })
+A flag that only the first one can set. After 5 seconds it falls by itself, should the first one die.
+একটা পতাকা, শুধু প্রথমজন তুলতে পারে। সে মরলে 5 সেকেন্ডে নিজেই পড়ে।
+@ if redis.call('get', KEYS[1]) == ARGV[1]
+Take down only your own flag. Without this you might remove the one of somebody else.
+শুধু নিজের পতাকা নামাও। না হলে অন্যেরটা সরিয়ে ফেলতে পারেন।
+@ await redis.del("report")
+After a sale the old report goes away at once.
+বিক্রির পরে পুরোনো report সাথে সাথে যায়।
+@ redis.multi().incr(key).expire(key, seconds).exec()
+Count and set the end time, both together. All servers count in the same place.
+গোনা আর শেষ সময় বসানো, একসাথে। সব server একই জায়গায় গোনে।
+# 24
+No library, and still a complete agent: ask, look if a tool is wanted, run it, go round again. When you have understood these forty lines, all agent frameworks are only comfort.
+কোনো library নেই, তবু পুরো agent: জিজ্ঞেস, tool চায় কি দেখো, চালাও, আবার ঘোরো। এই চল্লিশ লাইন বুঝলে সব agent framework শুধু আরাম।
+@ parameters: z.toJSONSchema(t.input)
+One description for two purposes: the model reads it, and we check with it.
+এক বর্ণনা, দুই কাজ: model পড়ে, আর আমরা যাচাই করি।
+@ if (!message.tool_calls?.length) return message.content;
+No tool wanted any more: this is the answer.
+আর tool চায় না: এটাই উত্তর।
+@ orders.findOne({ no, owner: user })
+Asha asks for order 8, which belongs to Rohan. The model has asked for it, the code refuses.
+Asha চায় Rohan-এর 8 নম্বর order। Model চেয়েছে, code দেয়নি।
+# 25
+Note how makeApp gets the database and the payment from outside. In the test we hand in a pretend payment, in live the real one. Without this trick the app would call the payment company in every test.
+দেখুন makeApp database আর payment বাইরে থেকে পায়। Test-এ নকল payment দিই, live-এ আসল। এই কৌশল না থাকলে প্রতি test-এ payment company-কে ডাকত।
+@ server = makeApp(db, { pay }).listen(0);
+Port 0 means: any that is free. So tests can run side by side.
+Port 0 মানে: যেকোনো খালিটা। তাই test পাশাপাশি চলে।
+@ assert.deepEqual(pay.mock.calls[0].arguments, [160]);
+What was the payment asked for? 2 teas of 80.
+Payment-কে কত চাওয়া হয়েছিল? 80 করে 2 চা।
+@ assert.equal(all.filter((r) => r.status === 201).length, 5);
+The hard question again: many at once. If somebody changes the clever filter, this test cries.
+আবার কঠিন প্রশ্ন: একসাথে অনেকজন। চালাক filter কেউ বদলালে এই test চেঁচায়।
+# 26
+Each new release stops the old app. If this happens rudely, some customers get an error at each release. With twenty lines nobody notices anything, and you can release at noon.
+প্রতি নতুন release পুরোনো app থামায়। রূঢ়ভাবে হলে প্রতিবার কিছু customer error পায়। বিশ লাইনে কেউ টের পায় না, দুপুরেও release করা যায়।
+@ await new Promise((done) => server.close(done));                    // waits for open requests
+The door is closed, those inside are served to the end. In the result the slow work ends after the signal.
+দরজা বন্ধ, ভেতরেরদের শেষ পর্যন্ত দেওয়া হয়। ফলে দেখুন, ধীর কাজ সংকেতের পরে শেষ হয়।
+@ setTimeout(() => process.exit(1), 9_000).unref();                   // emergency brake
+If something hangs, go anyway after 9 seconds.
+কিছু আটকালে 9 সেকেন্ড পরে তবু যাও।
+@ RUN npm ci --omit=dev
+Exactly the versions of the lock file, without test tools.
+Lock file-এর ঠিক version, test tool ছাড়া।
+# 27
+In a team of five, TypeScript is nearly always worth it: rename a field, and the editor shows all forty places. For a script of thirty lines plain JavaScript is fine.
+পাঁচজনের দলে TypeScript প্রায় সবসময় লাভের: field-এর নাম বদলালে editor চল্লিশ জায়গাই দেখায়। তিরিশ লাইনের script-এ সাদামাটা JavaScript-ই ভালো।
+@ export type Order = z.infer<typeof Order>;                 // one source for check and type
+You write the form once, and the type follows from it. They can never differ.
+গঠন একবার লেখেন, type তা থেকে আসে। কখনো আলাদা হতে পারে না।
+@ export type Result<T> = { ok: true; value: T } | { ok: false; why: string };
+Either this or that. After the if TypeScript knows which one you have.
+এটা অথবা ওটা। if-এর পরে TypeScript জানে কোনটা হাতে।
+@ import { Order, type Result } from "./types.ts";
+Say "type" for things that exist only as types, and write the ending .ts.
+শুধু type হিসেবে থাকা জিনিসে "type" লিখুন, আর শেষে .ts দিন।
+# 28
+Attack your own app once a month with this list. It takes half an hour. You are allowed to do that only with your own systems.
+মাসে একবার এই তালিকা দিয়ে নিজের app আক্রমণ করুন। আধা ঘণ্টা লাগে। শুধু নিজের system-এই এটা করা যায়।
+@ orders.findOne({ _id: Number(req.params.id), owner: me(req) })
+Id and owner in the same question. The most common hole of all is this missing word.
+এক প্রশ্নে id আর মালিক। সবচেয়ে সাধারণ ফুটো এই শব্দটা না থাকা।
+@ RegExp.escape(q)
+Takes the magic out of .* so that it is only a point and a star.
+.*-এর জাদু কেড়ে নেয়, শুধু একটা dot আর তারা থাকে।
+@ { $set: z.object({ city: z.string().max(50) }).parse(req.body) }
+Only the city may in. With { $set: req.body } Asha had just made herself an admin.
+শুধু city ঢোকে। { $set: req.body } দিয়ে Asha নিজেকে admin বানিয়েছিল।
+# 29
+Take the two best answers from your own work and practise them aloud. "In my parcel project ..." is stronger than any definition. That project comes in the next section.
+নিজের কাজ থেকে সেরা দুই উত্তর নিয়ে জোরে অনুশীলন করুন। "আমার parcel project-এ ..." যেকোনো সংজ্ঞার চেয়ে শক্ত। পরের section-এ সেই project।
+@ They mostly wait for database and network. The system does the waiting, my thread only the short work.
+Two sentences, and the main point of Node is said.
+দুই বাক্য, Node-এর মূল কথা বলা শেষ।
+@ updateOne with the condition in the filter. modifiedCount tells who has won.
+The same trick as in the Java and SQL sections. Whoever knows it once knows it in all languages.
+Java আর SQL section-এর একই কৌশল। একবার জানলে সব ভাষায় জানা।

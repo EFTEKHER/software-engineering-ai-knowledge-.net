@@ -2150,5 +2150,89 @@
  },
  "mlnet-18": {
   "out": "$ MODELS=../models dotnet test\n  Passed DataTests.Income_in_taka_and_not_in_thousands_is_noticed\n  Passed DataTests.A_file_without_failures_is_noticed\n  Passed DataTests.Good_data_passes\n  Passed ModelTests.More_income_lowers_the_risk\n  Passed ModelTests.Late_payments_raise_the_risk\n  Passed ModelTests.An_unknown_income_does_not_crash\n  Passed ApiTests.Wrong_input_is_refused\n  Passed ApiTests.A_careful_customer_gets_a_yes\n  Passed ApiTests.Two_hundred_at_once\nTotal tests: 9\n     Passed: 9"
+ },
+ "node-0": {
+  "out": "$ node app.js Asha\nHello Asha, this is Node v26\nRunning on linux\nTotal 340\n  tea    80\n  oil    190"
+ },
+ "node-1": {
+  "out": "$ node --env-file=.env app.js\nTea with VAT: 92\n{ SHOP_NAME: 'Asha Store', MAX_ITEMS: 5 }\nSame object: true"
+ },
+ "node-2": {
+  "out": "$ node app.js\none after another: about 300 ms\n  best: { shop: 'Rahim', taka: 68 }\nall together: about 100 ms\n  fulfilled { shop: 'Karim', taka: 72 }\n  rejected Mina is closed\n  too slow, I go on"
+ },
+ "node-3": {
+  "out": "$ node app.js Tea 80\nTea   100\nBus   40\n[ 'app.js', 'expenses.json', 'package.json' ]"
+ },
+ "node-4": {
+  "out": "$ node app.js\n  app: Open http://localhost:3000\n$ curl -s localhost:3000/hello?name=Asha\n{\"hello\":\"Asha\"}\n$ curl -s -w ' %{http_code}' localhost:3000/items -d '{\"name\":\"Tea\"}'\n{\"name\":\"Tea\"} 201\n$ curl -s localhost:3000/items\n[{\"name\":\"Tea\"}]\n$ curl -s -w ' %{http_code}' localhost:3000/items -d 'not json'\n{\"error\":\"Send JSON\"} 400\n$ curl -s -w ' %{http_code}' localhost:3000/nothing\n{\"error\":\"Not found\"} 404"
+ },
+ "node-5": {
+  "out": "$ node app.js\n  app: ready\n$ curl -s -w ' %{http_code}' localhost:3000/items -H \"$J\" -d '{\"name\":\"Tea\",\"price\":80}'\n{\"id\":1,\"name\":\"Tea\",\"price\":80} 201\n$ curl -s -w ' %{http_code}' localhost:3000/items -H \"$J\" -d '{\"name\":\"\"}'\n{\"error\":\"Send name and price\"} 400\n$ curl -s localhost:3000/items/1\n{\"id\":1,\"name\":\"Tea\",\"price\":80}\n$ curl -s -w ' %{http_code}' localhost:3000/items/7\n{\"error\":\"Not found\"} 404\n$ curl -s -w ' %{http_code}' -X DELETE localhost:3000/items/1\n 204\n$ curl -s -w ' %{http_code}' localhost:3000/crash\n{\"error\":\"Something went wrong\"} 500\n  app: ERROR table 'customers' is locked"
+ },
+ "node-6": {
+  "out": "$ node app.js\nAsha got an id with 24 letters, made on this day\nAsha lives in Dhaka\n[ 'Asha', 'Mina' ]\nHow many: 3"
+ },
+ "node-7": {
+  "out": "$ node app.js\n{ name: 'Tea', stock: 2 } null\nIn stock under 160: [ { name: 'Tea' }, { name: 'Rice' } ]\nDrinks or dear: [ 'Tea', 'Coffee', 'Oil' ]\nVisits together: 50\nPage 2: [ 'Coffee', 'Oil' ]\nDeleted: 1"
+ },
+ "node-8": {
+  "out": "$ node app.js\nno index                50000 documents read, 20 given, SORT < COLLSCAN\nindex on taka            2475 documents read, 20 given, SORT < FETCH < IXSCAN\nindex city, day, taka      20 documents read, 20 given, LIMIT < FETCH < IXSCAN\nTwice the number 5: 11000 duplicate key\n[ '_id_', 'taka_1', 'city_1_day_-1_taka_1', 'no_1' ]"
+ },
+ "node-9": {
+  "out": "$ node app.js\n  app: ready\n$ curl -s localhost:3000/items -H \"$J\" -d '{\"name\":\"Tea\",\"price\":80}'\n{\"id\":\"<id>\",\"name\":\"Tea\",\"price\":80}\n$ for i in 1 2 3; do curl -s -o /dev/null localhost:3000/items -H \"$J\" -d '{\"name\":\"Cup '$i'\",\"price\":'$((i*50))'}'; done; curl -s 'localhost:3000/items?limit=2'\n{\"items\":[{\"id\":\"<id>\",\"name\":\"Tea\",\"price\":80},{\"id\":\"<id>\",\"name\":\"Cup 1\",\"price\":50}],\"next\":\"<id>\"}\n$ curl -s \"localhost:3000/items?limit=2&after=$LAST\"   # the next page\n{\"items\":[{\"id\":\"<id>\",\"name\":\"Cup 2\",\"price\":100},{\"id\":\"<id>\",\"name\":\"Cup 3\",\"price\":150}],\"next\":null}\n$ curl -s -X PATCH localhost:3000/items/$ID -d '{\"price\":90}'\n{\"id\":\"<id>\",\"name\":\"Tea\",\"price\":90}\n$ curl -s -w '%{http_code}' localhost:3000/items/abc\n{\"error\":\"Not found\"}404"
+ },
+ "node-10": {
+  "out": "$ node app.js\n  app: ready\n$ curl -s -i localhost:3000/orders | grep -iE 'HTTP|x-request-id|^\\{'\nHTTP/1.1 401 Unauthorized\nX-Request-Id: dc92707f\n{\"error\":\"Who are you?\"}\n  app: GET /orders -> 401, user -, quick\n$ curl -s -w ' %{http_code}' -H 'X-Key: asha-key' localhost:3000/orders\n{\"ordersOf\":\"asha\"} 200\n  app: GET /orders -> 200, user asha, quick\n$ curl -s -w ' %{http_code}' -H 'X-Key: asha-key' localhost:3000/admin\n{\"error\":\"Not for you\"} 403\n  app: GET /admin -> 403, user asha, quick\n$ for i in 1 2 3 4; do curl -s -o /dev/null -w '%{http_code} ' -H 'X-Key: boss-key' localhost:3000/admin; done\n200 200 429 429\n  app: GET /admin -> 200, user boss, quick\n  app: GET /admin -> 200, user boss, quick\n  app: GET /admin -> 429, user boss, quick\n  app: GET /admin -> 429, user boss, quick"
+ },
+ "node-11": {
+  "out": "$ node app.js\n  app: ready\n$ curl -s localhost:3000/orders -H \"$J\" -d '{\"phone\":\"01711111111\",\"items\":[{\"name\":\" Tea \",\"count\":2}],\"role\":\"admin\"}'\n{\"phone\":\"01711111111\",\"items\":[{\"name\":\"Tea\",\"count\":2}],\"gift\":false}\n$ curl -s localhost:3000/orders -H \"$J\" -d '{\"phone\":\"123\",\"items\":[{\"name\":\"\",\"count\":500}],\"day\":\"2020-01-01\"}'\n{\"error\":\"Please correct the form\",\"fields\":{\"phone\":\"11 digits, starts with 01\",\"items.0.name\":\"write a name\",\"items.0.count\":\"Too big: expected number to be <=100\",\"day\":\"not in the past\"}}\n$ curl -s localhost:3000/login-bad -H \"$J\" -d '{\"name\":\"asha\",\"password\":{\"$ne\":null}}'\n{\"in\":true}\n$ curl -s localhost:3000/login -H \"$J\" -d '{\"name\":\"asha\",\"password\":{\"$ne\":null}}'\n{\"error\":\"Please correct the form\",\"fields\":{\"password\":\"Invalid input: expected string, received object\"}}"
+ },
+ "node-12": {
+  "out": "$ node app.js\nOne read: Asha 510 taka\nWith join: Dhaka [ 'sent', 'packed' ]\nRefused: Document failed validation - state, lines"
+ },
+ "node-13": {
+  "out": "$ node app.js\nDecember by product\n┌─────────┬────────┬──────┬─────────┐\n│ (index) │ pieces │ taka │ product │\n├─────────┼────────┼──────┼─────────┤\n│ 0       │ 10     │ 800  │ 'Tea'   │\n│ 1       │ 10     │ 700  │ 'Rice'  │\n│ 2       │ 3      │ 570  │ 'Oil'   │\n└─────────┴────────┴──────┴─────────┘\nMonths, with the change\n┌─────────┬──────┬───────────┬────────┐\n│ (index) │ taka │ month     │ change │\n├─────────┼──────┼───────────┼────────┤\n│ 0       │ 700  │ '2026-11' │ null   │\n│ 1       │ 2070 │ '2026-12' │ 1370   │\n└─────────┴──────┴───────────┴────────┘\n{\"cities\":[{\"_id\":\"Dhaka\",\"count\":3},{\"_id\":\"Khulna\",\"count\":2}],\"orders\":[{\"n\":5}]}"
+ },
+ "node-14": {
+  "out": "$ node app.js\nTea 160 new\n  refused: lines - an order needs a line\n  refused: state - `payed` is not a valid enum value for path `state`.\n  second click: VersionError\n[ { customer: { name: 'Asha' }, state: 'paid' } ]"
+ },
+ "node-15": {
+  "out": "$ node app.js\n  app: ready\n$ curl -s -w '%{http_code}' localhost:3000/register -H \"$J\" -d '{\"email\":\"asha@mail.test\",\"password\":\"green-tea-7\"}'\nCreated201\n$ curl -s -w ' %{http_code}' localhost:3000/register -H \"$J\" -d '{\"email\":\"Asha@mail.test\",\"password\":\"green-tea-7\"}'\n{\"error\":\"This email is taken\"} 409\n$ curl -s -w ' %{http_code}' localhost:3000/login -H \"$J\" -d '{\"email\":\"asha@mail.test\",\"password\":\"wrong-one\"}'\n{\"error\":\"Email or password is wrong\"} 401\n$ T=$(curl -s localhost:3000/login ... | jq -r .token); echo ${T:0:20}...\neyJhbGciOiJIUzI1NiJ9...\n$ curl -s -H \"Authorization: Bearer $T\" localhost:3000/me\n{\"role\":\"user\",\"idLetters\":24}\n$ curl -s -w ' %{http_code}' -H \"Authorization: Bearer ${T}x\" localhost:3000/me\n{\"error\":\"Please log in\"} 401"
+ },
+ "node-16": {
+  "out": "$ node app.js\nsent\nwas sent before\nrefused: no account nobody\nrefused: not enough money\n40 at once: Set(1) { 'sent' }\n[ { _id: 'asha', taka: 700 }, { _id: 'rohan', taka: 500 } ] ledger sum 0 in 82 lines"
+ },
+ "node-17": {
+  "out": "$ node app.js\n1 normal code\n2 promise\n3 timer\nin the main thread 216816 | others had to wait: long\nin workers         216816, 78498 | others had to wait: hardly"
+ },
+ "node-19": {
+  "out": "$ node app.js\n  app: ready\n$ curl -N localhost:3000/orders/7/live &   # the open page\n$ for s in cooking riding delivered; do curl -s -X POST localhost:3000/orders/7/$s; sleep 0.3; done\n$ what the page got\ndata: {\"state\":\"new\"}\ndata: {\"state\":\"cooking\"}\ndata: {\"state\":\"riding\"}\ndata: {\"state\":\"delivered\"}"
+ },
+ "node-20": {
+  "out": "$ node app.js\nasha sees {\"info\":\"asha is here\"}\nasha sees {\"info\":\"rohan is here\"}\nwrong ticket: refused\nasha sees {\"from\":\"rohan\",\"text\":\"I am at your door\"}\nasha sees {\"info\":\"rohan left\"}"
+ },
+ "node-21": {
+  "out": "$ node app.js\nmail-bad failed (try 1)\nmail-bad failed (try 2)\nmail-bad failed (try 3), a person must look\nSent 31 different 31 lost one found again: true\n[ { _id: 'done', count: 31 }, { _id: 'dead', count: 1 } ]"
+ },
+ "node-22": {
+  "out": "$ node app.js\n  app: ready\n$ for i in $(seq 50); do curl -s localhost:3000/report & done   # all at once\n     50 {\"sold\":100}\n$ curl -s localhost:3000/reads\nThe slow query ran 1 time\n$ curl -s -X POST localhost:3000/sale; curl -s localhost:3000/report\n{\"sold\":101}\n$ for i in $(seq 7); do curl -s -o /dev/null -w '%{http_code} ' -H 'X-User: asha' localhost:3000/search; done; curl -s -o /dev/null -w '%{http_code}' -H 'X-User: rohan' localhost:3000/search\n200 200 200 200 200 429 429 200"
+ },
+ "node-23": {
+  "out": "$ node app.js\n  tool order_state({\"no\":7}) -> tea is on the way\nHere is what I found: tea is on the way\n  tool order_state({\"no\":8}) -> no such order\nHere is what I found: no such order"
+ },
+ "node-24": {
+  "out": "$ node --test\n▶ orders\n  ✔ takes the stock and the money\n  ✔ 20 people at once, 5 teas: exactly 5 are sold\n  ✔ gives the tea back if the payment fails\n✔ orders\n✔ an order is late after 45 minutes\nℹ tests 4\nℹ pass 4\nℹ fail 0"
+ },
+ "node-25": {
+  "out": "$ node app.js\n  app: ready\n$ curl -s -w ' %{http_code}' localhost:3000/ready\nok 200\n$ curl -s localhost:3000/slow &   # takes one second, then we stop the app\n$ kill -TERM $APP\n  app: SIGTERM: no new guests\n  app: slow work is finished\n  app: all done, good bye"
+ },
+ "node-26": {
+  "out": "$ node app.ts\nOrder 1: 160 taka, next: paid\nRefused: no Invalid input: expected number, received string; state Invalid option: expected one of \"new\"|\"paid\"|\"sent\""
+ },
+ "node-27": {
+  "out": "$ node app.js\n  app: ready\n$ curl -s -w ' %{http_code}' 'localhost:3000/bad/orders/8?user=asha'\n{\"_id\":8,\"owner\":\"rohan\",\"address\":\"Khulna, road 5\"} 200\n$ curl -s -w ' %{http_code}' 'localhost:3000/orders/8?user=asha'\nNot Found 404\n$ curl -s 'localhost:3000/bad/search?q=.*'\n[\"Tea\",\"Rice\",\"secret prototype\"]\n$ curl -s 'localhost:3000/search?q=.*'\n[]\n$ curl -s localhost:3000/bad/merge -H \"$J\" -d '{\"city\":\"Dhaka\",\"role\":\"admin\"}'\n{\"city\":\"Dhaka\",\"role\":\"admin\"}\n$ curl -s localhost:3000/merge -H \"$J\" -d '{\"city\":\"Dhaka\",\"role\":\"admin\"}'\n{\"city\":\"Dhaka\",\"role\":\"user\"}\n$ curl -s -o /dev/null -w '%{http_code}' localhost:3000/merge -H \"$J\" -d \"$(head -c 20000 /dev/zero | tr '\\0' 'a')\"\n413"
+ },
+ "node-18": {
+  "out": "$ node --max-old-space-size=80 app.js\nSaved 199960 bad 40\nMemory stayed under 80 MB of objects: true"
  }
 }
