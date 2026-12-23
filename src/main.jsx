@@ -48,6 +48,7 @@ function useLessonRoute(homeHash) {
   useEffect(() => {
     const sync = () => setValue(readRoute());
     window.addEventListener("hashchange", sync);
+    sync(); // the address may have changed while the page was starting
     return () => window.removeEventListener("hashchange", sync);
   }, []);
   const update = (v) => {
@@ -157,6 +158,7 @@ function App() {
       setPage(next);
     };
     window.addEventListener("hashchange", syncWorkspaceRoute);
+    if (!readRoute()) syncWorkspaceRoute();
     return () => window.removeEventListener("hashchange", syncWorkspaceRoute);
   }, []);
   // Closing a lesson returns to the page behind it.

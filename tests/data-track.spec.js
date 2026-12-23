@@ -328,6 +328,7 @@ test("Every Angular preview starts, fits and works", async ({ page }) => {
       await frame.getByLabel("Taka").fill("9000");
       await expect(root).toContainText("Not enough balance");
       await frame.getByLabel("Taka").fill("700");
+      await expect(root).not.toContainText("Not enough balance"); // the button moves up now
       await button("Next").click();
       await button("Yes, send").click();
       await expect(root).toContainText("Balance: 4300");
@@ -339,6 +340,7 @@ test("Every Angular preview starts, fits and works", async ({ page }) => {
     await expect(page.locator(".lesson-place")).toContainText(`${n} / 25`);
     if (!(await page.locator(".live-preview").count())) continue;
     await expect(root, "lesson " + n).toContainText(/\w/);
+    await page.waitForTimeout(700); // the page scrolls up and the frame takes its height
     await use[n]?.();
     await expect
       .poll(
@@ -353,4 +355,12 @@ test("Every Angular preview starts, fits and works", async ({ page }) => {
       .toBeLessThan(5);
   }
   expect(problems).toEqual([]);
+});
+
+test("An address changed while the page starts is not missed", async ({ page }) => {
+  await page.goto("/#learn/python/2");
+  await page.evaluate(() => {
+    window.location.hash = "#learn/python/3";
+  });
+  await expect(page.locator(".lesson-place")).toContainText("3 / 24");
 });
