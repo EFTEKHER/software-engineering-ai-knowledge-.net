@@ -105,11 +105,7 @@ export const projectMap = {
     23,
     "Put a site live on your own server · নিজের server-এ site live করা",
   ],
-  "#topic/microservices": [
-    "delivery",
-    0,
-    "What we build · আমরা কী বানাব",
-  ],
+  "#topic/microservices": ["delivery", 0, "What we build · আমরা কী বানাব"],
   "#learn/mvc": [
     "mvc",
     13,
@@ -223,6 +219,11 @@ export const projectMap = {
     "testing",
     34,
     "Project 1: money transfer with unit tests · Project ১: unit test-সহ টাকা পাঠানো",
+  ],
+  "#learn/java": [
+    "java",
+    24,
+    "Bank project 1: the heart · Bank project ১: মূল অংশ",
   ],
   "#learn/architecture": [
     "architecture",

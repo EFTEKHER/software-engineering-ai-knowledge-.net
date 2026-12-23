@@ -136,6 +136,8 @@ const langNames = {
   angular: "Angular (TypeScript)",
   html: "HTML",
   csharp: "C#",
+  java: "Java",
+  dart: "Dart",
   dax: "DAX",
   powerquery: "Power Query (M)",
   text: "Notes",

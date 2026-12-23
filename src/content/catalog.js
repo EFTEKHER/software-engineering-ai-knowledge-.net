@@ -189,9 +189,7 @@ export const groups = [
     id: "java",
     page: "Learning path",
     name: "Java · Java",
-    items: [
-      data("java"),
-    ],
+    items: [data("java")],
   },
   {
     id: "banking",
@@ -580,6 +578,14 @@ export const goals = [
     "SignalR: Live Apps",
     "Microservices Project: Food Delivery",
     "Kubernetes",
+  ),
+  path(
+    "Java developer · Java developer",
+    "Java",
+    "SQL basics",
+    "Git",
+    "Web API basics",
+    "Docker",
   ),
   path(
     "Software tester (QA) · Software tester (QA)",
