@@ -211,7 +211,7 @@ onmessage = async (e) => {
     const scope = py.globals.get("dict")();
     await py.loadPackagesFromImports(e.data);
     postMessage({ type: "packages" });
-    py.runPython("import warnings; warnings.filterwarnings('ignore', message='.*non-interactive.*')");
+    py.runPython("import warnings; warnings.filterwarnings('ignore', message='.*(non-interactive|non-GUI).*')");
     const result = await py.runPythonAsync(e.data, { globals: scope });
     const charts = py.runPython(\`
 import sys, io, base64

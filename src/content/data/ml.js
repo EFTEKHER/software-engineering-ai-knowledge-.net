@@ -224,7 +224,7 @@ labels = ["spam", "spam", "spam", "ok", "ok", "ok"]
 model = make_pipeline(TfidfVectorizer(), MultinomialNB()).fit(texts, labels)
 for t in ["free prize today", "send the meeting report"]:
     print(t, "->", model.predict([t])[0], model.predict_proba([t]).max().round(2))`,"Learning the word list from the test texts too. Keep it in the pipeline.","Test-এর লেখা থেকেও শব্দতালিকা শেখা। Pipeline-এ রাখুন।","Why 'naive'?","'naive' কেন?","It pretends that words do not depend on each other.","ধরে নেয় শব্দগুলো একে অন্যের উপর নির্ভর করে না।"],
-["K-means groups · K-means","K-means puts similar points into K groups. There are no answers, only closeness.","K-means একই রকম বিন্দুকে K দলে রাখে। উত্তর নেই, শুধু কাছাকাছি থাকা।","Children on a field gather around the nearest of three teachers. The teachers then move to the middle of their group.","মাঠের শিশুরা তিন শিক্ষকের কাছেরজনের কাছে যায়। শিক্ষক নিজের দলের মাঝে সরে আসেন।",r`from sklearn.cluster import KMeans
+["K-means groups · K-means","K-means puts similar points into K groups. There are no answers, only closeness.","K-means একই রকম বিন্দুকে K দলে রাখে। উত্তর নেই, শুধু কাছাকাছি থাকা।","Children on a field gather around the nearest of three teachers. The teachers then move to the middle of their group.","মাঠে তিনজন শিক্ষক। প্রতিটি শিশু সবচেয়ে কাছের শিক্ষকের কাছে যায়। তারপর শিক্ষক নিজের দলের মাঝখানে সরে আসেন।",r`from sklearn.cluster import KMeans
 from sklearn.datasets import make_blobs
 from sklearn.metrics import silhouette_score
 import matplotlib.pyplot as plt
