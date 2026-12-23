@@ -1,0 +1,435 @@
+# 1
+Building a house: you do not start with bricks. You ask who will live there, draw, build, check and then care for it for years. Software is the same. Most of the money goes into the last step, not into writing the code.
+বাড়ি বানানোর মতো: ইট দিয়ে শুরু হয় না। আগে জিজ্ঞেস করেন কে থাকবে, আঁকেন, বানান, দেখেন, তারপর বছরের পর বছর যত্ন। Software-ও তাই। বেশির ভাগ টাকা যায় শেষ ধাপে, code লেখায় নয়।
+@ 2 Requirements  What must it do?        User stories, SRS
+A mistake here is the most expensive one: you build the wrong thing perfectly.
+এখানকার ভুল সবচেয়ে দামি: ভুল জিনিস নিখুঁতভাবে বানিয়ে ফেলেন।
+@ 7 Maintain      Keep it healthy         Fixes, updates, monitoring
+The longest step. That is why easy code is worth more than clever code.
+সবচেয়ে লম্বা ধাপ। এজন্যই চালাক code-এর চেয়ে সহজ code দামি।
+# 2
+The question behind every model: how early do you find out that you were wrong? Waterfall: after a year. Agile: after two weeks.
+প্রতিটা model-এর পেছনের প্রশ্ন: ভুল করছেন সেটা কত আগে জানবেন? Waterfall: এক বছর পরে। Agile: দুই সপ্তাহ পরে।
+@ Waterfall    one step after another, once         rules are fixed, e.g. a law report
+Not bad by itself. It fits when nobody will change his mind.
+নিজে খারাপ নয়। কেউ মত বদলাবে না এমন কাজে ঠিক আছে।
+@ DevOps       agile + automatic test and release   you release every day
+The people who build it also run it. Robots do the boring steps.
+যারা বানায় তারাই চালায়। একঘেয়ে ধাপ robot করে।
+# 3
+Both want the same: finish small things and show them early. Scrum gives you a rhythm of two weeks. Kanban gives you a limit: do not start a new card while three are open.
+দুটোই একই জিনিস চায়: ছোট কাজ শেষ করে তাড়াতাড়ি দেখানো। Scrum দেয় দুই সপ্তাহের ছন্দ। Kanban দেয় সীমা: তিনটা খোলা থাকলে নতুন card নয়।
+@ Daily    15 minutes: done, next, blocked
+Not a report to the boss. The important word is "blocked": who needs help today?
+Boss-কে report নয়। জরুরি শব্দ "blocked": আজ কার সাহায্য লাগবে?
+@ Day 10   Retro: what do we do better next time?
+The most skipped and most useful meeting. Choose only one thing to improve.
+সবচেয়ে বাদ পড়া আর সবচেয়ে কাজের meeting। ভালো করার জন্য একটাই জিনিস বাছুন।
+@ To do        Doing (3)      Testing (2)    Done
+The number is the limit. When Testing is full, developers help to test and do not write more.
+Number-টা সীমা। Testing ভরে গেলে developer-রা test-এ সাহায্য করে, নতুন code লেখে না।
+# 4
+A story does not say how to build it. It says who needs what, and why. The why is the most important part: often there is an easier way to the same goal.
+Story বলে না কীভাবে বানাবেন। বলে কার কী দরকার, আর কেন। "কেন"-টাই সবচেয়ে জরুরি: একই লক্ষ্যে প্রায়ই সহজ পথ থাকে।
+@ Given 1,000 taka in my account
+Given: how things are before. When: what I do. Then: what must be true now. Developers and testers read the same lines.
+Given: আগে কেমন ছিল। When: আমি কী করি। Then: এখন কী সত্যি হতে হবে। Developer আর tester একই লাইন পড়ে।
+@ Then  nothing moves and I see "Not enough balance"
+Write the bad case too. If nobody writes it, everybody imagines something else.
+খারাপ ঘটনাও লিখুন। না লিখলে সবাই আলাদা কিছু ভেবে নেয়।
+@ Non-functional      how well: 2 seconds, 5,000 users, only over HTTPS
+Always with a number. "It must be fast" cannot be tested.
+সবসময় সংখ্যাসহ। "দ্রুত হতে হবে" test করা যায় না।
+# 5
+Testing cannot prove that there are no bugs. It can only find some of them, early, when they are still cheap. A bug found by you costs ten minutes, the same bug found by a customer costs trust.
+Bug নেই, test সেটা প্রমাণ করতে পারে না। শুধু কিছু আগেভাগে ধরে, যখন সস্তা। আপনি ধরলে দশ মিনিট, customer ধরলে বিশ্বাস যায়।
+@ if (count > 10) total *= 0.9m;      // rule: 10 or more items get 10% off
+Read the rule and then the code. The rule says 10 or more, the code says more than 10. One sign is missing: >=.
+নিয়ম পড়ুন, তারপর code। নিয়মে 10 বা বেশি, code-এ 10-এর বেশি। একটা চিহ্ন কম: >=।
+@ (should be 450, 10% off)
+We write down what we expect before we look. The result shows 500, so there is a bug.
+দেখার আগেই লিখি কী আশা করি। ফলে আসে 500, তাই bug আছে।
+# 6
+The name of the test is a sentence. When it fails at night, you read the name in the log and already know what is broken.
+Test-এর নাম একটা বাক্য। রাতে fail করলে log-এ নাম পড়েই বোঝা যায় কী ভেঙেছে।
+@ [Fact]
+Tells xUnit: this method is a test. It runs by itself with dotnet test.
+xUnit-কে বলে: এই method একটা test। dotnet test দিলে নিজে চলে।
+@ var cart = new Cart();              // arrange
+@ decimal total = cart.Total(50, 3);  // act
+@ Assert.Equal(150, total);           // assert
+Prepare, do one thing, check. Nearly every test in the world has this form.
+প্রস্তুত করো, একটা কাজ করো, দেখো। দুনিয়ার প্রায় সব test-এর এই চেহারা।
+@ Assert.Equal(450, new Cart().Total(50, 10));
+First the value that you expect, then the real one. The other way round gives confusing messages.
+আগে যা আশা করেন, পরে আসলটা। উল্টো দিলে error-এর লেখা বিভ্রান্ত করে।
+# 7
+Copying a test five times to change one number is bad. A Theory keeps the test once and lists the numbers. A new case costs one line.
+একটা সংখ্যা বদলাতে test পাঁচবার copy করা খারাপ। Theory-তে test একবার, সংখ্যার তালিকা আলাদা। নতুন case এক লাইন।
+@ [InlineData(80, "A+")]
+@ [InlineData(79, "Pass")]
+Look which numbers we chose: both sides of a border. Mistakes with > and >= hide exactly there.
+কোন সংখ্যা নিয়েছি দেখুন: সীমার দুই পাশ। > আর >= -এর ভুল ঠিক সেখানেই লুকায়।
+@ public void Marks_give_the_right_grade(int marks, string want)
+The values of each line come in here, in the same order.
+প্রতিটা লাইনের মান একই ক্রমে এখানে আসে।
+@ Assert.Throws<ArgumentOutOfRangeException>(() => Grade.Of(marks));
+Here the test is green when the code throws. A refused wrong value is correct behaviour.
+এখানে code error দিলে test সবুজ। ভুল মান ফেরত দেওয়াই ঠিক আচরণ।
+# 8
+Low in the pyramid the tests are quick and tell you exactly which line is wrong. High up they are slow but show if the user is happy. So: many below, few above.
+Pyramid-এর নিচের test দ্রুত, ঠিক কোন লাইন ভুল বলে দেয়। উপরেরগুলো ধীর, কিন্তু user খুশি কি না দেখায়। তাই নিচে অনেক, উপরে কম।
+@ System / E2E whole app in a browser  tens,  minutes
+Only the most important ways through the app: login, pay, order. Ten good ones are better than 300 shaky ones.
+শুধু app-এর সবচেয়ে জরুরি পথ: login, pay, order। 300টা নড়বড়ের চেয়ে দশটা ভালো test ভালো।
+@ Class design  <----->  Unit test
+Read the V from both sides: what was planned on the left is checked on the right at the same height.
+V-টা দুই দিক থেকে পড়ুন: বামে যা পরিকল্পনা, একই উচ্চতায় ডানে তার যাচাই।
+# 9
+Do not learn 25 names by heart. Ask two questions: does it do the right thing (left), and does it do it well (right)? Every name belongs to one of the two.
+25টা নাম মুখস্থ করবেন না। দুইটা প্রশ্ন: ঠিক কাজটা করে (বাম)? ভালোভাবে করে (ডান)? প্রতিটা নাম এদের একটায় পড়ে।
+@ Smoke         does it start?        Usability      is it easy?
+The word comes from electronics: switch it on and see if smoke comes out.
+শব্দটা electronics থেকে: চালু করে দেখো ধোঁয়া বের হয় কি না।
+@ Exploratory   a person looks around
+No script. A curious person finds things that no robot would try.
+কোনো লেখা নিয়ম নেই। কৌতূহলী মানুষ এমন জিনিস পায় যা robot কখনো চেষ্টা করত না।
+@ Black box: only inputs and outputs   White box: you see the code
+Black box asks: is the answer right? White box asks: did I walk through every road inside?
+Black box: উত্তর ঠিক? White box: ভেতরের সব রাস্তায় হেঁটেছি?
+# 10
+Testers do not wait until the code is finished. They already read the requirements and ask: what happens when the balance is exactly zero? Such a question on day one saves a week.
+Tester code শেষ হওয়ার জন্য বসে থাকে না। Requirement পড়েই জিজ্ঞেস করে: balance ঠিক শূন্য হলে কী হয়? প্রথম দিনের এই প্রশ্ন এক সপ্তাহ বাঁচায়।
+@ Scope       money transfer. Not in scope: loan
+Write what you will NOT test. Otherwise everybody believes that it was tested.
+কী test করবেন না সেটা লিখুন। না হলে সবাই ভাবে করা হয়েছে।
+@ Stop when   all critical cases pass and no open critical bug
+Agree on this before you start. Under pressure nobody agrees any more.
+শুরুর আগেই এটা ঠিক করুন। চাপে পড়লে আর একমত হওয়া যায় না।
+# 11
+Between 50 and 25,000 there are 24,951 good numbers. They all behave the same, so one is enough. The interesting places are the edges.
+50 থেকে 25,000-এর মধ্যে 24,951টা ভালো সংখ্যা। সব একই আচরণ করে, তাই একটাই যথেষ্ট। মজার জায়গা কিনারা।
+@ [InlineData(10, false)]        // too small
+@ [InlineData(5_000, true)]      // good
+@ [InlineData(90_000, false)]    // too big
+Three groups, one example of each. This is called equivalence partitioning.
+তিন দল, প্রতিটার এক উদাহরণ। এর নাম equivalence partitioning।
+@ [InlineData(49, false)]
+@ [InlineData(50, true)]
+@ [InlineData(51, true)]
+Just below, on it, just above. This is boundary value analysis, and it finds most bugs with the fewest tests.
+একটু নিচে, ঠিক উপরে, একটু বেশি। এটাই boundary value analysis, কম test-এ সবচেয়ে বেশি bug ধরে।
+# 12
+Two yes/no rules give 4 mixes, three give 8. If you test from your head, you forget one. A table forgets nothing.
+দুইটা হ্যাঁ/না নিয়মে 4 রকম, তিনটায় 8। মাথা থেকে test করলে একটা ভুলবেন। Table কিছু ভোলে না।
+@ (true, true) => 0, (true, false) => 30, (false, true) => 60, (false, false) => 100,
+The code itself looks like the table. Each row of the table becomes one line of the test.
+Code নিজেই table-এর মতো। Table-এর প্রতিটা row test-এর এক লাইন।
+@ all.SelectMany(a => all, (a, b) => Rules.CanMove(a, b)).Count(ok => ok);
+5 states make 25 pairs. We try all of them; exactly 5 may be allowed.
+5টা state-এ 25 জোড়া। সবগুলো চেষ্টা করি; ঠিক 5টাই চলার কথা।
+@ Assert.False(Rules.CanMove("cancelled", "sent"));
+The forbidden moves are the dangerous ones. A cancelled order must never be sent.
+মানা করা চালগুলোই বিপজ্জনক। Cancel হওয়া order কখনো পাঠানো যাবে না।
+# 13
+Coverage tells you where nobody has looked. It does not tell you that the tests are good. 100 percent coverage with no Assert proves nothing.
+Coverage বলে কোথায় কেউ তাকায়নি। Test ভালো কি না বলে না। Assert ছাড়া 100 শতাংশ coverage কিছুই প্রমাণ করে না।
+@ if (income < 20_000) return "Low income";
+No test comes here. In the result the report points at exactly this line.
+কোনো test এখানে আসে না। ফলে report ঠিক এই লাইনটাই দেখায়।
+@ [Fact] public void Child() => Assert.Equal("Too young", Loan.Check(15, 50_000));
+This test walks the first road, the other walks the last. The road in the middle is missing.
+এই test প্রথম রাস্তা, অন্যটা শেষ রাস্তা হাঁটে। মাঝেরটা বাদ।
+# 14
+In films a stuntman jumps in place of the actor. Tests do the same: the real SMS company does not come to the shooting. But fake only the outside world, not your own logic.
+সিনেমায় নায়কের বদলে stuntman লাফ দেয়। Test-ও তাই: আসল SMS company shooting-এ আসে না। তবে শুধু বাইরের দুনিয়া নকল করুন, নিজের logic নয়।
+@ rates.Setup(r => r.Get("USD")).Returns(120);
+We decide the answer: a dollar is 120 today. So the test gives the same result every day.
+উত্তর আমরা ঠিক করি: আজ dollar 120। তাই test প্রতিদিন একই ফল দেয়।
+@ sms.Verify(s => s.Send(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+Ask the mock: did anybody call you? For a small amount the answer must be no.
+Mock-কে জিজ্ঞেস করো: কেউ ডেকেছে? ছোট amount-এ উত্তর হতে হবে না।
+@ Times.Once);
+For a big amount exactly one SMS, with exactly this text.
+বড় amount-এ ঠিক একটা SMS, ঠিক এই লেখায়।
+# 15
+Writing the test first forces you to think: how do I want to use this method? And because you saw it red, you know that the test can really fail.
+আগে test লিখলে ভাবতে হয়: method-টা কীভাবে ব্যবহার করতে চাই? আর লাল দেখেছেন বলে জানেন test সত্যি fail করতে পারে।
+@ // Step 1 (red): this method only did  return false;
+Do not skip red. A test that was never red may be testing nothing.
+লাল বাদ দেবেন না। কখনো লাল হয়নি এমন test হয়তো কিছুই দেখে না।
+@ p is { Length: 11 } && p.StartsWith("01") && p.All(char.IsAsciiDigit);
+Only as much code as the tests need. is { Length: 11 } also says no to null.
+Test-এর যেটুকু লাগে শুধু সেটুকু code। is { Length: 11 } null-কেও না বলে।
+@ [InlineData(null)]
+Always try null and empty. They come from real life every day.
+সবসময় null আর খালি চেষ্টা করুন। আসল জীবনে রোজ আসে।
+# 16
+A unit test of each part can be green and the app still broken, because the parts do not fit: a wrong address, a different JSON name, a missing table. This test goes through all of them at once.
+প্রতিটা অংশের unit test সবুজ, তবু app ভাঙা, কারণ অংশগুলো মেলে না: ভুল address, আলাদা JSON নাম, নেই এমন table। এই test একবারে সব দিয়ে যায়।
+@ b.WebHost.UseTestServer();
+The whole API in memory, without a port. Very quick.
+পুরো API memory-তে, port ছাড়া। খুব দ্রুত।
+@ readonly SqliteConnection db = new("Data Source=:memory:");     // new and empty for each test
+Each test gets an empty database. So no test depends on what another one left behind.
+প্রতিটা test খালি database পায়। তাই কেউ অন্যের ফেলে যাওয়া data-র উপর নির্ভর করে না।
+@ catch (SqliteException e) when (e.SqliteErrorCode == 19) { return Results.Conflict("Email is taken"); }
+Error 19 means: the primary key exists already. The API turns it into a clear 409.
+Error 19 মানে primary key আগে থেকেই আছে। API সেটাকে পরিষ্কার 409 বানায়।
+@ Assert.Equal(HttpStatusCode.Conflict, second.StatusCode);
+Send the same email twice; the second one must be refused.
+একই email দুইবার পাঠাও; দ্বিতীয়টা ফেরত যেতে হবে।
+# 17
+A toy car and a real car both have wheels, but you do not test brakes on the toy. SQLite forgives many things that PostgreSQL refuses. So test the database rules on the real engine.
+খেলনা গাড়ি আর আসল গাড়ি দুটোরই চাকা আছে, কিন্তু brake খেলনায় test করেন না। SQLite অনেক কিছু মেনে নেয় যা PostgreSQL নেয় না। তাই database-এর নিয়ম আসল engine-এ test করুন।
+@ new PostgreSqlBuilder("postgres:17-alpine").Build();
+@ await pg.StartAsync();                     // a real PostgreSQL in Docker
+Docker starts a fresh PostgreSQL for this test and deletes it at the end. The computer needs only Docker.
+Docker এই test-এর জন্য নতুন PostgreSQL চালায়, শেষে মুছে দেয়। Computer-এ শুধু Docker লাগে।
+@ balance numeric CHECK (balance >= 0)
+The rule lives in the database. Even a bug in the app cannot break it.
+নিয়মটা database-এ। App-এর bug-ও এটা ভাঙতে পারে না।
+@ Assert.Equal("23514", error.SqlState);     // the database itself said no
+23514 is the code for "a CHECK rule was broken". Other engines use other numbers.
+23514 হলো "CHECK নিয়ম ভেঙেছে"-র code। অন্য engine-এর number আলাদা।
+# 18
+You rename balance to amount. Your own tests are green, and 100,000 phones show an empty screen, because their app still reads balance. The contract test is the voice of these phones.
+balance-এর নাম amount করলেন। নিজের test সবুজ, আর এক লাখ phone-এ খালি screen, কারণ তাদের app এখনো balance পড়ে। Contract test সেই phone-গুলোর হয়ে কথা বলে।
+@ ["number"] = JsonValueKind.String,
+What both teams agreed: the name and the type. It stands in the code, not in an email.
+দুই team যা মেনেছে: নাম আর type। এটা email-এ নয়, code-এ থাকে।
+@ JsonSerializerOptions.Web
+Make the JSON exactly like the real API does, with small first letters.
+আসল API-র মতো হুবহু JSON বানাও, প্রথম অক্ষর ছোট।
+@ $"'{name}' is missing. The mobile app will break."
+A good message. The developer understands at once why he may not rename it.
+ভালো বার্তা। কেন নাম বদলানো যাবে না developer সাথে সাথে বোঝে।
+# 19
+Find things the way a user does: by the label and by the text of the button. If you search by a CSS class, the test breaks when the designer changes a colour.
+User যেভাবে খোঁজে সেভাবে খুঁজুন: label আর button-এর লেখা দিয়ে। CSS class দিয়ে খুঁজলে designer রং বদলালেই test ভাঙে।
+@ await page.getByLabel("Amount").fill("300");
+Find the box that belongs to the label Amount, and type.
+Amount label-এর ঘরটা খুঁজে টাইপ করো।
+@ await expect(page.getByRole("status")).toHaveText("Sent. Balance 700");
+expect waits by itself until the text is there, for some seconds. So no sleep is needed.
+expect লেখা আসা পর্যন্ত কয়েক সেকেন্ড নিজে অপেক্ষা করে। তাই sleep লাগে না।
+@ test("too much money is refused"
+One good way, one bad way. More details belong into the quick unit tests.
+একটা ভালো পথ, একটা খারাপ। বাকি খুঁটিনাটি দ্রুত unit test-এ।
+# 20
+You cannot run everything all the time. Smoke after each install takes one minute. Regression before a release takes an hour. The labels let you choose.
+সব সময় সবকিছু চালানো যায় না। প্রতিটা install-এর পরে smoke, এক মিনিট। Release-এর আগে regression, এক ঘণ্টা। Label দিয়ে বেছে চালান।
+@ [Fact, Trait("Kind", "Smoke")]
+A label on the test. Run only these: dotnet test --filter "Kind=Smoke".
+Test-এর গায়ে label। শুধু এগুলো চালান: dotnet test --filter "Kind=Smoke"।
+@ Bug_214_discount_starts_at_exactly_ten()
+Each fixed bug gets a test with its number. So the same bug never comes back unnoticed.
+প্রতিটা ঠিক করা bug-এর number দিয়ে একটা test। তাই একই bug চুপচাপ ফিরতে পারে না।
+# 21
+BDD writes the test in sentences that the bank manager can read and sign. Behind each sentence stands a small C# method.
+BDD test লেখে এমন বাক্যে যা ব্যাংকের manager পড়ে সই করতে পারেন। প্রতিটা বাক্যের পেছনে ছোট C# method।
+@ Given I have 1000 taka
+@     When I send 300 taka
+@     Then my balance is 700 taka
+This is the real test file, not only a document. If the behaviour changes, it turns red.
+এটা শুধু দলিল নয়, আসল test file। আচরণ বদলালে লাল হয়।
+@ [Given("I have {int} taka")] public void Have(int taka) => balance = taka;
+{int} catches the number out of the sentence and gives it to the method.
+{int} বাক্য থেকে সংখ্যাটা নিয়ে method-কে দেয়।
+@ [When("I send {int} taka")]
+Written once and used in both scenarios.
+একবার লেখা, দুই scenario-তেই ব্যবহার।
+# 22
+"It does not work" is not a report. The developer must be able to repeat it. If he cannot, he closes it, and both of you are angry.
+"কাজ করে না" কোনো report নয়। Developer যেন আবার ঘটাতে পারে। না পারলে সে বন্ধ করে দেয়, দুজনেই রাগ করেন।
+@ Steps      1 Open the cart   2 Add 10 pens, 50 taka each   3 Look at the total
+Like a recipe: small numbered steps, with the exact values.
+রেসিপির মতো: নম্বর দেওয়া ছোট ধাপ, ঠিক মানসহ।
+@ Expected   450 taka (10% off for 10 or more)
+@ Actual     500 taka
+Both lines are needed. Without "expected" nobody knows if it is a bug at all.
+দুই লাইনই লাগে। "Expected" না থাকলে এটা bug কি না-ই বোঝা যায় না।
+@ Low severity, high priority:   wrong bank name on the home page
+Severity is the damage, priority is the hurry. They are often different.
+Severity হলো ক্ষতি, priority হলো তাড়া। দুটো প্রায়ই আলাদা।
+# 23
+Not the average is interesting but p95: 95 of 100 users are faster than this. An average of 1 second can hide that every tenth user waits 8 seconds.
+গড় নয়, দেখার বিষয় p95: 100 জনের 95 জন এর চেয়ে দ্রুত পায়। গড় 1 সেকেন্ড হলেও প্রতি দশম user 8 সেকেন্ড বসে থাকতে পারে।
+@ var database = new SemaphoreSlim(20);                  // only 20 connections
+The narrow place. Like 20 counters in a bank: guest number 21 waits, however fast the counters are.
+সরু জায়গা। ব্যাংকের 20টা counter-এর মতো: 21 নম্বর লোক অপেক্ষা করে, counter যত দ্রুতই হোক।
+@ await http.GetAsync("/report");                        // warm up
+The first call is always slow, because .NET still compiles. It must not count.
+প্রথম call সবসময় ধীর, কারণ .NET তখনো compile করছে। এটা গোনা যাবে না।
+@ ("load", 10), ("stress", 100), ("spike", 400)
+The same test with more and more users. Watch where the times jump up.
+একই test, user বাড়িয়ে বাড়িয়ে। সময় কোথায় লাফ দেয় দেখুন।
+# 24
+Normal tests ask: does it work for a good user? Here you ask: what can a bad one do? The most common hole is boring: change the number in the address and see somebody else's data.
+সাধারণ test: ভালো user-এর জন্য চলে? এখানে: খারাপ লোক কী করতে পারে? সবচেয়ে সাধারণ ফুটোটা একঘেয়ে: address-এর number বদলে অন্যের data দেখা।
+@ WHERE Id = @id AND Owner = @user
+The second half is the lock. Without Owner everybody can read each order.
+দ্বিতীয় অংশটাই তালা। Owner না থাকলে সবাই সব order পড়তে পারে।
+@ [Fact] public void Another_user_sees_nothing()
+Write this test for every address that takes an id.
+Id নেয় এমন প্রতিটা address-এর জন্য এই test লিখুন।
+@ [InlineData("1'; DROP TABLE Orders; --")]
+An attack from a text box. Because we use parameters, it is only a strange id that does not exist.
+লেখার ঘর থেকে আক্রমণ। Parameter ব্যবহার করি বলে এটা শুধু একটা অদ্ভুত id, যা নেই।
+@ // Old packages:  dotnet list package --vulnerable
+Many break-ins use an old library, not your code. Run this each week.
+অনেক আক্রমণ আপনার code নয়, পুরোনো library দিয়ে। প্রতি সপ্তাহে চালান।
+# 25
+You are too kind to your own code: you try 100 taka for 2 friends. The machine tries 65,535 paisa for 255 people and 0 paisa for 1. It has no mercy.
+নিজের code-এর প্রতি আপনি বেশি দয়ালু: 100 টাকা 2 বন্ধু। Machine চেষ্টা করে 65,535 পয়সা 255 জনের, আর 0 পয়সা 1 জনের। তার মায়া নেই।
+@ [Property(MaxTest = 500)]
+FsCheck makes 500 random inputs and calls the test with each of them.
+FsCheck 500টা random input বানিয়ে প্রতিটা দিয়ে test চালায়।
+@ Split.Bill(paisa, people + 1).Sum() == paisa;
+We do not say the answer, we say a truth: all parts together are the whole bill.
+উত্তর বলি না, একটা সত্য বলি: সব ভাগ মিলে পুরো bill।
+@ each + (i < rest ? 1 : 0)
+The left-over paisa go to the first people, one each. So nothing is lost.
+বাকি পয়সা প্রথম কয়েকজন একটা করে পায়। তাই কিছু হারায় না।
+# 26
+Who guards the guards? You break the code on purpose. If all tests stay green, they are asleep.
+পাহারাদারকে কে পাহারা দেয়? ইচ্ছা করে code ভাঙুন। সব test সবুজ থাকলে তারা ঘুমাচ্ছে।
+@ n >= 10 ? price * n * 0.9m : price * n;
+The tool makes > out of >=. That is a "mutant".
+Tool >= -কে > বানায়। এটাই একটা "mutant"।
+@ [Fact] public void Big() => Assert.Equal(900, Shop.Total(50, 20));
+20 is far away from the border, so the mutant survives. The missing test is the one with exactly 10.
+20 সীমা থেকে অনেক দূরে, তাই mutant বেঁচে যায়। বাদ পড়া test হলো ঠিক 10-এর।
+# 27
+A flaky test is worse than none. People learn to say "just run it again", and one day they say it about a real bug.
+Flaky test না থাকার চেয়েও খারাপ। মানুষ "আবার চালাও" বলতে শেখে, একদিন আসল bug-এর বেলায়ও তাই বলে।
+@ public class Coupon(TimeProvider clock)
+The class does not ask the real clock; it gets a clock from outside. In the app that is TimeProvider.System.
+Class আসল ঘড়ি দেখে না; বাইরে থেকে ঘড়ি পায়। App-এ সেটা TimeProvider.System।
+@ public override DateTimeOffset GetUtcNow() => now;
+A clock that always shows the time we choose.
+এমন ঘড়ি যা সবসময় আমাদের বলা সময় দেখায়।
+@ [Fact] public void Stops_at_midnight()
+Now we can test New Year's night in the middle of June.
+এখন জুন মাসেও নববর্ষের রাত test করা যায়।
+# 28
+Your users are not you. Some have an old phone, some cannot see well, some use only the keyboard. In Bangladesh most come with a small Android phone, so test that first.
+User আপনার মতো নয়। কারও পুরোনো phone, কেউ ভালো দেখে না, কেউ শুধু keyboard চালায়। বাংলাদেশে বেশির ভাগ আসে ছোট Android phone থেকে, আগে সেটাই test করুন।
+@ [["phone", 360], ["tablet", 768], ["computer", 1440]]
+One test, three widths. The most common mistake is that the page scrolls sideways.
+এক test, তিন মাপ। সবচেয়ে সাধারণ ভুল page পাশে সরে যাওয়া।
+@ await page.keyboard.press("Tab");
+Only keys, no mouse. If you can finish the form like this, a blind user can too.
+শুধু keyboard, mouse নেই। এভাবে form শেষ করা গেলে দৃষ্টিহীন মানুষও পারবেন।
+@ .height).toBeGreaterThanOrEqual(24);
+A button that is too small is hard to hit with a thumb.
+বেশি ছোট button বুড়ো আঙুলে ধরা কঠিন।
+# 29
+Everything breaks one day. The question is only whether your app breaks with it. Sending the SMS is nice, moving the money is the job. So the SMS must never stop the money.
+সবকিছুই একদিন ভাঙে। প্রশ্ন শুধু আপনার app সাথে ভাঙে কি না। SMS পাঠানো ভালো, টাকা পাঠানো আসল কাজ। তাই SMS কখনো টাকা আটকাবে না।
+@ .WaitAsync(TimeSpan.FromMilliseconds(100)); }
+Wait for the SMS at most a tenth of a second.
+SMS-এর জন্য সর্বোচ্চ এক সেকেন্ডের দশ ভাগের এক ভাগ অপেক্ষা।
+@ catch (Exception) { Later.Add($"Sent {amount}"); }
+Not sent? Write it on a list for later. Nothing is lost and the user hears OK.
+যায়নি? পরে পাঠানোর তালিকায় লেখো। কিছু হারায় না, user "OK" শোনে।
+@ class SlowSms : ISms { public Task Send(string t) => Task.Delay(60_000); }
+Slow is worse than dead. A dead service says no at once; a slow one holds you for a minute.
+মরার চেয়ে ধীর খারাপ। মরা service সাথে সাথে না বলে; ধীরটা এক মিনিট আটকে রাখে।
+# 30
+Two people see "1 ticket left" and both press Buy. Without a lock both get it. You never see this alone at your desk, only with many users.
+দুজন দেখল "1 ticket আছে", দুজনেই Buy চাপল। Lock না থাকলে দুজনেই পায়। একা বসে এটা কখনো দেখবেন না, শুধু অনেক user হলে।
+@ lock (gate)
+Only one at a time may look and sell. The others wait at the door.
+একবারে একজনই দেখতে আর বেচতে পারে। বাকিরা দরজায় অপেক্ষা করে।
+@ Thread.Sleep(20);              // the slow part between look and sell
+On purpose we make the dangerous moment longer, so that the bug would really show itself.
+ইচ্ছা করে বিপদের মুহূর্তটা লম্বা করি, যাতে bug থাকলে ধরা পড়ে।
+@ Assert.Equal(5, results.Count(sold => sold));
+50 people try, exactly 5 get one. Not 4 and not 6.
+50 জন চেষ্টা করে, ঠিক 5 জন পায়। 4 নয়, 6-ও নয়।
+# 31
+Perfect code with wrong data gives a wrong answer very quickly. And an AI can answer wrongly in beautiful sentences. Both need tests of their own kind.
+নিখুঁত code-এ ভুল data দিলে খুব দ্রুত ভুল উত্তর আসে। আর AI সুন্দর বাক্যে ভুল বলতে পারে। দুটোরই নিজের রকম test লাগে।
+@ if r["amount"] <= 0: problems.append(
+We do not stop at the first problem. We collect all, so they can be repaired in one go.
+প্রথম সমস্যায় থামি না। সব জমাই, যাতে একবারে ঠিক করা যায়।
+@ except ValueError: problems.append(f"id {r['id']}: {r['day']} is not a date")
+Month 13. Nothing looked wrong until we tried to read it as a date.
+13 নম্বর মাস। তারিখ হিসেবে পড়ার আগে কিছু ভুল মনে হয়নি।
+@ ok = all(w in a for w in need) and not any(w in a for w in never)
+An AI uses different words each time. So check for facts that must be there and for things that must never be there.
+AI প্রতিবার আলাদা শব্দ বলে। তাই দেখুন কোন তথ্য থাকতেই হবে, আর কোনটা কখনো থাকবে না।
+# 32
+A rule that depends on people is broken on Friday evening. A robot is never tired and never in a hurry. CI makes "please run the tests" into "you cannot merge without them".
+মানুষের উপর নির্ভর করা নিয়ম শুক্রবার সন্ধ্যায় ভাঙে। Robot ক্লান্ত হয় না, তাড়াও নেই। CI "test চালাবেন" কথাটাকে "না চালালে merge হবে না" বানায়।
+@ on:
+@   pull_request:
+Start for every pull request, before the code reaches main.
+প্রতিটা pull request-এ শুরু, code main-এ যাওয়ার আগে।
+@ - run: dotnet test --no-build --filter "Kind!=Slow" --collect "XPlat Code Coverage"
+The quick tests come first. The developer gets an answer in two minutes.
+দ্রুত test আগে। Developer দুই মিনিটে উত্তর পায়।
+@ needs: fast
+The slow job waits. If the quick ones are red, it does not even start.
+ধীর কাজ অপেক্ষা করে। দ্রুতগুলো লাল হলে শুরুই হয় না।
+# 33
+"Did we test everything?" is a feeling. A table is an answer. In a bank the auditor asks exactly for this table.
+"সব test হয়েছে?" একটা অনুভূতি। Table হলো উত্তর। ব্যাংকে auditor ঠিক এই table-ই চায়।
+@ state = "NOT TESTED" if not mine else "FAIL" if "fail" in mine.values() else "ok"
+No tests at all, or one red one, or all fine. R3 shows NOT TESTED: nobody had noticed.
+কোনো test নেই, একটা লাল, বা সব ঠিক। R3-তে NOT TESTED: কেউ খেয়ালই করেনি।
+@ found_by_users / (found_before + found_by_users)
+Of 50 bugs users found 4: 8 percent leaked out. Watch if this number goes down from release to release.
+50টা bug-এর 4টা user পেয়েছে: 8 শতাংশ বেরিয়ে গেছে। Release-এর পর release সংখ্যাটা কমছে কি না দেখুন।
+# 34
+The most important line of a release plan is not how to go forward but how to go back, and who decides it. At 11 at night nobody can think clearly.
+Release plan-এর সবচেয়ে জরুরি লাইন এগোনোর নয়, ফেরার, আর কে ঠিক করবে। রাত 11টায় কেউ পরিষ্কার ভাবতে পারে না।
+@ [ ] Database backup taken, and a restore was tried
+A backup that nobody has ever restored is only a hope.
+কেউ কখনো ফিরিয়ে দেখেনি এমন backup শুধু একটা আশা।
+@ [ ] Install on one server first (canary), then the others
+If it is bad, only a few users notice it.
+খারাপ হলে শুধু অল্প কিছু user টের পায়।
+@ [ ] Compare today's totals with the core banking system
+In a bank "no errors in the log" is not enough. The money must match to the last paisa.
+ব্যাংকে "log-এ error নেই" যথেষ্ট নয়। টাকা শেষ পয়সা পর্যন্ত মিলতে হবে।
+# 35
+Look at the list of tests as a story: the good way, all wrong inputs, a frozen account, a double click, and a crowd. This is how a tester thinks about any feature.
+Test-এর তালিকা গল্পের মতো দেখুন: ভালো পথ, সব ভুল input, frozen account, double click, আর ভিড়। যেকোনো feature নিয়ে tester এভাবেই ভাবে।
+@ if (done.TryGetValue(key, out var old)) return old;          // the same request again
+The key belongs to one click. The same key again gives the old answer and moves nothing.
+Key একটা click-এর। একই key আবার এলে পুরোনো উত্তর, টাকা নড়ে না।
+@ if (result.Ok) { accounts[from].Balance -= amount; accounts[to].Balance += amount; }
+Taking and giving stand next to each other inside the lock. Nobody can come between.
+কাটা আর দেওয়া lock-এর ভেতরে পাশাপাশি। মাঝে কেউ ঢুকতে পারে না।
+@ Assert.Equal((1000, 0), (asha.Balance, rohan.Balance));
+For each wrong request we check two things: the message, and that no money moved.
+প্রতিটা ভুল request-এ দুইটা জিনিস দেখি: বার্তা, আর টাকা নড়েনি।
+@ Assert.Equal(1000, bank.Total);                 // no taka was made or lost
+A truth that must hold for every bank: the sum stays the same.
+প্রতিটা ব্যাংকের জন্য সত্য: যোগফল একই থাকে।
+# 36
+Part 1 tested the rules inside. Part 2 tests what the phone app really sees: status codes, JSON, and login.
+প্রথম অংশ ভেতরের নিয়ম test করেছে। দ্বিতীয় অংশ দেখে phone app আসলে কী পায়: status code, JSON, আর login।
+@ if (c.Request.Path == "/health" || c.Request.Headers.ContainsKey("X-User")) await next();
+A small guard before all addresses. Only the health page is open.
+সব address-এর আগে ছোট পাহারা। শুধু health page খোলা।
+@ [InlineData("rohan", 5000, HttpStatusCode.Conflict)]
+Four lines, four different answers. The phone app decides by these numbers which text it shows.
+চার লাইন, চার উত্তর। Phone app এই number দেখে ঠিক করে কী লেখা দেখাবে।
+@ client.DefaultRequestHeaders.Remove("X-User");
+Take the login away and try again. Forgetting this test is how open APIs happen.
+Login সরিয়ে আবার চেষ্টা। এই test ভুলে যাওয়াতেই খোলা API হয়।
+@ Assert.Equal(700, body!["balance"]);
+The smoke test: health, one transfer, new balance. The first thing to run after an install.
+Smoke test: health, একটা transfer, নতুন balance। Install-এর পরে প্রথম এটাই।
+# 37
+The interviewer often gives you a pen or a lift: "How would you test it?" Start with who uses it, then the normal way, the borders, wrong use, many users, and safety.
+Interviewer প্রায়ই একটা কলম বা lift দেখিয়ে বলে: "এটা কীভাবে test করবেন?" কে ব্যবহার করে দিয়ে শুরু করুন, তারপর সাধারণ ব্যবহার, সীমা, ভুল ব্যবহার, অনেক user, নিরাপত্তা।
+@ Can you test everything?      No. Test by risk: money and login first
+A brave "no" with a reason sounds more senior than "yes".
+কারণসহ সাহসী "না" শুনতে "হ্যাঁ"-র চেয়ে senior লাগে।
+@ Bug found one hour before release?
+They test your character here: give facts, do not hide it, and let the right person decide.
+এখানে চরিত্র দেখে: তথ্য দিন, লুকাবেন না, ঠিক মানুষকে সিদ্ধান্ত নিতে দিন।

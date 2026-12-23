@@ -1,0 +1,322 @@
+# 1
+A normal website loads a new page at each click. An Angular app is loaded once, and then only the changed part is drawn again. That feels like a phone app. Such an app is called an SPA.
+সাধারণ website প্রতি click-এ নতুন page আনে। Angular app একবারই আসে, তারপর শুধু বদলানো অংশ আঁকে। Phone app-এর মতো লাগে। একে বলে SPA।
+@ ng new tea-shop
+The CLI (the command ng) makes the folders, settings and a first page. You never start from an empty folder.
+CLI (ng command) folder, setting আর প্রথম page বানায়। খালি folder থেকে শুরু করতে হয় না।
+@ ng serve
+Starts a small server for you. Save a file and the browser shows the change at once.
+আপনার জন্য ছোট server চালায়। File save করলেই browser-এ বদল দেখা যায়।
+@ ng build
+Makes small, quick files for the real server. ng serve is only for your own computer.
+আসল server-এর জন্য ছোট দ্রুত file বানায়। ng serve শুধু নিজের computer-এর জন্য।
+# 2
+Think of Lego. The page is not one big file; it is built from small pieces, and each piece knows its own look and its own work.
+Lego ভাবুন। Page একটা বড় file নয়; ছোট টুকরো দিয়ে গড়া, প্রতিটা নিজের চেহারা আর কাজ জানে।
+@ @Component({
+@   selector: "app-root",
+A label for Angular: this class is a component. Where the page has the tag app-root, it is drawn.
+Angular-এর জন্য label: এই class একটা component। Page-এ app-root tag যেখানে, সেখানে আঁকা হয়।
+@ {{ close - open }}
+Double brackets show a value from the class. Small sums are allowed too.
+দুই bracket class-এর মান দেখায়। ছোট হিসাবও করা যায়।
+@ name = "Asha Tea Shop";
+A normal property of the class. The template sees all of them, except private ones.
+Class-এর সাধারণ property। private বাদে সবগুলো template দেখতে পায়।
+# 3
+Two directions. Square brackets: from the class into the page. Round brackets: from the page to the class. Say it as "in" and "out" and you never mix them up.
+দুই দিক। চৌকো bracket: class থেকে page-এ। গোল bracket: page থেকে class-এ। "ভেতরে" আর "বাইরে" বলে মনে রাখুন।
+@ [value]="name()"
+The box shows the value of name. When name changes, the box changes.
+ঘরে name-এর মান দেখায়। name বদলালে ঘরও বদলায়।
+@ (input)="change($event)"
+At each key press call change. $event has the details of what happened.
+প্রতিটা key চাপলে change ডাকো। $event-এ কী হলো তার বিবরণ।
+@ [disabled]="name() === ''"
+The button is off while the name is empty. You do not switch it by hand; the rule stands there.
+নাম খালি থাকলে button বন্ধ। হাতে বন্ধ করতে হয় না; নিয়মটা লেখা আছে।
+# 4
+A normal variable changes silently and the page does not know. A signal rings a bell when it changes, and every place that shows it draws itself again.
+সাধারণ variable চুপচাপ বদলায়, page জানে না। Signal বদলালে ঘণ্টা বাজায়, আর যেখানে যেখানে দেখানো হয় সব আবার আঁকা হয়।
+@ cups = signal(1);
+A box with the first value 1. Read it with cups(), the brackets are needed.
+প্রথম মান 1-সহ একটা বাক্স। পড়তে cups(), bracket লাগবে।
+@ total = computed(() => this.cups() * 20);
+A value that follows from another one. You never set it yourself, so it can never be wrong.
+অন্য মান থেকে আসা মান। নিজে কখনো বসান না, তাই কখনো ভুল হয় না।
+@ this.cups.update((c) => c + 1);
+New value from the old one. When the old one does not matter, use set.
+পুরোনো মান থেকে নতুন মান। পুরোনোটা না লাগলে set।
+# 5
+These blocks live in the template and begin with @. Angular adds or removes the real HTML, it does not only hide it.
+এই block-গুলো template-এ থাকে, @ দিয়ে শুরু। Angular শুধু লুকায় না, আসল HTML যোগ করে বা সরায়।
+@ @for (item of items(); track item.id) {
+One li for each item. track is the name tag: when one is removed, Angular knows which, and leaves the others alone.
+প্রতি item-এ একটা li। track হলো নামের ফিতা: একটা সরালে Angular জানে কোনটা, বাকিগুলো ছোঁয় না।
+@ } @empty {
+Shown when the list has nothing. Never leave the user with a blank page.
+List খালি হলে দেখায়। User-কে ফাঁকা page দেবেন না।
+@ this.items.update((list) => list.filter((x) => x.id !== id));
+Make a new list without this item. Changing the old list with splice would not ring the bell.
+এই item ছাড়া নতুন list বানাও। splice দিয়ে পুরোনোটা বদলালে ঘণ্টা বাজত না।
+# 6
+In normal CSS a rule for p changes every p of the site. Here the styles belong only to this component. So nobody breaks the page of a colleague.
+সাধারণ CSS-এ p-র নিয়ম পুরো site-এর সব p বদলায়। এখানে style শুধু এই component-এর। তাই সহকর্মীর page ভাঙে না।
+@ <p [class.low]="low()">
+The class low is there only while low() is true. The colour comes from the CSS.
+low() true থাকলেই low class থাকে। রং আসে CSS থেকে।
+@ [style.width.%]="balance() / 50"
+A number becomes the width in percent. Good for bars and progress.
+সংখ্যা হয়ে যায় শতাংশে চওড়া। Bar আর progress-এ ভালো।
+@ low = computed(() => this.balance() < 1000);
+Give the rule a name. The template then reads like a sentence.
+নিয়মটার একটা নাম দিন। Template তখন বাক্যের মতো পড়া যায়।
+# 7
+A child must not change the data of the parent. It only reports: "somebody pressed Add." The parent decides. So you always know where a value was changed.
+Child parent-এর data বদলাবে না। শুধু জানায়: "কেউ Add চেপেছে।" Parent ঠিক করে। তাই মান কোথায় বদলেছে সবসময় জানা থাকে।
+@ name = input.required<string>();
+The parent must give this. Forget it, and the build fails.
+Parent-কে এটা দিতেই হবে। ভুললে build হয় না।
+@ add = output<number>();
+@ (click)="add.emit(price())"
+The child has a bell of its own. emit rings it and sends the price along.
+Child-এর নিজের ঘণ্টা। emit বাজায় আর সাথে দাম পাঠায়।
+@ <tea-card name="Coffee" [price]="80" (add)="put($event)" />
+name without brackets is plain text. [price] with brackets is a real number. $event is what the child sent.
+bracket ছাড়া name শুধু লেখা। [price] bracket-সহ আসল সংখ্যা। $event হলো child যা পাঠিয়েছে।
+# 8
+Two components far apart need the same basket. Passing it through ten parents is painful. A service stands beside all components, and each one can ask for it.
+দূরের দুই component-এর একই basket লাগে। দশ parent দিয়ে পাঠানো কষ্ট। Service সব component-এর পাশে থাকে, যে কেউ চাইতে পারে।
+@ @Injectable({ providedIn: "root" }) // one for the whole app
+Angular makes one object and gives the same one to everybody.
+Angular একটা object বানায়, সবাইকে সেটাই দেয়।
+@ private items = signal<string[]>([]);
+@ readonly list = this.items.asReadonly(); // others can look, not change
+Private inside, only a window to the outside. Changing goes only through add().
+ভেতরে private, বাইরে শুধু জানালা। বদলানো যায় শুধু add() দিয়ে।
+@ basket = inject(Basket);
+"Give me the basket." You never write new Basket(), or there would be two.
+"Basket-টা দাও।" কখনো new Basket() নয়, না হলে দুইটা হয়ে যেত।
+# 9
+The address is part of the app: a user can save it, send it and go back. So everything that is a "page" should have its own address.
+Address app-এর অংশ: user সেটা রাখতে, পাঠাতে, ফিরে যেতে পারে। তাই যা "page" তার নিজের address থাকা উচিত।
+@ { path: "item/:id", component: Item },
+:id fits any value. /item/2 opens Item with the id 2.
+:id যেকোনো মান নেয়। /item/2 দিলে id 2 নিয়ে Item খোলে।
+@ id = input.required<string>(); // comes from the address
+withComponentInputBinding puts the part of the address into the input with the same name.
+withComponentInputBinding address-এর অংশটা একই নামের input-এ বসায়।
+@ <router-outlet />
+Here the chosen page appears. The menu around it stays.
+বাছা page এখানে আসে। চারপাশের menu থেকে যায়।
+@ { path: "**", redirectTo: "" }, // every other address
+Two stars catch the rest. It must stand last, because the first match wins.
+দুই তারা বাকি সব ধরে। শেষে থাকতে হবে, কারণ প্রথম মিলই জেতে।
+# 10
+Every request has three faces: still loading, went wrong, here is the data. Beginners draw only the third. httpResource gives you all three, so you cannot forget them.
+প্রতিটা request-এর তিন চেহারা: আসছে, ভুল হয়েছে, এই নাও data। নতুনরা শুধু তৃতীয়টা আঁকে। httpResource তিনটাই দেয়, তাই ভোলা যায় না।
+@ items = httpResource<Item[]>(() => addresses[this.kind()]);
+The address depends on the signal kind. Change kind, and Angular asks again by itself.
+Address নির্ভর করে kind signal-এর উপর। kind বদলালে Angular নিজে আবার আনে।
+@ @if (items.isLoading()) {
+@ } @else if (items.error()) {
+First loading, then error, and only then the data. Keep this order.
+আগে loading, তারপর error, শেষে data। এই ক্রম রাখুন।
+@ (click)="items.reload()"
+On a bad network a "try again" button is worth more than a pretty error picture.
+খারাপ network-এ সুন্দর error ছবির চেয়ে "আবার চেষ্টা" button দামি।
+# 11
+A form has two halves: the data and the rules. Here the data is one signal, and the rules stand together in one place, not spread over the HTML.
+Form-এর দুই ভাগ: data আর নিয়ম। এখানে data একটা signal, নিয়মগুলো এক জায়গায়, HTML-এ ছড়ানো নয়।
+@ order = signal({ phone: "", cups: 1 });
+The whole form as one object. What the user types lands here.
+পুরো form একটা object। User যা লেখে এখানে আসে।
+@ pattern(o.phone, /^01\d{9}$/,
+The number starts with 01 and has 9 more digits. ^ and $ mean: nothing before and nothing after.
+Number 01 দিয়ে শুরু, আরও 9 অঙ্ক। ^ আর $ মানে আগে-পরে কিছু নেই।
+@ f.phone().touched() && f.phone().invalid()
+Show the error only after the user has been in the box. Red text at the start is rude.
+User ঘরে যাওয়ার পরেই error দেখান। শুরুতেই লাল লেখা অভদ্র।
+@ <button [disabled]="f().invalid()">Order</button>
+f() is the state of the whole form. Remember: the server must check again.
+f() পুরো form-এর অবস্থা। মনে রাখুন: server-কে আবার যাচাই করতে হবে।
+# 12
+The number 1250000 stays a number in your data, only the screen shows 12,50,000 taka. Never save the pretty text; you cannot calculate with it.
+Data-তে 1250000 সংখ্যাই থাকে, শুধু screen দেখায় 12,50,000 taka। সুন্দর লেখাটা কখনো save করবেন না; তা দিয়ে হিসাব হয় না।
+@ {{ day | date: "d MMMM y" }}
+The value on the left goes through the pipe | and comes out in this form.
+বামের মান | দিয়ে গিয়ে এই রূপে বের হয়।
+@ @Pipe({ name: "taka" })
+Now you can write | taka in each template of the app.
+এখন app-এর যেকোনো template-এ | taka লেখা যায়।
+@ return amount.toLocaleString("en-IN") + " taka"; // 12,50,000
+en-IN groups by lakh and crore, as we write it in Bangladesh.
+en-IN লাখ আর কোটিতে ভাগ করে, আমরা যেমন লিখি।
+# 13
+computed makes a value. effect does something outside: saves, logs, draws. If you want to set another signal inside an effect, you probably need computed.
+computed মান বানায়। effect বাইরে কিছু করে: save, log, আঁকা। effect-এর ভেতরে অন্য signal বসাতে চাইলে সম্ভবত computed দরকার।
+@ localStorage.setItem("note", this.note()); // runs again when note changes
+Because the effect reads note(), Angular knows when to run it again.
+effect note() পড়ে বলে Angular জানে কখন আবার চালাতে হবে।
+@ inject(DestroyRef).onDestroy(() => clearInterval(timer)); // stop it
+The clock disappears, so its timer must stop as well. Otherwise it ticks on in secret and eats memory.
+ঘড়ি চলে গেলে timer-ও থামাতে হবে। না হলে আড়ালে চলতেই থাকে আর memory খায়।
+@ signal(localStorage.getItem("note") ?? "");
+At the start take the saved note, or an empty text if there is none.
+শুরুতে রাখা note নাও, না থাকলে খালি লেখা।
+# 14
+You will meet this in nearly every existing project. The form lives in the class as a tree: a group holds controls, and each control has its rules.
+প্রায় প্রতিটা চালু project-এ এটা দেখবেন। Form class-এ গাছের মতো থাকে: group-এর ভেতরে control, প্রতিটা control-এর নিজের নিয়ম।
+@ pin: ["", [Validators.required, Validators.pattern(/^\d{4}$/)]],
+First the start value, then the list of rules.
+আগে শুরুর মান, তারপর নিয়মের তালিকা।
+@ { validators: samePin },
+A rule over two boxes belongs to the group, because one box alone does not know the other.
+দুই ঘরের নিয়ম group-এ, কারণ এক ঘর অন্য ঘরকে চেনে না।
+@ return group.get("pin")?.value === group.get("again")?.value ? null : { different: true };
+null means: everything is fine. Any object means an error with this name.
+null মানে সব ঠিক। কোনো object মানে এই নামের error।
+@ formControlName="name"
+Joins the box to the control with the same name.
+একই নামের control-এর সাথে ঘরটা জোড়ে।
+# 15
+Somebody types "dhaka", five letters. Without care you send five requests, and the answer for "d" may arrive last and overwrite the right one. These few operators solve both problems.
+কেউ "dhaka" লিখল, পাঁচ অক্ষর। খেয়াল না করলে পাঁচটা request যায়, আর "d"-র উত্তর শেষে এসে ঠিকটা মুছে দিতে পারে। এই কয়টা operator দুই সমস্যাই মেটায়।
+@ debounceTime(300),
+Wait until nobody has typed for 0.3 seconds. Five letters become one request.
+0.3 সেকেন্ড কেউ টাইপ না করা পর্যন্ত অপেক্ষা। পাঁচ অক্ষরে একটা request।
+@ distinctUntilChanged(),
+The same word again? Then do nothing.
+আবার একই শব্দ? তাহলে কিছু কোরো না।
+@ switchMap((w) => (w ? this.search(w) : of([]))),
+A new word came: forget the old request, only the newest answer counts.
+নতুন শব্দ এলে পুরোনো request ভুলে যাও, শুধু নতুন উত্তরটাই ধরো।
+@ found = toSignal(
+Turn the stream back into a signal, so the template can read it easily.
+Stream-কে আবার signal বানাও, যাতে template সহজে পড়ে।
+# 16
+Be careful: a guard only hides a page. The code is in the browser, and anybody can change it. The real lock is the API, which checks the token at each request.
+সাবধান: guard শুধু page লুকায়। Code browser-এ থাকে, যে কেউ বদলাতে পারে। আসল তালা API, যে প্রতি request-এ token দেখে।
+@ inject(Login).user() !== null || inject(Router).createUrlTree(["/login"]);
+Logged in: true, please come in. Otherwise an address where he must go.
+Login করা: true, আসুন। না হলে কোথায় যেতে হবে তার address।
+@ canActivate: [mustLogin],
+Angular asks this function before it opens the page.
+Page খোলার আগে Angular এই function-কে জিজ্ঞেস করে।
+@ loadComponent: () => Promise.resolve(Account),
+In a real project an import stands here. Then the code of this page is loaded only when somebody goes there, and the first start is quicker.
+আসল project-এ এখানে import থাকে। তখন কেউ গেলে তবেই এই page-এর code আসে, আর শুরুটা দ্রুত হয়।
+# 17
+You know middleware from .NET. This is the same thing at the other end of the wire: every request that leaves the browser passes here.
+.NET-এর middleware তো চেনেন। এটা তারের অন্য মাথায় একই জিনিস: browser থেকে বের হওয়া প্রতিটা request এখান দিয়ে যায়।
+@ const mine = request.url.startsWith("/api/"); // never send the token to another site
+Without this check your login would also be sent to a weather service.
+এই যাচাই না থাকলে login token আবহাওয়ার service-এও যেত।
+@ request.clone({ setHeaders: { Authorization: "Bearer " + token } })
+A request cannot be changed. You make a copy with one more header.
+Request বদলানো যায় না। একটা header বাড়িয়ে copy বানান।
+@ catchError((error) => {
+All errors of the app in one place. 401 means: log in again.
+App-এর সব error এক জায়গায়। 401 মানে আবার login।
+@ withInterceptors([addToken, fakeApi])
+The order counts, as with middleware.
+Middleware-এর মতোই ক্রম জরুরি।
+# 18
+The user came for the number, not for the chart. Show the number at once and bring the heavy chart later. The first screen decides whether people stay.
+User সংখ্যার জন্য এসেছে, chart-এর জন্য নয়। সংখ্যা সাথে সাথে দেখান, ভারী chart পরে আনুন। প্রথম screen-ই ঠিক করে মানুষ থাকবে কি না।
+@ @defer (on interaction(more)) {
+Load the code of this part when the button more is pressed. Before that it is not even downloaded.
+more button চাপলে এই অংশের code আনো। তার আগে download-ই হয় না।
+@ } @placeholder {
+What stands there before. Give it the same height, so the page does not jump.
+তার আগে কী থাকবে। একই উচ্চতা দিন, যাতে page না লাফায়।
+@ } @loading (minimum 500ms) {
+Show it for at least half a second, otherwise it only flickers.
+কমপক্ষে আধা সেকেন্ড দেখাও, না হলে শুধু ঝিলিক দেয়।
+# 19
+A component is a new tag. A directive is a new habit for an old tag. Use content projection when the frame is always the same and only the inside is different.
+Component নতুন tag। Directive পুরোনো tag-এর নতুন অভ্যাস। Frame একই আর শুধু ভেতরটা আলাদা হলে content projection।
+@ <div><ng-content /></div>
+A hole. Whatever the user writes between the tags comes in here.
+একটা ফাঁকা জায়গা। Tag-এর মাঝে যা লেখা হয় এখানে আসে।
+@ [attr.aria-expanded]="open()"
+Tells a screen reader if the box is open. A small line that helps blind users.
+Screen reader-কে বলে বাক্স খোলা কি না। ছোট লাইন, দৃষ্টিহীনদের সাহায্য করে।
+@ selector: "input[digitsOnly]",
+Works on every input that has the word digitsOnly.
+digitsOnly লেখা আছে এমন প্রতিটা input-এ কাজ করে।
+@ this.box.value.replace(/\D/g, "");
+\D is everything that is not a digit. It is thrown away.
+\D মানে অঙ্ক ছাড়া সব। ফেলে দেওয়া হয়।
+# 20
+While you build there are two programs on two ports, and the browser does not like that (CORS). The proxy makes it look like one address. When it is live you put both in one place and the problem is gone.
+বানানোর সময় দুই port-এ দুই program, browser সেটা পছন্দ করে না (CORS)। Proxy দেখায় যেন এক address। Live-এ দুটো এক জায়গায় রাখলে সমস্যাই থাকে না।
+@ // { "/api": { "target": "https://localhost:7001", "secure": false } }
+Everything that starts with /api goes to the .NET app. Only while you build.
+/api দিয়ে শুরু সবকিছু .NET app-এ যায়। শুধু বানানোর সময়।
+@ readonly all = httpResource<Account[]>(() => "/api/accounts", { defaultValue: [] });
+Reading data: httpResource. Changing data: HttpClient with post.
+পড়ার জন্য httpResource। বদলানোর জন্য HttpClient-এর post।
+@ headers: { "Idempotency-Key": crypto.randomUUID() }, // the same money is not sent twice
+A number for this one click, so the API can recognise a repeated request.
+এই এক click-এর number, যাতে API একই request আবার এলে চেনে।
+@ app.MapFallbackToFile("index.html");        // /account/7 opens the Angular app
+The server does not know /account/7. It gives the Angular app, and the router finds the page.
+Server /account/7 চেনে না। Angular app-টা দেয়, router page খুঁজে নেয়।
+# 21
+Test what the user sees, not the inside of the class. If you rename a method, the test should stay green, because the user did not notice anything.
+User যা দেখে তা test করুন, class-এর ভেতর নয়। Method-এর নাম বদলালে test সবুজ থাকা উচিত, কারণ user কিছু টের পায়নি।
+@ const page = TestBed.createComponent(App);
+Makes the component without the rest of the app.
+App-এর বাকি অংশ ছাড়া component-টা বানায়।
+@ await page.whenStable();
+After a click Angular needs a moment to draw. Wait here, then look.
+Click-এর পরে Angular-এর আঁকতে একটু সময় লাগে। এখানে অপেক্ষা, তারপর দেখা।
+@ expect(html.textContent).toContain("2 cups = 40 taka");
+The same sentence that stands on the screen.
+Screen-এ যে বাক্য দেখা যায় সেটাই।
+# 22
+Read it in the order of the work: the service Bank keeps the money, the form collects the wish, the question "Are you sure?" protects from a slip, and the list shows the proof.
+কাজের ক্রমে পড়ুন: Bank service টাকা রাখে, form ইচ্ছা নেয়, "নিশ্চিত?" প্রশ্ন ভুল থেকে বাঁচায়, list প্রমাণ দেখায়।
+@ readonly balance = computed(() => 5000 - this.entries().reduce((sum, e) => sum + e.amount, 0));
+The balance is not saved anywhere. It is calculated from the history, so both always fit together.
+Balance কোথাও save নেই। History থেকে হিসাব হয়, তাই দুটো সবসময় মেলে।
+@ if (amount <= 0 || amount > this.balance()) throw new Error("Not enough balance");
+The service checks again. Another component could call it without the form.
+Service আবার যাচাই করে। অন্য component form ছাড়াই ডাকতে পারে।
+@ max(d.amount, () => this.bank.balance(), { message: "Not enough balance" });
+A limit that moves: after each transfer the allowed amount becomes smaller.
+চলমান সীমা: প্রতিটা transfer-এর পরে অনুমতির amount কমে।
+@ asking = signal(false);
+One yes/no value decides which half of the page is shown.
+একটা হ্যাঁ/না মান ঠিক করে page-এর কোন অংশ দেখাবে।
+# 23
+After ng build there is no Angular on the server any more, only plain files. So any cheap web server can give them out.
+ng build-এর পরে server-এ আর Angular নেই, শুধু সাধারণ file। তাই যেকোনো সস্তা web server-ই দিতে পারে।
+@ location / { try_files $uri $uri/ /index.html; }
+Is there such a file? Give it. Otherwise give index.html, and Angular looks at the address.
+এমন file আছে? দাও। না থাকলে index.html দাও, Angular address দেখে নেয়।
+@ location = /index.html { add_header Cache-Control "no-cache"; }
+The other files get a new name with each build, this one does not. So the browser must always ask for it again.
+অন্য file-এর নাম প্রতি build-এ নতুন, এটার না। তাই browser-কে এটা সবসময় আবার চাইতে হবে।
+@ location /api/ { proxy_pass http://127.0.0.1:5000; }
+Requests for data go on to the .NET app behind it.
+Data-র request পেছনের .NET app-এ যায়।
+# 24
+In a new job you will first read old code and only later write new code. So learn the left column with your eyes and the right one with your hands.
+নতুন চাকরিতে আগে পুরোনো code পড়বেন, পরে নতুন লিখবেন। তাই বাম column চোখে শিখুন, ডানটা হাতে।
+@ *ngIf  *ngFor  [ngSwitch]          @if  @for  @switch
+Both do the same. A command (ng generate) can rewrite the old form for you.
+দুটোই একই কাজ করে। একটা command (ng generate) পুরোনোটা বদলে দিতে পারে।
+@ What it is      a full kit                    a library, you add the rest
+Angular decides many things for you. React lets you choose. For a big office team fewer choices are often better.
+Angular অনেক কিছু নিজে ঠিক করে দেয়। React আপনাকে বাছতে দেয়। বড় office team-এ কম পছন্দই প্রায়ই ভালো।
+# 25
+Bring one small app of your own on your phone. "Let me show you" is stronger than any definition.
+Phone-এ নিজের ছোট একটা app নিয়ে যান। "দেখাই?" কথাটা যেকোনো সংজ্ঞার চেয়ে শক্তিশালী।
+@ 6. switchMap, mergeMap, concatMap, exhaustMap?
+Give an example for each: search box, many uploads, steps in order, the pay button that ignores a second click.
+প্রতিটার উদাহরণ দিন: search ঘর, অনেক upload, ক্রমে ধাপ, আর দ্বিতীয় click না শোনা pay button।
+@ 8. How do you make the first load faster?
+Say also how you measure it: the Network tab and Lighthouse in the browser.
+কীভাবে মাপেন সেটাও বলুন: browser-এর Network tab আর Lighthouse।
