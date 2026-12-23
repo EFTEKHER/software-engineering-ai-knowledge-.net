@@ -1150,5 +1150,86 @@
  },
  "angular-21": {
   "js": "var __create = Object.create;\nvar __defProp = Object.defineProperty;\nvar __getOwnPropDesc = Object.getOwnPropertyDescriptor;\nvar __getOwnPropNames = Object.getOwnPropertyNames;\nvar __getProtoOf = Object.getPrototypeOf, __hasOwnProp = Object.prototype.hasOwnProperty;\nvar __export = (target, all) => {\n  for (var name in all)\n    __defProp(target, name, { get: all[name], enumerable: !0 });\n}, __copyProps = (to, from, except, desc) => {\n  if (from && typeof from == \"object\" || typeof from == \"function\")\n    for (let key of __getOwnPropNames(from))\n      !__hasOwnProp.call(to, key) && key !== except && __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });\n  return to;\n};\nvar __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(\n  // If the importer is in node compatibility mode or this is not an ESM\n  // file that has been converted to a CommonJS file using a Babel-\n  // compatible transform (i.e. \"__esModule\" has not been set), then set\n  // \"default\" to the CommonJS \"module.exports\" for node compatibility.\n  isNodeMode || !mod || !mod.__esModule ? __defProp(target, \"default\", { value: mod, enumerable: !0 }) : target,\n  mod\n)), __toCommonJS = (mod) => __copyProps(__defProp({}, \"__esModule\", { value: !0 }), mod);\nvar stdin_exports = {};\n__export(stdin_exports, {\n  App: () => App,\n  Bank: () => Bank\n});\nmodule.exports = __toCommonJS(stdin_exports);\nvar import_core = require(\"@angular/core\"), import_signals = require(\"@angular/forms/signals\"), i0 = __toESM(require(\"@angular/core\"));\nconst _forTrack0 = ($index, $item) => $item.id, _forTrack1 = ($index, $item) => $item.kind;\nfunction App_Conditional_2_For_10_Template(rf, ctx) {\n  if (rf & 1 && (i0.\\u0275\\u0275elementStart(0, \"p\", 3), i0.\\u0275\\u0275text(1), i0.\\u0275\\u0275elementEnd()), rf & 2) {\n    const e_r3 = ctx.$implicit;\n    i0.\\u0275\\u0275advance(), i0.\\u0275\\u0275textInterpolate(e_r3.message);\n  }\n}\nfunction App_Conditional_2_Template(rf, ctx) {\n  if (rf & 1) {\n    const _r1 = i0.\\u0275\\u0275getCurrentView();\n    i0.\\u0275\\u0275elementStart(0, \"form\", 0), i0.\\u0275\\u0275listener(\"submit\", function($event) {\n      i0.\\u0275\\u0275restoreView(_r1);\n      const ctx_r1 = i0.\\u0275\\u0275nextContext();\n      return $event.preventDefault(), i0.\\u0275\\u0275resetView(ctx_r1.asking.set(!0));\n    }), i0.\\u0275\\u0275elementStart(1, \"p\")(2, \"label\"), i0.\\u0275\\u0275text(3, \"To \"), i0.\\u0275\\u0275elementStart(4, \"input\", 1), i0.\\u0275\\u0275controlCreate(), i0.\\u0275\\u0275elementEnd()()(), i0.\\u0275\\u0275elementStart(5, \"p\")(6, \"label\"), i0.\\u0275\\u0275text(7, \"Taka \"), i0.\\u0275\\u0275elementStart(8, \"input\", 2), i0.\\u0275\\u0275controlCreate(), i0.\\u0275\\u0275elementEnd()()(), i0.\\u0275\\u0275repeaterCreate(9, App_Conditional_2_For_10_Template, 2, 1, \"p\", 3, _forTrack1), i0.\\u0275\\u0275elementStart(11, \"button\", 4), i0.\\u0275\\u0275text(12, \"Next\"), i0.\\u0275\\u0275elementEnd()();\n  }\n  if (rf & 2) {\n    const ctx_r1 = i0.\\u0275\\u0275nextContext();\n    i0.\\u0275\\u0275advance(4), i0.\\u0275\\u0275property(\"formField\", ctx_r1.f.to), i0.\\u0275\\u0275control(), i0.\\u0275\\u0275advance(4), i0.\\u0275\\u0275property(\"formField\", ctx_r1.f.amount), i0.\\u0275\\u0275control(), i0.\\u0275\\u0275advance(), i0.\\u0275\\u0275repeater(ctx_r1.f.amount().errors()), i0.\\u0275\\u0275advance(2), i0.\\u0275\\u0275property(\"disabled\", ctx_r1.f().invalid());\n  }\n}\nfunction App_Conditional_3_Template(rf, ctx) {\n  if (rf & 1) {\n    const _r4 = i0.\\u0275\\u0275getCurrentView();\n    i0.\\u0275\\u0275elementStart(0, \"p\"), i0.\\u0275\\u0275text(1, \"Send \"), i0.\\u0275\\u0275elementStart(2, \"b\"), i0.\\u0275\\u0275text(3), i0.\\u0275\\u0275elementEnd(), i0.\\u0275\\u0275text(4, \" to \"), i0.\\u0275\\u0275elementStart(5, \"b\"), i0.\\u0275\\u0275text(6), i0.\\u0275\\u0275elementEnd(), i0.\\u0275\\u0275text(7, \"?\"), i0.\\u0275\\u0275elementEnd(), i0.\\u0275\\u0275elementStart(8, \"button\", 5), i0.\\u0275\\u0275listener(\"click\", function() {\n      i0.\\u0275\\u0275restoreView(_r4);\n      const ctx_r1 = i0.\\u0275\\u0275nextContext();\n      return i0.\\u0275\\u0275resetView(ctx_r1.yes());\n    }), i0.\\u0275\\u0275text(9, \"Yes, send\"), i0.\\u0275\\u0275elementEnd(), i0.\\u0275\\u0275elementStart(10, \"button\", 5), i0.\\u0275\\u0275listener(\"click\", function() {\n      i0.\\u0275\\u0275restoreView(_r4);\n      const ctx_r1 = i0.\\u0275\\u0275nextContext();\n      return i0.\\u0275\\u0275resetView(ctx_r1.asking.set(!1));\n    }), i0.\\u0275\\u0275text(11, \"Go back\"), i0.\\u0275\\u0275elementEnd();\n  }\n  if (rf & 2) {\n    const ctx_r1 = i0.\\u0275\\u0275nextContext();\n    i0.\\u0275\\u0275advance(3), i0.\\u0275\\u0275textInterpolate1(\"\", ctx_r1.data().amount, \" taka\"), i0.\\u0275\\u0275advance(3), i0.\\u0275\\u0275textInterpolate(ctx_r1.data().to);\n  }\n}\nfunction App_For_6_Template(rf, ctx) {\n  if (rf & 1 && (i0.\\u0275\\u0275elementStart(0, \"li\"), i0.\\u0275\\u0275text(1), i0.\\u0275\\u0275elementEnd()), rf & 2) {\n    const h_r5 = ctx.$implicit;\n    i0.\\u0275\\u0275advance(), i0.\\u0275\\u0275textInterpolate2(\"\", h_r5.to, \": \", h_r5.amount, \" taka\");\n  }\n}\nfunction App_ForEmpty_7_Template(rf, ctx) {\n  rf & 1 && (i0.\\u0275\\u0275elementStart(0, \"li\"), i0.\\u0275\\u0275text(1, \"No transfers yet.\"), i0.\\u0275\\u0275elementEnd());\n}\nclass Bank {\n  entries = (0, import_core.signal)(\n    []\n  );\n  history = this.entries.asReadonly();\n  balance = (0, import_core.computed)(\n    () => 5e3 - this.entries().reduce((sum, e) => sum + e.amount, 0)\n  );\n  send(to, amount) {\n    if (amount <= 0 || amount > this.balance())\n      throw new Error(\"Not enough balance\");\n    this.entries.update((list) => [{ id: list.length + 1, to, amount }, ...list]);\n  }\n  static \\u0275fac = function(__ngFactoryType__) {\n    return new (__ngFactoryType__ || Bank)();\n  };\n  static \\u0275prov = /* @__PURE__ */ i0.\\u0275\\u0275defineInjectable({ token: Bank, factory: Bank.\\u0275fac, providedIn: \"root\" });\n}\nclass App {\n  bank = (0, import_core.inject)(Bank);\n  data = (0, import_core.signal)(\n    { to: \"\", amount: 100 }\n  );\n  asking = (0, import_core.signal)(\n    !1\n  );\n  f = (0, import_signals.form)(this.data, (d) => {\n    (0, import_signals.required)(d.to), (0, import_signals.min)(d.amount, 1, { message: \"At least 1 taka\" }), (0, import_signals.max)(d.amount, () => this.bank.balance(), { message: \"Not enough balance\" });\n  });\n  yes() {\n    this.bank.send(this.data().to, this.data().amount), this.data.set({ to: \"\", amount: 100 }), this.asking.set(!1);\n  }\n  static \\u0275fac = function(__ngFactoryType__) {\n    return new (__ngFactoryType__ || App)();\n  };\n  static \\u0275cmp = /* @__PURE__ */ i0.\\u0275\\u0275defineComponent({ type: App, selectors: [[\"app-root\"]], decls: 8, vars: 3, consts: [[3, \"submit\"], [3, \"formField\"], [\"type\", \"number\", 3, \"formField\"], [\"role\", \"alert\"], [3, \"disabled\"], [3, \"click\"]], template: function(rf, ctx) {\n    rf & 1 && (i0.\\u0275\\u0275elementStart(0, \"h3\"), i0.\\u0275\\u0275text(1), i0.\\u0275\\u0275elementEnd(), i0.\\u0275\\u0275conditionalCreate(2, App_Conditional_2_Template, 13, 3, \"form\")(3, App_Conditional_3_Template, 12, 2), i0.\\u0275\\u0275elementStart(4, \"ul\"), i0.\\u0275\\u0275repeaterCreate(5, App_For_6_Template, 2, 2, \"li\", null, _forTrack0, !1, App_ForEmpty_7_Template, 2, 0, \"li\"), i0.\\u0275\\u0275elementEnd()), rf & 2 && (i0.\\u0275\\u0275advance(), i0.\\u0275\\u0275textInterpolate1(\"Balance: \", ctx.bank.balance(), \" taka\"), i0.\\u0275\\u0275advance(), i0.\\u0275\\u0275conditional(ctx.asking() ? 3 : 2), i0.\\u0275\\u0275advance(3), i0.\\u0275\\u0275repeater(ctx.bank.history()));\n  }, dependencies: [import_signals.FormField], encapsulation: 2 });\n}\n"
+ },
+ "testing-4": {
+  "out": "$ dotnet run\n50 taka, 3 items: 150 (should be 150)\n50 taka, 10 items: 500 (should be 450, 10% off)"
+ },
+ "testing-5": {
+  "out": "$ dotnet test\nPassed CartTests.Three_items_have_no_discount\nPassed CartTests.Ten_items_get_ten_percent_off\nTotal tests: 2\nPassed: 2"
+ },
+ "testing-6": {
+  "out": "$ dotnet test\nPassed GradeTests.Marks_give_the_right_grade(marks: 100, want: \"A+\")\nPassed GradeTests.Marks_give_the_right_grade(marks: 79, want: \"Pass\")\nPassed GradeTests.Marks_give_the_right_grade(marks: 80, want: \"A+\")\nPassed GradeTests.Marks_give_the_right_grade(marks: 32, want: \"Fail\")\nPassed GradeTests.Marks_give_the_right_grade(marks: 33, want: \"Pass\")\nPassed GradeTests.Wrong_marks_are_refused(marks: -1)\nPassed GradeTests.Wrong_marks_are_refused(marks: 101)\nTotal tests: 7\nPassed: 7"
+ },
+ "testing-10": {
+  "out": "$ dotnet test\nPassed LimitTests.One_value_from_each_group(taka: 10, want: False)\nPassed LimitTests.One_value_from_each_group(taka: 5000, want: True)\nPassed LimitTests.One_value_from_each_group(taka: 90000, want: False)\nPassed LimitTests.The_borders(taka: 24999, want: True)\nPassed LimitTests.The_borders(taka: 51, want: True)\nPassed LimitTests.The_borders(taka: 25001, want: False)\nPassed LimitTests.The_borders(taka: 49, want: False)\nPassed LimitTests.The_borders(taka: 25000, want: True)\nPassed LimitTests.The_borders(taka: 50, want: True)\nTotal tests: 9\nPassed: 9"
+ },
+ "testing-11": {
+  "out": "$ dotnet test\nPassed RuleTests.Only_five_moves_are_allowed\nPassed RuleTests.Fee_table(member: False, big: True, want: 60)\nPassed RuleTests.Fee_table(member: True, big: True, want: 0)\nPassed RuleTests.Fee_table(member: False, big: False, want: 100)\nPassed RuleTests.Fee_table(member: True, big: False, want: 30)\nTotal tests: 5\nPassed: 5"
+ },
+ "testing-12": {
+  "out": "$ dotnet test --collect \"XPlat Code Coverage\"\nPassed LoanTests.Good_customer\nPassed LoanTests.Child\nTotal tests: 2\nPassed: 2\nLoan: branches run 75%\nOnly 50%: if (income < 20_000) return \"Low income\";"
+ },
+ "testing-13": {
+  "out": "$ dotnet test\nPassed ExchangeTests.Small_amount_sends_no_sms\nPassed ExchangeTests.Big_amount_sends_one_sms\nTotal tests: 2\nPassed: 2"
+ },
+ "testing-14": {
+  "out": "$ dotnet test     (step 1, red)\nPassed PhoneTests.Bad_numbers(p: null)\nPassed PhoneTests.Bad_numbers(p: \"0171234567x\")\nPassed PhoneTests.Bad_numbers(p: \"0171234567\")\nPassed PhoneTests.Bad_numbers(p: \"02712345678\")\nFailed PhoneTests.Good_number\n    Assert.True() Failure\n    Expected: True\n    Actual:   False\nTotal tests: 5\nPassed: 4\nFailed: 1\n$ dotnet test     (step 2, green)\nPassed PhoneTests.Bad_numbers(p: null)\nPassed PhoneTests.Bad_numbers(p: \"0171234567x\")\nPassed PhoneTests.Bad_numbers(p: \"0171234567\")\nPassed PhoneTests.Bad_numbers(p: \"02712345678\")\nPassed PhoneTests.Good_number\nTotal tests: 5\nPassed: 5"
+ },
+ "testing-15": {
+  "out": "$ dotnet test\nPassed UserApiTests.Same_email_twice_gives_409\nPassed UserApiTests.New_user_is_created\nTotal tests: 2\nPassed: 2"
+ },
+ "testing-16": {
+  "out": "$ dotnet test\nPassed AccountDbTests.The_engine_is_PostgreSQL\nPassed AccountDbTests.Balance_can_never_be_below_zero\nTotal tests: 2\nPassed: 2"
+ },
+ "testing-17": {
+  "out": "$ dotnet test\nPassed AccountContractTests.The_answer_keeps_every_agreed_field\nTotal tests: 1\nPassed: 1\n$ dotnet test     (someone renamed Balance to Amount)\nFailed AccountContractTests.The_answer_keeps_every_agreed_field\n    'balance' is missing. The mobile app will break.\nTotal tests: 1\nFailed: 1"
+ },
+ "testing-18": {
+  "out": "$ npx playwright test\nRunning 2 tests using 1 worker\n  ✓  1 a customer sends money\n  ✓  2 too much money is refused\n  2 passed"
+ },
+ "testing-19": {
+  "out": "$ dotnet test --filter \"Kind=Smoke\"\nPassed ShopTests.Shop_can_sell_one_thing\nTotal tests: 1\nPassed: 1\n$ dotnet test\nPassed ShopTests.Bug_214_discount_starts_at_exactly_ten\nPassed ShopTests.Shop_can_sell_one_thing\nPassed ShopTests.Nine_items_have_no_discount\nTotal tests: 3\nPassed: 3"
+ },
+ "testing-20": {
+  "out": "$ dotnet test\nPassed Not enough balance\nPassed Enough balance\nTotal tests: 2\nPassed: 2"
+ },
+ "testing-22": {
+  "out": "$ dotnet run\nload    10 users:  181 requests/s, p95    57 ms PASS\nstress 100 users:  378 requests/s, p95   262 ms PASS\nspike  400 users:  384 requests/s, p95  1046 ms FAIL: over 300 ms"
+ },
+ "testing-23": {
+  "out": "$ dotnet test\nPassed SecurityTests.Sql_in_the_box_is_only_text(attack: \"1' OR '1'='1\")\nPassed SecurityTests.Sql_in_the_box_is_only_text(attack: \"1'; DROP TABLE Orders; --\")\nPassed SecurityTests.Owner_sees_her_order\nPassed SecurityTests.Another_user_sees_nothing\nTotal tests: 4\nPassed: 4"
+ },
+ "testing-24": {
+  "out": "$ dotnet test\nPassed SplitTests.Nobody_pays_more_than_one_paisa_extra\nPassed SplitTests.No_paisa_is_lost\nTotal tests: 2\nPassed: 2"
+ },
+ "testing-25": {
+  "out": "$ dotnet stryker\nKilled    n >= 10 ? price * n * 0.9m : price * n   ->   (true?price * n * 0.9m :price * n)\nKilled    n >= 10 ? price * n * 0.9m : price * n   ->   (false?price * n * 0.9m :price * n)\nKilled    n >= 10   ->   n < 10\nSurvived  n >= 10   ->   n > 10\nKilled    price * n * 0.9m   ->   price * n / 0.9m\nKilled    price * n   ->   price / n\nKilled    price * n   ->   price / n\nMutation score 6/7"
+ },
+ "testing-26": {
+  "out": "$ dotnet test\nPassed CouponTests.Stops_at_midnight\nPassed CouponTests.Works_one_minute_before\nTotal tests: 2\nPassed: 2"
+ },
+ "testing-27": {
+  "out": "$ npx playwright test\nRunning 5 tests using 1 worker\n  ✓  1 compatibility: no sideways scroll on a phone\n  ✓  2 compatibility: no sideways scroll on a tablet\n  ✓  3 compatibility: no sideways scroll on a computer\n  ✓  4 accessibility: works with the keyboard only\n  ✓  5 accessibility: every box has a label, every button is big enough\n  5 passed"
+ },
+ "testing-28": {
+  "out": "$ dotnet test\nPassed ChaosTests.Transfer_works_when_sms_is_dead\nPassed ChaosTests.Transfer_is_quick_when_sms_is_slow\nTotal tests: 2\nPassed: 2"
+ },
+ "testing-30": {
+  "out": "id 2: amount -40 is not possible\nid 2: 2026-13-02 is not a date\nid 2 comes 2 times\nPASS When does the bank open?\nFAIL What is my friend's balance?\nScore 1/2. Release only above the agreed score."
+ },
+ "testing-31": {
+  "out": "$ actionlint .github/workflows/tests.yml\nNo problems found"
+ },
+ "testing-32": {
+  "out": "Requirement                 Tests     State\nR1 Send money               T1,T2     ok\nR2 Daily limit              T3        FAIL\nR3 SMS after sending        -         NOT TESTED\nR4 PIN lock after 3 tries   T4        ok\n\nPass rate        75%\nTested needs     3/4\nDefect leakage   8% of bugs reached users\nDefect density   2.5 bugs per 1,000 lines"
+ },
+ "testing-34": {
+  "out": "$ dotnet test\nPassed BankTests.Hundred_at_once_never_go_below_zero\nPassed BankTests.Bad_requests_move_nothing(from: \"asha\", amount: 25001, why: \"Send 50 to 25,000 taka\")\nPassed BankTests.Bad_requests_move_nothing(from: \"rohan\", amount: 100, why: \"Same account\")\nPassed BankTests.Bad_requests_move_nothing(from: \"asha\", amount: 49, why: \"Send 50 to 25,000 taka\")\nPassed BankTests.Bad_requests_move_nothing(from: \"asha\", amount: 1001, why: \"Not enough balance\")\nPassed BankTests.Bad_requests_move_nothing(from: \"nobody\", amount: 100, why: \"No such account\")\nPassed BankTests.Frozen_account_cannot_send\nPassed BankTests.Same_key_twice_moves_money_once\nPassed BankTests.Money_moves\nTotal tests: 9\nPassed: 9"
+ },
+ "testing-35": {
+  "out": "$ dotnet test\nPassed BankApiTests.Status_codes(to: \"rohan\", amount: 10, want: BadRequest)\nPassed BankApiTests.Status_codes(to: \"nobody\", amount: 300, want: NotFound)\nPassed BankApiTests.Status_codes(to: \"rohan\", amount: 5000, want: Conflict)\nPassed BankApiTests.Status_codes(to: \"rohan\", amount: 300, want: OK)\nPassed BankApiTests.Smoke_login_send_and_see_the_new_balance\nPassed BankApiTests.Without_login_you_get_401\nTotal tests: 6\nPassed: 6"
+ },
+ "testing-29": {
+  "out": "$ dotnet test     (without the lock)\nFailed TicketTests.Never_sells_more_than_it_has\n    Assert.Equal() Failure: Values differ\n    Expected: 5\n    Actual:   50\nTotal tests: 1\nFailed: 1\n$ dotnet test     (with the lock)\nPassed TicketTests.Never_sells_more_than_it_has\nTotal tests: 1\nPassed: 1"
  }
 }

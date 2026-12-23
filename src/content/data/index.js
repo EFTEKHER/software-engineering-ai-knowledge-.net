@@ -26,6 +26,7 @@ const load = {
   langgraph: () => import("./langgraph.js"),
   middleware: () => import("./middleware.js"),
   angular: () => import("./angular.js"),
+  testing: () => import("./testing.js"),
 };
 export const isSection = (id) => Object.hasOwn(load, id);
 export function shapeSection(id, raw, outputs) {

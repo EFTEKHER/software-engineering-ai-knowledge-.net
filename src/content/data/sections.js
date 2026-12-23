@@ -136,4 +136,12 @@ export const dataSections = [
     en: "Build full web apps with signals, forms and pages.",
     bn: "Signal, form ও page দিয়ে পুরো web app বানান।",
   },
+  {
+    id: "testing",
+    name: "SDLC and Testing",
+    icon: "✅",
+    count: 37,
+    en: "How software is made, and every kind of test with code.",
+    bn: "Software কীভাবে তৈরি হয়, আর code-সহ সব ধরনের test।",
+  },
 ].map((s) => ({ ...s, hash: "#learn/" + s.id }));

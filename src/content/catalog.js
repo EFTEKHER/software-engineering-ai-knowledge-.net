@@ -151,6 +151,7 @@ export const groups = [
         ],
       ),
       data("middleware"),
+      data("testing"),
       data("frontend"),
       data("angular"),
       topic(
