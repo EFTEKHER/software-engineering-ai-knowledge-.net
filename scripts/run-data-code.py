@@ -3,7 +3,8 @@
 Usage: python scripts/run-data-code.py [lesson-id ...]
 Writes src/content/data/outputs.json and charts in public/data/.
 Needs: numpy pandas scipy statsmodels scikit-learn matplotlib opencv-python-headless
-torch fastapi httpx openpyxl, and LibreOffice for the Excel lessons.
+torch fastapi httpx openpyxl, LibreOffice for the Excel lessons, and nginx + root for hosting.
+The research project (dl-25 to dl-32) takes about 30 minutes.
 """
 import json, os, pathlib, subprocess, sys, tempfile
 
@@ -33,12 +34,19 @@ for l in lessons:
         continue
     code = l.get("check") or l["code"]
     if l["canRun"] or l.get("check"):
-        with tempfile.TemporaryDirectory() as d:
-            chart = pathlib.Path(d) / "c.webp"
+        with tempfile.TemporaryDirectory() as tmp:
+            d = tmp
+            if l.get("project"):        # these lessons use files made by the ones before
+                d = str(pathlib.Path(tempfile.gettempdir(), "lesson-project-" + l["project"]))
+                os.makedirs(d, exist_ok=True)
+            if l.get("file"):
+                pathlib.Path(d, l["file"]).write_text(l["code"])
+            pathlib.Path(tmp, "lesson.txt").write_text(l["code"])   # a check can test this text
+            chart = pathlib.Path(tmp) / "c.webp"
             pre = PRELUDE if "plt" in code else "import warnings; warnings.filterwarnings('ignore')\n"
             pathlib.Path(d, "main.py").write_text(pre + code)
-            p = subprocess.run([sys.executable, "main.py"], cwd=d, capture_output=True, text=True, timeout=300,
-                               env={**os.environ, "CHART": str(chart), "OMP_NUM_THREADS": "2", "PYTHONWARNINGS": "ignore"})
+            p = subprocess.run([sys.executable, "main.py"], cwd=d, capture_output=True, text=True, timeout=3000,
+                               env={**os.environ, "CHART": str(chart), "LESSON": str(pathlib.Path(tmp, "lesson.txt")), "PYTHONPATH": str(root / "scripts"), "OMP_NUM_THREADS": "2", "PYTHONWARNINGS": "ignore"})
             if p.returncode:
                 failed.append(l["id"]); print("FAIL", l["id"], l["title"], "\n", p.stderr[-900:])
                 continue

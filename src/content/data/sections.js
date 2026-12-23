@@ -44,9 +44,9 @@ export const dataSections = [
     id: "dl",
     name: "Deep Learning",
     icon: "🧠",
-    count: 25,
-    en: "Neural networks, from one neuron to transformers.",
-    bn: "Neural network, এক neuron থেকে transformer।",
+    count: 33,
+    en: "From one neuron to transformers and a research project.",
+    bn: "এক neuron থেকে transformer ও গবেষণা project।",
   },
   {
     id: "cv",
@@ -87,5 +87,13 @@ export const dataSections = [
     count: 31,
     en: "HTML, CSS, JavaScript, TypeScript and React.",
     bn: "HTML, CSS, JavaScript, TypeScript ও React।",
+  },
+  {
+    id: "hosting",
+    name: "Nginx and IIS",
+    icon: "🚀",
+    count: 24,
+    en: "Put your app on a Linux or Windows server.",
+    bn: "Linux বা Windows server-এ app চালান।",
   },
 ].map((s) => ({ ...s, hash: "#learn/" + s.id }));

@@ -354,6 +354,7 @@ export const groups = [
           [13, "Safety and speed · নিরাপত্তা ও গতি"],
         ],
       ),
+      data("hosting"),
       topic(
         "docker",
         11,
@@ -509,6 +510,7 @@ export const goals = [
     "Git",
     "Web API basics",
     "ASP.NET Core in full",
+    "Nginx and IIS",
   ),
   path(
     "Full-stack web developer · Full-stack web developer",
@@ -517,7 +519,7 @@ export const goals = [
     "SQL basics",
     "Web API basics",
     "Git",
-    "Docker",
+    "Nginx and IIS",
   ),
   path(
     "Bank software job · Bank-এর software চাকরি",
@@ -525,6 +527,7 @@ export const goals = [
     "SQL Server Mastery",
     "ASP.NET Core in full",
     "Banking Systems",
+    "Nginx and IIS",
     "Cyber Security",
     "Banking .NET",
   ),
@@ -532,6 +535,7 @@ export const goals = [
     "Cloud and DevOps · Cloud ও DevOps",
     "Linux basics",
     "Networks",
+    "Nginx and IIS",
     "Git",
     "Docker",
     "Kubernetes",

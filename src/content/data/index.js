@@ -5,6 +5,8 @@ export const levels = [
   ["mid", "Intermediate · মাঝারি"],
   ["adv", "Advanced · উন্নত"],
   ["job", "Job ready · চাকরির জন্য তৈরি"],
+  // Only some sections have this one.
+  ["phd", "Research project, PhD level · গবেষণা project, PhD মান"],
 ];
 const load = {
   python: () => import("./python.js"),
@@ -18,11 +20,12 @@ const load = {
   powerbi: () => import("./powerbi.js"),
   banking: () => import("./banking.js"),
   frontend: () => import("./frontend.js"),
+  hosting: () => import("./hosting.js"),
 };
 export const isSection = (id) => Object.hasOwn(load, id);
 export function shapeSection(id, raw, outputs) {
   return levels
-    .flatMap(([level]) => raw[level].map((x) => ({ level, x })))
+    .flatMap(([level]) => (raw[level] || []).map((x) => ({ level, x })))
     .map(({ level, x }, index) => {
       const o = x[12] || {};
       const result = outputs[`${id}-${index}`] || {};
@@ -49,6 +52,9 @@ export function shapeSection(id, raw, outputs) {
         noTry: o.noTry,
         // DAX and M cannot run here, so the same sum in Python makes the result.
         check: o.check,
+        // Lessons of one project share a folder. "file" saves the code for the next lessons.
+        project: o.project,
+        file: o.file,
         // "html" is shown as a page, "react" is compiled and shown as an app.
         live: o.live,
         height: o.h,

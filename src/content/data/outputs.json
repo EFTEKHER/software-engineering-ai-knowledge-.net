@@ -783,5 +783,62 @@
  },
  "powerbi-22": {
   "out": "Month  Total Sales Target Met Best Item\n  Jan          400         No Cake, Tea\n  Feb         1100         No       Tea\n  Mar         1600        Yes    Coffee"
+ },
+ "dl-25": {
+  "out": "Question: Why does a small transformer generalise long after it memorised?\nTask: learn (a + b) mod 53 from half of all pairs\nIdea 1: after grokking, the model stores numbers as a few waves\nIdea 2: remove those waves and the skill is lost\nIdea 3: weight decay is the push that makes it happen\nProof wrong if: removing other waves hurts as much, or it groks fast without weight decay"
+ },
+ "dl-26": {
+  "out": "learn from 1404 pairs, test on 1405 new pairs\nexample: [3, 52] -> 2\nnumbers inside the model: 56512\na guess is right 1.9% of the time"
+ },
+ "dl-27": {
+  "out": "step    0   learned pairs   1.7%   new pairs   2.1%\nstep  200   learned pairs  85.9%   new pairs  19.2%\nstep  500   learned pairs 100.0%   new pairs  35.9%\nstep 1000   learned pairs 100.0%   new pairs  43.3%\nstep 2000   learned pairs 100.0%   new pairs  48.6%\nstep 3000   learned pairs 100.0%   new pairs  76.2%\nstep 4000   learned pairs 100.0%   new pairs  99.2%\nstep 5000   learned pairs 100.0%   new pairs  99.6%\nstep 6000   learned pairs 100.0%   new pairs 100.0%\nmemorised at step 300 | understood at step 3800",
+  "img": "/data/dl-27.webp"
+ },
+ "dl-28": {
+  "out": "step 1000: strongest waves [5, 11, 20, 24, 26] hold 55% of the power\nstep 6000: strongest waves [5, 11, 20, 22, 24] hold 91% of the power",
+  "img": "/data/dl-28.webp"
+ },
+ "dl-29": {
+  "out": "full model:                  100.0%\nwithout the 5 key waves:     1.9%\nwithout 5 other waves:       99.5% (20 tries, lowest 98.4%)\nwithout all 21 other waves:  97.2%\nwithout wave  5 only:        33.2%\nwithout wave 11 only:        18.7%\nwithout wave 20 only:        100.0%\nwithout wave 22 only:        99.9%\nwithout wave 24 only:        60.9%"
+ },
+ "dl-30": {
+  "out": "decay 0.0: understood 0 of 5, at steps ['>8000', '>8000', '>8000', '>8000', '>8000']\ndecay 0.5: understood 2 of 5, at steps [7100, '>8000', '>8000', '>8000', 5800]\ndecay 1.0: understood 2 of 5, at steps [3800, '>8000', '>8000', '>8000', 2400]\ndecay 2.0: understood 5 of 5, at steps [800, 6000, 5900, 7300, 1900]\naccuracy on new pairs without decay: ['23%', '39%', '5%', '4%', '18%']",
+  "img": "/data/dl-30.webp"
+ },
+ "dl-31": {
+  "out": "decay 0.0 against 2.0: 0 of 5 against 5 of 5, p = 0.008 -> clear\ndecay 0.0 against 1.0: 0 of 5 against 2 of 5, p = 0.444 -> not clear, needs more seeds\ndecay 1.0 against 2.0: 2 of 5 against 5 of 5, p = 0.167 -> not clear, needs more seeds\nlimit used: 0.017 because we made 3 tests"
+ },
+ "hosting-3": {
+  "out": "$ sudo nginx -t\nnginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful\n$ curl -s http://asha.test/\n<h1>Asha Tea Shop</h1>\n$ curl -s http://asha.test/cake\n<h1>Page not found</h1>\n$ curl -s -o /dev/null -w \"%{http_code}\\n\" http://asha.test/cake\n404"
+ },
+ "hosting-6": {
+  "out": "$ curl -s http://asha.test/\nexact: only the home page\n$ curl -s http://asha.test/images/a.png\n^~: stop looking, no patterns\n$ curl -s http://asha.test/style.css\npattern: ends with png or css\n$ curl -s http://asha.test/api/orders\nbeginning: starts with /api/\n$ curl -s http://asha.test/api/logo.png\npattern: ends with png or css\n$ curl -s http://asha.test/about\neverything else"
+ },
+ "hosting-7": {
+  "out": "$ curl -s http://api.test/orders/7\n{\"app\": 5000, \"path\": \"/orders/7\", \"host\": \"api.test\", \"scheme\": \"http\", \"visitor\": \"127.0.0.1\"}"
+ },
+ "hosting-12": {
+  "out": "$ curl -s http://shop.test/\n<h1>Asha Tea Shop</h1>\n$ curl -s http://asha.test/\n<h1>Admin</h1>\n$ curl -sS http://127.0.0.1/ 2>&1\ncurl: (52) Empty reply from server"
+ },
+ "hosting-13": {
+  "out": "$ curl -sI http://asha.test/menu.html | grep -iE 'HTTP|Location'\nHTTP/1.1 301 Moved Permanently\nLocation: https://asha.test/menu.html\n$ curl -sI https://asha.test/menu.html | grep -iE 'HTTP|Strict'\nHTTP/1.1 200 OK\nStrict-Transport-Security: max-age=31536000\n$ openssl s_client -connect asha.test:443 | grep Protocol\nTLSv1.3"
+ },
+ "hosting-15": {
+  "out": "$ curl -s http://api.test/\n{\"app\": 5000}\n$ curl -s http://api.test/\n{\"app\": 5001}\n$ curl -s http://api.test/\n{\"app\": 5000}\n$ curl -s http://api.test/\n{\"app\": 5001}\n# the app on port 5000 stops\n$ curl -s http://api.test/\n{\"app\": 5001}\n$ curl -s http://api.test/\n{\"app\": 5001}\n# the app on port 5001 stops\n$ curl -s http://api.test/\n{\"app\": 5002}"
+ },
+ "hosting-16": {
+  "out": "$ curl -s http://asha.test/style.css | wc -c\n10000\n$ curl -s -H 'Accept-Encoding: gzip' http://asha.test/style.css | wc -c\n118\n$ curl -sI http://asha.test/style.css | grep -i cache\nCache-Control: max-age=2592000\nCache-Control: public\n$ curl -sI http://asha.test/ | grep -i cache\nCache-Control: no-cache"
+ },
+ "hosting-17": {
+  "out": "$ for i in 1 2 3 4 5; do curl -s -o /dev/null -w \"%{http_code} \" http://api.test/login; done\n200 200 200 429 429\n$ curl -s -o /dev/null -w \"%{http_code}\\n\" http://api.test/.env\n403\n$ curl -s -o /dev/null -w \"%{http_code}\\n\" --data-binary @3mb.bin http://api.test/upload\n413\n$ curl -sI http://api.test/login | grep -iE 'server|x-'\nServer: nginx\nX-Content-Type-Options: nosniff\nX-Frame-Options: DENY"
+ },
+ "hosting-19": {
+  "out": "$ curl -s http://api.test/\n{\"app\": 5000}\n$ curl -s http://127.0.0.1:5001/health\n{\"app\": 5001, \"path\": \"/health\"\n# change 5000 to 5001, then: sudo nginx -s reload\n$ curl -s http://api.test/\n{\"app\": 5001}"
+ },
+ "hosting-20": {
+  "out": "codes:  {'200': 1, '502': 2, '403': 1, '404': 2}\nbroken: [('/api/orders', 2)]\nlooks like a scanner: ['198.51.100.9']"
+ },
+ "hosting-21": {
+  "out": "$ curl -s -o /dev/null -w \"%{http_code}\\n\" http://api.test/dead/\n502\n$ curl -s -o /dev/null -w \"%{http_code}\\n\" http://api.test/slow/\n504\n$ tail -2 /var/log/nginx/error.log\nconnect() failed (111: Connection refused) while connecting to upstream\nupstream timed out (110: Connection timed out) while reading response header from upstream"
  }
 }

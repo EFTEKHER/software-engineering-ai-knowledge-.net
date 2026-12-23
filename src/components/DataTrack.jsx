@@ -94,34 +94,36 @@ export default function DataTrack({ hash, lang }) {
         </p>
       )}
       {lessons &&
-        levels.map(([level, name], i) => (
-          <section className={"level-block level-" + level} key={level}>
-            <h2>
-              <span className="level-number">{i + 1}</span>
-              <T>{name}</T>
-            </h2>
-            <ol>
-              {lessons
-                .filter((l) => l.level === level)
-                .map((l) => (
-                  <li key={l.id}>
-                    <a href={`${section.hash}/${l.index + 1}`}>
-                      <span
-                        className={done.includes(l.id) ? "tick on" : "tick"}
-                      >
-                        {done.includes(l.id) ? (
-                          <Check size={14} aria-label="Done" />
-                        ) : (
-                          l.index + 1
-                        )}
-                      </span>
-                      {tr(l.title, lang)}
-                    </a>
-                  </li>
-                ))}
-            </ol>
-          </section>
-        ))}
+        levels
+          .filter(([level]) => lessons.some((l) => l.level === level))
+          .map(([level, name], i) => (
+            <section className={"level-block level-" + level} key={level}>
+              <h2>
+                <span className="level-number">{i + 1}</span>
+                <T>{name}</T>
+              </h2>
+              <ol>
+                {lessons
+                  .filter((l) => l.level === level)
+                  .map((l) => (
+                    <li key={l.id}>
+                      <a href={`${section.hash}/${l.index + 1}`}>
+                        <span
+                          className={done.includes(l.id) ? "tick on" : "tick"}
+                        >
+                          {done.includes(l.id) ? (
+                            <Check size={14} aria-label="Done" />
+                          ) : (
+                            l.index + 1
+                          )}
+                        </span>
+                        {tr(l.title, lang)}
+                      </a>
+                    </li>
+                  ))}
+              </ol>
+            </section>
+          ))}
       <Siblings hash={section.hash} />
     </div>
   );
@@ -136,6 +138,11 @@ const langNames = {
   dax: "DAX",
   powerquery: "Power Query (M)",
   text: "Notes",
+  nginx: "Nginx",
+  ini: "Service file",
+  powershell: "PowerShell",
+  xml: "XML",
+  bash: "Terminal",
 };
 /* The lesson's own page or React app, running in a closed frame. */
 function LivePreview({ lesson: l }) {

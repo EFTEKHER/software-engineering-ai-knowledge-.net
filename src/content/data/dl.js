@@ -411,4 +411,227 @@ cards = {
 for q, a in cards.items():
     print("-", q, a)`,"Saying 'deep learning is always better'. On small tables it often is not.","'Deep learning সবসময় ভালো' বলা। ছোট table-এ প্রায়ই নয়।","Why does a transformer train faster than an RNN?","Transformer কেন RNN-এর চেয়ে দ্রুত শেখে?","It reads all the words at the same time.","সব শব্দ একসাথে পড়ে।"],
   ],
+  phd: [
+["The question: why does a model suddenly understand? · প্রশ্ন: model হঠাৎ কেন বুঝে ফেলে?","Some models first memorise the answers and do badly on new questions. Much later, without new data, they suddenly get everything right. This is called grokking. We will show it, look inside the model and test the cause.","কিছু model আগে উত্তর মুখস্থ করে, নতুন প্রশ্নে পারে না। অনেক পরে, নতুন data ছাড়াই, হঠাৎ সব ঠিক পারে। এর নাম grokking। আমরা এটি দেখাব, model-এর ভেতরে দেখব, কারণ পরীক্ষা করব।","A child learns the times table by heart. One day she sees the pattern, and can answer sums she never learned.","শিশু নামতা মুখস্থ করে। একদিন নিয়মটা ধরে ফেলে, তখন না-শেখা অঙ্কও পারে।",r`plan = {
+    "Question": "Why does a small transformer generalise long after it memorised?",
+    "Task": "learn (a + b) mod 53 from half of all pairs",
+    "Idea 1": "after grokking, the model stores numbers as a few waves",
+    "Idea 2": "remove those waves and the skill is lost",
+    "Idea 3": "weight decay is the push that makes it happen",
+    "Proof wrong if": "removing other waves hurts as much, or it groks fast without weight decay",
+}
+for name, text in plan.items():
+    print(f"{name}: {text}")`,"Starting with a big model. A good research question is small enough to test fully.","বড় model দিয়ে শুরু। ভালো গবেষণার প্রশ্ন এত ছোট যে পুরো যাচাই করা যায়।","Why write 'proof wrong if' before the experiment?","পরীক্ষার আগেই 'proof wrong if' কেন লিখবেন?","So you cannot change the rules after you see the result.","যাতে ফল দেখে নিয়ম বদলাতে না পারেন।",{noTry:true,note:["This project repeats known work in a small form: Power et al. 2022 and Nanda et al. 2023 (Progress measures for grokking). Read both. It is still an active topic in 2026, for example arXiv 2602.16849 and 2603.25009.","এই project জানা গবেষণা ছোট আকারে আবার করে: Power et al. 2022 ও Nanda et al. 2023 (Progress measures for grokking)। দুটিই পড়ুন। ২০২৬-এও এ নিয়ে কাজ চলছে, যেমন arXiv 2602.16849 ও 2603.25009।"]}],
+["Build the experiment · পরীক্ষা বানানো","Put the data, the model and the training in one file. One seed controls all randomness, so anyone can get the same result.","Data, model ও training এক file-এ রাখুন। এক seed সব এলোমেলো ব্যাপার ঠিক করে, তাই সবাই একই ফল পাবে।","A recipe with exact grams and minutes, not 'some salt'.","ঠিক gram ও মিনিট লেখা recipe, 'একটু লবণ' নয়।",r`# save this file as grok.py
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+P = 53                                   # numbers 0 to 52; token 53 means "="
+
+class Net(nn.Module):                    # a transformer with one layer
+    def __init__(self, d=64, heads=4):
+        super().__init__()
+        self.token = nn.Embedding(P + 1, d)
+        self.place = nn.Parameter(torch.randn(3, d) / d ** 0.5)
+        self.att = nn.MultiheadAttention(d, heads, batch_first=True, bias=False)
+        self.mlp = nn.Sequential(nn.Linear(d, 4 * d), nn.ReLU(), nn.Linear(4 * d, d))
+        self.out = nn.Linear(d, P, bias=False)
+        nn.init.normal_(self.token.weight, std=128 ** -0.5)
+
+    def forward(self, x):                # x is [a, b, "="]
+        h = self.token(x) + self.place
+        last = h[:, -1:] + self.att(h[:, -1:], h, h, need_weights=False)[0]
+        last = last[:, 0]
+        return self.out(last + self.mlp(last))
+
+def make_data(seed, share=0.5):
+    a, b = torch.meshgrid(torch.arange(P), torch.arange(P), indexing="ij")
+    x = torch.stack([a.flatten(), b.flatten(), torch.full((P * P,), P)], 1)
+    y = (x[:, 0] + x[:, 1]) % P
+    order = torch.randperm(P * P, generator=torch.Generator().manual_seed(seed))
+    n = int(share * P * P)
+    return x[order[:n]], y[order[:n]], x[order[n:]], y[order[n:]]
+
+def accuracy(net, x, y):
+    with torch.no_grad():
+        return (net(x).argmax(1) == y).float().mean().item()
+
+def train(decay, seed, steps, every=100, stop_at=None, on_check=None):
+    torch.set_num_threads(1)
+    torch.manual_seed(seed)
+    x, y, x_new, y_new = make_data(seed)
+    net = Net()
+    opt = torch.optim.AdamW(net.parameters(), lr=1e-3, betas=(0.9, 0.98), weight_decay=decay)
+    history = []
+    for step in range(steps + 1):
+        if step % every == 0:
+            history.append((step, accuracy(net, x, y), accuracy(net, x_new, y_new)))
+            if on_check: on_check(step, net)
+            if stop_at and history[-1][2] >= stop_at: break
+        loss = F.cross_entropy(net(x), y)
+        opt.zero_grad(); loss.backward(); opt.step()
+    return net, history
+
+if __name__ == "__main__":
+    x, y, x_new, y_new = make_data(0)
+    print("learn from", len(x), "pairs, test on", len(x_new), "new pairs")
+    print("example:", x[0, :2].tolist(), "->", y[0].item())
+    print("numbers inside the model:", sum(p.numel() for p in Net().parameters()))
+    print("a guess is right", f"{1 / P:.1%}", "of the time")`,"Letting test pairs slip into training. Then the main result means nothing.","Test-এর জোড়া training-এ ঢুকে পড়া। তাহলে মূল ফলের কোনো মানে থাকে না।","Why split the pairs at random and not take a < 27 for training?","এলোমেলো ভাগ কেন, a < 27 কেন নয়?","Both parts must come from the same mix, or we test a different skill.","দুই ভাগ একই মিশ্রণ থেকে আসতে হবে, নইলে অন্য দক্ষতা মাপা হবে।",{noTry:true,project:"grok",file:"grok.py"}],
+["See it happen · ঘটতে দেখা","Train once and measure both accuracies. The gap between the two lines is the time when the model mostly memorises.","একবার train করে দুই accuracy মাপুন। দুই রেখার মাঝের ফাঁকা সময়ে model বেশির ভাগই মুখস্থ করে।","A seed under the soil: nothing to see for weeks, then a plant in one night.","মাটির নিচে বীজ: কয়েক সপ্তাহ কিছু নেই, তারপর এক রাতে চারা।",r`import json
+import torch
+import matplotlib.pyplot as plt
+from grok import train
+
+def keep(step, net):
+    if step in (1000, 6000):
+        torch.save(net.state_dict(), f"model_{step}.pt")
+
+net, history = train(decay=1.0, seed=0, steps=6000, on_check=keep)
+json.dump(history, open("history.json", "w"))
+
+for step, old, new in history:
+    if step in (0, 200, 500, 1000, 2000, 3000, 4000, 5000, 6000):
+        print(f"step {step:>4}   learned pairs {old:>6.1%}   new pairs {new:>6.1%}")
+first = lambda column: next(h[0] for h in history if h[column] >= 0.99)
+print("memorised at step", first(1), "| understood at step", first(2))
+
+steps, old, new = zip(*history)
+plt.figure(figsize=(7, 3.6))
+plt.plot(steps, old, label="pairs it learned from")
+plt.plot(steps, new, label="new pairs")
+plt.xlabel("step"); plt.ylabel("accuracy"); plt.legend(loc="lower right")
+plt.title("It memorises first and understands much later")
+plt.show()`,"Stopping early because the test score is flat. Here that would miss the discovery.","Test score থেমে আছে দেখে আগেই বন্ধ করা। এখানে তাহলে আবিষ্কারটাই হারাত।","The training loss is almost 0 after a few hundred steps. What still changes the weights?","কয়েক শ ধাপে training loss প্রায় 0। তবু weight বদলায় কী?","Weight decay keeps making them smaller, so the model looks for a simpler answer.","Weight decay weight ছোট করতে থাকে, তাই model সহজ উত্তর খোঁজে।",{noTry:true,project:"grok",note:["This run took about two minutes on a normal CPU. You do not need a GPU.","সাধারণ CPU-তে প্রায় দুই মিনিট লেগেছে। GPU লাগে না।"]}],
+["Look inside the model · Model-এর ভেতরে দেখা","We ask which waves (frequencies) make up the number vectors. Before grokking the power is spread out. After it, a few waves hold most of the power.","সংখ্যার vector-এ কোন কোন ঢেউ (frequency) আছে দেখি। Grokking-এর আগে শক্তি ছড়ানো। পরে কয়েকটি ঢেউয়েই বেশির ভাগ শক্তি।","Noise in a street becomes a song when only a few clear notes are left.","রাস্তার শব্দে শুধু কয়েকটি পরিষ্কার সুর থাকলে তা গান হয়।",r`import json
+import math
+import torch
+import matplotlib.pyplot as plt
+from grok import P
+
+n = torch.arange(P).float()
+def wave_power(file):
+    vectors = torch.load(file)["token.weight"][:P]         # one row for each number
+    vectors = vectors - vectors.mean(0)
+    power = []
+    for k in range(1, P // 2 + 1):
+        angle = 2 * math.pi * k * n / P
+        power.append(((torch.cos(angle) @ vectors) ** 2).sum()
+                     + ((torch.sin(angle) @ vectors) ** 2).sum())
+    power = torch.stack(power)
+    return power / power.sum()
+
+fig, axes = plt.subplots(1, 2, figsize=(8, 3), sharey=True)
+for ax, step in zip(axes, (1000, 6000)):
+    power = wave_power(f"model_{step}.pt")
+    top = power.topk(5)
+    print(f"step {step}: strongest waves {sorted((top.indices + 1).tolist())} hold {top.values.sum():.0%} of the power")
+    ax.bar(range(1, P // 2 + 1), power); ax.set_title(f"step {step}"); ax.set_xlabel("wave number")
+json.dump(sorted((top.indices + 1).tolist()), open("waves.json", "w"))
+axes[0].set_ylabel("share of power")
+plt.show()`,"Seeing a nice picture and calling it proof. A picture gives an idea. The next lesson tests it.","সুন্দর ছবি দেখে প্রমাণ ভাবা। ছবি ধারণা দেয়। পরের পাঠে তা পরীক্ষা হয়।","Why are waves useful for sums that go around, like a clock?","ঘড়ির মতো ঘুরে আসা যোগে ঢেউ কেন কাজে লাগে?","A turn by a and then by b is one turn by a + b, and a full circle is the same as 0.","a ঘুরে তারপর b ঘুরলে a + b ঘোরা হয়, আর পুরো চক্র মানে 0।",{noTry:true,project:"grok"}],
+["Test the cause · কারণ পরীক্ষা","If the waves are the skill, removing them must break the model. Removing the same number of other waves must not. The second part is the control.","ঢেউগুলোই যদি দক্ষতা হয়, সরালে model ভাঙবে। সমান সংখ্যক অন্য ঢেউ সরালে ভাঙবে না। দ্বিতীয়টি হলো control।","To see which fuse feeds the fan, take out one fuse, and then another one.","কোন fuse-এ পাখা চলে জানতে একটি খুলুন, তারপর অন্যটি।",r`import json
+import math
+import random
+import torch
+from grok import Net, P, accuracy, make_data
+
+_, _, x_new, y_new = make_data(0)
+key = json.load(open("waves.json"))
+others = [k for k in range(1, P // 2 + 1) if k not in key]
+n = torch.arange(P).float()
+
+def without(waves):
+    net = Net(); net.load_state_dict(torch.load("model_6000.pt"))
+    with torch.no_grad():
+        table = net.token.weight[:P].clone()
+        for k in waves:
+            for wave in (torch.cos, torch.sin):
+                w = wave(2 * math.pi * k * n / P); w = w / w.norm()
+                table -= torch.outer(w, w @ table)          # take this wave out
+        net.token.weight[:P] = table
+    return accuracy(net, x_new, y_new)
+
+print(f"full model:                  {without([]):.1%}")
+print(f"without the 5 key waves:     {without(key):.1%}")
+random.seed(0)
+control = [without(random.sample(others, 5)) for _ in range(20)]
+print(f"without 5 other waves:       {sum(control) / 20:.1%} (20 tries, lowest {min(control):.1%})")
+print(f"without all {len(others)} other waves:  {without(others):.1%}")
+for k in key:
+    print(f"without wave {k:>2} only:        {without([k]):.1%}")`,"No control. If any change breaks the model, your result says nothing about waves.","Control না রাখা। যেকোনো বদলে model ভাঙলে ঢেউ নিয়ে কিছুই প্রমাণ হয় না।","We took the 5 strongest waves. How many does the model really need?","আমরা সবচেয়ে শক্ত ৫টি ঢেউ নিয়েছি। Model-এর আসলে কয়টি লাগে?","Three: 5, 11 and 24. Without wave 20 or 22 almost nothing changes.","তিনটি: 5, 11 ও 24। 20 বা 22 সরালে প্রায় কিছুই বদলায় না।",{noTry:true,project:"grok"}],
+["Many runs, not one · একবার নয়, অনেকবার","One run can be luck. Change only the weight decay, keep all else the same, and repeat with several seeds.","একবারের ফল ভাগ্য হতে পারে। শুধু weight decay বদলান, বাকি সব একই রাখুন, কয়েকটি seed-এ আবার করুন।","A new medicine is not tested on one person.","নতুন ওষুধ একজনের উপর পরীক্ষা হয় না।",r`import json
+import statistics
+from concurrent.futures import ProcessPoolExecutor
+import matplotlib.pyplot as plt
+from grok import train
+
+LIMIT = 8000
+def one_run(job):
+    decay, seed = job
+    _, history = train(decay, seed, LIMIT, stop_at=0.99)
+    done = history[-1][2] >= 0.99
+    return decay, seed, history[-1][0], done, history[-1][2]
+
+if __name__ == "__main__":
+    jobs = [(d, s) for d in (0.0, 0.5, 1.0, 2.0) for s in range(5)]
+    with ProcessPoolExecutor(2) as pool:
+        runs = list(pool.map(one_run, jobs))
+    json.dump(runs, open("sweep.json", "w"))
+
+    for decay in (0.0, 0.5, 1.0, 2.0):
+        mine = [r for r in runs if r[0] == decay]
+        steps = [r[2] if r[3] else f">{LIMIT}" for r in mine]
+        print(f"decay {decay}: understood {sum(r[3] for r in mine)} of 5, at steps {steps}")
+    print("accuracy on new pairs without decay:",
+          [f"{r[4]:.0%}" for r in runs if r[0] == 0.0])
+
+    plt.figure(figsize=(6.4, 3.2))
+    for decay, seed, step, done, _ in runs:
+        plt.scatter(str(decay), step, color="#17694f" if done else "#c0392b", marker="o" if done else "x")
+    plt.xlabel("weight decay"); plt.ylabel("steps until 99%")
+    plt.title(f"One mark is one run (red x: not done at {LIMIT})")
+    plt.show()`,"Showing only the best seed. Report every run, also the bad ones.","শুধু সেরা seed দেখানো। খারাপসহ সব run জানান।","Can we say it never groks without weight decay?","Weight decay ছাড়া কখনোই হয় না, বলা যাবে?","No. Only that it did not happen within 8000 steps in these runs.","না। শুধু বলা যায়, এই run-গুলোতে 8000 ধাপের মধ্যে হয়নি।",{noTry:true,project:"grok",note:["These 20 runs took about 25 minutes on two CPU cores. Decay 0.5 and 1.0 worked in only 2 of 5 runs, so one lucky run would have misled us.","এই ২০টি run দুই CPU core-এ প্রায় ২৫ মিনিট নিয়েছে। Decay 0.5 ও 1.0 মাত্র ৫টির ২টিতে কাজ করেছে, তাই একটি ভাগ্যবান run আমাদের ভুল বোঝাত।"]}],
+["Is the difference real? · পার্থক্যটা কি আসল?","Count how many runs succeeded in each group. A permutation test mixes the runs in every possible way and asks how often luck gives a gap this big.","প্রতি দলে কতটি run সফল গুনুন। Permutation test সব সম্ভাব্যভাবে run মেশায়, দেখে ভাগ্যে এত বড় পার্থক্য কতবার আসে।","Shuffle the names on ten exam papers. How often does one group still win by this much?","দশটি খাতার নাম ওলটপালট করুন। কতবার এক দল এতটা এগিয়ে থাকে?",r`import json
+from itertools import combinations
+
+runs = json.load(open("sweep.json"))
+success = lambda decay: [int(r[3]) for r in runs if r[0] == decay]     # 1 = understood
+
+def permutation_p(a, b):
+    everyone, real = a + b, abs(sum(a) - sum(b))
+    count = total = 0
+    for pick in combinations(range(len(everyone)), len(a)):
+        one = sum(everyone[i] for i in pick)
+        count += abs(one - (sum(everyone) - one)) >= real
+        total += 1
+    return count / total
+
+for low, high in ((0.0, 2.0), (0.0, 1.0), (1.0, 2.0)):
+    a, b = success(low), success(high)
+    p = permutation_p(a, b)
+    print(f"decay {low} against {high}: {sum(a)} of 5 against {sum(b)} of 5, p = {p:.3f} ->",
+          "clear" if p < 0.05 / 3 else "not clear, needs more seeds")
+print("limit used:", round(0.05 / 3, 3), "because we made 3 tests")`,"Hiding the unclear results. 'We do not know yet' is a real answer.","অস্পষ্ট ফল লুকানো। 'এখনো জানি না'-ও একটি আসল উত্তর।","What may we say about weight decay now?","Weight decay নিয়ে এখন কী বলা যায়?","With decay 2 this model understood within 8000 steps in all 5 runs, without decay in none. For 1 against 2 we cannot say.","Decay 2-তে ৫টি run-ই 8000 ধাপের মধ্যে বুঝেছে, decay ছাড়া একটিও না। ১ বনাম ২ নিয়ে বলা যায় না।",{noTry:true,project:"grok",note:["We compare success, not the number of steps, because some runs were stopped at 8000. For those we do not know the real number.","ধাপের সংখ্যা নয়, সফলতা তুলনা করি, কারণ কিছু run 8000-এ থামানো। সেগুলোর আসল সংখ্যা জানা নেই।"]}],
+["Write the paper and find your own question · Paper লেখা ও নিজের প্রশ্ন","A paper tells one clear story: question, method, result, limits. Copying known work is training. A PhD needs one new question of your own.","Paper এক পরিষ্কার গল্প বলে: প্রশ্ন, পদ্ধতি, ফল, সীমাবদ্ধতা। জানা কাজ আবার করা হলো অনুশীলন। PhD-তে নিজের একটি নতুন প্রশ্ন লাগে।","You learned to ride on a known road. Now choose a road nobody has mapped.","চেনা রাস্তায় চালানো শিখেছেন। এবার এমন রাস্তা নিন যার map নেই।",r`# Paper plan (about 4 pages)
+
+Title      Few waves carry a small transformer from memory to understanding
+Abstract   question, what we did, main number, why it matters (150 words)
+1 Intro    what is grokking, and our three ideas
+2 Related  Power et al. 2022, Nanda et al. 2023, new work from 2026
+3 Method   task, model, optimiser, seeds, how we remove waves
+4 Results  Figure 1 two accuracy lines   Figure 2 waves before and after
+           Table 1 removal with control  Figure 3 weight decay, every run
+           Table 2 which differences are clear, and which are not
+5 Limits   one task, one size, one learning rate, at most 8000 steps
+6 Code     link, versions, one command that makes every figure
+
+# New questions you can start on one laptop
+a) Do the same waves appear with another seed? Compare 20 models.
+b) Try (a x b) mod 53. Which "waves" does it use now?
+c) Change AdamW to Muon or SGD. Does the waiting time change?
+d) Can you see the change coming, before the new-pair accuracy moves?
+e) Hide 10% wrong answers in the data. Does it still understand?`,"Claiming more than you tested. 'In this small model' is an honest and strong sentence.","যা test করেননি তা দাবি করা। 'এই ছোট model-এ' সৎ ও শক্ত বাক্য।","A reviewer asks: would a bigger model do the same? What do you answer?","Reviewer প্রশ্ন করলেন: বড় model-এও কি এমন হবে? কী বলবেন?","We did not test it. Say so in the limits, or run one bigger size.","আমরা test করিনি। Limits-এ লিখুন, বা একটি বড় মাপ চালান।",{lang:"text",steps:["Read the two main papers and write 5 lines on each.","Run all lessons of this project again with your own seed.","Choose one new question from the list.","Write what would prove you wrong, before you run.","Do at least 5 seeds for every setting.","Put the code on GitHub with a README and fixed versions.","Write 4 pages and ask one person to repeat your result.","Send it to a workshop, or show it to a professor when you apply."],stepsBn:["মূল দুটি paper পড়ে প্রতিটির উপর ৫ লাইন লিখুন।","নিজের seed দিয়ে এই project-এর সব পাঠ আবার চালান।","তালিকা থেকে একটি নতুন প্রশ্ন নিন।","চালানোর আগে লিখুন, কী হলে আপনি ভুল।","প্রতি setting-এ অন্তত ৫টি seed চালান।","README ও নির্দিষ্ট version-সহ code GitHub-এ দিন।","৪ পাতা লিখে একজনকে আপনার ফল আবার করতে বলুন।","Workshop-এ পাঠান, বা আবেদন করার সময় professor-কে দেখান।"]}],
+  ],
 };

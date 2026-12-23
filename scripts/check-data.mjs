@@ -10,7 +10,7 @@ for (const s of dataSections) {
   const raw = (await import(`../src/content/data/${s.id}.js`)).default;
   const lessons = shapeSection(s.id, raw, outputs);
   assert.equal(lessons.length, s.count, s.id + " count");
-  for (const [level] of levels) assert.ok(lessons.filter((l) => l.level === level).length >= 4, `${s.id} ${level}`);
+  for (const [level] of levels.slice(0, 4)) assert.ok(lessons.filter((l) => l.level === level).length >= 4, `${s.id} ${level}`);
   assert.equal(new Set(lessons.map((l) => l.title)).size, lessons.length, s.id + " repeated title");
   for (const l of lessons) {
     for (const k of ["en", "storyEn", "mistakeEn", "askEn", "answerEn"]) {
