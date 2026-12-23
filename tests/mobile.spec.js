@@ -30,9 +30,13 @@ for (const vp of [{ width: 390, height: 844 }, { width: 360, height: 740 }]) {
       for (const t of [0, m.topics.length - 1]) {
         await page.goto(`/#lesson/${m.id}/${t}`, { waitUntil: "domcontentloaded" });
         await expect(page.locator("#lesson-title")).toHaveText(m.topics[t]);
-        await expect(page.locator(".reference-example").first()).toBeAttached();
-        const r = await overflowing(page);
-        if (r.pageScroll || r.bad.length) problems.push(`${m.id}/${t}: ${JSON.stringify(r)}`);
+        for (const name of [/^Beginner/, /^Intermediate/, /^Advanced/]) {
+          await page.locator(".lesson-tabs").getByRole("button", { name }).click();
+          if (name.source !== "^Beginner")
+            await expect(page.locator(".reference-example").first()).toBeAttached();
+          const r = await overflowing(page);
+          if (r.pageScroll || r.bad.length) problems.push(`${m.id}/${t} ${name}: ${JSON.stringify(r)}`);
+        }
       }
     }
     expect(problems).toEqual([]);

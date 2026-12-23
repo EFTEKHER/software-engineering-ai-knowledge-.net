@@ -562,3 +562,38 @@
   font-weight: 600;
   margin: 10px 0;
 }
+/* Each level of a lesson is its own page */
+.easy-theory {
+  margin: 22px 0;
+}
+.easy-theory h3 {
+  margin: 0 0 8px;
+}
+.level-next,
+.project-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  margin: 26px 0;
+  padding: 16px 20px;
+  border-radius: 10px;
+  border: 1px solid var(--palette-3f8f83, #3f8f83);
+  background: transparent;
+  color: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.level-next small,
+.project-link small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  opacity: 0.8;
+}
+.rich-reader .lesson-tabs {
+  scroll-margin-top: 78px;
+}

@@ -26,7 +26,7 @@ function download(name, text) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-function Example({ example, index, lesson, lang }) {
+function Example({ example, index, number, lesson, lang }) {
   const [copied, setCopied] = useState(false),
     [error, setError] = useState("");
   const copy = async () => {
@@ -79,7 +79,7 @@ function Example({ example, index, lesson, lang }) {
       <div className="reference-example-heading">
         <div>
           <h3>
-            {index + 1}. {tr(example.title.replace(/^\d+\.\s*/, ""), lang)}
+            {number}. {tr(example.title.replace(/^\d+\.\s*/, ""), lang)}
           </h3>
           <small>{example.language.toUpperCase()}</small>
         </div>
@@ -220,8 +220,11 @@ export function useChapter(lesson) {
   return { chapter, error, retry: () => setRetry((x) => x + 1) };
 }
 // Shown in their own places on the lesson page.
-const elsewhere = ["story", "mistakes", "interview"];
-export default function DeepReference({ lesson, lang, level, source }) {
+const elsewhere = ["story", "theory", "mistakes", "interview"];
+// Which page of the lesson shows a section: 1 Intermediate, 2 Advanced.
+const pageOf = (id) =>
+  ["mechanism", "steps", "task", "mid"].includes(id) ? 1 : 2;
+export default function DeepReference({ lesson, lang, depth, source }) {
   const { chapter, error, retry } = source;
   const [query, setQuery] = useState("");
   const jump = (id) =>
@@ -262,17 +265,23 @@ export default function DeepReference({ lesson, lang, level, source }) {
       en: lesson.deep,
       level: 2,
     });
-  const depth = ["Beginner", "Intermediate", "Advanced"].indexOf(level);
   const visible = sections.filter((s) =>
     q
       ? `${s.title} ${s.en} ${s.bn} ${(s.steps || []).map((step) => step.en + " " + step.bn).join(" ")}`
           .toLowerCase()
           .includes(q)
-      : s.level <= depth,
+      : pageOf(s.id) === depth,
   );
-  const examples = chapter.examples
+  // The first examples practise the basics, the later ones are harder.
+  const all = chapter.examples
     .map((e, i) => ({ e, i }))
-    .filter(({ e }) => `${e.title} ${e.code}`.toLowerCase().includes(q));
+    .filter(({ e }) => !e.sameAsLesson);
+  const cut = Math.ceil(all.length / 2);
+  const examples = q
+    ? all.filter(({ e }) => `${e.title} ${e.code}`.toLowerCase().includes(q))
+    : all.filter(({ e }, n) =>
+        e.page ? e.page === depth : depth === (n < cut ? 1 : 2),
+      );
   const related = modules
     .flatMap((m) => m.topics.map((topic, t) => ({ m: m.id, t, topic })))
     .filter(
@@ -319,7 +328,11 @@ export default function DeepReference({ lesson, lang, level, source }) {
         </span>
         <div>
           <h2>
-            <T>Learn more and practise · আরও শিখুন, নিজে করুন</T>
+            <T>
+              {depth === 1
+                ? "How it works, and practice · কীভাবে চলে ও অনুশীলন"
+                : "Go deeper · আরও গভীরে"}
+            </T>
           </h2>
         </div>
         <div className="reference-actions">
@@ -374,11 +387,12 @@ export default function DeepReference({ lesson, lang, level, source }) {
         </section>
       ))}
       <div id="ref-examples" className="reference-examples">
-        {examples.map(({ e, i }) => (
+        {examples.map(({ e, i }, n) => (
           <Example
             key={lesson.id + "-" + i}
             example={e}
             index={i}
+            number={n + 1}
             lesson={lesson}
             lang={lang}
           />

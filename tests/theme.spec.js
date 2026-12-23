@@ -17,7 +17,7 @@ test("Theme toggle persists across refresh and lesson navigation", async ({
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.goto("/#lesson/7/11");
-  await expect(page.locator(".backend-reading-steps")).toBeAttached();
+  await expect(page.locator("#start")).toBeAttached();
   const toggle = page
     .locator(".lesson-header")
     .getByRole("button", { name: "Switch to light mode", exact: true });

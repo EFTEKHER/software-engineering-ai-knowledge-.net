@@ -457,7 +457,6 @@ function App() {
             close={() => setLesson(null)}
             lang={lang}
             onLanguageChange={setLang}
-            initialLevel="All levels"
             completed={done.includes(`${lesson.m.id}-${lesson.t}`)}
             mark={mark}
             selectTopic={(i) => setLesson({ ...lesson, t: i })}

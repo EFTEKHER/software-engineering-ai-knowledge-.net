@@ -65,7 +65,8 @@ export async function loadChapter(lesson) {
   let chapter;
   if (lesson.study) {
     const { buildStudyChapter } = await import("../study");
-    chapter = buildStudyChapter(lesson);
+    const { addLevels } = await import("../easy/levels");
+    chapter = addLevels(lesson, buildStudyChapter(lesson));
   } else if ([0, 1, 11, 12].includes(m))
     chapter = await retrieve("commands", `${m}-${t}`);
   else if (m === 2 && lesson.sqlserver) {

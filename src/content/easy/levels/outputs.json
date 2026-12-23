@@ -1,0 +1,570 @@
+{
+ "17-0:mc": {
+  "code": "Console.WriteLine(\"1. The program starts\");\nConsole.WriteLine($\"2. .NET version: {Environment.Version.Major}\");\nConsole.WriteLine(\"3. The program ends\");",
+  "out": "1. The program starts\n2. .NET version: 10\n3. The program ends"
+ },
+ "17-0:ac": {
+  "code": "bool saved = true;\nConsole.WriteLine(saved ? \"Saved\" : \"Could not save\");\nEnvironment.ExitCode = saved ? 0 : 1;\nConsole.WriteLine($\"Exit code: {Environment.ExitCode}\");",
+  "out": "Saved\nExit code: 0"
+ },
+ "17-1:mc": {
+  "code": "Console.WriteLine($\"{\"Item\",-8}{\"Price\",10}\");\nConsole.WriteLine($\"{\"Rice\",-8}{1250.5,10:N2}\");\nConsole.WriteLine($\"{\"Tea\",-8}{80,10:N2}\");",
+  "out": "Item         Price\nRice      1,250.50\nTea          80.00"
+ },
+ "17-1:ac": {
+  "code": "var normal = new StringWriter();\nvar errors = new StringWriter();\nConsole.SetOut(normal);\nConsole.SetError(errors);\nConsole.WriteLine(\"12 rows read\");\nConsole.Error.WriteLine(\"Row 7 is broken\");\nConsole.SetOut(new StreamWriter(Console.OpenStandardOutput()) { AutoFlush = true });\nConsole.Write($\"Output: {normal}Errors: {errors}\");",
+  "out": "Output: 12 rows read\nErrors: Row 7 is broken"
+ },
+ "17-2:mc": {
+  "code": "Console.SetIn(new StringReader(\"   \\n  Rahim  \\n\")); // two typed lines\nstring? name;\ndo\n{\n    name = Console.ReadLine()?.Trim();\n    if (string.IsNullOrWhiteSpace(name)) Console.WriteLine(\"Please type a name\");\n} while (string.IsNullOrWhiteSpace(name));\nConsole.WriteLine($\"Hi, {name}!\");",
+  "out": "Please type a name\nHi, Rahim!"
+ },
+ "17-2:ac": {
+  "code": "Console.SetIn(new StringReader(\"10\\nabc\\n30\\n\"));\nint sum = 0, bad = 0;\nwhile (Console.ReadLine() is string line)      // null means the end\n{\n    if (int.TryParse(line, out int n)) sum += n;\n    else bad++;\n}\nConsole.WriteLine($\"Sum {sum}, bad lines {bad}\");",
+  "out": "Sum 40, bad lines 1"
+ },
+ "17-3:mc": {
+  "code": "int age = 20;\nint Age = 65;                 // a different variable\n// The bank gives senior citizens a better rate, so we check 60.\nif (Age >= 60)\n{\n    Console.WriteLine(\"Senior rate\");\n}\nConsole.WriteLine($\"{age} and {Age}\");",
+  "out": "Senior rate\n20 and 65"
+ },
+ "17-3:ac": {
+  "code": "Console.WriteLine(Bill.WithVat(200m));\nstatic class Bill\n{\n    /// <summary>Adds 15% VAT and rounds to 2 decimals.</summary>\n    /// <param name=\"amount\">Price before VAT, in taka.</param>\n    public static decimal WithVat(decimal amount) => Math.Round(amount * 1.15m, 2);\n}",
+  "out": "230.00"
+ },
+ "17-4:mc": {
+  "code": "int a = 5;\nint b = a;\nb = 9;\nConsole.WriteLine($\"a={a}, b={b}\");\nint[] x = { 1, 2 };\nint[] y = x;\ny[0] = 99;\nConsole.WriteLine($\"x[0]={x[0]}\");",
+  "out": "a=5, b=9\nx[0]=99"
+ },
+ "17-4:ac": {
+  "code": "long before = GC.GetAllocatedBytesForCurrentThread();\nobject[] boxed = new object[1000];\nfor (int i = 0; i < 1000; i++) boxed[i] = i;\nlong withBox = GC.GetAllocatedBytesForCurrentThread() - before;\nbefore = GC.GetAllocatedBytesForCurrentThread();\nint[] plain = new int[1000];\nfor (int i = 0; i < 1000; i++) plain[i] = i;\nlong noBox = GC.GetAllocatedBytesForCurrentThread() - before;\nConsole.WriteLine($\"object[]: {withBox} bytes, int[]: {noBox} bytes\");",
+  "out": "object[]: 32024 bytes, int[]: 4024 bytes"
+ },
+ "17-5:mc": {
+  "code": "const decimal VatRate = 0.15m;\nvar price = 200m;              // decimal, because of m\nprice += 50m;\nConsole.WriteLine(price.GetType().Name);\nConsole.WriteLine(price * (1 + VatRate));",
+  "out": "Decimal\n287.50"
+ },
+ "17-5:ac": {
+  "code": "int big = int.MaxValue;\nConsole.WriteLine(unchecked(big + 1));\ntry { Console.WriteLine(checked(big + 1)); }\ncatch (OverflowException) { Console.WriteLine(\"checked stopped the wrong number\"); }\nConsole.WriteLine(0.1 + 0.2 == 0.3);\nConsole.WriteLine(0.1m + 0.2m == 0.3m);",
+  "out": "-2147483648\nchecked stopped the wrong number\nFalse\nTrue"
+ },
+ "17-6:mc": {
+  "code": "int items = 7;\ndouble wide = items;            // automatic\nint cut = (int)9.99;            // cast: cuts, does not round\nConsole.WriteLine($\"{wide}, {cut}, {Math.Round(9.99)}\");\nforeach (var text in new[] { \"42\", \"4x2\", \"\" })\n    Console.WriteLine(int.TryParse(text, out int n) ? $\"ok {n}\" : $\"bad '{text}'\");",
+  "out": "7, 9, 10\nok 42\nbad '4x2'\nbad ''"
+ },
+ "17-6:ac": {
+  "code": "using System.Globalization;\nstring text = \"1.500\";\ndecimal us = decimal.Parse(text, CultureInfo.InvariantCulture);\ndecimal de = decimal.Parse(text, new NumberFormatInfo { NumberDecimalSeparator = \",\", NumberGroupSeparator = \".\" });\nConsole.WriteLine($\"Invariant: {us:0.###}\");\nConsole.WriteLine($\"German style: {de:0.###}\");",
+  "out": "Invariant: 1.5\nGerman style: 1500"
+ },
+ "17-7:mc": {
+  "code": "Console.WriteLine(10 / 4);\nConsole.WriteLine(10 / 4m);\nint minutes = 135;\nConsole.WriteLine($\"{minutes / 60}h {minutes % 60}m\");\nConsole.WriteLine(7 % 2 == 0 ? \"even\" : \"odd\");",
+  "out": "2\n2.5\n2h 15m\nodd"
+ },
+ "17-7:ac": {
+  "code": "bool Slow() { Console.WriteLine(\"slow check ran\"); return true; }\nbool ok = false && Slow();\nConsole.WriteLine(ok);\nConsole.WriteLine(Math.Round(2.5m));\nConsole.WriteLine(Math.Round(2.5m, MidpointRounding.AwayFromZero));",
+  "out": "False\n2\n3"
+ },
+ "17-8:mc": {
+  "code": "foreach (int marks in new[] { 85, 65, 30 })\n{\n    string grade;\n    if (marks >= 80) grade = \"A+\";\n    else if (marks >= 60) grade = \"Pass\";\n    else grade = \"Try again\";\n    Console.WriteLine($\"{marks}: {grade}\");\n}",
+  "out": "85: A+\n65: Pass\n30: Try again"
+ },
+ "17-8:ac": {
+  "code": "Console.WriteLine(Withdraw(1000, -5));\nConsole.WriteLine(Withdraw(1000, 5000));\nConsole.WriteLine(Withdraw(1000, 400));\nstatic string Withdraw(decimal balance, decimal amount)\n{\n    if (amount <= 0) return \"Amount must be more than 0\";\n    if (amount > balance) return \"Not enough money\";\n    return $\"OK, {balance - amount} left\";\n}",
+  "out": "Amount must be more than 0\nNot enough money\nOK, 600 left"
+ },
+ "17-9:mc": {
+  "code": "int[] sales = { 120, 0, 340, -1, 500 };\nint total = 0;\nforeach (int s in sales)\n{\n    if (s == 0) continue;   // closed that day\n    if (s < 0) break;       // -1 marks the end\n    total += s;\n}\nConsole.WriteLine(total);",
+  "out": "460"
+ },
+ "17-9:ac": {
+  "code": "var list = new List<int> { 1, 2, 3, 4 };\ntry { foreach (var n in list) if (n == 2) list.Remove(n); }\ncatch (InvalidOperationException) { Console.WriteLine(\"Cannot change a list inside foreach\"); }\nlist = new List<int> { 1, 2, 3, 4 };\nlist.RemoveAll(n => n % 2 == 0);\nConsole.WriteLine(string.Join(\",\", list));",
+  "out": "Cannot change a list inside foreach\n1,3"
+ },
+ "17-10:mc": {
+  "code": "decimal Total(decimal price, int count = 1, decimal discount = 0)\n    => price * count - discount;\nConsole.WriteLine(Total(50));\nConsole.WriteLine(Total(50, 3));\nConsole.WriteLine(Total(50, count: 3, discount: 20));",
+  "out": "50\n150\n130"
+ },
+ "17-10:ac": {
+  "code": "var (net, vat) = Split(1150m);\nConsole.WriteLine($\"Net {net}, VAT {vat}\");\nstatic (decimal Net, decimal Vat) Split(decimal gross)\n{\n    decimal net = Math.Round(gross / 1.15m, 2);\n    return (net, gross - net);\n}",
+  "out": "Net 1000, VAT 150"
+ },
+ "17-11:mc": {
+  "code": "int total = 0;\nvoid AddSale(int amount)\n{\n    int fee = 5;            // lives only here\n    total += amount - fee;  // total comes from outside\n}\nAddSale(100);\nAddSale(50);\nConsole.WriteLine(total);",
+  "out": "140"
+ },
+ "17-11:ac": {
+  "code": "var cart = new List<string> { \"Rice\" };\nAdd(cart);\nReplace(cart);\nConsole.WriteLine(string.Join(\",\", cart));\nReplaceRef(ref cart);\nConsole.WriteLine(string.Join(\",\", cart));\nstatic void Add(List<string> c) => c.Add(\"Tea\");\nstatic void Replace(List<string> c) => c = new() { \"Lost\" };\nstatic void ReplaceRef(ref List<string> c) => c = new() { \"New\" };",
+  "out": "Rice,Tea\nNew"
+ },
+ "17-13:mc": {
+  "code": "Func<decimal, decimal> addVat = p => p * 1.15m;\nAction<string> say = text => Console.WriteLine(text);\nFunc<int, string> size = n =>\n{\n    if (n > 100) return \"big\";\n    return \"small\";\n};\nsay($\"{addVat(100)}\");\nsay(size(150));",
+  "out": "115.00\nbig"
+ },
+ "17-13:ac": {
+  "code": "var wrong = new List<Func<int>>();\nvar right = new List<Func<int>>();\nfor (int i = 0; i < 3; i++)\n{\n    wrong.Add(() => i);\n    int copy = i;\n    right.Add(() => copy);\n}\nConsole.WriteLine(string.Join(\",\", wrong.Select(f => f())));\nConsole.WriteLine(string.Join(\",\", right.Select(f => f())));",
+  "out": "3,3,3\n0,1,2"
+ },
+ "17-14:mc": {
+  "code": "decimal Pay(decimal price, Func<decimal, decimal> discount) => discount(price);\nConsole.WriteLine(Pay(1000, p => p));            // normal day\nConsole.WriteLine(Pay(1000, p => p * 0.9m));     // Eid sale\nConsole.WriteLine(Pay(1000, p => p - 150));      // coupon",
+  "out": "1000\n900.0\n850"
+ },
+ "17-14:ac": {
+  "code": "var shop = new Shop();\nvoid Sms(string order) => Console.WriteLine($\"SMS: {order}\");\nshop.Sold += Sms;\nshop.Sold += order => Console.WriteLine($\"Stock: {order}\");\nshop.Sell(\"Rice\");\nshop.Sold -= Sms;            // stop listening\nshop.Sell(\"Tea\");\nclass Shop\n{\n    public event Action<string>? Sold;\n    public void Sell(string order) => Sold?.Invoke(order);\n}",
+  "out": "SMS: Rice\nStock: Rice\nStock: Tea"
+ },
+ "17-15:mc": {
+  "code": "int[] nums = { 40, 10, 30, 20 };\nConsole.WriteLine($\"{nums[0]} {nums[^1]}\");\nConsole.WriteLine(string.Join(\",\", nums[1..3]));\nArray.Sort(nums);\nConsole.WriteLine(string.Join(\",\", nums));",
+  "out": "40 20\n10,30\n10,20,30,40"
+ },
+ "17-15:ac": {
+  "code": "int[,] seats = new int[2, 3];         // one block, 2 rows x 3 columns\nseats[1, 2] = 7;\nint[][] jagged = { new[] { 1 }, new[] { 2, 3, 4 } };  // rows of different size\nConsole.WriteLine($\"{seats.Length} cells, last = {seats[1, 2]}\");\nConsole.WriteLine($\"{jagged.Length} rows, second has {jagged[1].Length}\");",
+  "out": "6 cells, last = 7\n2 rows, second has 3"
+ },
+ "17-16:mc": {
+  "code": "var cart = new List<string> { \"Rice\", \"Tea\" };\ncart.Add(\"Oil\");\ncart.Insert(0, \"Milk\");\ncart.Remove(\"Tea\");\nConsole.WriteLine($\"{cart.Count}: {string.Join(\", \", cart)}\");\nConsole.WriteLine(cart.Contains(\"Oil\"));",
+  "out": "3: Milk, Rice, Oil\nTrue"
+ },
+ "17-16:ac": {
+  "code": "var list = new List<int>();\nint last = -1;\nfor (int i = 0; i < 20; i++)\n{\n    list.Add(i);\n    if (list.Capacity != last) { last = list.Capacity; Console.Write($\"{last} \"); }\n}\nConsole.WriteLine();\nConsole.WriteLine(new List<int>(1000).Capacity);",
+  "out": "4 8 16 32 \n1000"
+ },
+ "17-17:mc": {
+  "code": "var acc = new Account(\"Rohan\", 500);\nacc.Deposit(200);\nConsole.WriteLine($\"{acc.Owner}: {acc.Balance}\");\nclass Account(string owner, decimal opening)\n{\n    public string Owner { get; } = owner;\n    public decimal Balance { get; private set; } = opening;\n    public void Deposit(decimal amount)\n    {\n        if (amount <= 0) throw new ArgumentException(\"Must be more than 0\");\n        Balance += amount;\n    }\n}",
+  "out": "Rohan: 700"
+ },
+ "17-17:ac": {
+  "code": "Console.WriteLine(new P1(\"Asha\") == new P1(\"Asha\"));\nConsole.WriteLine(new P2(\"Asha\") == new P2(\"Asha\"));\nConsole.WriteLine($\"Made {P1.Made} objects\");\nclass P1 { public static int Made; public string Name; public P1(string n) { Name = n; Made++; } }\nrecord P2(string Name);",
+  "out": "False\nTrue\nMade 2 objects"
+ },
+ "17-18:mc": {
+  "code": "var staff = new[]\n{\n    new { Name = \"Asha\", Dept = \"IT\", Pay = 60000 },\n    new { Name = \"Rohan\", Dept = \"IT\", Pay = 35000 },\n    new { Name = \"Mina\", Dept = \"HR\", Pay = 70000 },\n};\nforeach (var s in staff.Where(s => s.Dept == \"IT\" && s.Pay > 40000))\n    Console.WriteLine(s.Name);",
+  "out": "Asha"
+ },
+ "17-18:ac": {
+  "code": "int checks = 0;\nvar query = Enumerable.Range(1, 1000).Where(n => { checks++; return n > 3; });\nConsole.WriteLine($\"After writing: {checks}\");\n_ = query.Any();\nConsole.WriteLine($\"Any: {checks} checks\");\nchecks = 0;\n_ = query.Count() > 0;\nConsole.WriteLine($\"Count() > 0: {checks} checks\");",
+  "out": "After writing: 0\nAny: 4 checks\nCount() > 0: 1000 checks"
+ },
+ "17-19:mc": {
+  "code": "var orders = new[]\n{\n    new { Id = 1, Items = new[] { \"Rice\", \"Oil\" }, Secret = \"x\" },\n    new { Id = 2, Items = new[] { \"Tea\" }, Secret = \"y\" },\n};\nforeach (var o in orders.Select(o => new { o.Id, Count = o.Items.Length }))\n    Console.WriteLine(o);\nConsole.WriteLine(string.Join(\", \", orders.SelectMany(o => o.Items)));",
+  "out": "{ Id = 1, Count = 2 }\n{ Id = 2, Count = 1 }\nRice, Oil, Tea"
+ },
+ "17-19:ac": {
+  "code": "string[] lines = { \"3,Rice,120\", \"bad line\", \"1,Tea,80\" };\nvar good = lines\n    .Select((text, i) => (Row: i + 1, Parts: text.Split(',')))\n    .Where(x => x.Parts.Length == 3)\n    .Select(x => (x.Row, Name: x.Parts[1], Total: int.Parse(x.Parts[0]) * int.Parse(x.Parts[2])));\nforeach (var g in good) Console.WriteLine($\"row {g.Row}: {g.Name} = {g.Total}\");",
+  "out": "row 1: Rice = 360\nrow 3: Tea = 80"
+ },
+ "17-20:mc": {
+  "code": "var students = new[] { (\"Mina\", 80), (\"Asha\", 90), (\"Karim\", 80) };\nforeach (var (name, marks) in students\n             .OrderByDescending(s => s.Item2)\n             .ThenBy(s => s.Item1))\n    Console.WriteLine($\"{name} {marks}\");",
+  "out": "Asha 90\nKarim 80\nMina 80"
+ },
+ "17-20:ac": {
+  "code": "var top = new PriorityQueue<int, int>();     // smallest on top\nforeach (int n in new[] { 7, 42, 3, 99, 15, 60 })\n{\n    top.Enqueue(n, n);\n    if (top.Count > 3) top.Dequeue();         // throw away the smallest\n}\nvar best = new List<int>();\nwhile (top.Count > 0) best.Add(top.Dequeue());\nConsole.WriteLine(string.Join(\",\", best));",
+  "out": "42,60,99"
+ },
+ "17-21:mc": {
+  "code": "var users = new[] { new User(\"Asha\", \"asha@mail.com\"), new User(\"Rohan\", null) };\nforeach (var name in new[] { \"Asha\", \"Rohan\", \"Zara\" })\n{\n    var user = users.FirstOrDefault(u => u.Name == name);\n    Console.WriteLine($\"{name}: {user?.Email ?? \"no email\"}\");\n}\nrecord User(string Name, string? Email);",
+  "out": "Asha: asha@mail.com\nRohan: no email\nZara: no email"
+ },
+ "17-21:ac": {
+  "code": "int[] stock = { 0, 5, 8 };\nConsole.WriteLine(stock.FirstOrDefault(n => n > 100));\nConsole.WriteLine(stock.FirstOrDefault(n => n > 100, -1));\ntry { stock.Single(n => n > 1); }\ncatch (InvalidOperationException) { Console.WriteLine(\"Single: more than one match\"); }",
+  "out": "0\n-1\nSingle: more than one match"
+ },
+ "17-22:mc": {
+  "code": "foreach (string text in new[] { \"10\", \"0\", \"x\" })\n{\n    try { Console.WriteLine(100 / int.Parse(text)); }\n    catch (DivideByZeroException) { Console.WriteLine(\"Cannot divide by zero\"); }\n    catch (FormatException) { Console.WriteLine($\"'{text}' is not a number\"); }\n    finally { Console.WriteLine(\"-- done\"); }\n}",
+  "out": "10\n-- done\nCannot divide by zero\n-- done\n'x' is not a number\n-- done"
+ },
+ "17-22:ac": {
+  "code": "try { Transfer(5000); }\ncatch (TransferException ex)\n{\n    Console.WriteLine(ex.Message);\n    Console.WriteLine($\"Real reason: {ex.InnerException!.Message}\");\n}\nstatic void Transfer(decimal amount)\n{\n    try { throw new TimeoutException(\"Database did not answer\"); }\n    catch (TimeoutException ex) { throw new TransferException($\"Transfer of {amount} failed\", ex); }\n}\nclass TransferException(string m, Exception inner) : Exception(m, inner);",
+  "out": "Transfer of 5000 failed\nReal reason: Database did not answer"
+ },
+ "17-23:mc": {
+  "code": "var days = new List<string> { \"Sat\", \"Sun\", \"Mon\" };\nfor (int i = 0; i < days.Count; i++)\n    Console.WriteLine($\"{i}: {days[i]}\");\nConsole.WriteLine(days.ElementAtOrDefault(9) ?? \"no such day\");",
+  "out": "0: Sat\n1: Sun\n2: Mon\nno such day"
+ },
+ "17-23:ac": {
+  "code": "string[] menu = { \"Balance\", \"Transfer\", \"Exit\" };\nConsole.WriteLine(Pick(\"2\"));\nConsole.WriteLine(Pick(\"9\"));\nConsole.WriteLine(Pick(\"-1\"));\nstring Pick(string typed) =>\n    int.TryParse(typed, out int n) && (uint)(n - 1) < (uint)menu.Length\n        ? menu[n - 1]\n        : \"Please choose 1 to 3\";",
+  "out": "Transfer\nPlease choose 1 to 3\nPlease choose 1 to 3"
+ },
+ "17-24:mc": {
+  "code": "int[] data = { 10, 20, 30, 40 };\nSpan<int> middle = data.AsSpan(1, 2);\nmiddle[0] = 99;\nConsole.WriteLine(string.Join(\",\", data));\nReadOnlySpan<char> date = \"2026-12-23\";\nConsole.WriteLine(int.Parse(date[..4]) + 1);",
+  "out": "10,99,30,40\n2027"
+ },
+ "17-24:ac": {
+  "code": "string line = \"1001,Rahim,25000\";\nlong start = GC.GetAllocatedBytesForCurrentThread();\nint a = 0;\nfor (int i = 0; i < 1000; i++) a += int.Parse(line.Split(',')[2]);\nlong split = GC.GetAllocatedBytesForCurrentThread() - start;\nstart = GC.GetAllocatedBytesForCurrentThread();\nint b = 0;\nfor (int i = 0; i < 1000; i++) { var s = line.AsSpan(); b += int.Parse(s[(s.LastIndexOf(',') + 1)..]); }\nlong span = GC.GetAllocatedBytesForCurrentThread() - start;\nConsole.WriteLine($\"Same answer: {a == b}\");\nConsole.WriteLine($\"Split: {split} bytes, Span: {span} bytes\");",
+  "out": "Same answer: True\nSplit: 145328 bytes, Span: 0 bytes"
+ },
+ "17-25:mc": {
+  "code": "string path = Path.Combine(Path.GetTempPath(), \"sales.csv\");\nFile.WriteAllText(path, \"Rice,120\\nTea,80\\n\");\nint total = 0;\nforeach (string line in File.ReadAllLines(path))\n    total += int.Parse(line.Split(',')[1]);\nConsole.WriteLine($\"{Path.GetFileName(path)}: {total}\");\nFile.Delete(path);",
+  "out": "sales.csv: 200"
+ },
+ "17-25:ac": {
+  "code": "string root = Path.Combine(Path.GetTempPath(), \"uploads\");\nforeach (string asked in new[] { \"photo.jpg\", \"../../etc/passwd\" })\n{\n    string full = Path.GetFullPath(Path.Combine(root, asked));\n    bool safe = full.StartsWith(root + Path.DirectorySeparatorChar);\n    Console.WriteLine($\"{asked}: {(safe ? \"ok\" : \"blocked\")}\");\n}",
+  "out": "photo.jpg: ok\n../../etc/passwd: blocked"
+ },
+ "17-26:mc": {
+  "code": "string dir = Path.Combine(Path.GetTempPath(), \"diary\");\nDirectory.CreateDirectory(dir);\nstring file = Path.Combine(dir, \"day.txt\");\nFile.WriteAllText(file, \"Morning\\n\");\nFile.AppendAllText(file, \"Evening\\n\");\nConsole.Write(File.ReadAllText(file));\nDirectory.Delete(dir, recursive: true);",
+  "out": "Morning\nEvening"
+ },
+ "17-26:ac": {
+  "code": "string file = Path.Combine(Path.GetTempPath(), \"settings.json\");\nFile.WriteAllText(file, \"{ \\\"version\\\": 1 }\");\nSaveSafely(file, \"{ \\\"version\\\": 2 }\");\nConsole.WriteLine(File.ReadAllText(file));\nConsole.WriteLine($\"Temp file left: {File.Exists(file + \".tmp\")}\");\nstatic void SaveSafely(string path, string text)\n{\n    File.WriteAllText(path + \".tmp\", text);\n    File.Move(path + \".tmp\", path, overwrite: true);\n}",
+  "out": "{ \"version\": 2 }\nTemp file left: False"
+ },
+ "17-27:mc": {
+  "code": "string path = Path.Combine(Path.GetTempPath(), \"app.log\");\nawait File.WriteAllTextAsync(path, \"INFO start\\nERROR db down\\nINFO ok\\nERROR timeout\\n\");\nint errors = 0;\nusing (var reader = new StreamReader(path))\n    while (await reader.ReadLineAsync() is string line)\n        if (line.StartsWith(\"ERROR\")) errors++;\nConsole.WriteLine($\"{errors} errors\");\nFile.Delete(path);",
+  "out": "2 errors"
+ },
+ "17-27:ac": {
+  "code": "string path = Path.Combine(Path.GetTempPath(), \"big.csv\");\nawait File.WriteAllLinesAsync(path, Enumerable.Range(1, 100_000).Select(i => $\"{i},{i % 7}\"));\nlong sum = 0;\nawait foreach (string line in File.ReadLinesAsync(path))\n    sum += line[^1] - '0';\nConsole.WriteLine($\"Sum {sum} from {new FileInfo(path).Length / 1024} KB, one line at a time\");\nFile.Delete(path);",
+  "out": "Sum 300000 from 770 KB, one line at a time"
+ },
+ "17-28:mc": {
+  "code": "Run(\"add\", \"Rice\");\nRun(\"remove\");\nRun();\nstatic void Run(params string[] args)\n{\n    string message = args switch\n    {\n        [\"add\", var item] => $\"Added {item}\",\n        [\"list\"] => \"Rice, Tea\",\n        _ => \"Use: add <item> | list\",\n    };\n    Console.WriteLine(message);\n}",
+  "out": "Added Rice\nUse: add <item> | list\nUse: add <item> | list"
+ },
+ "17-28:ac": {
+  "code": "Environment.SetEnvironmentVariable(\"DB_PASSWORD\", \"s3cret\");\nConsole.WriteLine(Start(\"--host\", \"db1\"));\nConsole.WriteLine(Start(\"--password\", \"abc\"));\nstatic int Start(params string[] args)\n{\n    if (args.Contains(\"--password\")) { Console.WriteLine(\"Use DB_PASSWORD, not args\"); return 2; }\n    bool ready = Environment.GetEnvironmentVariable(\"DB_PASSWORD\") is { Length: > 0 };\n    return ready ? 0 : 1;\n}",
+  "out": "0\nUse DB_PASSWORD, not args\n2"
+ },
+ "17-29:mc": {
+  "code": "var clock = System.Diagnostics.Stopwatch.StartNew();\nTask<int> stock = LoadAsync(200, 12);\nTask<int> price = LoadAsync(200, 80);\nawait Task.WhenAll(stock, price);\nConsole.WriteLine(await stock * await price);\nConsole.WriteLine(clock.ElapsedMilliseconds < 380 ? \"Ran together\" : \"Ran one by one\");\nstatic async Task<int> LoadAsync(int ms, int value) { await Task.Delay(ms); return value; }",
+  "out": "960\nRan together"
+ },
+ "17-29:ac": {
+  "code": "int running = 0, most = 0;\nvar options = new ParallelOptions { MaxDegreeOfParallelism = 3 };\nawait Parallel.ForEachAsync(Enumerable.Range(1, 12), options, async (id, token) =>\n{\n    int now = Interlocked.Increment(ref running);\n    InterlockedMax(ref most, now);\n    await Task.Delay(20, token);\n    Interlocked.Decrement(ref running);\n});\nConsole.WriteLine($\"12 calls, never more than {most} at once\");\nstatic void InterlockedMax(ref int target, int value)\n{\n    int seen;\n    while (value > (seen = Volatile.Read(ref target)) && Interlocked.CompareExchange(ref target, value, seen) != seen) { }\n}",
+  "out": "12 calls, never more than 3 at once"
+ },
+ "17-30:mc": {
+  "code": "#nullable enable\nConsole.WriteLine(Greet(\"Asha\"));\nConsole.WriteLine(Greet(null));\nstatic string Greet(string? name)\n{\n    if (string.IsNullOrWhiteSpace(name)) return \"Hello, guest\";\n    return $\"Hello, {name.ToUpperInvariant()}\";   // no warning here\n}",
+  "out": "Hello, ASHA\nHello, guest"
+ },
+ "17-30:ac": {
+  "code": "#nullable enable\nusing System.Text.Json;\nvar user = JsonSerializer.Deserialize<User>(\"{\\\"Name\\\":null}\");\nConsole.WriteLine(user!.Name is null ? \"Null got in, the type did not stop it\" : \"ok\");\ntry { new Safe(null!); }\ncatch (ArgumentException ex) { Console.WriteLine(ex.ParamName + \" is checked at the edge\"); }\nrecord User(string Name);\nrecord Safe\n{\n    public string Name { get; }\n    public Safe(string name) { ArgumentException.ThrowIfNullOrWhiteSpace(name); Name = name; }\n}",
+  "out": "Null got in, the type did not stop it\nname is checked at the edge"
+ },
+ "17-31:mc": {
+  "code": "var page = new Page<string>(new[] { \"Rice\", \"Tea\" }, Total: 57, Size: 2);\nConsole.WriteLine($\"{string.Join(\", \", page.Items)} | {page.Pages} pages\");\nvar numbers = new Page<int>(new[] { 1 }, Total: 1, Size: 10);\nConsole.WriteLine(numbers.Pages);\nrecord Page<T>(IReadOnlyList<T> Items, int Total, int Size)\n{\n    public int Pages => (int)Math.Ceiling(Total / (double)Size);\n}",
+  "out": "Rice, Tea | 29 pages\n1"
+ },
+ "17-31:ac": {
+  "code": "Console.WriteLine(Sum(new[] { 1, 2, 3 }));\nConsole.WriteLine(Sum(new[] { 1.5m, 2.25m }));\nIEnumerable<object> objects = new List<string> { \"strings\", \"are\", \"objects\" };\nConsole.WriteLine(objects.Count());\nstatic T Sum<T>(IEnumerable<T> items) where T : System.Numerics.INumber<T>\n{\n    T total = T.Zero;\n    foreach (var i in items) total += i;\n    return total;\n}",
+  "out": "6\n3.75\n3"
+ },
+ "17-32:mc": {
+  "code": "var a = new Address(\"Dhaka\", \"1207\");\nvar b = new Address(\"Dhaka\", \"1207\");\nConsole.WriteLine(a == b);\nConsole.WriteLine(a with { Zip = \"1209\" });\nvar set = new HashSet<Address> { a, b };\nConsole.WriteLine(set.Count);\nrecord Address(string City, string Zip);",
+  "out": "True\nAddress { City = Dhaka, Zip = 1209 }\n1"
+ },
+ "17-32:ac": {
+  "code": "var first = new Cart(\"Asha\", new List<string> { \"Rice\" });\nvar second = first with { Owner = \"Rohan\" };\nsecond.Items.Add(\"Tea\");\nConsole.WriteLine($\"First cart now has {first.Items.Count} items\");\nConsole.WriteLine(new Cart(\"A\", new()) == new Cart(\"A\", new()));\nrecord Cart(string Owner, List<string> Items);",
+  "out": "First cart now has 2 items\nFalse"
+ },
+ "17-33:mc": {
+  "code": "var count = new Dictionary<string, int>();\nforeach (string item in new[] { \"tea\", \"rice\", \"tea\", \"oil\", \"tea\" })\n    count[item] = count.GetValueOrDefault(item) + 1;\nforeach (var (item, n) in count.OrderByDescending(p => p.Value))\n    Console.WriteLine($\"{item}: {n}\");",
+  "out": "tea: 3\nrice: 1\noil: 1"
+ },
+ "17-33:ac": {
+  "code": "using System.Collections.Concurrent;\nvar hits = new ConcurrentDictionary<string, int>();\nParallel.For(0, 10_000, i => hits.AddOrUpdate(i % 2 == 0 ? \"even\" : \"odd\", 1, (_, n) => n + 1));\nConsole.WriteLine($\"{hits[\"even\"]} + {hits[\"odd\"]}\");\nvar key = new Box { Id = 1 };\nvar map = new Dictionary<Box, string> { [key] = \"gold\" };\nkey.Id = 2;\nConsole.WriteLine(map.ContainsKey(key) ? \"found\" : \"lost: the key changed\");\nclass Box { public int Id; public override int GetHashCode() => Id; public override bool Equals(object? o) => o is Box b && b.Id == Id; }",
+  "out": "5000 + 5000\nlost: the key changed"
+ },
+ "17-34:mc": {
+  "code": "try\n{\n    using var door = new Door();\n    Console.WriteLine(\"Working\");\n    throw new Exception(\"Something broke\");\n}\ncatch (Exception ex) { Console.WriteLine($\"Caught: {ex.Message}\"); }\nclass Door : IDisposable\n{\n    public Door() => Console.WriteLine(\"Open\");\n    public void Dispose() => Console.WriteLine(\"Closed\");\n}",
+  "out": "Open\nWorking\nClosed\nCaught: Something broke"
+ },
+ "17-34:ac": {
+  "code": "var pool = new Pool(2);\nfor (int i = 0; i < 5; i++) { using var c = pool.Rent(); }\nConsole.WriteLine($\"With using: {pool.Free} free\");\npool.Rent(); pool.Rent();                 // forgot to give back\ntry { pool.Rent(); } catch (TimeoutException ex) { Console.WriteLine(ex.Message); }\nclass Pool(int size)\n{\n    public int Free = size;\n    public Conn Rent() { if (Free == 0) throw new TimeoutException(\"Pool is empty\"); Free--; return new Conn(this); }\n}\nclass Conn(Pool p) : IDisposable { public void Dispose() => p.Free++; }",
+  "out": "With using: 2 free\nPool is empty"
+ },
+ "17-35:mc": {
+  "code": "Console.WriteLine(Fee(new Order(3000, \"Dhaka\")));\nConsole.WriteLine(Fee(new Order(500, \"Dhaka\")));\nConsole.WriteLine(Fee(new Order(500, \"Sylhet\")));\nstatic decimal Fee(Order o) => o switch\n{\n    { Total: >= 2000 } => 0,\n    { City: \"Dhaka\" } => 60,\n    _ => 120,\n};\nrecord Order(decimal Total, string City);",
+  "out": "0\n60\n120"
+ },
+ "17-35:ac": {
+  "code": "Shape[] shapes = { new Circle(1), new Rect(2, 3), new Rect(4, 4) };\nforeach (var s in shapes)\n    Console.WriteLine(s switch\n    {\n        Circle(var r) => $\"circle {Math.PI * r * r:F2}\",\n        Rect(var w, var h) when w == h => $\"square {w * h}\",\n        Rect(var w, var h) => $\"rect {w * h}\",\n        _ => throw new NotSupportedException(s.GetType().Name),\n    });\nabstract record Shape;\nrecord Circle(double R) : Shape;\nrecord Rect(double W, double H) : Shape;",
+  "out": "circle 3.14\nrect 6\nsquare 16"
+ },
+ "17-36:mc": {
+  "code": "using System.Text.Json;\nusing System.Text.Json.Serialization;\nvar web = new JsonSerializerOptions(JsonSerializerDefaults.Web);\nvar pay = new Payment(7, 250.50m, Status.Paid, null);\nConsole.WriteLine(JsonSerializer.Serialize(pay, web));\nrecord Payment(int OrderId, decimal Amount,\n    [property: JsonConverter(typeof(JsonStringEnumConverter))] Status Status,\n    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Note);\nenum Status { New, Paid }",
+  "out": "{\"orderId\":7,\"amount\":250.50,\"status\":\"Paid\"}"
+ },
+ "17-36:ac": {
+  "code": "using System.Text.Json;\nvar web = new JsonSerializerOptions(JsonSerializerDefaults.Web);\nstring newer = \"{\\\"id\\\":7,\\\"total\\\":25,\\\"currency\\\":\\\"BDT\\\"}\";     // server added a field\nConsole.WriteLine(JsonSerializer.Deserialize<OldOrder>(newer, web));\nstring renamed = \"{\\\"orderId\\\":7,\\\"total\\\":25}\";                   // server renamed id\nConsole.WriteLine(JsonSerializer.Deserialize<OldOrder>(renamed, web));\nrecord OldOrder(int Id, decimal Total);",
+  "out": "OldOrder { Id = 7, Total = 25 }\nOldOrder { Id = 0, Total = 25 }"
+ },
+ "17-37:mc": {
+  "code": "var utc = new DateTimeOffset(2026, 12, 31, 20, 0, 0, TimeSpan.Zero);\nvar dhaka = utc.ToOffset(TimeSpan.FromHours(6));\nConsole.WriteLine($\"{utc:yyyy-MM-dd HH:mm} UTC\");\nConsole.WriteLine($\"{dhaka:yyyy-MM-dd HH:mm} Dhaka\");\nConsole.WriteLine(utc == dhaka);",
+  "out": "2026-12-31 20:00 UTC\n2027-01-01 02:00 Dhaka\nTrue"
+ },
+ "17-37:ac": {
+  "code": "var clock = new FakeClock(new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero));\nvar otp = new Otp(clock);\nConsole.WriteLine(otp.IsValid());\nclock.Now = clock.Now.AddMinutes(6);\nConsole.WriteLine(otp.IsValid());\nclass Otp(TimeProvider time)\n{\n    readonly DateTimeOffset expires = time.GetUtcNow().AddMinutes(5);\n    public bool IsValid() => time.GetUtcNow() < expires;\n}\nclass FakeClock(DateTimeOffset now) : TimeProvider\n{\n    public DateTimeOffset Now = now;\n    public override DateTimeOffset GetUtcNow() => Now;\n}",
+  "out": "True\nFalse"
+ },
+ "17-38:mc": {
+  "code": "using Microsoft.EntityFrameworkCore;\nusing var db = new Shop();\ndb.Database.OpenConnection();\ndb.Database.EnsureCreated();\ndb.AddRange(new Item { Name = \"Rice\", Price = 120 }, new Item { Name = \"Tea\", Price = 80 });\ndb.SaveChanges();\nvar query = db.Items.Where(i => i.Price > 100).Select(i => i.Name);\nConsole.WriteLine(query.ToQueryString());\nConsole.WriteLine(string.Join(\",\", query));\nclass Item { public int Id { get; set; } public string Name { get; set; } = \"\"; public int Price { get; set; } }\nclass Shop : DbContext\n{\n    public DbSet<Item> Items => Set<Item>();\n    protected override void OnConfiguring(DbContextOptionsBuilder o) => o.UseSqlite(\"Data Source=:memory:\");\n}",
+  "out": "SELECT \"i\".\"Name\"\nFROM \"Items\" AS \"i\"\nWHERE \"i\".\"Price\" > 100\nRice"
+ },
+ "17-38:ac": {
+  "code": "using Microsoft.EntityFrameworkCore;\nusing var db = new Shop();\ndb.Database.OpenConnection();\ndb.Database.EnsureCreated();\ndb.AddRange(Enumerable.Range(1, 5000).Select(i => new Item { Price = i }));\ndb.SaveChanges();\ndb.ChangeTracker.Clear();\nvar late = db.Items.ToList().Where(i => i.Price > 4990).ToList();\nConsole.WriteLine($\"ToList first: {db.ChangeTracker.Entries().Count()} rows loaded, {late.Count} used\");\ndb.ChangeTracker.Clear();\nvar early = db.Items.Where(i => i.Price > 4990).ToList();\nConsole.WriteLine($\"Where first: {db.ChangeTracker.Entries().Count()} rows loaded, {early.Count} used\");\nclass Item { public int Id { get; set; } public int Price { get; set; } }\nclass Shop : DbContext\n{\n    public DbSet<Item> Items => Set<Item>();\n    protected override void OnConfiguring(DbContextOptionsBuilder o) => o.UseSqlite(\"Data Source=:memory:\");\n}",
+  "out": "ToList first: 5000 rows loaded, 10 used\nWhere first: 10 rows loaded, 10 used"
+ },
+ "18-0:mc": {
+  "code": "using var user = new CancellationTokenSource();\nuser.CancelAfter(30);                                  // the user leaves\nusing var both = CancellationTokenSource.CreateLinkedTokenSource(user.Token);\nboth.CancelAfter(TimeSpan.FromSeconds(5));             // our own limit\ntry { await Task.Delay(2000, both.Token); }\ncatch (OperationCanceledException)\n{\n    Console.WriteLine(user.IsCancellationRequested ? \"User left\" : \"Too slow\");\n}",
+  "out": "User left"
+ },
+ "18-0:ac": {
+  "code": "bool moneyTaken = false;\nasync Task PayAsync() { await Task.Delay(80); moneyTaken = true; }   // the bank ignores our token\nvar pay = PayAsync();\ntry { await pay.WaitAsync(TimeSpan.FromMilliseconds(20)); }\ncatch (TimeoutException) { Console.WriteLine(\"Timeout: result is UNKNOWN, not failed\"); }\nawait Task.Delay(120);\nConsole.WriteLine($\"Money taken: {moneyTaken}\");",
+  "out": "Timeout: result is UNKNOWN, not failed\nMoney taken: True"
+ },
+ "18-1:mc": {
+  "code": "using Microsoft.EntityFrameworkCore;\nvar con = new Microsoft.Data.Sqlite.SqliteConnection(\"Data Source=:memory:\");\ncon.Open();\nusing (var db = new Shop(con)) { db.Database.EnsureCreated(); db.Add(new Item { Id = 1, Stock = 10 }); db.SaveChanges(); }\nusing var asha = new Shop(con);\nusing var rohan = new Shop(con);\nvar a = asha.Items.Single();\nvar r = rohan.Items.Single();\na.Stock = 9; a.Version++; asha.SaveChanges();\nr.Stock = 5; r.Version++;\ntry { rohan.SaveChanges(); }\ncatch (DbUpdateConcurrencyException) { Console.WriteLine(\"409: someone changed it first. Load it again.\"); }\nclass Item { public int Id { get; set; } public int Stock { get; set; } [System.ComponentModel.DataAnnotations.ConcurrencyCheck] public int Version { get; set; } }\nclass Shop(Microsoft.Data.Sqlite.SqliteConnection c) : DbContext\n{\n    public DbSet<Item> Items => Set<Item>();\n    protected override void OnConfiguring(DbContextOptionsBuilder o) => o.UseSqlite(c);\n}",
+  "out": "409: someone changed it first. Load it again."
+ },
+ "18-1:ac": {
+  "code": "using Microsoft.Data.Sqlite;\nusing var con = new SqliteConnection(\"Data Source=:memory:\");\ncon.Open();\nint Run(string sql) { using var c = con.CreateCommand(); c.CommandText = sql; return c.ExecuteNonQuery(); }\nRun(\"CREATE TABLE Stock(Id INT, Qty INT); INSERT INTO Stock VALUES(1, 3)\");\nfor (int buyer = 1; buyer <= 5; buyer++)\n{\n    int rows = Run(\"UPDATE Stock SET Qty = Qty - 1 WHERE Id = 1 AND Qty > 0\");\n    Console.WriteLine($\"Buyer {buyer}: {(rows == 1 ? \"bought\" : \"sold out\")}\");\n}",
+  "out": "Buyer 1: bought\nBuyer 2: bought\nBuyer 3: bought\nBuyer 4: sold out\nBuyer 5: sold out"
+ },
+ "18-2:mc": {
+  "code": "var done = new Dictionary<string, string>();\ndecimal balance = 1000;\nstring Pay(string key, decimal amount)\n{\n    if (done.TryGetValue(key, out var old)) return old + \" (same answer again)\";\n    balance -= amount;\n    return done[key] = $\"Paid {amount}\";\n}\nstring key = \"order-77\";\nConsole.WriteLine(Pay(key, 200));\nConsole.WriteLine(Pay(key, 200));        // the phone sent it twice\nConsole.WriteLine($\"Balance {balance}\");",
+  "out": "Paid 200\nPaid 200 (same answer again)\nBalance 800"
+ },
+ "18-2:ac": {
+  "code": "using Microsoft.Data.Sqlite;\nusing var con = new SqliteConnection(\"Data Source=:memory:\");\ncon.Open();\nvoid Run(string sql) { using var c = con.CreateCommand(); c.CommandText = sql; c.ExecuteNonQuery(); }\nRun(\"CREATE TABLE Keys(Id TEXT PRIMARY KEY, Hash TEXT); CREATE TABLE Acc(Balance INT); INSERT INTO Acc VALUES(1000)\");\nstring Pay(string key, int amount)\n{\n    using var tx = con.BeginTransaction();\n    try\n    {\n        Run($\"INSERT INTO Keys VALUES('{key}', '{amount}')\");   // the guard comes first\n        Run($\"UPDATE Acc SET Balance = Balance - {amount}\");\n        tx.Commit();\n        return \"200 paid\";\n    }\n    catch (SqliteException)\n    {\n        tx.Rollback();\n        using var c = con.CreateCommand();\n        c.CommandText = $\"SELECT Hash FROM Keys WHERE Id = '{key}'\";\n        return (string)c.ExecuteScalar()! == amount.ToString() ? \"200 already paid\" : \"422 same key, other body\";\n    }\n}\nConsole.WriteLine(Pay(\"k1\", 200));\nConsole.WriteLine(Pay(\"k1\", 200));\nConsole.WriteLine(Pay(\"k1\", 999));",
+  "out": "200 paid\n200 already paid\n422 same key, other body"
+ },
+ "18-3:mc": {
+  "code": "var orders = new List<int>();\nvar outbox = new List<(int Id, string Text, bool Sent)>();\nvoid SaveOrder(int id)                       // one transaction in a real database\n{\n    orders.Add(id);\n    outbox.Add((id, $\"OrderPlaced {id}\", false));\n}\nvoid Worker()\n{\n    for (int i = 0; i < outbox.Count; i++)\n        if (!outbox[i].Sent)\n        {\n            Console.WriteLine($\"send -> {outbox[i].Text}\");\n            outbox[i] = outbox[i] with { Sent = true };\n        }\n}\nSaveOrder(1);\nSaveOrder(2);\nWorker();\nWorker();                                    // nothing left to send",
+  "out": "send -> OrderPlaced 1\nsend -> OrderPlaced 2"
+ },
+ "18-3:ac": {
+  "code": "var inbox = new HashSet<Guid>();\nint stock = 10;\nvoid Handle(Guid eventId, int qty)\n{\n    if (!inbox.Add(eventId)) { Console.WriteLine(\"Seen before, skip\"); return; }\n    stock -= qty;\n    Console.WriteLine($\"Stock {stock}\");\n}\nvar id = Guid.NewGuid();\nHandle(id, 2);\nHandle(id, 2);              // the worker sent it again after a crash\nHandle(Guid.NewGuid(), 1);",
+  "out": "Stock 8\nSeen before, skip\nStock 7"
+ },
+ "18-4:ac": {
+  "code": "int Restarts(bool liveChecksDb)\n{\n    int restarts = 0, fails = 0;\n    for (int second = 0; second < 60; second += 10)      // the database is down for a minute\n    {\n        bool liveOk = !liveChecksDb;\n        fails = liveOk ? 0 : fails + 1;\n        if (fails == 3) { restarts++; fails = 0; }        // failureThreshold: 3\n    }\n    return restarts;\n}\nConsole.WriteLine($\"live checks the database: every pod restarts {Restarts(true)} times\");\nConsole.WriteLine($\"live checks only the app: {Restarts(false)} restarts\");",
+  "out": "live checks the database: every pod restarts 2 times\nlive checks only the app: 0 restarts"
+ },
+ "18-5:mc": {
+  "code": "using Microsoft.Extensions.Configuration;\nEnvironment.SetEnvironmentVariable(\"Mail__Port\", \"2525\");      // __ means :\nvar config = new ConfigurationBuilder()\n    .AddInMemoryCollection(new Dictionary<string, string?> { [\"Mail:Host\"] = \"smtp.local\", [\"Mail:Port\"] = \"25\" })  // like appsettings.json\n    .AddEnvironmentVariables()\n    .Build();\nvar mail = config.GetSection(\"Mail\").Get<MailOptions>()!;\nConsole.WriteLine($\"{mail.Host}:{mail.Port}\");\nclass MailOptions { public string Host { get; set; } = \"\"; public int Port { get; set; } }",
+  "out": "smtp.local:2525"
+ },
+ "18-6:ac": {
+  "code": "using Microsoft.Data.Sqlite;\nvar fakeDb = new List<string>();                    // like an in-memory fake\nfakeDb.Add(\"asha@mail.com\");\nfakeDb.Add(\"asha@mail.com\");\nConsole.WriteLine($\"Fake: {fakeDb.Count} users, the bug is hidden\");\nusing var con = new SqliteConnection(\"Data Source=:memory:\");\ncon.Open();\nusing var cmd = con.CreateCommand();\ncmd.CommandText = \"CREATE TABLE Users(Email TEXT UNIQUE); INSERT INTO Users VALUES('asha@mail.com')\";\ncmd.ExecuteNonQuery();\ncmd.CommandText = \"INSERT INTO Users VALUES('asha@mail.com')\";\ntry { cmd.ExecuteNonQuery(); }\ncatch (SqliteException ex) { Console.WriteLine(\"Real engine: \" + ex.Message); }",
+  "out": "Fake: 2 users, the bug is hidden\nReal engine: SQLite Error 19: 'UNIQUE constraint failed: Users.Email'."
+ },
+ "18-7:mc": {
+  "code": "var rows = Enumerable.Range(1, 7).Select(i => $\"order {i}\").ToList();\nint after = 0;\nwhile (true)\n{\n    var page = Enumerable.Range(1, 7).Where(id => id > after).Take(3).ToList();\n    if (page.Count == 0) break;\n    Console.WriteLine($\"after {after}: {string.Join(\", \", page)}\");\n    after = page[^1];\n}",
+  "out": "after 0: 1, 2, 3\nafter 3: 4, 5, 6\nafter 6: 7"
+ },
+ "18-7:ac": {
+  "code": "using Microsoft.Data.Sqlite;\nusing var con = new SqliteConnection(\"Data Source=:memory:\");\ncon.Open();\nusing var cmd = con.CreateCommand();\ncmd.CommandText = \"\"\"\n    CREATE TABLE Orders(Id INTEGER PRIMARY KEY, Day INT);\n    WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM n WHERE i < 300000) INSERT INTO Orders SELECT i, i/50 FROM n;\n    CREATE INDEX IX ON Orders(Day, Id);\n    \"\"\";\ncmd.ExecuteNonQuery();\ndouble Time(string sql) { cmd.CommandText = sql; var w = System.Diagnostics.Stopwatch.StartNew(); for (int i = 0; i < 50; i++) { using var r = cmd.ExecuteReader(); while (r.Read()) { } } return w.Elapsed.TotalMilliseconds; }\ndouble offset = Time(\"SELECT Id FROM Orders ORDER BY Day, Id LIMIT 20 OFFSET 290000\");\ndouble keyset = Time(\"SELECT Id FROM Orders WHERE (Day, Id) > (5800, 290000) ORDER BY Day, Id LIMIT 20\");\nConsole.WriteLine($\"Keyset is more than 10 times faster on a deep page: {offset > keyset * 10}\");",
+  "out": "Keyset is more than 10 times faster on a deep page: True"
+ },
+ "19-0:ac": {
+  "code": "using System.Net.Sockets;\nConsole.WriteLine(await Diagnose(\"no-such-host.invalid\", 443));\nConsole.WriteLine(await Diagnose(\"127.0.0.1\", 9));\nstatic async Task<string> Diagnose(string host, int port)\n{\n    try\n    {\n        using var tcp = new TcpClient();\n        await tcp.ConnectAsync(host, port);\n        return $\"{host}:{port} layer 4 is fine, look at layer 7\";\n    }\n    catch (SocketException ex) when (ex.SocketErrorCode == SocketError.ConnectionRefused)\n    { return $\"{host}:{port} layer 4: nothing listens on this port\"; }\n    catch (SocketException) { return $\"{host}:{port} the name was not found (DNS)\"; }\n}",
+  "out": "no-such-host.invalid:443 the name was not found (DNS)\n127.0.0.1:9 layer 4: nothing listens on this port"
+ },
+ "19-1:ac": {
+  "code": "foreach (int body in new[] { 1, 100, 1460, 10000 })\n{\n    int packets = (int)Math.Ceiling(body / 1460.0);\n    int sent = body + packets * 40;                   // 20 IP + 20 TCP\n    Console.WriteLine($\"{body,5} bytes: {packets} packet(s), {100.0 * body / sent:F0}% is your data\");\n}",
+  "out": "    1 bytes: 1 packet(s), 2% is your data\n  100 bytes: 1 packet(s), 71% is your data\n 1460 bytes: 1 packet(s), 97% is your data\n10000 bytes: 7 packet(s), 97% is your data"
+ },
+ "19-2:ac": {
+  "code": "using System.Net;\nvar myProxy = IPAddress.Parse(\"10.0.0.5\");\nConsole.WriteLine(RealIp(\"10.0.0.5\", \"103.4.5.6\"));      // came through our proxy\nConsole.WriteLine(RealIp(\"45.9.9.9\", \"127.0.0.1\"));      // attacker writes a fake header\nstring RealIp(string from, string forwarded) =>\n    IPAddress.Parse(from).Equals(myProxy) ? $\"use {forwarded}\" : $\"use {from}, ignore the header\";",
+  "out": "use 103.4.5.6\nuse 45.9.9.9, ignore the header"
+ },
+ "19-3:ac": {
+  "code": "using System.Net;\nvar office = IPNetwork.Parse(\"10.0.0.0/16\");\nforeach (string text in new[] { \"10.0.5.0/24\", \"10.1.0.0/16\" })\n{\n    var other = IPNetwork.Parse(text);\n    bool overlap = office.Contains(other.BaseAddress) || other.Contains(office.BaseAddress);\n    Console.WriteLine($\"{text}: {(overlap ? \"overlaps, cannot connect\" : \"ok\")}\");\n}\nfor (int zone = 0; zone < 2; zone++)\n    Console.WriteLine($\"zone {zone + 1}: public 10.1.{zone}.0/24  app 10.1.{10 + zone}.0/24  db 10.1.{20 + zone}.0/24\");",
+  "out": "10.0.5.0/24: overlaps, cannot connect\n10.1.0.0/16: ok\nzone 1: public 10.1.0.0/24  app 10.1.10.0/24  db 10.1.20.0/24\nzone 2: public 10.1.1.0/24  app 10.1.11.0/24  db 10.1.21.0/24"
+ },
+ "19-4:ac": {
+  "code": "var seen = new Dictionary<string, string>();\nAnswer(\"192.168.0.1\", \"AA:01\");          // the real router\nAnswer(\"192.168.0.9\", \"CC:07\");\nAnswer(\"192.168.0.1\", \"BB:66\");          // someone else says it is the router\nvoid Answer(string ip, string mac)\n{\n    if (seen.TryGetValue(ip, out var old) && old != mac)\n        Console.WriteLine($\"WARNING {ip} moved from {old} to {mac}: spoofing?\");\n    seen[ip] = mac;\n}",
+  "out": "WARNING 192.168.0.1 moved from AA:01 to BB:66: spoofing?"
+ },
+ "19-5:ac": {
+  "code": "var cache = new Dictionary<string, (string Ip, int Until)>();\nstring real = \"1.1.1.1\";\nstring Ask(string name, int now, int ttl)\n{\n    if (cache.TryGetValue(name, out var c) && now < c.Until) return $\"{c.Ip} (remembered)\";\n    cache[name] = (real, now + ttl);\n    return $\"{real} (asked)\";\n}\nConsole.WriteLine($\"0s:   {Ask(\"shop.com\", 0, 300)}\");\nreal = \"2.2.2.2\";                                     // we moved the server\nConsole.WriteLine($\"100s: {Ask(\"shop.com\", 100, 300)}\");\nConsole.WriteLine($\"301s: {Ask(\"shop.com\", 301, 300)}\");\nusing var client = new HttpClient(new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(2) });",
+  "out": "0s:   1.1.1.1 (asked)\n100s: 1.1.1.1 (remembered)\n301s: 2.2.2.2 (asked)"
+ },
+ "19-6:ac": {
+  "code": "var reserved = new Dictionary<string, string> { [\"DB:01\"] = \"10.0.0.10\" };\nvar pool = new Queue<string>(new[] { \"10.0.0.50\", \"10.0.0.51\" });\nforeach (string mac in new[] { \"PC:01\", \"DB:01\", \"PC:02\", \"PC:03\" })\n{\n    string ip = reserved.TryGetValue(mac, out var fix) ? fix\n        : pool.TryDequeue(out var free) ? free\n        : \"169.254.7.7 (no answer, pool is empty)\";\n    Console.WriteLine($\"{mac} -> {ip}\");\n}",
+  "out": "PC:01 -> 10.0.0.50\nDB:01 -> 10.0.0.10\nPC:02 -> 10.0.0.51\nPC:03 -> 169.254.7.7 (no answer, pool is empty)"
+ },
+ "19-7:ac": {
+  "code": "int[] arrive = { 1, 2, 4, 5, 3 };                 // packet 3 was lost and sent again\nvar waiting = new SortedSet<int>();\nint next = 1;\nforeach (int p in arrive)\n{\n    waiting.Add(p);\n    var ready = new List<int>();\n    while (waiting.Remove(next)) ready.Add(next++);\n    Console.WriteLine($\"got {p}: TCP gives app [{string.Join(\",\", ready)}], UDP gives [{p}]\");\n}",
+  "out": "got 1: TCP gives app [1], UDP gives [1]\ngot 2: TCP gives app [2], UDP gives [2]\ngot 4: TCP gives app [], UDP gives [4]\ngot 5: TCP gives app [], UDP gives [5]\ngot 3: TCP gives app [3,4,5], UDP gives [3]"
+ },
+ "19-8:ac": {
+  "code": "int rtt = 100;\nint newEach = 10 * (rtt + rtt + rtt);            // TCP + TLS 1.3 + request\nint reuse = rtt + rtt + 10 * rtt;\nConsole.WriteLine($\"10 calls, new connection each: {newEach} ms\");\nConsole.WriteLine($\"10 calls, one connection:      {reuse} ms\");",
+  "out": "10 calls, new connection each: 3000 ms\n10 calls, one connection:      1200 ms"
+ },
+ "19-9:ac": {
+  "code": "using System.Net;\nusing System.Net.Sockets;\nvar server = new TcpListener(IPAddress.Loopback, 0);\nserver.Start();\nint port = ((IPEndPoint)server.LocalEndpoint).Port;\nvar ports = new HashSet<int>();\nfor (int i = 0; i < 5; i++)                       // a new client for each call\n{\n    using var c = new TcpClient();\n    await c.ConnectAsync(IPAddress.Loopback, port);\n    ports.Add(((IPEndPoint)c.Client.LocalEndPoint!).Port);\n}\nConsole.WriteLine($\"5 calls used {ports.Count} different outgoing ports\");\nConsole.WriteLine($\"28,000 ports / 60 s of TIME_WAIT = about {28000 / 60} new calls per second, then errors\");",
+  "out": "5 calls used 5 different outgoing ports\n28,000 ports / 60 s of TIME_WAIT = about 466 new calls per second, then errors"
+ },
+ "19-10:ac": {
+  "code": "var table = new Dictionary<int, (string Inside, int LastUsed)>();\ntable[40001] = (\"192.168.0.7:5000\", 0);\nvoid Tick(int now) { foreach (var p in table.Where(t => now - t.Value.LastUsed > 300).ToList()) table.Remove(p.Key); }\nTick(200);\nConsole.WriteLine($\"200 s quiet: {(table.ContainsKey(40001) ? \"still open\" : \"gone\")}\");\nTick(400);\nConsole.WriteLine($\"400 s quiet: {(table.ContainsKey(40001) ? \"still open\" : \"gone, the answer has no way home\")}\");",
+  "out": "200 s quiet: still open\n400 s quiet: gone, the answer has no way home"
+ },
+ "19-11:ac": {
+  "code": "using System.Net;\nvar routes = new (string Net, string Via)[]\n{\n    (\"0.0.0.0/0\", \"internet\"), (\"10.0.0.0/8\", \"vpn\"), (\"10.0.5.0/24\", \"database lan\"),\n};\nforeach (string ip in new[] { \"10.0.5.9\", \"10.7.1.1\", \"8.8.8.8\" })\n{\n    var best = routes.Select(r => (Net: IPNetwork.Parse(r.Net), r.Via))\n        .Where(r => r.Net.Contains(IPAddress.Parse(ip)))\n        .MaxBy(r => r.Net.PrefixLength);\n    Console.WriteLine($\"{ip} -> {best.Via} (/{best.Net.PrefixLength})\");\n}",
+  "out": "10.0.5.9 -> database lan (/24)\n10.7.1.1 -> vpn (/8)\n8.8.8.8 -> internet (/0)"
+ },
+ "19-12:ac": {
+  "code": "var vlan = new Dictionary<string, int> { [\"cashier\"] = 10, [\"manager\"] = 10, [\"guest\"] = 99 };\nvar allowed = new HashSet<(int From, int To)>();          // rules on the router\nConsole.WriteLine(Send(\"cashier\", \"manager\"));\nConsole.WriteLine(Send(\"guest\", \"manager\"));\nallowed.Add((10, 99));\nConsole.WriteLine(Send(\"manager\", \"guest\"));\nstring Send(string a, string b) =>\n    vlan[a] == vlan[b] ? $\"{a} -> {b}: the switch sends it\"\n    : allowed.Contains((vlan[a], vlan[b])) ? $\"{a} -> {b}: the router allows it\"\n    : $\"{a} -> {b}: blocked\";",
+  "out": "cashier -> manager: the switch sends it\nguest -> manager: blocked\nmanager -> guest: the router allows it"
+ },
+ "19-13:ac": {
+  "code": "var rules = new (string From, int Port, bool Allow)[]\n{\n    (\"office\", 22, true), (\"any\", 443, true), (\"app\", 1433, true), (\"any\", 0, false),   // last rule: block all\n};\nforeach (var (from, port) in new[] { (\"any\", 443), (\"any\", 1433), (\"app\", 1433), (\"office\", 22) })\n{\n    var hit = rules.First(r => (r.From == from || r.From == \"any\") && (r.Port == port || r.Port == 0));\n    Console.WriteLine($\"{from,-6} -> {port}: {(hit.Allow ? \"allow\" : \"BLOCK\")}\");\n}",
+  "out": "any    -> 443: allow\nany    -> 1433: BLOCK\napp    -> 1433: allow\noffice -> 22: allow"
+ },
+ "19-15:ac": {
+  "code": "int[] ms = Enumerable.Repeat(20, 95).Concat(new[] { 300, 400, 500, 900, 3000 }).ToArray();\nArray.Sort(ms);\nint P(double p) => ms[(int)Math.Ceiling(ms.Length * p) - 1];\nConsole.WriteLine($\"average {ms.Average()} ms, p50 {P(0.5)}, p95 {P(0.95)}, p99 {P(0.99)}\");\nConsole.WriteLine($\"page with 20 calls is slow {(1 - Math.Pow(0.99, 20)):P0} of the time\");",
+  "out": "average 70 ms, p50 20, p95 20, p99 900\npage with 20 calls is slow 18 % of the time"
+ },
+ "19-16:ac": {
+  "code": "using System.IO.Compression;\nusing System.Text;\nforeach (int rtt in new[] { 5, 200 })\n    Console.WriteLine($\"64 KB window, {rtt} ms away: at most {65536 * 8 / (rtt / 1000.0) / 1_000_000:F1} Mbps\");\nstring json = \"[\" + string.Join(\",\", Enumerable.Range(1, 1000).Select(i => $\"{{\\\"id\\\":{i},\\\"name\\\":\\\"Product\\\",\\\"price\\\":100}}\")) + \"]\";\nbyte[] raw = Encoding.UTF8.GetBytes(json);\nusing var small = new MemoryStream();\nusing (var gz = new GZipStream(small, CompressionLevel.Fastest, true)) gz.Write(raw);\nConsole.WriteLine($\"JSON is at least 5 times smaller with gzip: {raw.Length > small.Length * 5}\");",
+  "out": "64 KB window, 5 ms away: at most 104.9 Mbps\n64 KB window, 200 ms away: at most 2.6 Mbps\nJSON is at least 5 times smaller with gzip: True"
+ },
+ "20-0:ac": {
+  "code": "foreach (int code in new[] { 200, 400, 401, 403, 409, 429, 500, 503 })\n    Console.WriteLine($\"{code}: {WhatNow(code)}\");\nstatic string WhatNow(int code) => code switch\n{\n    < 300 => \"use the answer\",\n    401 => \"log in again\",\n    403 => \"stop, no permission\",\n    409 => \"load the new data, then try\",\n    429 or 503 => \"wait Retry-After, then retry\",\n    < 500 => \"fix the request, do not retry\",\n    _ => \"retry a few times if the call is idempotent\",\n};",
+  "out": "200: use the answer\n400: fix the request, do not retry\n401: log in again\n403: stop, no permission\n409: load the new data, then try\n429: wait Retry-After, then retry\n500: retry a few times if the call is idempotent\n503: wait Retry-After, then retry"
+ },
+ "20-1:ac": {
+  "code": "var columns = new Dictionary<string, string> { [\"price\"] = \"Price\", [\"name\"] = \"Name\" };\nConsole.WriteLine(Build(\"price\", 20));\nConsole.WriteLine(Build(\"price; DROP TABLE Items\", 1_000_000));\nstring Build(string sort, int size)\n{\n    string column = columns.GetValueOrDefault(sort, \"Id\");       // only known names\n    int take = Math.Clamp(size, 1, 100);\n    return $\"SELECT * FROM Items ORDER BY {column} LIMIT {take}\";\n}",
+  "out": "SELECT * FROM Items ORDER BY Price LIMIT 20\nSELECT * FROM Items ORDER BY Id LIMIT 100"
+ },
+ "20-2:ac": {
+  "code": "using System.Security.Cryptography;\nusing System.Text;\nstring key = \"sk_live_\" + Convert.ToHexString(RandomNumberGenerator.GetBytes(24));\nbyte[] saved = Hash(key);                              // only this goes to the database\nConsole.WriteLine($\"Key length {key.Length}, saved {saved.Length} bytes\");\nConsole.WriteLine(Check(key));\nConsole.WriteLine(Check(\"sk_live_guess\"));\nstatic byte[] Hash(string k) => SHA256.HashData(Encoding.UTF8.GetBytes(k));\nbool Check(string k) => CryptographicOperations.FixedTimeEquals(Hash(k), saved);   // same time for every guess",
+  "out": "Key length 56, saved 32 bytes\nTrue\nFalse"
+ },
+ "20-3:ac": {
+  "code": "var commits = new[] { \"orders,payment\", \"orders,payment\", \"catalog\", \"orders,payment\", \"catalog\", \"orders\" };\nvar together = commits.Count(c => c.Contains(',')) ;\nvar orders = commits.Count(c => c.Contains(\"orders\"));\nConsole.WriteLine($\"orders changed {orders} times, {together} times together with payment\");\nConsole.WriteLine(together * 2 > orders ? \"Too close: maybe one service\" : \"Good border\");",
+  "out": "orders changed 4 times, 3 times together with payment\nToo close: maybe one service"
+ },
+ "20-4:ac": {
+  "code": "foreach (int n in new[] { 1, 5, 20 })\n{\n    double up = Math.Pow(0.999, n);\n    Console.WriteLine($\"{n,2} services in a chain: {up:P2} up, {(1 - up) * 30 * 24:F1} hours down a month\");\n}",
+  "out": " 1 services in a chain: 99.90 % up, 0.7 hours down a month\n 5 services in a chain: 99.50 % up, 3.6 hours down a month\n20 services in a chain: 98.02 % up, 14.3 hours down a month"
+ },
+ "20-5:ac": {
+  "code": "using System.Text;\nusing System.Text.Json;\nint id = 150; string city = \"Dhaka\";\nbyte[] json = JsonSerializer.SerializeToUtf8Bytes(new { id, city });\nvar proto = new List<byte> { 0x08, (byte)(id & 0x7F | 0x80), (byte)(id >> 7), 0x12, (byte)city.Length };   // field 1, field 2\nproto.AddRange(Encoding.UTF8.GetBytes(city));\nConsole.WriteLine($\"JSON {json.Length} bytes: {Encoding.UTF8.GetString(json)}\");\nConsole.WriteLine($\"Protobuf {proto.Count} bytes: {Convert.ToHexString(proto.ToArray())}\");",
+  "out": "JSON 25 bytes: {\"id\":150,\"city\":\"Dhaka\"}\nProtobuf 10 bytes: 08960112054468616B61"
+ },
+ "20-6:ac": {
+  "code": "var servers = new List<string> { \"10.0.0.1\", \"10.0.0.2\", \"10.0.0.3\" };\nvar dead = new HashSet<string> { \"10.0.0.2\" };              // the registry does not know yet\nint turn = 0;\nstring Call()\n{\n    for (int attempt = 1; attempt <= 2; attempt++)\n    {\n        string s = servers[turn++ % servers.Count];\n        if (!dead.Contains(s)) return $\"{s} answered on try {attempt}\";\n    }\n    return \"failed\";\n}\nfor (int i = 0; i < 4; i++) Console.WriteLine(Call());",
+  "out": "10.0.0.1 answered on try 1\n10.0.0.3 answered on try 2\n10.0.0.1 answered on try 1\n10.0.0.3 answered on try 2"
+ },
+ "20-7:ac": {
+  "code": "var copy = new Dictionary<int, (string Name, int Version)>();\nApply(1, \"Karim\", 1);\nApply(1, \"Karim Ahmed\", 3);\nApply(1, \"Karim A.\", 2);              // late\nConsole.WriteLine(copy[1].Name);\nvoid Apply(int id, string name, int version)\n{\n    if (copy.TryGetValue(id, out var old) && old.Version >= version) { Console.WriteLine($\"ignore version {version}\"); return; }\n    copy[id] = (name, version);\n}",
+  "out": "ignore version 2\nKarim Ahmed"
+ },
+ "20-8:ac": {
+  "code": "var events = new List<string>();\nvar read = new List<string>();\nint seen = 0;\nint Save(string order) { events.Add(order); return events.Count; }         // returns a version\nvoid CatchUp() { while (seen < events.Count) read.Add(events[seen++]); }\nint version = Save(\"order 7\");\nConsole.WriteLine($\"Right after save: {read.Count} orders on the screen\");\nwhile (seen < version) CatchUp();                                          // wait for my own write\nConsole.WriteLine($\"After waiting for version {version}: {read.Count} order\");",
+  "out": "Right after save: 0 orders on the screen\nAfter waiting for version 1: 1 order"
+ },
+ "20-9:ac": {
+  "code": "var events = new List<decimal> { 1000, -200, -5000, 5000, 300 };     // -5000 was a mistake, +5000 fixes it\nvar snapshot = (Balance: events.Take(3).Sum(), After: 3);\ndecimal balance = snapshot.Balance;\nforeach (var e in events.Skip(snapshot.After)) balance += e;\nConsole.WriteLine($\"From the start: {events.Sum()} ({events.Count} events)\");\nConsole.WriteLine($\"From the snapshot: {balance} ({events.Count - snapshot.After} events)\");",
+  "out": "From the start: 1100 (5 events)\nFrom the snapshot: 1100 (2 events)"
+ },
+ "20-10:ac": {
+  "code": "var steps = new (string Name, Func<bool> Do, string Undo)[]\n{\n    (\"reserve stock\", () => true, \"return stock\"),\n    (\"take money\", () => true, \"give money back\"),\n    (\"book courier\", () => false, \"cancel courier\"),\n};\nvar done = new Stack<string>();\nforeach (var s in steps)\n{\n    Console.WriteLine($\"{s.Name}: {(s.Do() ? \"ok\" : \"FAILED\")}\");\n    if (s.Name == \"book courier\") break;\n    done.Push(s.Undo);\n}\nwhile (done.TryPop(out var undo)) Console.WriteLine($\"undo: {undo}\");",
+  "out": "reserve stock: ok\ntake money: ok\nbook courier: FAILED\nundo: give money back\nundo: return stock"
+ },
+ "20-11:ac": {
+  "code": "int calls = 0;\nbool Service() { calls++; return false; }                              // it is down\nbool Mesh() { for (int i = 0; i < 3; i++) if (Service()) return true; return false; }\nbool App() { for (int i = 0; i < 3; i++) if (Mesh()) return true; return false; }\nApp();\nConsole.WriteLine($\"One user click became {calls} calls. Retry in one place only.\");",
+  "out": "One user click became 9 calls. Retry in one place only."
+ },
+ "20-12:ac": {
+  "code": "using System.Diagnostics;\nActivitySource.AddActivityListener(new ActivityListener\n{\n    ShouldListenTo = _ => true,\n    Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllData,\n});\nvar source = new ActivitySource(\"shop\");\nstring? header;\nusing (var api = source.StartActivity(\"POST /orders\")) header = api!.Id;      // goes inside the message\nActivityContext.TryParse(header, null, out var parent);\nusing var worker = source.StartActivity(\"send email\", ActivityKind.Consumer, parent);\nConsole.WriteLine($\"Same journey: {worker!.TraceId == parent.TraceId}\");\nConsole.WriteLine($\"traceparent has {header!.Split('-').Length} parts: version, trace, span, flags\");",
+  "out": "Same journey: True\ntraceparent has 4 parts: version, trace, span, flags"
+ },
+ "21-0:ac": {
+  "code": "mkdir app && cd app\nfor i in 1 2 3; do head -c $((i * 20000)) /dev/zero > \"file$i.log\"; done\necho \"Biggest first:\"\ndu -a --apparent-size -b *.log | sort -rn | head -2\necho \"Files: $(find . -type f | wc -l) (each one uses an inode)\"",
+  "out": "Biggest first:\n60000\tfile3.log\n40000\tfile2.log\nFiles: 3 (each one uses an inode)"
+ },
+ "21-1:ac": {
+  "code": "printf '%s\\n' \"10:14:50 INFO ok\" \"10:15:02 ERROR db timeout\" \"10:15:30 ERROR db timeout\" \"10:15:59 ERROR disk full\" \"10:16:10 INFO ok\" > app.log\nawk '$1 >= \"10:15:00\" && $1 < \"10:16:00\"' app.log\necho \"Most common errors:\"\ngrep ERROR app.log | cut -d' ' -f3- | sort | uniq -c | sort -rn",
+  "out": "10:15:02 ERROR db timeout\n10:15:30 ERROR db timeout\n10:15:59 ERROR disk full\nMost common errors:\n      2 db timeout\n      1 disk full"
+ },
+ "21-2:ac": {
+  "code": "id -u\ngrep -c nologin /etc/passwd > /dev/null && echo \"Service users have nologin\"\nmkdir team && chmod 2770 team\nstat -c '%A %n' team          # s means new files keep the group\ntouch secret && chmod 640 secret\nstat -c '%A %a %n' secret",
+  "out": "0\nService users have nologin\ndrwxrws--- team\n-rw-r----- 640 secret"
+ },
+ "21-3:ac": {
+  "code": "false | true;  echo \"without pipefail: $?\"\nset -o pipefail\nfalse | true;  echo \"with pipefail: $?\"\nboth() { echo normal; echo error >&2; }\nboth > a.txt 2>&1;      echo \"right order: $(wc -l < a.txt) lines in the file\"\nboth 2>&1 > b.txt | cat > /dev/null; echo \"wrong order: $(wc -l < b.txt) line in the file\"",
+  "out": "without pipefail: 0\nwith pipefail: 1\nright order: 2 lines in the file\nwrong order: 1 line in the file"
+ },
+ "21-4:ac": {
+  "code": "dpkg -s bash | grep -E '^(Package|Status)'\necho \"File /bin/bash or /usr/bin/bash belongs to: $(dpkg -S /usr/bin/bash /bin/bash 2>/dev/null | head -1 | cut -d: -f1)\"\necho \"Pin a version:  apt install nginx=1.24.*\"\necho \"Do not move it: apt-mark hold nginx\"",
+  "out": "Package: bash\nStatus: install ok installed\nFile /bin/bash or /usr/bin/bash belongs to: bash\nPin a version:  apt install nginx=1.24.*\nDo not move it: apt-mark hold nginx"
+ },
+ "21-5:ac": {
+  "code": "export NAME=parent\nbash -c 'NAME=child; echo \"in the script: $NAME\"'\necho \"in my shell: $NAME\"\nenv -i bash -c 'echo \"cron sees NAME as: [$NAME]\"'\nONLY_ONCE=yes bash -c 'echo \"one command: $ONLY_ONCE\"'\necho \"after it: [$ONLY_ONCE]\"",
+  "out": "in the script: child\nin my shell: parent\ncron sees NAME as: []\none command: yes\nafter it: []"
+ },
+ "21-6:ac": {
+  "code": "cat > job.sh <<'S'\nexec 9> job.lock\nflock -n 9 || { echo \"$1: another copy is running, skip\"; exit 0; }\necho \"$1: working\"; sleep 1; echo \"$1: done\"\nS\nbash job.sh first &\nsleep 0.3\nbash job.sh second\nwait",
+  "out": "first: working\nsecond: another copy is running, skip\nfirst: done"
+ },
+ "21-7:ac": {
+  "code": "python3 -m http.server 8765 --bind 127.0.0.1 > /dev/null 2>&1 &\npid=$!; sleep 1\nfor port in 8765 8766; do\n  if (exec 3<>/dev/tcp/127.0.0.1/$port) 2> /dev/null; then echo \"$port open\"; else echo \"$port closed\"; fi\ndone\ncurl -s -o /dev/null -w 'status %{http_code}\\n' http://127.0.0.1:8765/\nkill $pid",
+  "out": "8765 open\n8766 closed\nstatus 200"
+ },
+ "21-8:ac": {
+  "code": "cat > app.sh <<'S'\ntrap 'echo \"SIGTERM: finishing the last request\"; sleep 0.3; echo \"closed cleanly\"; exit 0' TERM\necho started\nwhile true; do sleep 0.1; done\nS\nbash app.sh & pid=$!\nsleep 0.5\nkill -TERM $pid\nwait $pid; echo \"exit code $?\"\nprintf '%s\\n' '[Service]' 'Restart=on-failure' 'TimeoutStopSec=30' 'MemoryMax=512M' 'ProtectSystem=strict' 'NoNewPrivileges=true'",
+  "out": "started\nSIGTERM: finishing the last request\nclosed cleanly\nexit code 0\n[Service]\nRestart=on-failure\nTimeoutStopSec=30\nMemoryMax=512M\nProtectSystem=strict\nNoNewPrivileges=true"
+ },
+ "17-12:mc": {
+  "code": "Show.Print(5);\nShow.Print(\"five\");\nShow.Print(5, \"taka\");\nstatic class Show\n{\n    public static void Print(int n) => Console.WriteLine($\"number {n}\");\n    public static void Print(string s) => Console.WriteLine($\"text {s}\");\n    public static void Print(int n, string unit) => Console.WriteLine($\"{n} {unit}\");\n}",
+  "out": "number 5\ntext five\n5 taka"
+ },
+ "17-12:ac": {
+  "code": "Animal pet = new Dog();\nConsole.WriteLine(pet.Speak());     // override: real object\nConsole.WriteLine(Name.Of(pet));    // overload: variable type\nstatic class Name\n{\n    public static string Of(Animal a) => \"animal\";\n    public static string Of(Dog d) => \"dog\";\n}\nclass Animal { public virtual string Speak() => \"...\"; }\nclass Dog : Animal { public override string Speak() => \"Woof\"; }",
+  "out": "Woof\nanimal"
+ },
+ "18-4:mc": {
+  "code": "using Microsoft.AspNetCore.Diagnostics.HealthChecks;\nusing Microsoft.Extensions.Diagnostics.HealthChecks;\nbool dbUp = false;\nvar b = WebApplication.CreateBuilder();\nb.Logging.ClearProviders();\nb.WebHost.UseUrls(\"http://127.0.0.1:0\");\nb.Services.AddHealthChecks().AddCheck(\"db\", () => dbUp ? HealthCheckResult.Healthy() : HealthCheckResult.Unhealthy(), new[] { \"ready\" });\nvar app = b.Build();\napp.MapHealthChecks(\"/live\", new HealthCheckOptions { Predicate = _ => false });\napp.MapHealthChecks(\"/ready\", new HealthCheckOptions { Predicate = c => c.Tags.Contains(\"ready\") });\nawait app.StartAsync();\nusing var http = new HttpClient { BaseAddress = new Uri(app.Urls.First()) };\nforeach (bool up in new[] { false, true })\n{\n    dbUp = up;\n    Console.WriteLine($\"db {(up ? \"up  \" : \"down\")}: live {(int)(await http.GetAsync(\"/live\")).StatusCode}, ready {(int)(await http.GetAsync(\"/ready\")).StatusCode}\");\n}",
+  "out": "db down: live 200, ready 503\ndb up  : live 200, ready 200"
+ },
+ "18-5:ac": {
+  "code": "using System.ComponentModel.DataAnnotations;\nusing Microsoft.Extensions.DependencyInjection;\nusing Microsoft.Extensions.Hosting;\nusing Microsoft.Extensions.Options;\nvar b = Host.CreateApplicationBuilder();\nb.Logging.ClearProviders();\nb.Services.AddOptions<PayOptions>().Configure(o => { o.Url = \"\"; o.TimeoutSeconds = 500; })\n    .ValidateDataAnnotations().ValidateOnStart();\ntry { await b.Build().StartAsync(); }\ncatch (OptionsValidationException ex) { foreach (var f in ex.Failures) Console.WriteLine(\"Stopped at start: \" + f); }\nclass PayOptions\n{\n    [Required] public string Url { get; set; } = \"\";\n    [Range(1, 60)] public int TimeoutSeconds { get; set; }\n}",
+  "out": "Stopped at start: DataAnnotation validation failed for 'PayOptions' members: 'Url' with the error: 'The Url field is required.'.\nStopped at start: DataAnnotation validation failed for 'PayOptions' members: 'TimeoutSeconds' with the error: 'The field TimeoutSeconds must be between 1 and 60.'."
+ },
+ "18-6:mc": {
+  "code": "var b = WebApplication.CreateBuilder();\nb.Logging.ClearProviders();\nb.WebHost.UseUrls(\"http://127.0.0.1:0\");\nvar app = b.Build();\napp.MapPost(\"/orders\", (Order o) => o.Qty > 0 ? Results.Created(\"/orders/1\", o) : Results.BadRequest(\"Qty must be more than 0\"));\nawait app.StartAsync();\nusing var client = new HttpClient { BaseAddress = new Uri(app.Urls.First()) };\nawait Check(\"good order\", new Order(\"Rice\", 2), 201);\nawait Check(\"zero order\", new Order(\"Rice\", 0), 400);\nasync Task Check(string name, Order o, int want)\n{\n    int got = (int)(await client.PostAsJsonAsync(\"/orders\", o)).StatusCode;\n    Console.WriteLine($\"{(got == want ? \"PASS\" : \"FAIL\")} {name}: {got}\");\n}\nrecord Order(string Item, int Qty);",
+  "out": "PASS good order: 201\nPASS zero order: 400"
+ },
+ "19-14:ac": {
+  "code": "using Microsoft.AspNetCore.HttpOverrides;\nforeach (bool fix in new[] { false, true })\n{\n    var b = WebApplication.CreateBuilder();\n    b.Logging.ClearProviders();\n    b.WebHost.UseUrls(\"http://127.0.0.1:0\");\n    await using var app = b.Build();\n    if (fix) app.UseForwardedHeaders(new ForwardedHeadersOptions { ForwardedHeaders = ForwardedHeaders.XForwardedProto });\n    app.MapGet(\"/\", (HttpContext c) => $\"{c.Request.Scheme}://shop.com/reset\");\n    await app.StartAsync();\n    using var http = new HttpClient();\n    http.DefaultRequestHeaders.Add(\"X-Forwarded-Proto\", \"https\");      // what Nginx sends\n    Console.WriteLine($\"{(fix ? \"with   \" : \"without\")} the fix: {await http.GetStringAsync(app.Urls.First())}\");\n}",
+  "out": "without the fix: http://shop.com/reset\nwith    the fix: https://shop.com/reset"
+ },
+ "19-0:mc": {
+  "code": "var layers = new[] { \"7 App: HTTP\", \"4 Transport: TCP port 443\", \"3 Network: IP 10.0.0.7\", \"2 Link: MAC AA:01\" };\nstring box = \"GET /orders\";\nforeach (var l in layers.Skip(1)) box = $\"[{l.Split(':')[0]} {box}]\";     // going down: wrap\nConsole.WriteLine(box);\nforeach (var l in layers.Skip(1).Reverse()) box = box[(l.Split(':')[0].Length + 2)..^1];   // going up: open\nConsole.WriteLine(box);",
+  "out": "[2 Link [3 Network [4 Transport GET /orders]]]\nGET /orders"
+ },
+ "19-1:mc": {
+  "code": "var jobs = new (string Layer, string Job, string Example)[]\n{\n    (\"Application\", \"the meaning\", \"HTTP, DNS, SQL Server (TDS)\"),\n    (\"Transport\", \"the right program\", \"TCP, UDP, ports\"),\n    (\"Internet\", \"the right computer\", \"IP, routing\"),\n    (\"Link\", \"the next machine\", \"Ethernet, Wi-Fi\"),\n};\nforeach (var j in jobs) Console.WriteLine($\"{j.Layer,-12} {j.Job,-19} {j.Example}\");",
+  "out": "Application  the meaning         HTTP, DNS, SQL Server (TDS)\nTransport    the right program   TCP, UDP, ports\nInternet     the right computer  IP, routing\nLink         the next machine    Ethernet, Wi-Fi"
+ },
+ "19-3:mc": {
+  "code": "using System.Net;\nforeach (string text in new[] { \"192.168.1.0/24\", \"10.0.0.0/28\", \"172.16.0.0/20\" })\n{\n    var net = IPNetwork.Parse(text);\n    int total = 1 << (32 - net.PrefixLength);\n    byte[] b = net.BaseAddress.GetAddressBytes();\n    Array.Reverse(b);\n    byte[] last = BitConverter.GetBytes(BitConverter.ToUInt32(b) + (uint)total - 1);\n    Array.Reverse(last);\n    Console.WriteLine($\"{text}: {total} addresses, {net.BaseAddress} to {new IPAddress(last)}\");\n}",
+  "out": "192.168.1.0/24: 256 addresses, 192.168.1.0 to 192.168.1.255\n10.0.0.0/28: 16 addresses, 10.0.0.0 to 10.0.0.15\n172.16.0.0/20: 4096 addresses, 172.16.0.0 to 172.16.15.255"
+ },
+ "19-10:mc": {
+  "code": "var table = new Dictionary<int, string>();\nint nextPort = 40001;\nstring Out(string inside) { table[nextPort] = inside; return $\"103.4.5.6:{nextPort++}\"; }\nstring In(int port) => table.TryGetValue(port, out var who) ? $\"goes to {who}\" : \"dropped, nobody asked for it\";\nConsole.WriteLine($\"laptop leaves as {Out(\"192.168.0.7:5000\")}\");\nConsole.WriteLine($\"phone  leaves as {Out(\"192.168.0.8:5000\")}\");\nConsole.WriteLine($\"answer to 40002 {In(40002)}\");\nConsole.WriteLine($\"stranger to 50000 {In(50000)}\");",
+  "out": "laptop leaves as 103.4.5.6:40001\nphone  leaves as 103.4.5.6:40002\nanswer to 40002 goes to 192.168.0.8:5000\nstranger to 50000 dropped, nobody asked for it"
+ },
+ "19-12:mc": {
+  "code": "var table = new Dictionary<string, int>();                 // a switch learns by itself\nvoid Frame(int port, string from, string to)\n{\n    table[from] = port;\n    Console.WriteLine(table.TryGetValue(to, out int p) ? $\"{from} -> {to}: only port {p}\" : $\"{from} -> {to}: unknown, send to all ports\");\n}\nFrame(1, \"A\", \"B\");\nFrame(2, \"B\", \"A\");\nFrame(1, \"A\", \"B\");",
+  "out": "A -> B: unknown, send to all ports\nB -> A: only port 1\nA -> B: only port 2"
+ },
+ "20-0:mc": {
+  "code": "var b = WebApplication.CreateBuilder();\nb.Logging.ClearProviders();\nb.WebHost.UseUrls(\"http://127.0.0.1:0\");\nvar app = b.Build();\napp.MapGet(\"/price\", (HttpContext c) =>\n{\n    c.Response.Headers.ETag = \"\\\"v1\\\"\";\n    return c.Request.Headers.IfNoneMatch == \"\\\"v1\\\"\" ? Results.StatusCode(304) : Results.Ok(new { price = 120 });\n});\nawait app.StartAsync();\nusing var http = new HttpClient { BaseAddress = new Uri(app.Urls.First()) };\nvar first = await http.GetAsync(\"/price\");\nConsole.WriteLine($\"{(int)first.StatusCode} {await first.Content.ReadAsStringAsync()}\");\nhttp.DefaultRequestHeaders.IfNoneMatch.Add(first.Headers.ETag!);       // I have v1 already\nvar second = await http.GetAsync(\"/price\");\nConsole.WriteLine($\"{(int)second.StatusCode} body length {(await second.Content.ReadAsStringAsync()).Length}\");",
+  "out": "200 {\"price\":120}\n304 body length 0"
+ },
+ "20-3:mc": {
+  "code": "var words = new Dictionary<string, string[]>\n{\n    [\"Orders\"] = new[] { \"order\", \"line\", \"total\" },\n    [\"Stock\"] = new[] { \"shelf\", \"quantity\", \"reserve\" },\n    [\"Payment\"] = new[] { \"charge\", \"refund\" },\n};\nforeach (string task in new[] { \"reserve 2 bags of rice\", \"refund the customer\", \"change the order total\" })\n{\n    string owner = words.First(w => w.Value.Any(task.Contains)).Key;\n    Console.WriteLine($\"{task} -> {owner} service\");\n}",
+  "out": "reserve 2 bags of rice -> Stock service\nrefund the customer -> Payment service\nchange the order total -> Orders service"
+ },
+ "20-4:mc": {
+  "code": "using System.Threading.Channels;\nvar clock = System.Diagnostics.Stopwatch.StartNew();\nawait SendEmail();                                    // sync: the user waits\nConsole.WriteLine($\"Sync: user waited {(clock.ElapsedMilliseconds >= 190 ? \"for the email\" : \"0\")}\");\nvar queue = Channel.CreateUnbounded<string>();\nvar worker = Task.Run(async () => { await foreach (var m in queue.Reader.ReadAllAsync()) { await SendEmail(); Console.WriteLine($\"Worker sent {m}\"); } });\nclock.Restart();\nqueue.Writer.TryWrite(\"email for order 7\");           // async: leave a message and go\nConsole.WriteLine($\"Async: user waited {(clock.ElapsedMilliseconds < 50 ? \"almost nothing\" : \"long\")}\");\nqueue.Writer.Complete();\nawait worker;\nstatic Task SendEmail() => Task.Delay(200);",
+  "out": "Sync: user waited for the email\nAsync: user waited almost nothing\nWorker sent email for order 7"
+ },
+ "20-5:mc": {
+  "code": "string proto = \"\"\"\n    syntax = \"proto3\";\n    service Stock { rpc GetStock (StockRequest) returns (StockReply); }\n    message StockRequest { int32 product_id = 1; }\n    message StockReply { int32 quantity = 1; }\n    \"\"\";                                                // gRPC: the contract file makes the client code\nConsole.WriteLine(proto);\nConsole.WriteLine(\"REST: GET /stock/7  ->  {\\\"quantity\\\": 12}\");\nConsole.WriteLine(\"gRPC: client.GetStockAsync(new StockRequest { ProductId = 7 })\");",
+  "out": "syntax = \"proto3\";\nservice Stock { rpc GetStock (StockRequest) returns (StockReply); }\nmessage StockRequest { int32 product_id = 1; }\nmessage StockReply { int32 quantity = 1; }\nREST: GET /stock/7  ->  {\"quantity\": 12}\ngRPC: client.GetStockAsync(new StockRequest { ProductId = 7 })"
+ }
+}

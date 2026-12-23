@@ -17,16 +17,16 @@ import { getLesson } from "../content/lessons";
 import ThemeToggle from "./ThemeToggle";
 import Diagram from "./Diagram";
 import DeepReference, { useChapter } from "./DeepReference";
-import { Pair, T } from "./Lang";
+import { Pair, T, tr } from "./Lang";
 import CodeLab from "./CodeLab";
 import { TopicNotes, useSaved } from "./Notebook";
 import "./learning.css";
+const levelNames = ["Beginner", "Intermediate", "Advanced"];
 export default function LessonReader({
   lesson: selection,
   close,
   lang,
   onLanguageChange,
-  initialLevel,
   completed,
   mark,
   next,
@@ -36,22 +36,33 @@ export default function LessonReader({
     () => getLesson(selection.m, selection.t),
     [selection.m.id, selection.t],
   );
-  const [level, setLevel] = useState(
-      initialLevel === "All levels" ? "Beginner" : initialLevel,
-    ),
+  const [level, setLevel] = useState("Beginner"),
     [saved, setSaved] = useSaved("mastery-bookmarks", []),
     [answer, setAnswer] = useState(null),
     [reading, setReading] = useState(false);
   const top = useRef(null);
   const source = useChapter(l);
+  const project = null;
   const part = (id) => source.chapter?.sections.find((s) => s.id === id);
   const story = part("story"),
+    theory = part("theory"),
     mistakes = part("mistakes"),
     interview = part("interview");
   useEffect(() => {
     top.current?.scrollTo(0, 0);
     setAnswer(null);
+    setLevel("Beginner"); // every lesson starts easy
   }, [l.id]);
+  // Each level is its own page: nothing is shown twice.
+  const depth = levelNames.indexOf(level);
+  const changeLevel = (t) => {
+    setLevel(t);
+    requestAnimationFrame(() =>
+      top.current
+        ?.querySelector(".lesson-tabs")
+        ?.scrollIntoView({ block: "start" }),
+    );
+  };
   useEffect(() => {
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -201,15 +212,31 @@ export default function LessonReader({
           <h1 id="lesson-title">{l.topic}</h1>
           <div className="reader-jumps">
             {[
-              ["start", "Start · শুরু"],
-              ["visual", "Picture · চিত্র"],
-              ["code", "Code · কোড"],
-              ["reference", "More · আরও"],
-              ["mistakes", "Mistakes · ভুল"],
-              ["practice", "Quiz · কুইজ"],
-              ["notes", "Notes · নোট"],
-            ]
-              .filter(([id]) => id !== "visual" || !l.noDiagram)
+              [
+                ["start", "Start · শুরু"],
+                ["visual", "Picture · চিত্র"],
+                ["code", "Code · কোড"],
+                ["mistakes", "Mistakes · ভুল"],
+                ["practice", "Quiz · কুইজ"],
+              ],
+              [
+                ["reference", "How it works · কীভাবে চলে"],
+                ["ref-examples", "Examples · উদাহরণ"],
+                ["mistakes", "Mistakes · ভুল"],
+              ],
+              [
+                ["reference", "Go deeper · গভীরে"],
+                ["ref-examples", "Examples · উদাহরণ"],
+                ["interview", "Interview · ইন্টারভিউ"],
+              ],
+            ][depth]
+              .concat([["notes", "Notes · নোট"]])
+              .filter(
+                ([id]) =>
+                  (id !== "visual" || !l.noDiagram) &&
+                  (id !== "interview" || interview) &&
+                  (id !== "mistakes" || depth === 0 || mistakes),
+              )
               .map(([id, name]) => (
                 <button key={id} onClick={() => jump(id)}>
                   <T>{name}</T>
@@ -217,81 +244,95 @@ export default function LessonReader({
               ))}
           </div>
           <div className="lesson-tabs" aria-label="Learning depth">
-            {["Beginner", "Intermediate", "Advanced"].map((t) => (
+            {levelNames.map((t) => (
               <button
                 className={level === t ? "selected" : ""}
-                onClick={() => setLevel(t)}
+                onClick={() => changeLevel(t)}
                 key={t}
               >
                 {t}
                 <small>
                   <T>
                     {t === "Beginner"
-                      ? "Easy · সহজ"
+                      ? "Understand it · বুঝুন"
                       : t === "Intermediate"
-                        ? "How it works · কীভাবে চলে"
-                        : "Go deeper · গভীরে"}
+                        ? "Use it · ব্যবহার করুন"
+                        : "Decide and explain · সিদ্ধান্ত নিন"}
                   </T>
                 </small>
               </button>
             ))}
           </div>
-          <section id="start" className="reader-section">
-            <h2>
-              <T>In simple words · সহজ কথায়</T>
-            </h2>
-            <div className="intuition-box">
-              <Lightbulb size={20} />
-              <div>
-                <Pair en={l.en} bn={l.bn} lang={lang} />
-              </div>
-            </div>
-            {story && (
-              <div className="analogy-box">
-                <span aria-hidden="true">☕</span>
+          {depth === 0 && (
+            <section id="start" className="reader-section">
+              <h2>
+                <T>In simple words · সহজ কথায়</T>
+              </h2>
+              <div className="intuition-box">
+                <Lightbulb size={20} />
                 <div>
-                  <h3>
-                    <T>{story.title}</T>
-                  </h3>
-                  <Pair en={story.en} bn={story.bn} lang={lang} />
+                  <Pair en={l.en} bn={l.bn} lang={lang} />
                 </div>
               </div>
-            )}
-            {l.index === 0 && (
-              <div className="prerequisite">
-                <strong>
-                  <T>Before this module · এই module-এর আগে</T>
-                </strong>
-                <Pair
-                  en={"You should know: " + l.context.need[0]}
-                  bn={"আগে জানা দরকার: " + l.context.need[1]}
-                  lang={lang}
-                />
-                <Pair en={l.context.why[0]} bn={l.context.why[1]} lang={lang} />
-              </div>
-            )}
-            <details className="glossary" open={reading}>
-              <summary
-                onClick={(e) => {
-                  e.preventDefault();
-                  setReading((x) => !x);
-                }}
-              >
-                <T>New words · নতুন শব্দ</T>
-              </summary>
-              <dl>
-                {l.context.terms.map(([term, en, bn]) => (
-                  <div key={term}>
-                    <dt>{term}</dt>
-                    <dd>
-                      <Pair en={en} bn={bn} lang={lang} />
-                    </dd>
+              {story && (
+                <div className="analogy-box">
+                  <span aria-hidden="true">☕</span>
+                  <div>
+                    <h3>
+                      <T>{story.title}</T>
+                    </h3>
+                    <Pair en={story.en} bn={story.bn} lang={lang} />
                   </div>
-                ))}
-              </dl>
-            </details>
-          </section>
-          {!l.noDiagram && (
+                </div>
+              )}
+              {theory && (
+                <div className="easy-theory">
+                  <h3>
+                    <T>{theory.title}</T>
+                  </h3>
+                  <Pair en={theory.en} bn={theory.bn} lang={lang} />
+                </div>
+              )}
+              {l.index === 0 && (
+                <div className="prerequisite">
+                  <strong>
+                    <T>Before this module · এই module-এর আগে</T>
+                  </strong>
+                  <Pair
+                    en={"You should know: " + l.context.need[0]}
+                    bn={"আগে জানা দরকার: " + l.context.need[1]}
+                    lang={lang}
+                  />
+                  <Pair
+                    en={l.context.why[0]}
+                    bn={l.context.why[1]}
+                    lang={lang}
+                  />
+                </div>
+              )}
+              <details className="glossary" open={reading}>
+                <summary
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setReading((x) => !x);
+                  }}
+                >
+                  <T>New words · নতুন শব্দ</T>
+                </summary>
+                <dl>
+                  {l.context.terms.map(([term, en, bn]) => (
+                    <div key={term}>
+                      <dt>{term}</dt>
+                      <dd>
+                        <Pair en={en} bn={bn} lang={lang} />
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </details>
+            </section>
+          )}
+          {depth === 0 && !l.noDiagram && (
             <section id="visual" className="reader-section">
               <h2>
                 <T>Watch it happen · চোখে দেখুন</T>
@@ -299,91 +340,143 @@ export default function LessonReader({
               <Diagram key={l.id} lesson={l} lang={lang} />
             </section>
           )}
-          <section id="code" className="reader-section">
-            <h2>
-              <T>Code, line by line · লাইন ধরে কোড</T>
-            </h2>
-            <CodeLab key={l.id} lesson={l} lang={lang} />
-          </section>
-          <DeepReference
-            key={l.id}
-            lesson={l}
-            lang={lang}
-            level={level}
-            source={source}
-          />
-          <section id="mistakes" className="reader-section mistakes-section">
-            <h2>
-              <AlertTriangle size={20} />
-              <T>Common mistakes · সাধারণ ভুল</T>
-            </h2>
-            <Pair en={l.caution} bn={l.warningBn} lang={lang} />
-            {mistakes && <Pair en={mistakes.en} bn={mistakes.bn} lang={lang} />}
-            {l.incident && (
-              <div className="incident-fix">
-                <h3>{l.incident.solution}</h3>
-                <p>{l.incident.implementation}</p>
+          {depth === 0 && (
+            <section id="code" className="reader-section">
+              <h2>
+                <T>Code, line by line · লাইন ধরে কোড</T>
+              </h2>
+              <CodeLab key={l.id} lesson={l} lang={lang} />
+            </section>
+          )}
+          {depth > 0 && (
+            <DeepReference
+              key={l.id + level}
+              lesson={l}
+              lang={lang}
+              depth={depth}
+              source={source}
+            />
+          )}
+          {(depth === 0 || (depth === 1 && mistakes)) && (
+            <section id="mistakes" className="reader-section mistakes-section">
+              <h2>
+                <AlertTriangle size={20} />
+                <T>
+                  {depth === 0
+                    ? "Common mistake · সাধারণ ভুল"
+                    : "More mistakes and how to fix them · আরও ভুল ও সমাধান"}
+                </T>
+              </h2>
+              {depth === 0 ? (
+                <>
+                  <Pair en={l.caution} bn={l.warningBn} lang={lang} />
+                  {l.incident && (
+                    <div className="incident-fix">
+                      <h3>{l.incident.solution}</h3>
+                      <p>{l.incident.implementation}</p>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <Pair en={mistakes.en} bn={mistakes.bn} lang={lang} />
+              )}
+            </section>
+          )}
+          {depth === 0 && (
+            <section id="practice" className="reader-section practice-section">
+              <h2>
+                <HelpCircle size={21} />
+                <T>{`What is ${l.topic}? · কোনটি ঠিক?`}</T>
+              </h2>
+              <div className="quiz-options">
+                {options.map((o, i) => (
+                  <button
+                    key={i}
+                    className={
+                      answer === i ? (o.correct ? "correct" : "incorrect") : ""
+                    }
+                    onClick={() => setAnswer(i)}
+                  >
+                    <span>{String.fromCharCode(65 + i)}</span>
+                    <div>
+                      <Pair en={o.text} bn={o.bn} lang={lang} />
+                    </div>
+                    {answer === i &&
+                      (o.correct ? (
+                        <CheckCircle2 size={18} />
+                      ) : (
+                        <X size={18} />
+                      ))}
+                  </button>
+                ))}
               </div>
-            )}
-          </section>
-          <section id="practice" className="reader-section practice-section">
-            <h2>
-              <HelpCircle size={21} />
-              <T>{`What is ${l.topic}? · কোনটি ঠিক?`}</T>
-            </h2>
-            <div className="quiz-options">
-              {options.map((o, i) => (
-                <button
-                  key={i}
+              {answer !== null && (
+                <div
                   className={
-                    answer === i ? (o.correct ? "correct" : "incorrect") : ""
+                    "quiz-feedback " +
+                    (options[answer].correct ? "correct" : "incorrect")
                   }
-                  onClick={() => setAnswer(i)}
+                  role="status"
                 >
-                  <span>{String.fromCharCode(65 + i)}</span>
-                  <div>
-                    <Pair en={o.text} bn={o.bn} lang={lang} />
-                  </div>
-                  {answer === i &&
-                    (o.correct ? <CheckCircle2 size={18} /> : <X size={18} />)}
-                </button>
-              ))}
-            </div>
-            {answer !== null && (
-              <div
-                className={
-                  "quiz-feedback " +
-                  (options[answer].correct ? "correct" : "incorrect")
-                }
-                role="status"
-              >
-                <strong>
-                  <T>
-                    {options[answer].correct
-                      ? "Correct · ঠিক হয়েছে"
-                      : "Not this one · এটি নয়"}
-                  </T>
-                </strong>
-                {!options[answer].correct && (
-                  <Pair
-                    en={`That is ${options[answer].topic}. Try again.`}
-                    bn={`এটি ${options[answer].topic}। আবার চেষ্টা করুন।`}
-                    lang={lang}
-                  />
-                )}
-              </div>
-            )}
-            {interview && <Interview section={interview} lang={lang} />}
-          </section>
-          <section className="reader-section references">
-            <h2>
-              <T>Official guide · মূল নির্দেশিকা</T>
-            </h2>
-            <a href={l.docs[1]} target="_blank" rel="noreferrer">
-              {l.docs[0]}
-              <ExternalLink size={14} />
+                  <strong>
+                    <T>
+                      {options[answer].correct
+                        ? "Correct · ঠিক হয়েছে"
+                        : "Not this one · এটি নয়"}
+                    </T>
+                  </strong>
+                  {!options[answer].correct && (
+                    <Pair
+                      en={`That is ${options[answer].topic}. Try again.`}
+                      bn={`এটি ${options[answer].topic}। আবার চেষ্টা করুন।`}
+                      lang={lang}
+                    />
+                  )}
+                </div>
+              )}
+            </section>
+          )}
+          {depth === 2 && interview && (
+            <section id="interview" className="reader-section">
+              <Interview section={interview} lang={lang} />
+            </section>
+          )}
+          {depth === 2 && project && (
+            <a className="project-link" href={project.hash}>
+              <span>
+                <small>
+                  <T>Use it in a real project · আসল project-এ লাগান</T>
+                </small>
+                <strong>{tr(project.title, lang)}</strong>
+              </span>
+              <ArrowRight size={20} />
             </a>
-          </section>
+          )}
+          {depth < 2 && (
+            <button
+              className="level-next"
+              onClick={() => changeLevel(levelNames[depth + 1])}
+            >
+              <span>
+                <small>
+                  <T>Ready for more? · আরও শিখবেন?</T>
+                </small>
+                {depth === 0 ? "Intermediate" : "Advanced"}
+              </span>
+              <ArrowRight size={18} />
+            </button>
+          )}
+          {depth === 2 && (
+            <section className="reader-section references">
+              <h2>
+                <T>Official guide · মূল নির্দেশিকা</T>
+              </h2>
+              <a href={l.docs[1]} target="_blank" rel="noreferrer">
+                {l.docs[0]}
+                <ExternalLink size={14} />
+              </a>
+            </section>
+          )}
           <div id="notes">
             <TopicNotes key={l.id} lesson={l} lang={lang} />
           </div>

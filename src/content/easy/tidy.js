@@ -13,7 +13,7 @@ const names = {
   interview: ["interview", "Interview question · ইন্টারভিউ প্রশ্ন"],
   "future-ready": ["tip", "Useful tip · কাজের টিপস"],
 };
-const order = ["story", "theory", "mechanism", "steps", "tip"];
+const order = ["story", "theory", "mechanism", "mid", "steps", "decisions"];
 const rank = (id) => (order.includes(id) ? order.indexOf(id) : order.length);
 
 export function tidySections(lesson, chapter) {
