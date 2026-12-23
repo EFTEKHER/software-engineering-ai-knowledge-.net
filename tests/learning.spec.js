@@ -233,7 +233,7 @@ test("Mobile workspace navigation opens the beginner guide and lab", async ({
     .getByRole("link", { name: /^Start here/ })
     .click();
   await expect(page.locator(".beginner-guide")).toContainText(
-    "Variables and types",
+    "a box with a name",
   );
   await page
     .getByRole("navigation", { name: "Mobile workspace" })

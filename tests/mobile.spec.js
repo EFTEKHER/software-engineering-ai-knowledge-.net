@@ -52,9 +52,10 @@ test("Sandbox runs JavaScript and fits a phone screen", async ({ page }) => {
 });
 
 test("Home, sections and data lessons fit a phone screen", async ({ page }) => {
+  test.setTimeout(180000);
   await page.setViewportSize({ width: 360, height: 740 });
   const problems = [];
-  const pages = ["#", "#data", "#tools", "#software", "#learn/python", "#topic/sql", "#topic/csharp", "#topic/ai-agents", "#topic/security"];
+  const pages = ["#", "#start", "#data", "#tools", "#software", "#learn/python", "#topic/sql", "#topic/csharp", "#topic/ai-agents", "#topic/security"];
   for (const id of ["python", "statistics", "excel", "analyst", "ml", "dl", "cv", "mlops", "powerbi", "banking", "frontend", "hosting", "genai", "agents", "langgraph", "middleware", "angular", "testing", "projects", "architecture", "fde"])
     pages.push(`#learn/${id}/1`, `#learn/${id}/9`, `#learn/${id}/20`);
   for (const hash of pages) {
