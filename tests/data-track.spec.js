@@ -56,8 +56,8 @@ test("Search finds data lessons and Run opens the sandbox with the code", async 
 test("Every section is one tap from Home and every lesson is listed", async ({ page }) => {
   await page.goto("/");
   const links = await page.locator(".tile").evaluateAll((a) => a.map((x) => x.getAttribute("href")));
-  expect(links.length).toBe(42);
-  expect(new Set(links).size).toBe(42);
+  expect(links.length).toBe(46);
+  expect(new Set(links).size).toBe(46);
   let lessons = 0;
   for (const hash of links.filter((x) => x.startsWith("#topic/"))) {
     await page.goto("/" + hash);

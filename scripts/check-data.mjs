@@ -15,7 +15,8 @@ for (const s of dataSections) {
   for (const l of lessons) {
     for (const k of ["en", "storyEn", "mistakeEn", "askEn", "answerEn"]) {
       assert.ok(l[k], `${l.id} ${k}`);
-      assert.ok(!bangla.test(l[k]), `${l.id} ${k} has Bangla`);
+      assert.ok(!bangla.test(l[k].replace(/'[^']*'/g, "")), // a quoted Bangla word is fine
+        `${l.id} ${k} has Bangla`);
     }
     for (const k of ["bn", "storyBn", "mistakeBn"]) assert.match(l[k], bangla, `${l.id} ${k}`);
     if (l.canRun || l.canRunJs || l.check) assert.ok(l.output || l.image, l.id + " needs a real output");

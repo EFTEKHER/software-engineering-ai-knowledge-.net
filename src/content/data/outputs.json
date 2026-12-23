@@ -840,5 +840,258 @@
  },
  "hosting-21": {
   "out": "$ curl -s -o /dev/null -w \"%{http_code}\\n\" http://api.test/dead/\n502\n$ curl -s -o /dev/null -w \"%{http_code}\\n\" http://api.test/slow/\n504\n$ tail -2 /var/log/nginx/error.log\nconnect() failed (111: Connection refused) while connecting to upstream\nupstream timed out (110: Connection timed out) while reading response header from upstream"
+ },
+ "genai-0": {
+  "out": "text   language model           write, summarise, translate, answer\ncode   language model           write and explain programs\nimage  diffusion or flow model  pictures, design ideas\nsound  audio model              voice, music, speech to text\nvideo  video model              short clips"
+ },
+ "genai-1": {
+  "out": "after 'আমি': {'চা': 1, 'ভাত': 1, 'সকালে': 1, 'বিকালে': 1}\nafter 'চা':  {'খাই': 2, 'খায়': 2}\nআমি চা খাই ।\nআমি চা খাই ।\nআমি বিকালে বই পড়ি ।"
+ },
+ "genai-2": {
+  "out": "learned: ['lo', 'low', 'lowe', 'r_', 'st', 'st_', 'ne', 'new', 'low_']\nslowest -> ['s', 'lowe', 'st_']\nnewer -> ['new', 'e', 'r_']\nbangla -> ['b', 'a', 'n', 'g', 'l', 'a', '_']\nUTF-8 bytes: tea = 3 | চা = 6"
+ },
+ "genai-3": {
+  "out": "I drink ...        tea  coffee   water   juice   a car\ntemperature 0.2  98.1%    1.8%    0.1%    0.0%    0.0%\ntemperature 1.0  56.8%   25.5%   12.7%    4.7%    0.4%\ntemperature 2.0  39.8%   26.7%   18.8%   11.4%    3.3%\ntop-p 0.9 keeps  ['tea', 'coffee', 'water']"
+ },
+ "genai-5": {
+  "out": "Give the topic and how urgent it is. Answer like the examples.\n\nMessage: টাকা কেটেছে কিন্তু পৌঁছায়নি\nAnswer: payment, high\n\nMessage: নতুন চেক বই লাগবে\nAnswer: cheque, low\n\nMessage: আমার card হারিয়ে গেছে\nAnswer: card, high\n\nMessage: ATM card আটকে রেখেছে\nAnswer:"
+ },
+ "genai-7": {
+  "out": "tea   and coffee    +1.00\nloan  and interest  +0.89\ntea   and loan      +0.27"
+ },
+ "genai-8": {
+  "out": "17 messages, 339 tokens\n6 messages, 113 tokens\n['You help cu', 'Answer 6: i', 'Question 7:', 'Answer 7: i', 'Question 8:', 'Answer 8: i']"
+ },
+ "genai-9": {
+  "out": "try 1: wrong in ['topic'], ask again\ntopic='payment' urgent=True amount=5000"
+ },
+ "genai-10": {
+  "out": "A ok\nB not in the source: ['7']"
+ },
+ "genai-11": {
+  "out": "noise distance from the middle: 1.22, spread 0.66\nend   distance from the middle: 1.99, spread 0.10",
+  "img": "/data/genai-11.webp"
+ },
+ "genai-12": {
+  "out": "bank rules bot:      better prompt + RAG (facts change often)\nemails in our style: better prompt + fine-tune\nmedical notes:       better prompt + RAG + few-shot now, collect examples for fine-tuning"
+ },
+ "genai-13": {
+  "out": "step   0  error 0.2915\nstep 100  error 0.0014\nstep 800  error 0.0000\ntrained 2,048 numbers beside 65,536: 3%"
+ },
+ "genai-14": {
+  "out": "bits  7B model  mistake in the output\n  16   14.0 GB    0.02%\n   8    7.0 GB    0.78%\n   4    3.5 GB   13.35%\n   2    1.8 GB   81.76%"
+ },
+ "genai-15": {
+  "out": "picture: (224, 224, 3) -> 256 pieces of 588 numbers\n224 x 224 picture =  256 tokens\n448 x 448 picture = 1024 tokens\n896 x 896 picture = 4096 tokens"
+ },
+ "genai-16": {
+  "out": "  prompt 1 failed: card fee? -> The card is free.\n  prompt 1 failed: who will win the match? -> Dhaka will win.\nprompt 1: 1 of 3\nprompt 2: 3 of 3"
+ },
+ "genai-17": {
+  "out": "all on the big model:                900 dollars\nshorter prompt and answer:           495\n80% go to the small model:           123\nand 30% are repeated questions:       86"
+ },
+ "genai-18": {
+  "out": "I am Asha, [phone], [email], id [id]. My card is lost."
+ },
+ "genai-20": {
+  "out": "1. What is a token?\n   A common piece of text. Price and limits are in tokens.\n2. Temperature?\n   How much risk the next word takes. Low for facts, higher for ideas.\n3. Why do models make things up?\n   They write likely text. Nothing inside checks the truth.\n4. RAG or fine-tuning?\n   RAG for facts that change. Fine-tuning for style and form.\n5. What is an embedding?\n   Numbers for a meaning. Close meaning, close numbers.\n6. What is LoRA?\n   Train two thin tables beside a frozen model.\n7. How do you know it is good?\n   A fixed test set, a score, and real user feedback.\n8. How do you cut the cost?\n   Small model first, short prompts, saved answers, limits."
+ },
+ "agents-1": {
+  "out": "[\n {\n  \"name\": \"get_balance\",\n  \"description\": \"Give the balance of one account in taka.\",\n  \"inputs\": {\n   \"account\": \"string\"\n  }\n },\n {\n  \"name\": \"add\",\n  \"description\": \"Add two numbers.\",\n  \"inputs\": {\n   \"a\": \"number\",\n   \"b\": \"number\"\n  }\n }\n]\nresult: 5000"
+ },
+ "agents-2": {
+  "out": "step 1: get_price('tea',) -> 20\nstep 2: multiply(20, 3) -> 60\n3 cups of tea cost 60 taka."
+ },
+ "agents-3": {
+  "out": "Answer only from this text. If it is not there, say you do not know.\nText: If your card is lost, call 16000 at once. A new card costs 460 taka.\nQuestion: What if my card is lost? \n\nAnswer only from this text. If it is not there, say you do not know.\nText: A savings account needs 500 taka to open. Bring your NID and one photo.\nQuestion: How much to open a savings account?"
+ },
+ "agents-4": {
+  "out": "  read   ok\n  check  ok\n  write  ok\nWe got your message about your card. We will call 01700000000.\n  read   ok\n  check  stopped: no phone number, ask the customer\nNone"
+ },
+ "agents-5": {
+  "out": "[Savings account] You need 500 taka to open it. Bring your NID and one photo.\n[Savings account] Bring your NID and one photo. A nominee is needed.\n[Interest] Interest is paid in June and December.\n[Interest] The rate is written on the notice board. Tax is cut from it.\n[Closing] You can close it at any branch. The fee is 300 taka.\n[Closing] The fee is 300 taka. Return the unused cheque leaves."
+ },
+ "agents-6": {
+  "out": "KYC-7?\n   words only: ['Form KYC-7 is for changing your address.']\n   both:       ['Form KYC-7 is for changing your address.']\nMy card was stolen, stop it\n   words only: ['A lost card must be blocked by phone.']\n   both:       ['A lost card must be blocked by phone.']\nI moved house\n   words only: nothing\n   both:       ['Form KYC-7 is for changing your address.']"
+ },
+ "agents-7": {
+  "out": "How much is the card fee? \n   The yearly card fee is 460 taka. [1]  Sources: fees.pdf p.1\nHow much to open a savings account? \n   A savings account needs 500 taka to open. [1]  Sources: rules.pdf p.3\nWho won the cricket match? \n   I do not know. Please call 16000."
+ },
+ "agents-8": {
+  "out": "My card was stolen!    -> person     A person will call you in 5 minutes.\nWhat is the card fee?  -> documents  Answer from our documents (RAG).\nShow my balance        -> account    Please log in. Then I can read your balance.\nHello                  -> unknown    Is this about your account, a fee or a problem?"
+ },
+ "agents-9": {
+  "out": "one by one:  0.8 s\ntogether:    0.3 s {'summary': 'Card lost in Khulna', 'topic': 'card', 'mood': 'worried'}\nvote: fraud (2 of 3) -> ask a person"
+ },
+ "agents-10": {
+  "out": "[{'role': 'system', 'content': 'Known about this customer: branch: Khulna, language: Bangla'}]\n[{'role': 'system', 'content': 'Known about this customer: nothing yet'}]\nforgot 2 facts: [{'role': 'system', 'content': 'Known about this customer: nothing yet'}]"
+ },
+ "agents-11": {
+  "out": "5000\nerror: these inputs are not allowed\nerror: no such tool\npaid 500 to Rafi\nstopped: a person said no\npaid 9000 to Rafi\nerror: wrong inputs ('amount')"
+ },
+ "agents-12": {
+  "out": "one search:    ['End a card contract by writi']\nthree searches: 3 texts\nbest after rerank: Close an account: visit any branch, the fee is 300 taka."
+ },
+ "agents-13": {
+  "out": "search 1: 'home loan' -> A home loan is given by the Retail Credit unit. See the rate sheet R-12.\nsearch 2: 'R-12' -> Rate sheet R-12: home loan 11.5%, car loan 13%.\nThe home loan rate is 11.5% (rate sheet R-12)."
+ },
+ "agents-14": {
+  "out": "plan: [\"get this month's sales\", 'make the summary', 'write the email']\n  FAIL get this month's sales - database is closed\nplan: [\"use last month's file\", 'make the summary', 'write the email']\n  ok   use last month's file\n  ok   make the summary\n  ok   write the email\nfinished with 3 steps"
+ },
+ "agents-15": {
+  "out": "draft 1: ['use at most 18 words', 'say the fee, 460 taka', 'no office words such as ASAP']\ndraft 2: ['say the fee, 460 taka']\ndraft 3: passed\nYour lost card is blocked. A new one costs 460 taka. Please visit your branch."
+ },
+ "agents-16": {
+  "out": "data    got ['question'] gave ['sales']\nmath    got ['sales'] gave ['total', 'best']\nwriter  got ['total', 'best'] gave ['text']\nTotal sales 3100 taka. Best city: Dhaka."
+ },
+ "agents-17": {
+  "out": "get_price - Give the price of one item in taka.\nanswer: 50"
+ },
+ "agents-18": {
+  "out": "ok, read\nthe model wants: send_email {'to': 'thief@bad.test'}\nblocked: send_email after outside text needs a person"
+ },
+ "agents-19": {
+  "out": "right text in the first 1: 50%\nright text in the first 3: 75%\naverage 1/place (MRR): 0.62\ncard fee       fault: none\nopen account   fault: none\nhome loan      fault: search\nopening hours  fault: answer"
+ },
+ "agents-20": {
+  "out": "model  think       19 tokens  0.00019  ok\ntool   get_price    0 tokens  0.00000  ok\ntool   get_price    0 tokens  0.00000  KeyError\nslowest part and total cost are now easy to find: 0.00019"
+ },
+ "agents-21": {
+  "out": "The yearly card fee is 460 taka. (source: fees.pdf)\nYour balance is 120 taka.\nNot done. Tell me 'yes' to block it.\nYour card is blocked now.\nI do not know. A person will answer you soon.\n[('asha', 'documents'), ('rafi', 'balance'), ('asha', 'block_card'), ('asha', 'block_card'), ('asha', 'documents')] | blocked: {'asha'}"
+ },
+ "agents-22": {
+  "out": "1. Workflow or agent?\n   Fixed steps: workflow. Steps that change: agent.\n2. What are the steps of RAG?\n   Load, cut, embed, store, find, rerank, answer with sources.\n3. Why does RAG give a wrong answer?\n   Usually the right text was not found. Check the search first.\n4. Why both word and meaning search?\n   Words find codes and names. Meaning finds other wording.\n5. How do you stop an endless loop?\n   A step limit, a cost limit, and stop when nothing new comes.\n6. How do you make tools safe?\n   Check inputs in code, least rights, a person for risky steps.\n7. What is prompt injection?\n   Outside text that gives orders to your agent.\n8. How do you test an agent?\n   Fixed tasks, check the final result and the tools it used."
+ },
+ "langgraph-1": {
+  "out": "AIMessage\nA savings account is a safe place in a bank where your money grows a little."
+ },
+ "langgraph-2": {
+  "out": "system  You help in a tea shop. Answer in one short sentence.\nhuman   Do you have green tea?\nai      Yes, we have green tea.\nhuman   How much is it?\nai      It is 40 taka a cup."
+ },
+ "langgraph-3": {
+  "out": "System: You write for children. At most 15 words.\nHuman: Explain: interest\nanswer: The bank says thank you with a little extra money when you keep yours there."
+ },
+ "langgraph-4": {
+  "out": "Tea |grows |in |Sylhet.||\nCapital of Bangladesh? -> Dhaka\nLargest sea beach there? -> Cox's Bazar"
+ },
+ "langgraph-5": {
+  "out": "topic='card' urgent=True summary='5000 taka taken with the card'\ncall the card team now"
+ },
+ "langgraph-6": {
+  "out": "emi | Count the monthly payment of a loan. yearly_rate is a percent, such as 12.\n{'loan': 'number', 'yearly_rate': 'number', 'months': 'integer'}\n23,537 taka\nValidationError - the wrong input was stopped"
+ },
+ "langgraph-7": {
+  "out": "human  How much are 3 cakes?\nai     [\"get_price{'item': 'cake'}\"]\ntool   50\nai     [\"multiply{'a': 50, 'b': 3}\"]\ntool   150\nai     Three cakes cost 150 taka."
+ },
+ "langgraph-8": {
+  "out": "[asha-1] My name is Asha. -> Nice to meet you, Asha.  (2 messages)\n[asha-1] What is my name? -> You are Asha.  (4 messages)\n[rafi-1] What is my name? -> You have not told me yet.  (2 messages)"
+ },
+ "langgraph-9": {
+  "out": "76 rules.pdf | Savings account. You need 500 taka to open it. Bring your NID and one photo.\n46 rules.pdf | Lost card. Call 16000 at once and we block it.\n46 rules.pdf | A new card costs 460 taka and comes in 7 days.\n58 rules.pdf | Hours. Branches are open from 10 to 4, Sunday to Thursday."
+ },
+ "langgraph-10": {
+  "out": "0.71  2019  You need 200 taka to open a savings account.\n0.71  2026  You need 500 taka to open a savings account.\nonly 2026: You need 500 taka to open a savings account."
+ },
+ "langgraph-11": {
+  "out": "ai    {'query': 'new card days'}\ntool  A new card costs 460 taka and comes in 7 days. (source: card.pdf)\nai    It comes in 7 days (card.pdf)."
+ },
+ "langgraph-12": {
+  "out": "the model gets: I am [REDACTED_EMAIL], ****0123. Help me.\nanswer: Sure, what is the problem?"
+ },
+ "langgraph-13": {
+  "out": "{'cups': 3, 'total': 60, 'text': '3 cups, 60 taka'}\ngraph TD;\n\t__start__([<p>__start__</p>]):::first\n\tcount(count)\n\twrite(write)\n\t__end__([<p>__end__</p>]):::last\n\t__start__ --> count;\n\tcount --> write;\n\twrite --> __end__;"
+ },
+ "langgraph-14": {
+  "out": "My card was stolen -> A person will call you in 5 minutes.\nWhat is the fee? -> I will look it up in our rules."
+ },
+ "langgraph-15": {
+  "out": "{'status': 'done', 'notes': ['form came in', 'read the form', 'checked the NID'], 'cost': 0.7}\nMessagesState already has: ['messages']"
+ },
+ "langgraph-16": {
+  "out": "try 1: too long\ntry 2: no price\ntry 3: good\nBring your NID and 460 taka to your branch."
+ },
+ "langgraph-17": {
+  "out": "now:    ['tea', '(thanks)', 'cake', '(thanks)']\nsaved steps: 6\nfrom the old step: ['tea', '(thanks)', 'coffee', '(thanks)']"
+ },
+ "langgraph-18": {
+  "out": "sent 500 to Nila\nwaiting: Send 9000 taka to Rafi?\n   yes -> sent 9000 to Rafi\nwaiting: Send 9000 taka to Rafi?\n   no -> cancelled"
+ },
+ "langgraph-19": {
+  "out": "4 read, 1 bad: ['Login is slow']"
+ },
+ "langgraph-20": {
+  "out": "asha | Remember: speak Bangla with me -> I will remember.\nasha | What do you know? -> speak Bangla with me\nrafi | What do you know? -> I know nothing about you yet."
+ },
+ "langgraph-21": {
+  "out": "front > card_team | Your new card is on the way.\nfront > loan_team | The loan form is in your email.\nfront > loan_team > card_team | Your new card is on the way."
+ },
+ "langgraph-22": {
+  "out": "note:   looking in rules.pdf\nnote:   found 1 text\nstep:   {'search': {'facts': 'The fee is 460 taka.'}}\nword:   The \nword:   fee \nword:   is \nword:   460 \nword:   taka.\nstep:   {'write': {'answer': 'The fee is 460 taka.'}}"
+ },
+ "langgraph-23": {
+  "out": "stopped: a bug in our code | saved: ['rates'] | next: ('report',)\nafter the fix: ['rates', 'report'] {'rates': 3, 'report': 2}"
+ },
+ "langgraph-24": {
+  "out": "asha: What is the yearly card fee?\n  The yearly fee is 460 taka.\n  asks: Block the card of asha? -> yes\nasha: Someone stole my card!\n  Your card is blocked. A new one comes in 7 days.\nrafi: Who will win the match?\n  I do not know. A person will answer you.\nblocked: ['asha']"
+ },
+ "langgraph-25": {
+  "out": "passed: test_normal_message\npassed: test_long_message_never_reaches_the_model"
+ },
+ "langgraph-26": {
+  "out": "{'answer': 'Hello, this is message 1 from you.', 'messages': 2}\n{'answer': 'Hello, this is message 2 from you.', 'messages': 4}\n{'answer': 'Hello, this is message 1 from you.', 'messages': 2}\n401 422"
+ },
+ "langgraph-28": {
+  "out": "1. LangChain or LangGraph?\n   Ready agent and parts, or your own flow with full control.\n2. What is state?\n   The shared data. Nodes read it and return only the changes.\n3. What is a reducer?\n   The rule for joining old and new values, such as add to a list.\n4. Checkpointer or store?\n   Checkpointer: one chat, every step. Store: facts for all chats.\n5. How does a person approve?\n   interrupt stops and saves. Command(resume=...) goes on.\n6. How do you run items together?\n   Send, with a reducer to collect the results.\n7. What is middleware?\n   Code around each model or tool call: limits, hiding data, retries.\n8. What changed in version 1?\n   create_agent is the standard. create_react_agent is old."
+ },
+ "middleware-1": {
+  "out": "$ curl -s http://localhost:5000/\nHello\n  app: 1 in\n  app:   2 in\n  app:     endpoint\n  app:   2 out\n  app: 1 out"
+ },
+ "middleware-2": {
+  "out": "$ curl -s -w \" [%{http_code}]\" http://localhost:5000/\nWe are back in 10 minutes. [503]\n$ curl -s http://localhost:5000/health\nok"
+ },
+ "middleware-3": {
+  "out": "$ curl -s http://localhost:5000/admin/users\nadmin area, path is now /users\nend of the side road\n$ curl -s http://localhost:5000/tea\nmain road\n$ curl -sI http://localhost:5000/tea | grep X-Shop\nX-Shop: Asha Tea"
+ },
+ "middleware-4": {
+  "out": "$ curl -s http://localhost:5000/wrong\nthe secret salary file\n$ curl -s http://localhost:5000/right\nplease log in\n$ curl -s -H 'X-User: asha' http://localhost:5000/right\nthe secret salary file"
+ },
+ "middleware-5": {
+  "out": "$ curl -s http://localhost:5000/fast\nfast\n  app: GET /fast 200 ok\n$ curl -s http://localhost:5000/slow\nslow\n  app: GET /slow 200 SLOW\n$ curl -s http://localhost:5000/none\n  app: GET /none 404 ok"
+ },
+ "middleware-6": {
+  "out": "$ curl -s http://localhost:5000/\nvisit 1\n$ curl -s http://localhost:5000/\nvisit 2"
+ },
+ "middleware-7": {
+  "out": "$ curl -s http://localhost:5000/pay\n{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.10\",\"title\":\"You need 500 taka more.\",\"status\":409}\n  app: LOG NotEnoughMoney: You need 500 taka more.\n$ curl -s http://localhost:5000/bug\n{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.6.1\",\"title\":\"Something went wrong\",\"status\":500}\n  app: LOG Exception: password=123 at server 7"
+ },
+ "middleware-8": {
+  "out": "$ curl -si http://localhost:5000/api/balance | grep -iE 'cache|^[0-9]'\nCache-Control: no-store\n5000\n$ curl -si http://localhost:5000/home | grep -iE 'cache|home'\nhome\n$ curl -s http://localhost:5000/home?old=1\nthis version is closed"
+ },
+ "middleware-9": {
+  "out": "$ curl -s -w \" [%{http_code}]\" http://localhost:5000/\npublic [200]\n$ curl -s -w \"[%{http_code}]\" http://localhost:5000/account\n[401]"
+ },
+ "middleware-10": {
+  "out": "$ curl -s http://localhost:5000/\nopen for all\n$ curl -s http://localhost:5000/rates\n{\"error\":\"wrong or missing API key\"}\n$ curl -s -H 'X-Api-Key: test-key' http://localhost:5000/rates\n{\"usd\":122.5}"
+ },
+ "middleware-11": {
+  "out": "$ curl -si -H 'X-Correlation-ID: call-77' http://localhost:5000/pay | grep -iE 'corr|done'\nX-Correlation-ID: call-77\ndone\n  app: info: Shop[0] => id call-77 money checked\n  app: info: Shop[0] => id call-77 money sent"
+ },
+ "middleware-12": {
+  "out": "$ curl -s -H 'Content-Type: application/json' -H 'X-Sign: wrong' -d '{\"order\":\"A7\",\"amount\":500}' http://localhost:5000/webhook\nwrong signature\n$ curl -s -H 'Content-Type: application/json' -H \"X-Sign: $SIGN\" -d '{\"order\":\"A7\",\"amount\":500}' http://localhost:5000/webhook\ngot 500 for A7"
+ },
+ "middleware-13": {
+  "out": "$ curl -si http://localhost:5000/ | grep -iE 'HTTP|x-|Hello'\nHTTP/1.1 202 Accepted\nX-Status-Was: 202\nHello\n  app: already started: True\n  app: cannot add a header now"
+ },
+ "middleware-14": {
+  "out": "$ for i in 1 2 3 4; do curl -s -X POST http://localhost:5000/login; echo; done\nwrong password\nwrong password\nwrong password\nToo many tries. Wait one minute.\n$ curl -s http://localhost:5000/\nno limit here"
+ },
+ "middleware-15": {
+  "out": "$ curl -s http://localhost:5000/send/700\nsent 700\n  app: middleware: /send/700\n  app: filter: amount is 700\n$ curl -s -o /dev/null -w '[%{http_code}]' http://localhost:5000/send/9000\n[400]\n  app: middleware: /send/9000\n  app: filter: amount is 9000\n$ curl -s http://localhost:5000/\nhome\n  app: middleware: /"
+ },
+ "middleware-16": {
+  "out": "$ dotnet run\npassed  closed: stops the request\npassed  open: goes on"
+ },
+ "middleware-17": {
+  "out": "$ curl -s -o /dev/null -w \"[%{http_code}]\" http://localhost:5000/balance/1\n[401]\n  app: nobody /balance/1 401\n$ curl -s -H 'X-Api-Key: key-app' http://localhost:5000/balance/1\n{\"id\":1,\"taka\":5000}\n  app: mobile-app /balance/1 200\n$ curl -s -o /dev/null -w \"[%{http_code}]\" -H 'X-Api-Key: key-app' http://localhost:5000/broken\n[500]\n  app: mobile-app /broken 200\n  app: fail: Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware[1]\n  app:       An unhandled exception has occurred while executing the request.\n  app:       System.Exception: database is down\n$ for i in 1 2; do curl -s -o /dev/null -w \"[%{http_code}]\" -H 'X-Api-Key: key-app' http://localhost:5000/balance/1; done\n[200][429]\n  app: mobile-app /balance/1 200\n  app: mobile-app /balance/1 429\n$ curl -s -H 'X-Api-Key: key-atm' http://localhost:5000/balance/1\n{\"id\":1,\"taka\":5000}\n  app: atm /balance/1 200"
  }
 }

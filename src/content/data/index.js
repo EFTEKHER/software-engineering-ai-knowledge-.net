@@ -21,6 +21,10 @@ const load = {
   banking: () => import("./banking.js"),
   frontend: () => import("./frontend.js"),
   hosting: () => import("./hosting.js"),
+  genai: () => import("./genai.js"),
+  agents: () => import("./agents.js"),
+  langgraph: () => import("./langgraph.js"),
+  middleware: () => import("./middleware.js"),
 };
 export const isSection = (id) => Object.hasOwn(load, id);
 export function shapeSection(id, raw, outputs) {

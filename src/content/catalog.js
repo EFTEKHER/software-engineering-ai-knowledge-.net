@@ -38,6 +38,9 @@ export const groups = [
     page: "Data & AI",
     name: "AI · এআই",
     items: [
+      data("genai"),
+      data("agents"),
+      data("langgraph"),
       data("ml"),
       data("dl"),
       data("cv"),
@@ -147,6 +150,7 @@ export const groups = [
           [29, "Login and security · Login ও নিরাপত্তা"],
         ],
       ),
+      data("middleware"),
       data("frontend"),
       topic(
         "microservices",
@@ -495,6 +499,14 @@ export const goals = [
     "MLOps",
   ),
   path(
+    "Generative AI engineer · Generative AI engineer",
+    "Python",
+    "Generative AI",
+    "Build Agents and RAG",
+    "LangChain and LangGraph",
+    "Docker",
+  ),
+  path(
     "AI and vision engineer · AI ও vision engineer",
     "Python",
     "Machine Learning",
@@ -510,6 +522,7 @@ export const goals = [
     "Git",
     "Web API basics",
     "ASP.NET Core in full",
+    ".NET Middleware",
     "Nginx and IIS",
   ),
   path(
