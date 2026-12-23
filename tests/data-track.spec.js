@@ -293,6 +293,8 @@ test("Every Angular preview starts, fits and works", async ({ page }) => {
       await frame.getByLabel("Name").focus();
       await expect(root).toContainText("not the same");
       await frame.getByLabel("Again").fill("1234");
+      await expect(root).not.toContainText("not the same"); // the button moves up now
+      await page.waitForTimeout(100);
       await button("Save").click();
       await expect(root).toContainText("Saved for Asha");
     },
@@ -329,6 +331,7 @@ test("Every Angular preview starts, fits and works", async ({ page }) => {
       await expect(root).toContainText("Not enough balance");
       await frame.getByLabel("Taka").fill("700");
       await expect(root).not.toContainText("Not enough balance"); // the button moves up now
+      await page.waitForTimeout(100);
       await button("Next").click();
       await button("Yes, send").click();
       await expect(root).toContainText("Balance: 4300");
