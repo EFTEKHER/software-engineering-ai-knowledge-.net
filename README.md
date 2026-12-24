@@ -21,8 +21,8 @@ npm run build
 
 ## What is included
 
-- One map for the whole site (`src/content/catalog.js`): 47 sections in 8 groups. Home, the side menu, group pages and search all read it.
-- **Data & AI** (`#learn/<section>/<lesson>`): 422 short English + Bangla lessons in 17 sections (also Angular, Generative AI, agents and RAG, LangChain and LangGraph, .NET middleware, Power BI, Nginx and IIS, Banking Systems and Frontend, where pages and React apps run inside the lesson), each ordered From scratch → Intermediate → Advanced → Job ready. Results and charts come from really running the code: `npm run lessons:run`. `npm run test:data` checks every lesson.
+- One map for the whole site (`src/content/catalog.js`): every section and its group. Home, the side menu, group pages and search all read it.
+- **Data & AI** (`#learn/<section>/<lesson>`): over 1100 short English + Bangla lessons in 50 sections (from Python and .NET to Java, PHP, Node.js, Flutter, cyber security, blockchain, quantum computing, browser tests and DevOps; also Angular, Generative AI, agents and RAG, LangChain and LangGraph, .NET middleware, Power BI, Nginx and IIS, Banking Systems and Frontend, where pages and React apps run inside the lesson), each ordered From scratch → Intermediate → Advanced → Job ready. Results and charts come from really running the code: `npm run lessons:run`. `npm run test:data` checks every lesson.
 - 16 modules and all 320 topic entries from the supplied curriculum.
 - Expanded reference chapters for every topic: 720 additional code examples and roughly 5,650 added code lines across the curriculum, with topic-specific mechanics, decisions, edge cases, and bilingual explanations.
 - Chapter contents navigation, within-chapter text/code search, connected-topic links, copy/download controls, and Markdown chapter export.
