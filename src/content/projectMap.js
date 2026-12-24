@@ -259,6 +259,11 @@ export const projectMap = {
     13,
     "Project: two rooms without quarrels · Project: ঝগড়াহীন দুই ঘর",
   ],
+  "#learn/javascript": [
+    "javascript",
+    15,
+    "Project: a cash desk, the rules · Project: ক্যাশ কাউন্টার, নিয়ম",
+  ],
   "#learn/django": [
     "django",
     12,

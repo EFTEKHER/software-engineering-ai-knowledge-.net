@@ -3061,5 +3061,52 @@
  },
  "quantum-16": {
   "out": "Simulating molecules and materials    large gain expected\nTaking big numbers apart (Shor)       large gain, needs error correction\nUnsorted search (Grover)              square root, often eaten up by overhead\nPlanning and optimisation             open, no proof so far\nMachine learning on normal data       mostly no advantage so far\nDatabases, websites, Excel            none\n\n'1000 times faster than a supercomputer': 3/5 read the paper first\n'Our quantum AI predicts shares':          1/5 advertising\n\nWhat is a qubit in one sentence?\n  an arrow of two numbers, its squares are the chances\n\nSuperposition or a mixture?\n  H after H gives 0 again, a mixture stays chance\n\nWhy no copies?\n  all gates are linear, a copy machine would not be\n\nWhat is decoherence?\n  the surroundings look, and the state is lost\n\nPhysical or logical qubit?\n  real and faulty / made of many, corrected\n\nWhich keys does Shor break?\n  RSA, DH, elliptic curves. Not AES-256, not SHA-256"
+ },
+ "javascript-14": {
+  "out": "$ node app.js\nAsha Store 598 taka VAT 15 %\ncart closed with 2 items\ncarts so far: 1\n(report is loaded now)\nbig report\ntrue undefined"
+ },
+ "javascript-15": {
+  "out": "$ node --test\n✔ adds and takes away\n✔ 5 percent from 1000 taka, not one taka before\n✔ the old state is never changed\n✔ no sale without goods or with too little money\n✔ the day ends at midnight in Dhaka, not in London\n✔ remembers everything, survives damaged storage\n✔ listeners hear real changes only\nℹ tests 7\nℹ pass 7\nℹ fail 0"
+ },
+ "javascript-16": {
+  "out": "",
+  "img": "/data/javascript-16.webp"
+ },
+ "javascript-17": {
+  "out": "server stopped, network off, page loaded anew: still sells",
+  "img": "/data/javascript-17.webp"
+ },
+ "javascript-0": {
+  "out": "Asha drinks 4 cups string number undefined\ntrue false true false true\n0.30000000000000004 0.30 1 1024 -3\n12.5 NaN 12 0 10 52\n0 -> counts as false\n\"\" -> counts as false\nnull -> counts as false\nundefined -> counts as false\nnull -> counts as false\n[] -> counts as true\n{} -> counts as true\n\"0\" -> counts as true\nno city 10 0\n9007199254740992 9007199254740993n 1000000"
+ },
+ "javascript-1": {
+  "out": "115 135 42\n75 5 undefined\nmy-first-blog-post\n81 81 81 calculated 1 time\nfunction functions with a name may stand below"
+ },
+ "javascript-2": {
+  "out": "1410\nAsha > Chan > Babul > Asha\n[ 1, 10, 9 ] [ 1, 9, 10 ]\nAsha true true 4\nDhaka 3 orders\nSylhet 1 orders\nBabul 120 no note\nfalse true\n[ 'Asha', 'Babul', 'Chan' ] true 2 4\nAsha"
+ },
+ "javascript-3": {
+  "out": "[ 'Rice', 'Tea', 'Oil' ]\n....ID-7 hahaha a true\n4 [ 'চাঁ', 'দ' ]\n১২,৩৪,৫৬৭৳ | 12,34,567\nFriday, 25 December 2026 | ২৫ ডিসেম্বর, ২০২৬ এ ১২:৩০ AM\nগতকাল | ৩ সপ্তাহে\nrice, tea, and oil | আম কলা ঢাকা\n8 days until the new year\n[ '01711-111111', '01822222222' ] 24.12.2026"
+ },
+ "javascript-4": {
+  "out": "ok 3\nShopError: Count must be 1 or more count \nShopError: This is no JSON  (because: SyntaxError)\nShopError: Count must be 1 or more count \nopen\nclose, always\ndone\nopen\nclose, always\nTypeError\n[ null, 'Count must be 1 or more' ]"
+ },
+ "javascript-5": {
+  "out": "1166 {\"owner\":\"Asha\",\"taka\":1166} 1 true\nmay I write the balance? false | still 1166\nthis is lost: TypeError\n1168\n[ 'tea of 1' ]\ntrue true false"
+ },
+ "javascript-6": {
+  "out": "one after the other: 100 ms\ntogether: 50 ms, cheapest 80\n[ 90, 'C is closed', 80 ]\nfirst good one: B\n{ results: [ 1, 4, 9, 16, 25 ], most: 2 }\nworked at try 3\nthe user has left"
+ },
+ "javascript-7": {
+  "out": "1 normal code\n2 still normal code\n3 promise\n3b microtask\n4 promise after it\n5 timer\nvar: [ 3, 3, 3 ] let: [ 0, 1, 2 ]\none long block, clicks served: 0\ncut into pieces, clicks served: yes"
+ },
+ "javascript-8": {
+  "out": "[ 49, 196, 441, 784 ]\nshop\n  src\n    app.js\n  README.md\nfound 21 after 2 pages\n[ 'Sat', 'Sun', 'Mon' ] 9\nreceipt: 80"
+ },
+ "javascript-12": {
+  "out": "same result: true | Set is faster: true\nb was not used for longest: [ 'c', 'a', 'd' ]\nlikes tea | disappears together with the person\nclock really stopped: true\nno Worker here"
+ },
+ "javascript-18": {
+  "out": "[ 1, NaN, NaN ]\n [object Object] object function\ncba\nfinally first\ntry\n2 false\nfalse [ 1, 2, 3 ]\nsaved abc\n[ 1, 2, 3 ] no\n[ true, false, false ]\nvar, let, const?\n  function / block / block and not reassigned\nHoisting?\n  declarations are known before their line, let and const may not be used yet\nEvent delegation?\n  one listener high up, closest() finds the button\nCORS?\n  the server says which other sites may read its answers. A rule of the browser\nShallow or deep copy?\n  {...a} copies one level, structuredClone all\nMap or object?\n  Map for changing keys of any type, objects for fixed fields"
  }
 }

@@ -121,3 +121,20 @@ console.log(await p.textContent("#state")); console.log((await p.locator("#histo
     print(r.stdout.rstrip())
     from PIL import Image
     Image.open(png).convert("RGB").save(os.environ["CHART"], "WEBP", quality=82)
+DESK = pathlib.Path(__file__).resolve().parent.parent / "samples/cashdesk"
+def cashdesk_tests():
+    r = subprocess.run("node --test", shell=True, cwd=DESK, env=env, capture_output=True, text=True)
+    if r.returncode: raise SystemExit(r.stdout[-3000:])
+    print("$ node --test"); print(clean(r.stdout))
+def desk_photo(pages, size=(400, 640)):
+    import pyweb_lab as w
+    s = subprocess.Popen([sys.executable, "-m", "http.server", "5000", "--directory", str(DESK)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.8)
+    try: w.photo(LAB, pages, *size)
+    finally: s.terminate(); shutil.rmtree(LAB / "shots", ignore_errors=True)
+TAP = lambda *ids: " ".join(f"await p.click('[data-add={i}]');" for i in ids)
+def cashdesk_page(): desk_photo([("tap", "/", TAP("oil", "oil", "oil", "oil", "oil", "soap", "tea")), ("paid", None, "await p.fill('#given', '1500'); await p.click('#pay');"), ("Bangla", None, TAP("rice", "milk") + " await p.click('#lang');")])
+def cashdesk_offline():
+    desk_photo([("with internet", "/", "await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(500);" + TAP("tea") + " await p.click('#pay');"),
+        ("server off, page loaded anew", None, "(await import('node:child_process')).execSync(\"pkill -f 'http[.]server 5000'\"); await p.context().setOffline(true); await p.reload(); await p.waitForSelector('#today');"),
+        ("goes on selling", None, TAP("egg", "egg") + " await p.fill('#given', '500'); await p.click('#pay');")])
+    print("server stopped, network off, page loaded anew: still sells")

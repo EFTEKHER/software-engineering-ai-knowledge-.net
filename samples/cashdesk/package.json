@@ -1,0 +1,1 @@
+{ "name": "cashdesk", "private": true, "type": "module", "scripts": { "start": "npx http-server -p 5000 -c-1", "test": "node --test" } }

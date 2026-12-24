@@ -1,0 +1,171 @@
+# 1
+Two lines are worth learning by heart: || replaces also 0 and an empty text, ?? replaces only null and undefined. For a discount of 0 percent that is the difference between right and wrong.
+দুই লাইন মুখস্থ রাখার মতো: || 0 আর খালি লেখাও বদলায়, ?? শুধু null আর undefined বদলায়। 0 শতাংশ discount-এ এটাই ঠিক আর ভুলের পার্থক্য।
+@ console.log(9007199254740993, 9007199254740993n, 1_000_000);
+Very big whole numbers lose accuracy. With n at the end they become BigInt and stay exact.
+খুব বড় পূর্ণ সংখ্যা নির্ভুলতা হারায়। শেষে n দিলে BigInt হয়, ঠিক থাকে।
+@ user.address?.city ?? "no city"
+?. stops at null instead of throwing an error.
+?. null পেলে error না দিয়ে থেমে যায়।
+# 2
+moneyBox builds a new room at each call. Asha's box and Babul's box do not know each other. React hooks, counters, caches: nearly everything clever in JavaScript rests on this one idea.
+moneyBox প্রতি call-এ নতুন ঘর বানায়। Asha-র bank আর Babul-এর bank একে অন্যকে চেনে না। React hook, counter, cache: JavaScript-এর প্রায় সব চালাকি এই এক ধারণায়।
+@ { vat = 0.15, tip = 0 } = {}
+Named options with default values. Order does not matter.
+Default মানসহ নাম দেওয়া option। ক্রম লাগে না।
+@ const compose = (...steps) =>
+Three dots collect all arguments into an array.
+তিন dot সব argument এক array-তে জড়ো করে।
+# 3
+The line with map and { ...o, paid: true } is the most frequent line in every React project: make a new list in which only one entry is different. Then everybody can see by comparing that something has changed.
+map আর { ...o, paid: true }-ওয়ালা লাইন প্রতি React project-এর সবচেয়ে বেশি লেখা লাইন: নতুন তালিকা, শুধু একটা আলাদা। তখন মিলিয়ে দেখলেই বোঝা যায় কিছু বদলেছে।
+@ const { who, taka: price, note = "no note" } = orders[1];
+Takes fields out, gives one another name, and a third a default.
+ঘর বের করে, একটার নাম বদলায়, আরেকটায় default দেয়।
+@ .reduce((a, b) => a + b, 0)
+The 0 is the start. Without it an empty list throws an error.
+0 হলো শুরু। না দিলে খালি তালিকায় error।
+# 4
+The Bangla word for moon has four signs for the computer but two for the reader. For limits such as "at most 60 letters" count with Segmenter, otherwise a sign is torn apart in the middle.
+"চাঁদ" computer-এর কাছে চার চিহ্ন, পাঠকের কাছে দুই। "বড়জোর 60 অক্ষর"-এর মতো সীমায় Segmenter দিয়ে গুনুন, না হলে চিহ্ন মাঝখানে ছিঁড়ে যায়।
+@ timeZone: "Asia/Dhaka"
+The same moment, shown as on a clock in Dhaka: past midnight, so already the 25th.
+একই মুহূর্ত, ঢাকার ঘড়িতে: মধ্যরাত পেরিয়ে গেছে, তাই 25 তারিখ।
+@ .match(/01\d{3}-?\d{6}/g)
+A pattern: 01, three digits, perhaps a dash, six digits. g means: all of them.
+নকশা: 01, তিন অঙ্ক, হয়তো dash, ছয় অঙ্ক। g মানে সবগুলো।
+# 5
+Your own error class carries more than a sentence: the field. So the form can colour exactly this box red. And cause keeps the original reason, so nothing is lost for the search.
+নিজের error class শুধু বাক্য নয়, field-ও বহন করে। তাই form ঠিক সেই ঘর লাল করতে পারে। আর cause মূল কারণ রাখে, খোঁজার সময় কিছু হারায় না।
+@ if (!(e instanceof ShopError)) throw e;
+Catch only what you understand.
+শুধু যা বোঝেন তাই ধরুন।
+@ finally { console.log("close, always"); }
+Runs after return and after an error as well.
+return-এর পরেও চলে, error-এর পরেও।
+# 6
+The last line shows how it works inside: methods are not in the object, but in the prototype that all savings accounts share. A million accounts need the function pay only once.
+শেষ লাইন ভেতরের কথা দেখায়: method object-এ নেই, আছে prototype-এ, যা সব savings account ভাগ করে। দশ লাখ account-এও pay function একবারই লাগে।
+@ get balance() { return this.#taka; }
+Looks like a field, can only be read.
+ঘরের মতো দেখায়, শুধু পড়া যায়।
+@ const bound = a.pay.bind(a)
+Ties this firmly to a.
+this-কে a-র সাথে শক্ত করে বাঁধে।
+# 7
+limited is worth gold: five hundred pictures to load, but only six at a time. All workers take from the same queue, whoever is finished takes the next one. Fourteen words of code that others install a package for.
+limited সোনার মতো দামি: পাঁচশো ছবি আনতে হবে, কিন্তু একসাথে শুধু ছয়টা। সব কর্মী একই queue থেকে নেয়, যার শেষ সে পরেরটা নেয়। এর জন্য অনেকে package install করে।
+@ const [a, b] = await Promise.all([ask("A", 50, 90), ask("B", 50, 80)]);
+Both are already running before await begins.
+await শুরুর আগেই দুটো চলছে।
+@ stop.abort(new Error("the user has left"))
+The same signal goes into fetch(url, { signal }) and really stops the download.
+একই signal fetch(url, { signal })-এ দিলে download সত্যি থামে।
+# 8
+Learn the order once and most riddles of JavaScript disappear. In interviews this question comes nearly always: normal code, then microtasks (promises), then timers.
+ক্রমটা একবার শিখলে JavaScript-এর বেশিরভাগ ধাঁধা মেটে। Interview-তে প্রায় সব সময় আসে: সাধারণ code, তারপর microtask (promise), তারপর timer।
+@ for (var i = 0, old = []; i < 3; i++) old.push(() => i);
+var has one variable for all rounds, so all three see the last value. let makes a new one each time.
+var-এ সব পাকের জন্য এক variable, তাই তিনটাই শেষ মান দেখে। let প্রতিবার নতুন বানায়।
+@ busy(5); await pause();
+A short breath between the pieces: now clicks get their turn.
+টুকরাগুলোর মাঝে ছোট দম: এখন click সুযোগ পায়।
+# 9
+Only two of three pages were fetched, because break also stops the generator. The caller sees a simple loop and knows nothing of pages. That is good design: the difficulty is in one place.
+তিন পাতার মাত্র দুইটা আনা হলো, কারণ break generator-ও থামায়। যে ডাকে সে সাধারণ loop দেখে, পাতার কথা জানে না। ভালো design এটাই: কঠিন অংশ এক জায়গায়।
+@ .take(4).toArray()
+Iterators have their own map, filter and take. Nothing runs until toArray asks.
+Iterator-এর নিজের map, filter, take আছে। toArray না চাওয়া পর্যন্ত কিছু চলে না।
+@ yield* tree(f, depth + 1);
+Passes on all values of another generator.
+অন্য generator-এর সব মান পার করে দেয়।
+# 10
+Data at the top, draw() below: after each change everything is drawn anew from the data. React works after the same principle. The entry <b>Tea</b> stays plain text, because textContent never builds HTML.
+উপরে data, নিচে draw(): প্রতি বদলের পরে data থেকে সব নতুন করে আঁকা হয়। React একই নীতিতে চলে। <b>Tea</b> সাধারণ লেখাই থাকে, কারণ textContent কখনো HTML বানায় না।
+@ const button = event.target.closest("[data-do]");
+Which button was it? The attribute data-do says what is to be done.
+কোন button ছিল? data-do attribute বলে কী করতে হবে।
+@ new FormData(event.target).get("text")
+Reads all fields of a form by their names.
+Form-এর সব ঘর নাম ধরে পড়ে।
+# 11
+later waits until you pause for a quarter of a second. Without it five letters would be five requests. Together with abort the page always shows the answer to your last question.
+later আপনি সিকি সেকেন্ড থামা পর্যন্ত অপেক্ষা করে। না থাকলে পাঁচ অক্ষরে পাঁচ request হতো। abort-এর সাথে মিলে পাতা সব সময় শেষ প্রশ্নের উত্তর দেখায়।
+@ new URLSearchParams({ q })
+Encodes spaces and special signs correctly.
+ফাঁকা জায়গা আর বিশেষ চিহ্ন ঠিকভাবে encode করে।
+@ if (e.name !== "AbortError")
+An abort is no mistake but our own wish.
+Abort ভুল নয়, আমাদের নিজের ইচ্ছা।
+# 12
+The program does not care where it is stored: add, day and clear look the same for both. That is an interface in practice, without a special word for it. Copy the page into a file of your own and it says IndexedDB.
+Program-এর কিছু যায় আসে না কোথায় রাখা: দুটোতেই add, day, clear একই। এটাই বাস্তবে interface, আলাদা শব্দ ছাড়াই। পাতাটা নিজের file-এ copy করলে IndexedDB লেখা আসে।
+@ .createIndex("day", "day")
+A register, so that one day is found without reading everything.
+সূচি, যেন সব না পড়েই এক দিন পাওয়া যায়।
+@ }).catch(() => memory);
+Forbidden or full? Then go on without keeping.
+নিষেধ বা ভর্তি? তাহলে না রেখেই চলো।
+# 13
+Two rules cover nearly everything: do not search in lists again and again, and for each "start" write the matching "stop" at once. The rest you find with the Performance tab of the browser, not by guessing.
+দুই নিয়মে প্রায় সব ধরা পড়ে: তালিকায় বারবার খুঁজবেন না, আর প্রতি "শুরু"-র সাথে সাথেই "থামা" লিখুন। বাকিটা browser-এর Performance tab-এ পাবেন, আন্দাজে নয়।
+@ this.#m.delete(this.#m.keys().next().value)
+A Map keeps the order. The first key is the oldest.
+Map ক্রম রাখে। প্রথম key সবচেয়ে পুরোনো।
+@ new Worker(URL.createObjectURL(new Blob([work])))
+Normally the worker lies in its own file.
+সাধারণত worker নিজের file-এ থাকে।
+# 14
+Three doors through which foreign things come in: text, links, messages from other windows. At each one stands a short question. Together with a good CSP header from the server that is more than most sites have.
+বাইরের জিনিস তিন দরজা দিয়ে ঢোকে: লেখা, link, অন্য window-র বার্তা। প্রতিটায় ছোট এক প্রশ্ন দাঁড়িয়ে। Server-এর ভালো CSP header-সহ এটা বেশিরভাগ site-এর চেয়ে বেশি।
+@ $("safe").textContent = comment;
+The picture tag is only shown, never created.
+Picture tag শুধু দেখানো হয়, তৈরি হয় না।
+@ FRIENDS.has(event.origin)
+The browser fills in origin, the sender cannot forge it.
+origin browser বসায়, প্রেরক নকল করতে পারে না।
+# 15
+"(report is loaded now)" comes only at the end. On a website that means: the first page is small and quick, the rest follows when somebody clicks. This is called code splitting, and Vite does it by itself with import().
+"(report is loaded now)" আসে একেবারে শেষে। Website-এ এর মানে: প্রথম পাতা ছোট আর দ্রুত, বাকি আসে কেউ click করলে। নাম code splitting, import() দিলে Vite নিজেই করে।
+@ export { created };
+The import sees always the current value, not a copy.
+import সব সময় এখনকার মান দেখে, copy নয়।
+@ using c = cart.createCart()
+New: calls Symbol.dispose at the end of the block, also after an error.
+নতুন: block-এর শেষে Symbol.dispose ডাকে, error হলেও।
+# 16
+change never alters anything, it gives back something new or exactly the old one. So the store sees with a single === whether anything happened. The test with Object.freeze proves it.
+change কখনো কিছু বদলায় না, নতুন কিছু বা ঠিক পুরোনোটাই ফেরত দেয়। তাই store এক === দিয়েই দেখে কিছু হয়েছে কি না। Object.freeze-ওয়ালা test তা প্রমাণ করে।
+@ const { [action.id]: n = 0, ...rest } = state.lines;
+Takes one entry out, rest is the list without it.
+এক লেখা বের করে, rest হলো বাকি তালিকা।
+@ if (!items.length || !(action.given >= total)) return state;
+Written like this, NaN is refused too.
+এভাবে লিখলে NaN-ও ফেরত যায়।
+# 17
+All of draw is a translation: state in, page out. If something looks wrong, you look at the state first. That halves every search for a mistake.
+পুরো draw একটা অনুবাদ: state ঢোকে, পাতা বেরোয়। কিছু ভুল দেখালে আগে state দেখুন। এতে ভুল খোঁজা অর্ধেক হয়।
+@ const el = (tag, props = {}, ...kids) =>
+Three lines instead of a library. Text always comes in as text.
+Library-র বদলে তিন লাইন। লেখা সব সময় লেখা হয়েই ঢোকে।
+@ window.addEventListener("storage", () => store.refresh());
+Two tabs open? Both show the same.
+দুই tab খোলা? দুটোই একই দেখায়।
+# 18
+The test below is honest: we really switch off the server and the network, load the page anew and sell something. The sales from before are still there. That is what an app must be able to do in a country with power cuts.
+নিচের test সৎ: সত্যি server আর network বন্ধ করে পাতা আবার load করি আর বেচি। আগের বিক্রিও আছে। লোডশেডিংয়ের দেশে app-এর এটা পারতেই হবে।
+@ if (old) { fresh.catch(() => {}); return old; }
+Shows the stored version at once, the new one is there next time.
+সাথে সাথে রাখা version দেখায়, নতুনটা পরেরবার।
+@ const PANTRY = "cashdesk-1";
+Raise it with each release. activate then throws away the old pantry.
+প্রতি release-এ বাড়ান। activate পুরোনো ভাঁড়ার ফেলে দেয়।
+# 19
+Write the three live tasks from memory until they take five minutes each. debounce, Promise.all and brackets come so often that knowing them already gives you calm for the rest.
+তিন live কাজ মুখস্থ থেকে লিখুন, যতক্ষণ না প্রতিটায় পাঁচ মিনিট লাগে। debounce, Promise.all আর bracket এত আসে যে এগুলো জানলেই বাকিটায় শান্ত থাকবেন।
+@ if (!--left) ok(r);
+The last one that is finished opens the door.
+সবার শেষে যে শেষ হয় সে দরজা খোলে।
+@ console.log([1, 2, 3].map(parseInt));
+map hands over three things: value, index, list. parseInt takes the first two.
+map তিন জিনিস দেয়: মান, index, তালিকা। parseInt প্রথম দুটো নেয়।

@@ -369,6 +369,14 @@ export const dataSections = [
     bn: "তীর, gate আর আসল algorithm, নিজের laptop-এ।",
   },
   {
+    id: "javascript",
+    name: "JavaScript",
+    icon: "🟨",
+    count: 19,
+    en: "The language of the browser, from the first value to an app without internet.",
+    bn: "Browser-এর ভাষা, প্রথম মান থেকে internet ছাড়া চলা app পর্যন্ত।",
+  },
+  {
     id: "projects",
     name: "Real Projects",
     icon: "🏆",
