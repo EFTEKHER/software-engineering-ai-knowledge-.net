@@ -1,0 +1,9 @@
+{% extends "store/base.html" %}
+{% block main %}
+  <form><input name="q" value="{{ request.GET.q }}" placeholder="What do you need?" aria-label="Search"></form>
+  {% for p in page %}
+    <div class="card"><span><b>{{ p.name }}</b><br>{{ p.price }} taka</span>
+      {% if p.stock %}<form method="post" action="{% url 'change_cart' p.pk %}">{% csrf_token %}<button name="do" value="add">Add</button></form>{% else %}sold out{% endif %}</div>
+  {% empty %}<p>Nothing found.</p>{% endfor %}
+  {% if page.has_next %}<a href="{% querystring page=page.next_page_number %}">More</a>{% endif %}
+{% endblock %}

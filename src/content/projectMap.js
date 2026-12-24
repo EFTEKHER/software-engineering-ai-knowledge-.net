@@ -233,6 +233,11 @@ export const projectMap = {
     21,
     "Project: the online shop, order by order · Project: online দোকান, order ধরে ধরে",
   ],
+  "#learn/django": [
+    "django",
+    12,
+    "Project: an online shop · Project: online দোকান",
+  ],
   "#learn/flask": [
     "flask",
     14,

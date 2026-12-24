@@ -1,0 +1,7 @@
+{% extends "store/base.html" %}
+{% block main %}
+  <h2>Thank you! Order {{ order.pk }}</h2>
+  <p>{{ order.get_state_display }}, to {{ order.address }}</p>
+  {% for l in order.lines.all %}<div class="card"><span>{{ l.count }} x {{ l.product.name }}</span><b>{{ l.price }} taka each</b></div>{% endfor %}
+  <h3>Total: {{ order.total }} taka</h3>
+{% endblock %}

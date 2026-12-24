@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+  <meta name="viewport" content="width=device-width">
+  <title>{% block title %}Village Shop{% endblock %}</title>
+  <style>
+    body { font: 17px system-ui; margin: 0; background: #f7f5f0; color: #2b2a26 } header { background: #7a4b17; color: #fff; padding: 12px 16px; display: flex; gap: 16px; align-items: center } header a, header button { color: #fff; background: none; border: 0; font: inherit; text-decoration: none } header b { flex: 1 }
+    main { padding: 16px } .card { background: #fff; border-radius: 12px; padding: 12px 14px; margin: 10px 0; display: flex; justify-content: space-between; align-items: center; gap: 8px } main button { background: #7a4b17; color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; font: inherit }
+    input { font: inherit; padding: 9px; border: 1px solid #c9c0ae; border-radius: 8px; width: 92%; margin: 4px 0 10px } .error { background: #fde4e1; padding: 10px; border-radius: 8px } .errorlist, .helptext { color: #a02; font-size: 14px } form.inline { display: inline }
+  </style>
+  <header><b><a href="{% url 'products' %}">Village Shop</a></b><a href="{% url 'cart' %}">Cart ({{ in_cart }})</a>
+    {% if user.is_authenticated %}<form class="inline" method="post" action="{% url 'logout' %}">{% csrf_token %}<button>{{ user.username }}, out</button></form>{% else %}<a href="{% url 'login' %}">Log in</a>{% endif %}</header>
+  <main>{% for m in messages %}<p class="error" role="alert">{{ m }}</p>{% endfor %}{% block main %}{% endblock %}</main>
+</html>

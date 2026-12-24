@@ -1,0 +1,6 @@
+{% extends "store/base.html" %}
+{% block main %}
+  <h2>{{ title|default:"Log in" }}</h2>
+  <form method="post">{% csrf_token %}{{ form.as_div }}<input type="hidden" name="next" value="{{ next }}"><button>{{ title|default:"Log in" }}</button></form>
+  {% if not title %}<p><a href="{% url 'join' %}">I am new here</a></p>{% endif %}
+{% endblock %}

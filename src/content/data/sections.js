@@ -313,6 +313,14 @@ export const dataSections = [
     bn: "ছোট, স্বাধীন, দ্রুত: Python-এ website ও API।",
   },
   {
+    id: "django",
+    name: "Django",
+    icon: "🎸",
+    count: 16,
+    en: "Everything included: database, admin, login, API.",
+    bn: "সব সাথেই: database, admin, login, API।",
+  },
+  {
     id: "projects",
     name: "Real Projects",
     icon: "🏆",

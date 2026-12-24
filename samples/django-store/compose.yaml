@@ -1,0 +1,16 @@
+services:
+  web:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      SECRET_KEY: ${SECRET_KEY:?please set SECRET_KEY}
+      HOSTS: localhost
+      DB_HOST: db
+      DB_PASSWORD: ${DB_PASSWORD:?please set DB_PASSWORD}
+    depends_on: { db: { condition: service_healthy } }
+  db:
+    image: postgres:17-alpine
+    environment: { POSTGRES_DB: store, POSTGRES_PASSWORD: "${DB_PASSWORD}" }
+    volumes: ["data:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "postgres"], interval: 3s, retries: 20 }
+volumes: { data: {} }

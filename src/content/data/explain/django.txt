@@ -1,0 +1,162 @@
+# 1
+Addresses and functions stand in two files. urls.py is the table of contents, views.py the content. In a big project you always begin to read in urls.py.
+ঠিকানা আর function দুই file-এ। urls.py সূচিপত্র, views.py ভেতরের লেখা। বড় project-এ পড়া সব সময় urls.py থেকে শুরু।
+@ path("hello/<slug:name>/", views.hello, name="hello"),
+slug: letters, digits, dashes. The name at the end is used for links.
+slug: অক্ষর, অঙ্ক, dash। শেষের name link-এ লাগে।
+@ def hello(request, name):
+Each view gets the request first and then the parts of the address.
+প্রতি view আগে request পায়, তারপর ঠিকানার অংশ।
+# 2
+You have not written one line of SQL, and still there are two tables with a connection, a unique rule and an order. In the result you see how Django describes the change to itself.
+SQL এক লাইনও লেখেননি, তবু সংযোগ, unique নিয়ম আর ক্রমসহ দুই table। ফলে দেখুন Django বদলটা নিজে কীভাবে বর্ণনা করে।
+@ on_delete=models.PROTECT, related_name="products"
+PROTECT: a category with products cannot be deleted. CASCADE would delete the products with it.
+PROTECT: product থাকলে category মোছা যায় না। CASCADE হলে product-ও মুছত।
+@ class State(models.TextChoices):
+A fixed list with a name for the computer and one for people.
+Computer-এর জন্য এক নাম, মানুষের জন্য আরেক নামসহ স্থির তালিকা।
+@ created = models.DateTimeField(auto_now_add=True)
+Is filled in by itself when the row is made.
+Row তৈরি হলে নিজেই ভরে।
+# 3
+Twenty lines, and your colleagues can already work. Many companies chose Django only because of this page. In a job interview you can show it in one minute.
+বিশ লাইন, আর সহকর্মীরা এখনই কাজ করতে পারেন। অনেক company শুধু এই পাতার জন্যই Django বেছেছে। Interview-তে এক মিনিটে দেখানো যায়।
+@ list_editable = ["taka", "live"]
+These can be changed directly in the list.
+এগুলো সরাসরি list-এই বদলানো যায়।
+@ list_select_related = ["category"]
+Fetches the category together with the product. Otherwise there is one query more for each row.
+Product-এর সাথে category আনে। না হলে প্রতি row-তে এক query বেশি।
+@ @admin.action(description="Put into the shop")
+Your own button for all marked rows.
+চিহ্নিত সব row-র জন্য নিজের button।
+# 4
+Read the double underscore as "and there": customer__name__startswith means: go to the customer, there to the name, there it begins with. With this you walk through all tables.
+Double underscore পড়ুন "আর সেখানে" হিসেবে: customer__name__startswith মানে customer-এ যাও, সেখানে name, সেখানে শুরু হয়। এভাবে সব table ঘোরা যায়।
+@ Order.objects.select_related("customer")
+For one partner (ForeignKey): a JOIN, one query.
+এক সঙ্গীর জন্য (ForeignKey): JOIN, এক query।
+@ Customer.objects.prefetch_related("orders")
+For many partners: a second query for all together.
+অনেক সঙ্গীর জন্য: সবার জন্য দ্বিতীয় এক query।
+@ .update(stock=F("stock") - 1)
+The database calculates itself. And because of stock__gte=1 it never falls below zero.
+Database নিজেই হিসাব করে। আর stock__gte=1 থাকায় শূন্যের নিচে নামে না।
+# 5
+ProductList has no code for pages, none for "not found" and none for sorting. All of that lies in the parent class. The template product_list.html is found by its name.
+ProductList-এ পাতা ভাগ, "not found" বা sort-এর code নেই। সব parent class-এ। product_list.html template নাম দেখেই পাওয়া যায়।
+@ paginate_by = 3
+Three per page. The template gets page_obj and paginator.
+প্রতি পাতায় তিন। Template পায় page_obj আর paginator।
+@ <a href="{% querystring page=page_obj.next_page_number %}">next</a>
+Changes only page in the address and keeps the search word.
+ঠিকানায় শুধু page বদলায়, search শব্দ থাকে।
+@ def get_absolute_url(self):
+Each product knows its own address. Also the admin then shows "View on site".
+প্রতি product নিজের ঠিকানা জানে। Admin-ও তখন "View on site" দেখায়।
+# 6
+The user typed 01711-222333 with a dash, and 01711222333 was saved. A good form is not only strict, it is also kind: it repairs what is clear.
+User dash দিয়ে 01711-222333 লিখেছেন, জমা হয়েছে 01711222333। ভালো form শুধু কড়া নয়, দয়ালুও: যা পরিষ্কার, নিজে ঠিক করে নেয়।
+@ fields = ["phone", "start", "end"]                # confirmed is our business
+A list of what is allowed. Everything else sent along is ignored.
+কী কী চলবে তার তালিকা। সাথে পাঠানো বাকি সব উপেক্ষা।
+@ {% csrf_token %}
+Without this line Django refuses each POST.
+এই লাইন ছাড়া Django প্রতি POST ফেরায়।
+# 7
+Look at get_object_or_404(request.user.notes, ...). We do not search in all notes and then check. We only search in those of this user. So the check cannot be forgotten.
+get_object_or_404(request.user.notes, ...) দেখুন। সব note-এ খুঁজে পরে যাচাই করি না। শুধু এই user-এর note-এ খুঁজি। তাই যাচাই ভোলা যায় না।
+@ settings.AUTH_USER_MODEL
+Never write User directly in a model. So your own user class can come in later.
+Model-এ কখনো সরাসরি User লিখবেন না। তাহলে পরে নিজের user class আসতে পারে।
+@ @permission_required("shop.view_note", raise_exception=True)
+Rights are given to groups in the admin: "Staff may see notes".
+অধিকার admin-এ group-কে দেওয়া হয়: "Staff note দেখতে পারে"।
+# 8
+If you know ASP.NET Core or Express, you know this already: "before, next, after". Only the word next is called get_response here.
+ASP.NET Core বা Express জানলে এটা চেনা: "আগে, next, পরে"। শুধু next-এর নাম এখানে get_response।
+@ response = get_response(request)                  # all inner layers and the view
+The line in the middle. Above it is the way in, below it the way out.
+মাঝের লাইন। উপরে ঢোকার পথ, নিচে বেরোনোর।
+@ def process_exception(self, request, e):
+Is called when a view has crashed. The secret details stay inside.
+View crash করলে ডাকা হয়। গোপন খুঁটিনাটি ভেতরেই থাকে।
+# 9
+One class, and there is a list, one item, create, change and delete, with search, order, pages and rights. Therefore Django REST Framework stands in so many job advertisements.
+এক class, আর আছে list, এক জিনিস, তৈরি, বদল, মোছা, সাথে search, ক্রম, পাতা, অধিকার। তাই এত চাকরির বিজ্ঞাপনে Django REST Framework।
+@ fields = ["id", "name", "taka", "in_stock"]
+Only these leave the house. The exact stock is our secret.
+শুধু এগুলো বাইরে যায়। Stock-এর ঠিক সংখ্যা গোপন।
+@ return request.method in permissions.SAFE_METHODS
+SAFE_METHODS are GET, HEAD and OPTIONS: looking is allowed for everybody.
+SAFE_METHODS হলো GET, HEAD আর OPTIONS: দেখা সবার জন্য খোলা।
+@ @action(detail=True, methods=["post"])
+An address of your own beside the five: /products/1/sell/
+পাঁচটার পাশে নিজের ঠিকানা: /products/1/sell/
+# 10
+120 presses in 16 threads, in both directions, half of them doubles. At the end there are 60 moves, 60 messages, and still exactly 2000 taka. A bank wants to see exactly this kind of test.
+16 thread-এ 120 চাপ, দুই দিকে, অর্ধেক দুইবার করে। শেষে 60 লেনদেন, 60 message, আর ঠিক 2000 টাকাই। Bank ঠিক এমন test দেখতে চায়।
+@ Account.objects.select_for_update().filter(pk__in=[source_id, target_id]).order_by("pk")
+Holds both rows, always the smaller number first.
+দুই row ধরে, সব সময় ছোট নম্বর আগে।
+@ transaction.on_commit(lambda:
+Runs only when everything is really stored.
+সব সত্যি জমা হলে তবেই চলে।
+@ name="never_below_zero"
+The database keeps this rule too, even against wrong code.
+Database-ও এই নিয়ম রাখে, ভুল code-এর বিরুদ্ধেও।
+# 11
+on_commit is important here: without it the worker could be quicker than the database, look for the order and not find it. This bug appears only under load and drives people mad.
+on_commit এখানে জরুরি: এটা ছাড়া worker database-এর চেয়ে দ্রুত হয়ে order খুঁজে না-ও পেতে পারত। এই bug শুধু চাপের সময় আসে আর মানুষকে পাগল করে।
+@ retry_backoff=True, max_retries=5
+Try again after 1, 2, 4, 8 seconds.
+1, 2, 4, 8 সেকেন্ড পরে আবার চেষ্টা।
+@ .filter(pk=order_id, mailed=False).update(mailed=True):       # never twice
+If the task runs twice, the second time changes no row and sends no mail.
+Task দুইবার চললে দ্বিতীয়বারে কোনো row বদলায় না, mail-ও যায় না।
+# 12
+The command check --deploy is a free security expert. Let it run in GitHub Actions, then nobody can forget one of these settings.
+check --deploy command বিনা খরচের security বিশেষজ্ঞ। GitHub Actions-এ চালান, কেউ কোনো setting ভুলতে পারবে না।
+@ cache.get_or_set("best",
+Is it in the cache? Take it. If not, calculate it and store it for 5 minutes.
+Cache-এ আছে? নাও। না থাকলে হিসাব করে 5 মিনিট রাখো।
+@ @receiver([post_save, post_delete], sender=Product)
+Each change throws the old answer away. Attention: update() and bulk_create send no signal.
+প্রতি বদল পুরোনো উত্তর ফেলে দেয়। সাবধান: update() আর bulk_create signal পাঠায় না।
+# 13
+checkout is the most important function of the shop. Read it like a story: look for the same key, hold the products, check each one, reduce the stock, write the order. If anything goes wrong, nothing has happened.
+checkout দোকানের সবচেয়ে জরুরি function। গল্পের মতো পড়ুন: একই key খোঁজো, product ধরো, প্রতিটা যাচাই, stock কমাও, order লেখো। কিছু ভুল হলে কিছুই হয়নি।
+@ price = models.PositiveIntegerField()  # as it was on that day
+The bill never changes again.
+Bill আর কখনো বদলায় না।
+@ select_for_update().filter(pk__in=wanted).order_by("pk")
+Hold all products of the cart, always in the same order.
+Cart-এর সব product ধরো, সব সময় একই ক্রমে।
+# 14
+Count how much Django did for us: login, sessions, forms against forgery, the whole office for the staff. Our own code is only what makes this shop special.
+গুনুন Django কত কিছু করে দিয়েছে: login, session, জালিয়াতি-রোধী form, কর্মীদের পুরো অফিস। আমাদের code শুধু যা এই দোকানকে বিশেষ করে।
+@ @require_POST
+Whoever changes something must use POST, with the token against forgery.
+কিছু বদলাতে POST লাগবেই, জালিয়াতি-রোধী token-সহ।
+@ get_object_or_404(request.user.orders
+Only his own orders are searched.
+শুধু নিজের order-এ খোঁজা হয়।
+@ def has_change_permission(self, request, obj=None):
+A bill that is written cannot be changed, not even in the office.
+লেখা bill বদলানো যায় না, অফিসেও না।
+# 15
+Look at the test with 12 customers and 5 pieces: exactly 5 orders and stock 0. Tell this one in your interview, and how you did it, and you have answered three questions at once.
+12 customer আর 5 পিসের test দেখুন: ঠিক 5 order, stock 0। Interview-তে এটা বলুন, কীভাবে করেছেন তাও, তিন প্রশ্নের উত্তর একসাথে।
+@ class Crowd(TransactionTestCase):
+Real threads with real connections to PostgreSQL.
+আসল thread, PostgreSQL-এ আসল সংযোগ।
+@ with self.assertNumQueries(
+If somebody builds in an N+1 problem next month, this test turns red.
+কেউ পরের মাসে N+1 সমস্যা ঢোকালে এই test লাল হয়।
+# 16
+Question 9 separates students from colleagues. Whoever has once changed a big table in a running system answers it with a story and not with a definition.
+নয় নম্বর প্রশ্ন ছাত্র আর সহকর্মী আলাদা করে। চালু system-এ যে একবার বড় table বদলেছে, সে সংজ্ঞা নয়, গল্প বলে উত্তর দেয়।
+@ one vote per user (UniqueConstraint)
+Not an if but a rule in the database. Then two quick clicks do no harm either.
+if নয়, database-এর নিয়ম। তখন দুই দ্রুত click-ও ক্ষতি করে না।

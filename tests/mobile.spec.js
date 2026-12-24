@@ -134,6 +134,7 @@ test("Home, sections and data lessons fit a phone screen", async ({ page }) => {
     "n8n",
     "pyplus",
     "flask",
+    "django",
   ])
     pages.push(`#learn/${id}/1`, `#learn/${id}/9`, `#learn/${id}/20`);
   for (const hash of pages) {

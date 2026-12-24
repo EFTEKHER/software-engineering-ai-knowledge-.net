@@ -2650,7 +2650,7 @@
   "out": "$ curl -F photo=@cat.png localhost:5000/photos\n{\"name\":\"6ffa14e336d641c2ac978f19582fb94e.png\"}\n$ curl localhost:5000/photos/<name>\nHTTP/1.1 200 OK\nContent-Disposition: inline; filename=<name>.png\nContent-Type: image/png\n$ a script with the name cat.png\n{\"error\":\"Only PNG and JPG\"}\n 415\n$ 3 MB\n{\"error\":\"At most 2 MB\"}\n 413\n$ curl localhost:5000/photos/..%2Fapp.py\n404"
  },
  "flask-12": {
-  "out": "$ the first time\n{\"taka\":1250000,\"waited\":\"long\",\"year\":2026}\n$ the second time\n{\"taka\":1250000,\"waited\":\"not at all\",\"year\":2026}\n$ curl -d 'mail=asha@example.com' localhost:5000/invite\n{\"job\":\"<id>\",\"text\":\"The mail is on its way\"}\n 202\n$ what did the worker do?\nTask app.send_mail retry: Retry\nTask app.send_mail succeeded\n$ stop the worker"
+  "out": "$ the first time\n{\"taka\":1250000,\"waited\":\"long\",\"year\":2026}\n$ the second time\n{\"taka\":1250000,\"waited\":\"not at all\",\"year\":2026}\n$ curl -d 'mail=asha@example.com' localhost:5000/invite\n{\"job\":\"<id>\",\"text\":\"The mail is on its way\"}\n 202\n$ what did the worker do?\nTask app.send_mail retry: Retry\nTask app.send_mail succeeded\n$ stop the worker\nok"
  },
  "flask-13": {
   "out": "$ pytest -q --no-header -p no:cacheprovider\n......                                                                   [100%]\n6 passed in 0.04s"
@@ -2672,5 +2672,54 @@
  "flask-15": {
   "out": "$ flask --app clinic db upgrade\n$ flask --app clinic add-doctor 01700000000 'Dr. Rahman' --password lab-doctor-1\nDr. Rahman can log in now\n$ curl -i localhost:5000/\nHTTP/1.1 302 FOUND\nLocation: /login?next=%2F",
   "img": "/data/flask-15.webp"
+ },
+ "django-0": {
+  "out": "$ curl localhost:5000/\n<h1>Welcome to my shop</h1>\n$ curl localhost:5000/hello/Asha/\nHello Asha!\n$ curl -i localhost:5000/hello/Asha\nHTTP/1.1 301 Moved Permanently\nLocation: /hello/Asha/\n$ curl 'localhost:5000/search/?q=tea'\n{\"you search\": \"tea\", \"method\": \"GET\"}"
+ },
+ "django-1": {
+  "out": "$ python manage.py makemigrations shop\nMigrations for 'shop':\n  shop/migrations/0001_initial.py\n    + Create model Category\n    + Create model Product\n$ python try.py\nTea, 60 taka | Not visible yet | 2 products\nTea, 65 taka\nProtectedError - there are still products in it"
+ },
+ "django-2": {
+  "out": "",
+  "img": "/data/django-2.webp"
+ },
+ "django-3": {
+  "out": "$ python try.py\n[120, 300]\n1 2\n{'taka__sum': 460}\n[{'name': 'Asha', 'n': 2, 'taka': 420}, {'name': 'Babul', 'n': 1, 'taka': 40}, {'name': 'Chan', 'n': 0, 'taka': 0}]\nqueries, slow: 4\nqueries, select_related: 1\nqueries, prefetch_related: 2\nsold: 1 sold again: 0"
+ },
+ "django-4": {
+  "out": "",
+  "img": "/data/django-4.webp"
+ },
+ "django-5": {
+  "out": "",
+  "img": "/data/django-5.webp"
+ },
+ "django-6": {
+  "out": "$ curl -i localhost:5000/\nHTTP/1.1 302 Found\nLocation: /accounts/login/?next=/\n$ asha logs in\n302\n$ her notes\n{\"user\": \"asha\", \"notes\": [{\"id\": 1, \"text\": \"Buy rice\"}]}\n$ a note of babul: curl -b jar localhost:5000/notes/2/\n404\n$ the report\n403"
+ },
+ "django-7": {
+  "out": "$ curl -i localhost:5000/\nHTTP/1.1 200 OK\nx-quick: yes\npage\n  server: in  /\n  server: out 200\n$ curl localhost:5000/ -H 'user-agent: BadBot'\nno bots, please 403\n  server: in  /\n  server: out 403\n$ curl localhost:5000/crash/ -H 'accept: application/json'\n{\"error\": \"Something went wrong\"} 500\n  server: in  /crash/\n  server: out 500"
+ },
+ "django-8": {
+  "out": "$ curl localhost:5000/api/products/\n{\"count\":3,\"next\":\"http://localhost:5000/api/products/?page=2\",\"previous\":null,\"results\":[{\"id\":1,\"name\":\"Rice\",\"taka\":80,\"in_stock\":true},{\"id\":2,\"name\":\"Tea\",\"taka\":60,\"in_stock\":true}]}\n$ write without login\n{\"detail\":\"Authentication credentials were not provided.\"} 401\n$ get a token\neyJhbGciOiJIUzI1NiIs\n$ write with the token\n{\"id\":4,\"name\":\"Honey\",\"taka\":500,\"in_stock\":false} 201\n$ nonsense\n{\"name\":[\"This field may not be blank.\"],\"taka\":[\"Ensure this value is greater than or equal to 1.\"]} 400\n$ curl 'localhost:5000/api/products/?search=tea&ordering=-taka'\n{\"count\":2,\"next\":null,\"previous\":null,\"results\":[{\"id\":3,\"name\":\"Green tea\",\"taka\":140,\"in_stock\":true},{\"id\":2,\"name\":\"Tea\",\"taka\":60,\"in_stock\":true}]}\n$ curl localhost:5000/api/products/1/sell/ -d n=99\n{\"error\":\"not enough\"} 409"
+ },
+ "django-9": {
+  "out": "$ python try.py\nanswers: 120 moves: 60 messages: 60\ntogether: 2000 taka\nrefused: Asha has only 1000"
+ },
+ "django-10": {
+  "out": "$ curl -X POST localhost:5000/orders/\n{\"order\": 1} 201\n$ a moment later\n{\"mailed\": true, \"reminders\": 2}\n$ what did the worker do?\n      2 Task shop.tasks.confirm received\n      1 Task shop.tasks.confirm retry\n      1 Task shop.tasks.confirm succeeded\n      7 Task shop.tasks.remind received\n      7 Task shop.tasks.remind succeeded\n      1 mail to customer of order\n$ stop the worker\nok"
+ },
+ "django-11": {
+  "out": "$ curl localhost:5000/best/\n{\"best\": [{\"name\": \"P199\", \"taka\": 200}, {\"name\": \"P198\", \"taka\": 199}], \"queries\": 1}\n$ once more\n{\"best\": [{\"name\": \"P199\", \"taka\": 200}, {\"name\": \"P198\", \"taka\": 199}], \"queries\": 0}\n$ after a price change\n{\"ok\": true}{\"best\": [{\"name\": \"P0\", \"taka\": 999}, {\"name\": \"P199\", \"taka\": 200}], \"queries\": 1}\n$ DEBUG=True: python manage.py check --deploy\nsecurity.W004) You have not set a value for the SECURE_HSTS_SECONDS setting. If your entir\nsecurity.W008) Your SECURE_SSL_REDIRECT setting is not set to True. Unless your site shoul\nsecurity.W012) SESSION_COOKIE_SECURE is not set to True. Using a secure-only session cooki\nsecurity.W016) You have 'django.middleware.csrf.CsrfViewMiddleware' in your MIDDLEWARE, bu\nsecurity.W018) You should not have DEBUG set to True in deployment.\n$ with production settings\nSystem check identified no issues (0 silenced)."
+ },
+ "django-12": {
+  "out": "$ python try.py\nOrder 1: 220 taka, 2 x Rice, 1 x Tea\nOrder 1: 220 taka, 2 x Rice, 1 x Tea\nno: Only 1 of Rice left\nno: Your cart is empty\nstock: {'Rice': 1, 'Tea': 9} orders: 1"
+ },
+ "django-13": {
+  "out": "$ curl localhost:5000/api/products/\n{\"products\": [{\"id\": 1, \"name\": \"Honey\", \"price\": 500, \"in_stock\": true}, {\"id\": 2, \"name\": \"Mustard oil\", \"price\": 210,",
+  "img": "/data/django-13.webp"
+ },
+ "django-14": {
+  "out": "$ python manage.py test\ntest_all_or_nothing ... ok\ntest_buying_with_the_real_pages ... ok\ntest_nobody_sees_the_order_of_another ... ok\ntest_same_key_same_order ... ok\ntest_the_list_stays_quick ... ok\ntest_the_old_bill_keeps_the_old_price ... ok\ntest_12_customers_want_5_pieces ... ok\nRan 7 tests in 1.606s\nOK\n$ docker compose up -d --build\ndb running\nweb running\n$ curl localhost:8000/api/products/\n{\"products\": []} 200\n$ curl -I localhost:8000/static/admin/css/base.css\nHTTP/1.1 200 OK"
  }
 }

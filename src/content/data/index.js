@@ -9,6 +9,7 @@ export const levels = [
   ["phd", "Research project, PhD level · গবেষণা project, PhD মান"],
 ];
 const load = {
+  django: () => import("./django.js"),
   flask: () => import("./flask.js"),
   pyplus: () => import("./pyplus.js"),
   n8n: () => import("./n8n.js"),

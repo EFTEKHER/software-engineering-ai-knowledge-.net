@@ -1,0 +1,17 @@
+{% extends "store/base.html" %}
+{% block main %}
+  <h2>Your cart</h2>
+  {% for l in lines %}
+    <div class="card"><span><b>{{ l.product.name }}</b><br>{{ l.count }} x {{ l.product.price }} = {{ l.sum }} taka</span>
+      <form method="post" action="{% url 'change_cart' l.product.pk %}">{% csrf_token %}<input type="hidden" name="back" value="cart">
+        <button name="do" value="less" aria-label="one less">-</button> <button name="do" value="add" aria-label="one more">+</button></form></div>
+  {% empty %}<p>Still empty.</p>{% endfor %}
+  {% if lines %}
+    <h3>Total: {{ total }} taka</h3>
+    <form method="post" action="{% url 'place_order' %}">{% csrf_token %}
+      <input type="hidden" name="key" value="{{ key }}">
+      <label>Address <input name="address" required minlength="5"></label>
+      <button>Order now, pay at the door</button>
+    </form>
+  {% endif %}
+{% endblock %}

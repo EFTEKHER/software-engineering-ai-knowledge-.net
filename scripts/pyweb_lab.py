@@ -61,8 +61,9 @@ def base():
         (b / "config/urls.py").write_text('from django.contrib import admin\nfrom django.urls import include, path\n\nurlpatterns = [path("admin/", admin.site.urls), path("", include("shop.urls"))]\n'); (b / "shop/urls.py").write_text("urlpatterns = []\n")
         (b / "shop/tests.py").unlink(); (b / "shop/views.py").write_text(""); (b / "shop/admin.py").write_text("")
     return b
-def django(*commands, log=None, pages=None, size=(430, 640), before=(), settings="", shell=None, tests=False, first="shop/views.py", migrate=True, show=False, users=False, seed=None, after=(), server="python manage.py runserver 5000 --noreload --nothreading"):
+def django(*commands, log=None, pages=None, size=(430, 640), before=(), settings="", shell=None, tests=False, first="shop/views.py", migrate=True, show=False, users=False, seed=None, after=(), prepare=None, base_edit=False, server="python manage.py runserver 5000 --noreload --nothreading"):
     d = LAB / "django"; shutil.rmtree(d, ignore_errors=True); shutil.copytree(base(), d); files(d, first)
+    if prepare: subprocess.run(prepare, shell=True, env=env, check=True, capture_output=True)
     if settings: (d / "config/settings.py").open("a").write("\n" + textwrap.dedent(settings) + "\n")
     if migrate: sh("python manage.py makemigrations shop", d, ok=True, quiet=not show); sh("python manage.py migrate #! python manage.py migrate -v 0", d, ok=True, quiet=True)
     if users: sh("x #! python manage.py shell -v 0", d, ok=True, quiet=True, typed="from django.contrib.auth.models import User\nUser.objects.create_superuser('boss','b@x.com','lab-boss-123')\nUser.objects.create_user('asha','a@x.com','lab-asha-123')\nUser.objects.create_user('babul','c@x.com','lab-babul-123')\n")
@@ -105,3 +106,41 @@ def clinic_tests():
     p = subprocess.Popen("gunicorn -b :5000 -w 3 'clinic:create_app()'", shell=True, cwd=d, env=env, stderr=open(d / "g.txt", "w"), start_new_session=True)
     try: wait(p, d / "g.txt"); time.sleep(1); print("$ gunicorn -b :5000 -w 3 'clinic:create_app()'"); print(len(re.findall("Booting worker", (d / "g.txt").read_text())), "workers"); sh("curl localhost:5000/login #! curl -s -o /dev/null -w '%{http_code}' $B/login", d)
     finally: os.killpg(p.pid, 15)
+
+STORE = here.parent / "samples/django-store"
+def store():
+    d = LAB / "store"; shutil.rmtree(d, ignore_errors=True); shutil.copytree(STORE, d); env.update(DB_PASSWORD="pass", DB_NAME="storelab", PYTHONWARNINGS="ignore"); (d / "static-files").mkdir(exist_ok=True)
+    subprocess.run("docker exec pg psql -qU postgres -c 'DROP DATABASE IF EXISTS storelab WITH (FORCE)' -c 'DROP DATABASE IF EXISTS test_storelab WITH (FORCE)' -c 'CREATE DATABASE storelab'", shell=True, check=True, capture_output=True); sh("python manage.py migrate -v 0", d, ok=True, quiet=True); return d
+def store_rules():
+    d = store(); sh("python try.py #! python manage.py shell -v 0", d, ok=True, typed="""
+import uuid
+from store.models import *
+from store.services import *
+asha = User.objects.create_user("asha"); rice = Product.objects.create(name="Rice", price=80, stock=3); tea = Product.objects.create(name="Tea", price=60, stock=10); key = uuid.uuid4()
+def buy(cart, key):
+    try: o = checkout(asha, cart, "House 7, Dhaka", key); print(f"{o}: {o.total} taka,", ", ".join(f"{l.count} x {l.product}" for l in o.lines.all()))
+    except CannotBuy as e: print("no:", e)
+
+buy({rice.pk: 2, tea.pk: 1}, key)
+buy({rice.pk: 2, tea.pk: 1}, key)
+buy({tea.pk: 5, rice.pk: 2}, uuid.uuid4())
+buy({}, uuid.uuid4())
+print("stock:", dict(Product.objects.values_list("name", "stock")), "orders:", Order.objects.count())
+
+""")
+def store_pages():
+    d = store(); sh("seed #! python manage.py shell -v 0", d, ok=True, quiet=True, typed="from store.models import *\nUser.objects.create_superuser('boss','b@x.com','lab-boss-123')\n[Product.objects.create(name=n,price=p,stock=s) for n,p,s in (('Honey',500,4),('Mustard oil',210,9),('Pitha',120,0),('Rice, Dinajpur',80,40))]\n")
+    serve(d, "DEBUG=1 python manage.py runserver 5000 --noreload", ["curl localhost:5000/api/products/ #! curl -s $B/api/products/ | cut -c1-120"], pages=[
+        ("the cart", "/", 'await p.locator("main .card button").nth(0).click(); await p.locator("main .card button").nth(1).click(); await p.locator("main .card button").nth(1).click(); await p.goto("http://localhost:5000/cart/");'),
+        ("the order", "/join/", 'await p.fill("[name=username]", "asha"); await p.fill("[name=phone]", "01711111111"); await p.fill("[name=password1]", "long-enough-1"); await p.fill("[name=password2]", "long-enough-1"); await p.click("main button"); await p.goto("http://localhost:5000/cart/"); await p.fill("[name=address]", "House 7, Dhaka"); await p.getByText("Order now").click(); await p.waitForURL("**/orders/*/");'),
+        ("the office", None, 'await p.context().clearCookies(); await p.goto("http://localhost:5000/admin/login/?next=/admin/store/order/1/change/"); await p.fill("#id_username", "boss"); await p.fill("#id_password", "lab-boss-123"); await p.click("[type=submit]");')], size=(430, 620))
+def store_tests():
+    d = store(); sh("python manage.py test #! python manage.py test -v 2 2>&1 | grep -E '^test_|^Ran|^OK|FAILED|Error' | sed 's/ (.*)//'", d, ok=True)
+    f = d / "Dockerfile"; f.write_text("FROM python:3.13-slim\nWORKDIR /app\nCOPY venv /usr/local/lib/python3.13/site-packages\nCOPY . .\nRUN SECRET_KEY=build python manage.py collectstatic --noinput && useradd app\nUSER app\n" + f.read_text().splitlines()[-1].replace("gunicorn", "python -m gunicorn") + "\n")      # no internet inside a build on this machine
+    (d / ".dockerignore").write_text("static-files\n"); shutil.copytree(VENV + "/lib/python3.13/site-packages", d / "venv", ignore=shutil.ignore_patterns("__pycache__", "tests"))
+    c = d / "compose.yaml"; c.write_text(c.read_text().replace('"8000:8000"', '"5000:8000"')); e = env | {"DB_PASSWORD": "lab"}
+    try:
+        r = subprocess.run("docker compose up -d --build --wait", shell=True, cwd=d, env=e, capture_output=True, text=True, timeout=300)
+        if r.returncode: raise SystemExit(r.stderr[-2500:])
+        time.sleep(5); print("$ docker compose up -d --build"); print(subprocess.run("docker compose ps --format '{{.Service}} {{.State}}'", shell=True, cwd=d, env=e, capture_output=True, text=True).stdout.rstrip()); sh("curl localhost:8000/api/products/ #! curl -s -w ' %{http_code}' $B/api/products/", d); sh("curl -I localhost:8000/static/admin/css/base.css #! curl -sI $B/static/admin/css/base.css | head -1", d)
+    finally: subprocess.run("docker compose down -v --rmi local", shell=True, cwd=d, env=e, capture_output=True); shutil.rmtree(d / "venv", ignore_errors=True)
