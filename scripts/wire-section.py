@@ -3,7 +3,7 @@ group is the id of a group in catalog.js. Run it again to refresh the number of 
 import json, pathlib, re, subprocess, sys
 root = pathlib.Path(__file__).resolve().parent.parent / "src/content"
 id, name, icon, en, bn, group = sys.argv[1:]
-count = int(subprocess.check_output(["node", "-e", f"import('{root}/data/{id}.js').then(m=>console.log(Object.values(m.default).flat().length))"]))
+count = int(subprocess.check_output(["node", "-e", f"import('{root}/data/{id}.js').then(m=>console.log(Object.values(m.default).filter(Array.isArray).flat().length))"]))
 p = root / "data/index.js"; t = p.read_text()
 if f"./{id}.js" not in t: t = re.sub(r"(const load = \{\n)", rf'\1  {id}: () => import("./{id}.js"),\n', t); p.write_text(t)
 p = root / "data/sections.js"; t = p.read_text()

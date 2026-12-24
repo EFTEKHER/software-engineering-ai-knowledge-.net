@@ -694,3 +694,12 @@ aside nav .nav-group-title {
   width: auto;
   max-width: none;
 }
+/* The second example of a lesson. */
+.more-part {
+  margin-top: 36px;
+  padding-top: 8px;
+  border-top: 2px solid var(--line, #d5dde5);
+}
+.more-part .explain-card {
+  margin-top: 16px;
+}

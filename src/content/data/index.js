@@ -113,13 +113,18 @@ export function shapeSection(id, raw, outputs) {
         stepsBn: o.stepsBn,
         note: o.note,
         output: result.out,
+        // A second example under the first one (extra/<section>.js).
+        extra: raw.extra?.[n + 1] && {
+          ...raw.extra[n + 1],
+          output: outputs[`${id}-${n}-more`]?.out,
+        },
         image: result.img,
       };
     });
 }
 /* Puts later lessons into a section. { n, after }: n is the new permanent number, after is the number it follows
    (without it, the lesson goes to the end of its level). */
-export function addLessons(lessons, more) {
+export function addLessons(lessons, more, extra) {
   const all = {};
   let old = 0;
   for (const [level] of levels)
@@ -133,9 +138,11 @@ export function addLessons(lessons, more) {
       if (after && !at) throw new Error(`lesson ${after} is not in ${level}`);
       all[level].splice(at, 0, [n, x]);
     }
-  return Object.fromEntries(
-    Object.entries(all).map(([level, list]) => [level, list.map(([, x]) => x)]),
-  );
+  const list = Object.entries(all).map(([level, x]) => [
+    level,
+    x.map(([, lesson]) => lesson),
+  ]);
+  return { ...Object.fromEntries(list), extra };
 }
 /* explain/<section>.txt: "# 3" starts lesson 3 (counted from 1). First come pairs of lines (English, Bangla)
    about the topic. Then "@ code" is a piece of its code, and the next two lines explain it. */

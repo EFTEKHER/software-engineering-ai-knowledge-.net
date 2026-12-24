@@ -3417,5 +3417,143 @@
  },
  "dotnetfull-4": {
   "out": "$ ask 14 addresses\n/files/bill.pdf      file bill, type pdf (200)\n/staff               staff: nobody (200)\n/products            all products (200)\n/products/7          product 7 (200)\n/orders/0            \"no such page\" (404)\n/bill/2026-12-25     bill of 25 Dec 2026 (200)\n/user/Al             \"no such page\" (404)\n/code/AB123          code AB123 (200)\n/report/2026/apr     report apr 2026 (200)\n/report/2026/may     \"no such page\" (404)\n/shop/today          exact text (200)\n/shop/5              with a rule: 5 (200)\n/shop/pen            plain hole: pen (200)\n/shop/a/b/c          catch-all: a/b/c (200)"
+ },
+ "webapi-0-more": {
+  "out": "$ dotnet run\nGET 101   -> 200 {\"id\":101,\"balance\":900}\nGET 999   -> 404 success: False\nPOST      -> 201 look at /api/accounts/102\nGET new   -> 50 taka"
+ },
+ "webapi-2-more": {
+  "out": "$ 200 people add at the same moment\n{\"people\":200,\"highestId\":200}\n$ PUT /api/staff/7\n{\"id\":7,\"name\":\"Salma\",\"version\":2}\n$ DELETE /api/staff/7, two times\n(204) (404)"
+ },
+ "webapi-3-more": {
+  "out": "$ dotnet run\nOK   alive \nOK   rates come \nOK   private page is closed \nOK   unknown page \nFAIL a wrong hope, to see red 'euro' is not in the answer\n4 of 5 are fine"
+ },
+ "webapi-4-more": {
+  "out": "$ dotnet run\ntrimmed:   [Rahim]\nadd:       Money { Currency = BDT, Amount = 150 }\nmix:       BDT and USD do not mix\nnegative:  Money cannot be negative\nemails:    1 -> rahim@mail.com\ndefault:   Money { Currency = , Amount = 0 }"
+ },
+ "webapi-5-more": {
+  "out": "$ dotnet run\n[{\"kind\":\"card\",\"lastFour\":\"4417\",\"amount\":500,\"status\":\"New\",\"day\":\"01/01/2026\"},{\"kind\":\"bkash\",\"phone\":\"017****00\",\"amount\":200,\"status\":\"Done\",\"day\":\"25/12/2026\"}]\nback:  CardPayment, BkashPayment\ntypo:  The JSON property 'ammount' could not be mapped to any"
+ },
+ "webapi-6-more": {
+  "out": "$ POST /employees/1/raise/10\n{\"salary\":55000} (200)\n$ POST /employees/1/raise/90\n{\"error\":\"a raise is 1 to 20 percent\"} (409)\n$ POST /employees/7/raise/10\n (404)"
+ },
+ "webapi-8-more": {
+  "out": "$ dotnet run\nnothing         Rahim, Rahima, Salma\nname            Rahim, Rahima\nname + branch   Rahim\nsort by salary  Salma, Rahima, Rahim\nbad sort        Rahim, Rahima, Salma\nevil name"
+ },
+ "webapi-9-more": {
+  "out": "$ dotnet run\nRahim: 50000 -> 55000\nSalma: 60000 -> 63000\nrefused, number 2627: the same person is two times in the list"
+ },
+ "webapi-10-more": {
+  "out": "$ dotnet run\nRahim: 2 lines, 910\nSalma: 1 lines, 60\nKarim: 0 lines, 0\ntwo results: Rahim has Pen+Bag, Salma has Khata"
+ },
+ "webapi-11-more": {
+  "out": "$ GET /api/rate\n{\"success\":true,\"data\":121.5,\"error\":null,\"requestId\":\"...\"} (200)\n$ GET /api/staff\n{\"success\":true,\"data\":[\"Rahim\",\"Salma\"],\"error\":null,\"requestId\":\"...\"} (200)\n$ GET /api/staff/9\n{\"success\":false,\"data\":null,\"error\":\"No such person\",\"requestId\":\"...\"} (404)\n$ GET /raw\nnot in the group, so no box (200)\n$ DELETE /api/staff/1\n (204)"
+ },
+ "webapi-12-more": {
+  "out": "$ POST /send/rahim/salma/200\n\"sent, 300 left\" (200)\n$ POST /send/rahim/salma/900\n{\"title\":\"Not enough money\",\"status\":409,\"code\":\"no_money\"} (409)\n$ POST /send/rahim/nobody/50\n{\"title\":\"nobody does not exist\",\"status\":404,\"code\":\"not_found\"} (404)\n$ POST /send/rahim/salma/0\n{\"title\":\"The amount must be more than 0\",\"status\":400,\"code\":\"bad_amount\"} (400)"
+ },
+ "webapi-13-more": {
+  "out": "$ dotnet run\nName               'Name' must not be empty.\nGuarantor          Over 100,000 a guarantor is needed\nAddress            Where should we bring it?\nItems              The same product is in the list two times\nItems[0].Quantity  'Quantity' must be between 1 and 100. You entered 0.\nItems[1].Product   'Product' must not be empty.\ntests: fine"
+ },
+ "webapi-14-more": {
+  "out": "$ dotnet run\ntoken:    eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\nanybody can read it: {\"sub\":\"7\",\"role\":\"staff\"}\nhonest:   True\ncheated:  {\"sub\":\"7\",\"role\":\"admin\"} -> False\nalg none: False"
+ },
+ "webapi-15-more": {
+  "out": "$ a token with the new key\nHTTP/1.1 200 OK welcome\n$ a token with the old key\nHTTP/1.1 200 OK welcome\n$ a token with the leaked key\nHTTP/1.1 401 Unauthorized X-Why: SecurityTokenSignatureKeyNotFoundException"
+ },
+ "webapi-16-more": {
+  "out": "$ karim reads the loans\nlist (200)\n$ karim approves\n (403)\n$ mina approves\napproved (200)\n$ the right is taken from mina, she tries again without a new login\n (403)"
+ },
+ "webapi-17-more": {
+  "out": "$ GET /price/robi/100\n30.00 taka at https://robi.example\n$ GET /price/gp/100\n35.00 taka at https://gp.example\n$ somebody edits sms.json\n  app: robi changed: 0.25\n  app: robi changed: 0.25\n$ GET /price/robi/100, no restart\n25.00 taka at https://robi.example"
+ },
+ "webapi-19-more": {
+  "out": "$ dotnet run\nPayment { Id = A1, Amount = 1250.5, Status = Paid, At = 12/25/2026 10:00:00 +06:00 }\nPayment { Id = A2, Amount = 1250.50, Status = Paid, At =  }\nASK A PERSON A3: status 'ON_HOLD'\nBAD: no txn\nNOT JSON: <html>502 Bad Gatewa"
+ },
+ "webapi-20-more": {
+  "out": "$ dotnet run\n<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\">\n  <soap:Body>\n    <GetBalance xmlns=\"http://bank.example/\">\n      <Account>101</Account>\n    </GetBalance>\n  </soap:Body>\n</soap:Envelope>\n101      -> 900.50 taka\n999      -> fault: Account 999 not found\n<evil/>  -> fault: Account <evil/> not found"
+ },
+ "webapi-21-more": {
+  "out": "$ dotnet run\ntry 1: 503\ntry 2: 503\ntry 3: 200\ntry 1: 410\nfor a person: http://127.0.0.1:5058/gone"
+ },
+ "webapi-22-more": {
+  "out": "$ the start\nfeature: AddBook\nfeature: GetBook\n$ POST /books\nHTTP/1.1 201 Created\nLocation: http://127.0.0.1:5000/books/2\n{\"id\":2,\"title\":\"SQL\"}\n$ GET /books/2\n{\"id\":2,\"title\":\"SQL\"}\n$ GET /books/9\n(404)"
+ },
+ "webapi-23-more": {
+  "out": "$ GET /staff, no packing\n72787 bytes\n$ GET /staff, gzip\n8451 bytes\n$ GET /staff, br\n5303 bytes\n$ GET /photo, br\n50000 bytes\n$ the headers\nContent-Encoding: br\nTransfer-Encoding: chunked\nVary: Accept-Encoding"
+ },
+ "webapi-24-more": {
+  "out": "$ dotnet run\nnew byte[] each time        7,817 KB\nArrayPool                       0 KB\ntext with +=               27,967 KB\nStringBuilder                  62 KB\nstring.Concat                  29 KB\nSplit, 1000 times             156 KB\nSpan, 1000 times                0 KB"
+ },
+ "webapi-1-more": {
+  "out": "$ dotnet run\ntuple:   3 to 9\nparams:  0, 5, 6\nplus 5 | minus or zero | short text hi | list, starts with 1 | something else | \nformat:  1,234,567.89 | 26 % | 007 | 25-Dec-2026 | [left    ] [   right]\nfinally: runs in any case\nresult:  cannot divide by 0\njson:    { \"name\": \"Rahim\" }"
+ },
+ "webapi-7-more": {
+  "out": "$ dotnet run\nRahim: 600 left, late fee 18\nwith closed ones: 2"
+ },
+ "webapi-18-more": {
+  "out": "$ GET /balance\n900\n  app: partner: gives token-1\n$ again\n900\n$ the partner forgets all tokens\n$ GET /balance\n900\n  app: partner: gives token-2"
+ },
+ "webapi-25-more": {
+  "out": "$ dotnet run\nsubject: Your loan of 50,000 taka\nhtml:    <p>Dear Rahim &lt;script&gt;,</p><p>your loan is approved. <a href=\"https://bank.com/loans/7?a=1&amp;b=2\">Open it</a></p>\ntext:    Dear Rahim <script>, / your loan is approved. Open it: https://bank.com/loans/7?a=1&b=2\nerror:   No value for amount\nerror:   A subject has one line"
+ },
+ "webapi-26-more": {
+  "out": "$ dotnet run\n25 Dec 10:00:00 017 -> ok\n25 Dec 10:00:10 017 -> wait 50 seconds\n25 Dec 10:01:01 017 -> ok\n25 Dec 10:05:05 017 -> 5 codes today, come back tomorrow\n26 Dec 10:05:05 017 -> ok\none IP asks for 500 phones: 20 sent"
+ },
+ "webapi-27-more": {
+  "out": "$ Rahim logs in\n\"in\" (200)\n$ a thief knows the password and logs in too\n\"in\" (200)\n$ Rahim changes it, wrong old one\n\"The old password is wrong\" (400)\n$ Rahim changes it\n\"changed\" (200)\n$ Rahim opens his page\nRahim's page (200)\n$ the thief opens it\n (401)"
+ },
+ "webapi-28-more": {
+  "out": "$ dotnet run\n10 codes, they look like xxxxx-xxxxx (11 letters)\nfirst code:       True\nthe same again:   False\ntyped badly:      True\na wrong one:      False\nleft:             8\nan old one after new paper: False"
+ },
+ "webapi-30-more": {
+  "out": "$ curl -X POST /pay, and 0.3 seconds later: kill -TERM (an update)\npaid (200)\n  app: 0. payment starts\n  app: 1. stop signal: no new visitors\n  app: 2. payment is saved\n  app: 3. logs are written, connections closed\n  app: 4. everything is closed\n$ curl /ready afterwards\n000 (nobody answers any more)"
+ },
+ "webapi-31-more": {
+  "out": "$ dotnet test\nPassed RaiseTests.Good_percents(percent: 1, expected: 50500)\nPassed RaiseTests.Good_percents(percent: 20, expected: 60000)\nPassed RaiseTests.Good_percents(percent: 10, expected: 55000)\nPassed RaiseTests.Bad_percents_change_nothing(percent: 0.99)\nPassed RaiseTests.Bad_percents_change_nothing(percent: 20.01)\nPassed RaiseTests.Bad_percents_change_nothing(percent: 0)\nPassed RaiseTests.Bad_percents_change_nothing(percent: -5)\nPassed RaiseTests.Five_months_are_too_early_six_are_fine\nPassed RaiseTests.The_history_says_who_and_what\nTotal tests: 9\nPassed: 9"
+ },
+ "mvc-0-more": {
+  "out": "$ in the browser\n2 notes\nempty: The Text field is required.\n/Notes/milk: 1 notes\nafter delete: 0 notes"
+ },
+ "mvc-1-more": {
+  "out": "$ /Home/Index/1\n<h1>Gel pen, 15 taka</h1>\n <p>You save 25%</p> <p>4.5 of 5 (2)</p>\n <p>Also look at: Ink pen</p>\n$ /Home/Index/3\n<h1>Bag, 900 taka</h1>\n<p>no reviews yet</p>"
+ },
+ "mvc-2-more": {
+  "out": "$ Production\nEfte Store, free delivery from 1000. 500 taka taken\n$ Development\nEfte Store, free delivery from 0. test: 500 taka, no money moved"
+ },
+ "mvc-3-more": {
+  "out": "$ in the browser, as text\n- Books\n  - School\n    - Class 9\n  - Novels\n- Pens"
+ },
+ "mvc-4-more": {
+  "out": "$ Phone = ০১৭১১ ০০০০০০\n{\"name\":\"Rahim\",\"phone\":\"01711000000\"} (200)\n$ Phone = +880 1711-000000\n{\"name\":\"Rahim\",\"phone\":\"01711000000\"} (200)\n$ Phone = 12345, Name = spaces\nThe Name field is required., Not a mobile number (400)"
+ },
+ "mvc-5-more": {
+  "out": "$ /Home/Save\n    <p class=\"flash good\" role=\"status\">Saved</p>\n    <p class=\"flash warn\" role=\"status\">The price is very low</p>\n<h1>Products</h1>\n$ refresh\n<h1>Products</h1>\n$ /Home/Delete\n    <p class=\"flash bad\" role=\"alert\">Only an admin may delete &lt;this&gt;</p>\n<h1>Products</h1>"
+ },
+ "mvc-6-more": {
+  "out": "$ dotnet run\nCREATE TABLE \"Customers\" (\n    \"Id\" INTEGER NOT NULL CONSTRAINT \"PK_Customers\" PRIMARY KEY AUTOINCREMENT,\n    \"Name\" TEXT NOT NULL,\n    \"Home_Street\" TEXT NOT NULL,\n    \"Home_City\" TEXT NOT NULL,\n    \"Phones\" TEXT NOT NULL,\n    \"CreatedAt\" TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),\n    \"Likes\" TEXT NULL\n)\nin Dhaka:        Rahim\nhas 01999:       Rahim\nlikes tea a lot: Rahim\nnewest first:    Salma, Rahim"
+ },
+ "mvc-7-more": {
+  "out": "$ Store=memory: add two, look\n[\"milk\",\"tea\"]\n$ ...restart, look\n[]\n$ Store=file: add two, look\n[\"milk\",\"tea\"]\n$ ...restart, look\n[\"milk\",\"tea\"]"
+ },
+ "mvc-8-more": {
+  "out": "$ Login without the tick\nSet-Cookie: bank=...; path=/; samesite=lax; httponly\n$ Login with the tick\nSet-Cookie: bank=...; expires=<in 14 days>; path=/; samesite=lax; httponly\n$ GET /\nuser 7, Rahim, branch Gulshan"
+ },
+ "mvc-9-more": {
+  "out": "$ in the browser\n3 chosen, pictures on the page: 3\nafter removing b: 2 chosen\n2 pictures, 140 bytes: a.png, c.png\nsent nothing: 1 to 5 pictures"
+ },
+ "mvc-10-more": {
+  "out": "$ in the browser\nthe box: Delete Rahim? This cannot be taken back.\nthe focus is on: No, go back\nafter Escape: Rahim, Salma\nafter Yes: Salma"
+ },
+ "mvc-11-more": {
+  "out": "$ Rahim adds 5, 5 and 7\n3 things, 930 taka\n$ he wants 99 of number 5\n11 things, 1050 taka\n$ he takes number 7 out\n10 things, 150 taka\n$ Salma looks at her cart\n0 things, 0 taka"
+ },
+ "mvc-12-more": {
+  "out": "$ GET /_routes\nPOST  /Loans/Approve         login manager LoansController.Approve\nGET   /Loans/Index           login        LoansController.Index\nGET   /rates/today           OPEN         LoansController.Rates\nPOST  /Tools/Reset           OPEN         ToolsController.Reset   <-- open and may change data!"
+ },
+ "mvc-13-more": {
+  "out": "$ in the browser\n4 products worth 12,980 taka\n\nTravel: 10,800 (83%)\n\nOffice: 2,180 (16%)\n\nHome: 0 (0%)\n\nRunning out\n\nCup: SOLD OUT\n\nKhata: 3 left\nthe widths of the bars: 83%, 16%, 0%"
+ },
+ "mvc-14-more": {
+  "out": "$ dotnet test\nPassed LoansControllerTests.Every_POST_needs_a_login_and_a_token\nPassed LoansControllerTests.The_owner_closes_his_loan_and_sees_a_message\nPassed LoansControllerTests.Somebody_else_gets_404_and_changes_nothing\nTotal tests: 3\nPassed: 3"
  }
 }

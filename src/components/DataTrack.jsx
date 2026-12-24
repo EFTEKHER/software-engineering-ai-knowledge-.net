@@ -228,6 +228,52 @@ function Sheet({ grid, formulas }) {
     </div>
   );
 }
+function Extra({ extra: x, lang }) {
+  return (
+    <section className="more-part">
+      <h2>
+        <T>More · আরও</T>: {tr(x.title, lang)}
+      </h2>
+      <Pair en={x.en} bn={x.bn} lang={lang} />
+      <div className="code-card">
+        <div className="code-card-bar">
+          <span>{langNames[x.lang] || x.lang}</span>
+          <button onClick={() => navigator.clipboard?.writeText(x.code)}>
+            <Copy size={14} />
+            <T>Copy · কপি</T>
+          </button>
+        </div>
+        <pre tabIndex={0}>
+          <code>{x.code}</code>
+        </pre>
+        {x.output && (
+          <>
+            <div className="code-card-bar result">
+              <span>
+                <T>Result · ফল</T>
+              </span>
+            </div>
+            <pre tabIndex={0} className="code-output">
+              {x.output}
+            </pre>
+          </>
+        )}
+      </div>
+      <div className="explain-card">
+        <ol>
+          {x.steps.map(([code, en, bn], i) => (
+            <li key={i}>
+              <pre tabIndex={0}>
+                <code>{code}</code>
+              </pre>
+              <Pair en={en} bn={bn} lang={lang} />
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
 function Lesson({ section, lesson: l, lessons, lang, mark, done }) {
   const [copied, setCopied] = useState(false);
   const back = lessons[l.index - 1],
@@ -395,6 +441,7 @@ function Lesson({ section, lesson: l, lessons, lang, mark, done }) {
           </ol>
         </section>
       )}
+      {l.extra && <Extra extra={l.extra} lang={lang} />}
       {l.note && (
         <div className="lesson-note">
           <Pair en={l.note[0]} bn={l.note[1]} lang={lang} />

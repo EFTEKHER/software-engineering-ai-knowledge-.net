@@ -41,6 +41,15 @@ for (const s of dataSections) {
     if (l.steps) assert.equal(l.steps.length, l.stepsBn.length, l.id);
     assert.ok(l.code || l.grid || l.steps, l.id + " is empty");
   }
+  for (const { id, extra: x } of lessons.filter((l) => l.extra)) {
+    assert.ok(x.title.includes(" · ") && x.code && x.en && !bangla.test(x.en) && bangla.test(x.bn), id + " more");
+    if (x.check) assert.ok(x.output, id + " more needs a real output");
+    assert.ok(x.steps.length >= 2, id + " more needs explained lines");
+    for (const [code, en, bn] of x.steps) {
+      if (!x.code.replace(/\s+/g, " ").includes(code.replace(/\s+/g, " ").trim())) problems.push(`${id} more: this code is not in it: ${code}`);
+      assert.ok(en && !bangla.test(en) && bangla.test(bn), `${id} more needs English and Bangla: ${code}`);
+    }
+  }
   total += lessons.length;
 }
 // Every section where people learn must have a real project.

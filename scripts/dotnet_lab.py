@@ -56,10 +56,10 @@ def console(typed="", packages=(), runs=1):
     """For a lesson that is a program, not a website."""
     project(packages)
     import shutil
-    for x in ("Migrations", "Controllers"): shutil.rmtree(app / x, ignore_errors=True)      # left by the lesson before
+    for x in ("Migrations", "Controllers", "Views", "Pages"): shutil.rmtree(app / x, ignore_errors=True)      # left by the lesson before
     (app / "Program.cs").write_text(pathlib.Path(os.environ["LESSON"]).read_text())
     for _ in range(runs):
-        p = subprocess.run(["dotnet", "run", "-c", "Release", "--no-launch-profile"], cwd=app, env=env, capture_output=True, text=True, input=typed)
+        p = subprocess.run(["dotnet", "run", "-c", "Release", "--no-launch-profile"], cwd=app, env={**env, "Logging__LogLevel__Microsoft.Hosting.Lifetime": "None"}, capture_output=True, text=True, input=typed)
         if p.returncode: raise SystemExit(p.stdout + p.stderr)
         print("$ dotnet run"); print(re.sub(r".*: warning .*\n", "", p.stdout.replace("Building...\n", "")).rstrip())
 
@@ -187,7 +187,7 @@ def site(*commands, packages=(), js=None, settings=None, environment="Production
     Playwright also saves /tmp/dotnet-lab/shot.png when the steps call shot(), and the lesson then shows that picture."""
     import shutil
     project(packages)
-    for x in ("Views", "Areas", "Resources", "logs", "Controllers", "Migrations", "wwwroot", "uploads", "Data", "Models"): shutil.rmtree(app / x, ignore_errors=True)
+    for x in ("Views", "Pages", "Areas", "Resources", "logs", "Controllers", "Migrations", "wwwroot", "uploads", "Data", "Models"): shutil.rmtree(app / x, ignore_errors=True)
     (app / "wwwroot").mkdir(); shutil.rmtree(app / "obj/Release", ignore_errors=True)
     for x in [*app.glob("*.db*"), *(y for y in app.glob("*.cs"))]: x.unlink()
     files = split(pathlib.Path(os.environ["LESSON"]).read_text(), "Program.cs")

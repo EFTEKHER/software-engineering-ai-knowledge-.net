@@ -1,5 +1,6 @@
 import { addLessons } from "./index.js";
 import more from "./mvcMore.js";
+import extra from "./extra/mvc.js";
 const r = String.raw;
 // Every lesson is a real ASP.NET Core 10 site. The results come from curl or from a real browser (scripts/dotnet_lab.py, site()).
 const EF = '"Microsoft.EntityFrameworkCore.Sqlite@10.0.16", "Microsoft.EntityFrameworkCore.Design@10.0.16"';
@@ -765,4 +766,4 @@ public class ProductsControllerTests
 25 .NET Framework or .NET 10? old and Windows only / new, fast, everywhere`,"Long answers. Say it in two sentences, then stop and wait. They will ask if they want more.","লম্বা উত্তর। দুই বাক্যে বলে থামুন। বেশি জানতে চাইলে জিজ্ঞেস করবে।","Which one do people get wrong most?","কোনটি সবচেয়ে বেশি ভুল হয়?","Number 3 and number 15. Prepare one real example for each.","৩ ও ১৫ নম্বর। প্রতিটির একটি আসল উদাহরণ তৈরি রাখুন।",text],
   ],
 };
-export default addLessons(lessons, more);
+export default addLessons(lessons, more, extra);

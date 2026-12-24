@@ -1,5 +1,6 @@
 import { addLessons } from "./index.js";
 import more from "./webapiMore.js";
+import extra from "./extra/webapi.js";
 const r = String.raw;
 // Every lesson runs on .NET 10. Dapper lessons use a real SQL Server 2022, the mail lessons a real SMTP server (scripts/dotnet_lab.py).
 const DP = '("Dapper@2.1.100", "Microsoft.Data.SqlClient@8.0.0")';
@@ -1382,4 +1383,4 @@ site("GET /api/employees  without login #! curl -s -o /dev/null -w '(%{http_code
 30 Rate limit?                   AddRateLimiter, 429, strictest on login`,"Saying 'JWT is encrypted'. It is only signed. Interviewers listen for this one.","'JWT encrypted' বলা। এটি শুধু signed। Interviewer-রা এটি খেয়াল করেন।","They ask: 'design forgot password'. How do I start?","তারা বলে: 'forgot password design করুন'। কীভাবে শুরু করব?","With the dangers: who has an account, guessing the token, using it twice, old logins. Then your steps answer each one.","বিপদ দিয়ে: কার account আছে জেনে ফেলা, token আন্দাজ, দুইবার ব্যবহার, পুরনো login। তারপর প্রতিটির উত্তর আপনার ধাপ।",text],
   ],
 };
-export default addLessons(lessons, more);
+export default addLessons(lessons, more, extra);

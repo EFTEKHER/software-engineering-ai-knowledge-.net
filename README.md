@@ -163,3 +163,5 @@ specified fixtures or interactive input.
 `#learn/dotnetfull` follows a full ASP.NET Core syllabus in order (40 lessons). Its first lesson maps every syllabus part to a lesson. The real project is in `samples/coaching-center`, and lessons 33 to 37 show its files.
 
 Lessons are written as plain text and turned into JavaScript by `scripts/add-lessons.py`. Lessons added later to an old section live in `<section>More.js` and have a permanent number `n`, so old links, saved progress and results stay right. Every C# lesson runs on the .NET 10 SDK (`scripts/dotnet_lab.py`); lesson 18 also needs SQL Server in Docker and lesson 29 builds a real Angular app.
+
+The first 49 Web API and MVC lessons also have a second example, "More", in `src/content/data/extra/` (made by `scripts/add-extra.py`). Its result is saved as `<lesson>-more`.
