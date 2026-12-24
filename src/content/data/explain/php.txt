@@ -1,0 +1,171 @@
+# 1
+Between the PHP tags is code, everything else is sent as it is. That made PHP famous: you begin with a normal HTML page and add a little code where something changes.
+PHP tag-এর মাঝে code, বাকি সব যেমন আছে তেমন যায়। এজন্যই PHP বিখ্যাত: সাধারণ HTML পাতা দিয়ে শুরু, যেখানে বদলায় সেখানে একটু code।
+@ $name = $_GET['name'] ?? 'guest';
+Reads ?name=... from the address. ?? means: if it is missing, take this.
+ঠিকানা থেকে ?name=... পড়ে। ?? মানে: না থাকলে এটা নাও।
+@ <?= htmlspecialchars($name) ?>
+<?= prints. htmlspecialchars makes signs like < harmless, see the second result.
+<?= print করে। htmlspecialchars < চিহ্নকে নিরীহ করে, দ্বিতীয় ফল দেখুন।
+@ <?php foreach ($prices as $drink => $taka): ?>
+The writing with a colon and endforeach reads well inside HTML.
+Colon আর endforeach-এর লেখা HTML-এর ভেতরে পড়তে সহজ।
+# 2
+Look at the last line: the Bangla word for Dhaka has 4 signs but 12 bytes. For all texts that people write use the functions with mb_, otherwise Bangla gets cut in the middle.
+শেষ লাইন দেখুন: "ঢাকা"-য় 4 চিহ্ন কিন্তু 12 byte। মানুষের লেখায় সব সময় mb_-ওয়ালা function নিন, না হলে বাংলা মাঝখানে কাটে।
+@ declare(strict_types=1);
+First line in every file. half('10') is now an error and not a silent guess.
+প্রতি file-এর প্রথম লাইন। half('10') এখন error, চুপচাপ আন্দাজ নয়।
+@ echo "$name pays " . $cups * $price * (1 + VAT) . " taka\n";
+The dot joins texts. + is only for numbers.
+Dot লেখা জোড়ে। + শুধু সংখ্যার জন্য।
+@ $city?->name ?? 'no city'
+?-> asks only if there is something, ?? gives a substitute.
+?-> কিছু থাকলেই জিজ্ঞেস করে, ?? বদলি দেয়।
+# 3
+match complains if no case fits. That is good: a forgotten case is seen today and not in three months by a customer.
+কোনো অবস্থা না মিললে match আপত্তি করে। এটা ভালো: ভুলে যাওয়া অবস্থা আজই ধরা পড়ে, তিন মাস পরে customer-এর কাছে নয়।
+@ bill(80, gift: true)
+A name at the call: count keeps its default, and everybody understands what true means.
+Call-এ নাম: count default থাকে, আর true মানে কী সবাই বোঝে।
+@ function total(int ...$n): int { return array_sum($n); }
+Three dots: any number of values, inside they are an array.
+তিন dot: যত খুশি মান, ভেতরে সেগুলো array।
+# 4
+Three functions will do most of your work: array_map changes each one, array_filter picks, array_column takes one column. If you know Excel, think of formulas, filter and a column.
+তিন function বেশিরভাগ কাজ করবে: array_map প্রতিটা বদলায়, array_filter বাছে, array_column এক column নেয়। Excel জানলে ভাবুন formula, filter আর column।
+@ foreach ($orders as ['city' => $city, 'taka' => $taka]) {
+Takes only the two fields that we need out of each row.
+প্রতি row থেকে শুধু দরকারি দুই ঘর নেয়।
+@ usort($orders, fn($a, $b) => $b['taka'] <=> $a['taka']);
+<=> says smaller, equal or bigger. b before a: the biggest first.
+<=> বলে ছোট, সমান, না বড়। a-র আগে b: বড়টা আগে।
+@ array_column($o, 'taka', 'name')
+Makes name => taka of the table.
+Table থেকে name => taka বানায়।
+# 5
+Three attempts to do something forbidden, and each one is refused at its own place. Objects that cannot become wrong save you hundreds of checks later.
+তিনটা নিষিদ্ধ চেষ্টা, প্রতিটা নিজের জায়গায় ফেরত। যে object ভুল হতে পারে না, পরে শত যাচাই বাঁচায়।
+@ public function __construct(public int $taka)
+public in the parameter: field and assignment are done with it.
+Parameter-এ public: ঘর বানানো আর মান বসানো একসাথে শেষ।
+@ public string $owner {
+A property hook: this code runs whenever somebody sets the name.
+Property hook: কেউ নাম বসালেই এই code চলে।
+@ public bool $rich { get => $this->balance->taka > 10_000; }
+Looks like a field but is calculated each time.
+ঘরের মতো দেখায়, কিন্তু প্রতিবার হিসাব হয়।
+# 6
+The class Order does not know SMS and does not know mail. Tomorrow you add WhatsApp by writing one new class, and Order stays untouched. That is what interfaces are for.
+Order class SMS চেনে না, mail-ও না। কাল এক নতুন class লিখে WhatsApp যোগ করুন, Order অক্ষত থাকে। Interface-এর কাজ এটাই।
+@ $this->state = $this->state->next() ?? throw new LogicException('Already sent');
+Go one step further, or complain if there is none.
+এক ধাপ এগোও, না থাকলে আপত্তি করো।
+@ State::tryFrom('payed')
+Gives null for a word that is not in the list. from() would throw.
+তালিকায় নেই এমন শব্দে null দেয়। from() error দিত।
+@ use Counts;
+The code of the trait now belongs to this class.
+Trait-এর code এখন এই class-এর।
+# 7
+The rule PSR-4 is simple: Shop\Cart\Cart lies in src/Cart/Cart.php. The name of the class is the way to the file. All big PHP projects work like this.
+PSR-4 নিয়ম সহজ: Shop\Cart\Cart থাকে src/Cart/Cart.php-তে। Class-এর নামই file-এর পথ। সব বড় PHP project এভাবেই চলে।
+@ "autoload": { "psr-4": { "Shop\\": "src/" }
+Everything that begins with Shop\ is looked for in src/.
+Shop\ দিয়ে শুরু সব কিছু src/-এ খোঁজা হয়।
+@ require __DIR__ . '/vendor/autoload.php';
+The only require of the whole project.
+পুরো project-এর একমাত্র require।
+# 8
+In the second transfer 9999 had already been given to Asha when the rule said no. rollBack took it away again. Without a transaction the bank would have given money away.
+দ্বিতীয় পাঠানোয় Asha-কে 9999 দেওয়া হয়ে গিয়েছিল, তখন নিয়ম না বলল। rollBack ফেরত নিল। Transaction ছাড়া bank টাকা বিলিয়ে দিত।
+@ $q->execute([$owner]);
+The value travels in its own envelope. Even the evil text is only a strange name.
+মান নিজের খামে যায়। দুষ্ট লেখাটাও শুধু অদ্ভুত নাম।
+@ return $q->fetchObject(Account::class) ?: null;
+Makes an object of the row. Nothing found becomes null.
+Row থেকে object বানায়। কিছু না পেলে null।
+# 9
+Seventy lines, and everything that a safe login needs is in them. In Laravel you will get all this for free. But whoever has once built it by hand knows what is happening there.
+সত্তর লাইন, নিরাপদ login-এর সব আছে। Laravel-এ এগুলো এমনিই পাবেন। কিন্তু একবার হাতে বানালে জানবেন সেখানে কী ঘটে।
+@ if (!hash_equals(token(), $_POST['token'] ?? '')) {
+Was this form really given out by us? token() is never empty, so a visitor without a session cannot slip through with an empty one.
+Form-টা কি সত্যি আমাদের দেওয়া? token() কখনো খালি নয়, তাই session ছাড়া visitor খালি token দিয়ে ঢুকতে পারে না।
+@ session_regenerate_id(true);
+A new session number after the login. The old one is worth nothing.
+Login-এর পরে নতুন session number। পুরোনোটা মূল্যহীন।
+@ function go(string $to): never { header("Location: $to", true, 303); exit; }
+never: this function does not come back.
+never: এই function আর ফেরে না।
+# 10
+array_reduce packs the layers around each other like an onion. The clock is outside, the guard inside, the page in the middle. Laravel does exactly the same, only in a bigger file.
+array_reduce স্তরগুলো পেঁয়াজের মতো মোড়ে। ঘড়ি বাইরে, পাহারা ভেতরে, পাতা মাঝখানে। Laravel ঠিক এটাই করে, শুধু বড় file-এ।
+@ preg_replace('/\{(\w+)\}/', '(?<$1>[^/]+)', $path)
+Turns /products/{id} into a pattern that catches the id.
+/products/{id}-কে এমন pattern বানায় যা id ধরে।
+@ $answer = $next($r);
+Before this line: the way in. After it: the way out.
+এই লাইনের আগে ঢোকার পথ, পরে বেরোনোর।
+# 11
+1999 and 2000 stand side by side on purpose. Most mistakes live exactly at the border: is it greater, or greater or equal?
+1999 আর 2000 ইচ্ছা করেই পাশাপাশি। বেশিরভাগ ভুল ঠিক সীমানায়: বড়, নাকি বড় বা সমান?
+@ $d->method('km')->willReturn($km);
+We need no map and no internet. The stub answers what we want.
+মানচিত্র বা internet লাগে না। Stub আমাদের চাওয়া উত্তর দেয়।
+@ $map->expects($this->never())->method('km');
+If somebody asks the map although it costs money and is useless, the test fails.
+টাকা খরচ করে অকারণে map-কে জিজ্ঞেস করলে test ব্যর্থ।
+# 12
+The visitor sees a number, the log holds the truth. When a customer calls and reads out his number, you find the line in seconds, and no stranger has learned anything.
+Visitor দেখে একটা number, সত্যিটা log-এ। Customer ফোনে number পড়লে সেকেন্ডে লাইন পান, আর অচেনা কেউ কিছু জানে না।
+@ yield rtrim($l);
+Hands out one line and waits until the next one is wanted.
+এক লাইন দেয়, পরেরটা চাওয়া পর্যন্ত থামে।
+@ $cache[$n] ??= (function () use ($n) {
+Is it there? Take it. If not, calculate and remember.
+আছে? নাও। না থাকলে হিসাব করে মনে রাখো।
+# 13
+The last address looks like the bank, but the real host is evil.example. People and simple text searches fall for it, a real URL parser does not. For each kind of data there is a tool that understands it. Use that one.
+শেষ ঠিকানা bank-এর মতো দেখায়, কিন্তু আসল host evil.example। মানুষ আর সহজ text search ঠকে, আসল URL parser ঠকে না। প্রতি ধরনের data-র জন্য এমন tool আছে যা সেটা বোঝে। সেটাই নিন।
+@ $q = $db->prepare('SELECT id FROM orders WHERE id = ? AND owner = ?');
+The question about the owner is part of the query and cannot be forgotten later.
+মালিকের প্রশ্ন query-রই অংশ, পরে ভোলা যায় না।
+@ echo $pages[$wish] ?? '404', ' ';
+The input is only a key into our list.
+Input শুধু আমাদের তালিকার চাবি।
+# 14
+Read lend slowly. The INSERT itself asks whether a copy is free. There is no gap between asking and writing, so even a hundred readers at the same time cannot get the same copy.
+lend ধীরে পড়ুন। INSERT নিজেই জিজ্ঞেস করে কপি খালি কি না। জিজ্ঞেস আর লেখার মাঝে ফাঁক নেই, তাই একশো পাঠক একসাথে এলেও একই কপি পায় না।
+@ WHERE (SELECT copies FROM books WHERE id = :book) >
+Insert only if there are more copies than open loans.
+খোলা ধারের চেয়ে কপি বেশি হলে তবেই লেখো।
+@ UNIQUE INDEX one_open_loan
+The database refuses a second open loan of the same book for the same reader.
+একই পাঠকের একই বইয়ের দ্বিতীয় খোলা ধার database ফেরায়।
+# 15
+index.php is short on purpose: a table of addresses with the action beside each one. Whoever comes new to the project sees in one minute what it can do.
+index.php ইচ্ছা করেই ছোট: ঠিকানার table, পাশে কাজ। নতুন কেউ এলে এক মিনিটে দেখে project কী পারে।
+@ $form = $_SERVER['REQUEST_METHOD'] === 'POST';
+All changes come by POST and need the token.
+সব বদল POST দিয়ে আসে, token লাগে।
+@ } catch (Refused $e) {
+A no from the rules becomes a friendly line on the page.
+নিয়মের না পাতায় ভদ্র এক লাইন হয়।
+# 16
+Twenty processes ask for a book with three copies, and exactly three get it. You have built this protection with one SQL command.
+তিন কপির বই চায় বিশ process, ঠিক তিনজন পায়। এই সুরক্ষা আপনি এক SQL command দিয়ে বানিয়েছেন।
+@ $this->assertSame(3, $given);
+Not two, not four.
+দুই নয়, চার নয়।
+@ FROM dunglas/frankenphp
+Web server and PHP in one image. No Nginx and no FPM needed.
+Web server আর PHP এক image-এ। Nginx বা FPM লাগে না।
+# 17
+Question 12 catches nearly everybody: after the first loop $x still points to the last place. The second loop writes into it. Write unset($x) after each loop with &.
+বারো নম্বর প্রায় সবাইকে ধরে: প্রথম loop-এর পরেও $x শেষ ঘরটা দেখায়। দ্বিতীয় loop সেখানে লেখে। &-ওয়ালা প্রতি loop-এর পরে unset($x) দিন।
+@ foreach ($xs as &$x) $x *= 2;
+& means: not a copy, the place itself.
+& মানে: copy নয়, ঘরটা নিজেই।
+@ return clone($this, ['y' => $y]);
+A copy with one other value, also for readonly classes.
+এক মান বদলে copy, readonly class-এও।

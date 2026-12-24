@@ -321,6 +321,14 @@ export const dataSections = [
     bn: "সব সাথেই: database, admin, login, API।",
   },
   {
+    id: "php",
+    name: "PHP",
+    icon: "🐘",
+    count: 17,
+    en: "The language behind a very large part of the web.",
+    bn: "Web-এর বড় অংশের পেছনের ভাষা।",
+  },
+  {
     id: "projects",
     name: "Real Projects",
     icon: "🏆",

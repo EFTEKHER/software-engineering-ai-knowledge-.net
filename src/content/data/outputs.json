@@ -2721,5 +2721,59 @@
  },
  "django-14": {
   "out": "$ python manage.py test\ntest_all_or_nothing ... ok\ntest_buying_with_the_real_pages ... ok\ntest_nobody_sees_the_order_of_another ... ok\ntest_same_key_same_order ... ok\ntest_the_list_stays_quick ... ok\ntest_the_old_bill_keeps_the_old_price ... ok\ntest_12_customers_want_5_pieces ... ok\nRan 7 tests in 1.606s\nOK\n$ docker compose up -d --build\ndb running\nweb running\n$ curl localhost:8000/api/products/\n{\"products\": []} 200\n$ curl -I localhost:8000/static/admin/css/base.css\nHTTP/1.1 200 OK"
+ },
+ "php-0": {
+  "out": "$ curl localhost:5000/?name=Asha\n<!doctype html>\n<meta name=\"viewport\" content=\"width=device-width\">\n<style>body { font: 18px system-ui; padding: 16px }</style>\n<h1>Good morning</h1>\n<p>Hello Asha</p>\n<ul>\n  <li>Tea: 15 taka</li>\n  <li>Coffee: 40 taka</li>\n</ul>\n$ curl 'localhost:5000/?name=<b>Eve</b>'\n<p>Hello &lt;b&gt;Eve&lt;/b&gt;</p>",
+  "img": "/data/php-0.webp"
+ },
+ "php-1": {
+  "out": "$ php main.php\nAsha pays 53.475 taka\nno $name here\nbool(true)\nfloat(3.5)\nint(3)\nint(1)\nint(1024)\nbool(true)\nbool(false)\n1,234,567.89 3 PHP 8.5\nhalf(): Argument #1 ($n) must be of type int, string given, ca\nno city 4 12"
+ },
+ "php-2": {
+  "out": "$ php main.php\n1: 91 -> A+\n2: 64 -> A\n3: 20 -> try again\n80 taka in gift paper | 45 taka\neven sum: 20\n115 6\nUnhandled match case 'sunday'"
+ },
+ "php-3": {
+  "out": "$ php main.php\n4 Asha 550\nArray\n(\n    [Chan] => 300\n    [Asha] => 120\n    [Dina] => 90\n)\n{\"Dhaka\":420,\"Sylhet\":40,\"Khulna\":90}\nBabul Dina\nChan, Asha, Dina, Babul\n[1,2,10,30] yes"
+ },
+ "php-4": {
+  "out": "$ php main.php\nAsha Rahman: 10,200 taka, rich: true\nError: Cannot modify private(set) property Account::$balance from global scope\nInvalidArgumentException: Money cannot be negative\nInvalidArgumentException: A name, please"
+ },
+ "php-5": {
+  "out": "$ php main.php\nSMS 1 to asha: Your order is paid\nMail to asha: Your order is paid\nSMS 2 to asha: Your order is sent\nMail to asha: Your order is sent\nAlready sent\nenum(State::Paid)\nNULL\nnew paid sent"
+ },
+ "php-6": {
+  "out": "$ composer dump-autoload\n$ php main.php\n2 lines, 520 taka\n$ composer check\nNo syntax errors detected in src/Cart/Cart.php\n2 lines, 520 taka"
+ },
+ "php-7": {
+  "out": "$ php main.php\nNULL\n50\nsent, taken back\n[{\"owner\":\"Asha\",\"taka\":700},{\"owner\":\"O'Brien\",\"taka\":350}]"
+ },
+ "php-8": {
+  "out": "$ login without token\nPlease open the form again 419",
+  "img": "/data/php-8.webp"
+ },
+ "php-9": {
+  "out": "$ curl localhost:5000/products/2\n{\"name\":\"Tea\"}\n  server: GET /products/2 200 fast\n$ curl localhost:5000/products/99\n{\"error\":\"no such product\"} 404\n  server: GET /products/99 404 fast\n$ curl -X POST localhost:5000/products\n{\"error\":\"who are you?\"} 401\n  server: POST /products 401 fast\n$ curl -X POST -H 'x-key: secret' localhost:5000/products\n{\"ok\":true} 201\n  server: POST /products 201 fast"
+ },
+ "php-11": {
+  "out": "$ php -d display_errors=0 -d log_errors=1 -d error_log=errors.txt main.php\n49,900,000 taka, extra memory below 1 MB: true\n20 calls in about 100 ms instead of 1000\nSomething went wrong. Please tell us this number: <id>\n$ what is in the log?\n[4671e1] RuntimeException: database password is wrong: hunter2"
+ },
+ "php-12": {
+  "out": "$ php main.php\n&lt;script&gt;steal()&lt;/script&gt;\nfound: 0\norder 1, not found\nhelp.php 404 \nok no no"
+ },
+ "php-13": {
+  "out": "$ php try.php\n1 Dec, Asha takes Gitanjali -> until 15 Dec\n2 Dec, Babul wants it too -> no: No copy is free at the moment\n2 Dec, Asha takes Himu -> until 16 Dec\n2 Dec, Asha takes Himu again -> no: You already have this book\n18 Dec, Asha brings Gitanjali -> 15 taka for 3 late days\n18 Dec, now Babul -> until 1 Jan"
+ },
+ "php-14": {
+  "out": "$ a form without its token\nPlease open the page again 419",
+  "img": "/data/php-14.webp"
+ },
+ "php-10": {
+  "out": "$ vendor/bin/phpunit --testdox tests\nDelivery\n ✔ Price: next door\n ✔ Price: in town\n ✔ Price: half km counts\n ✔ Price: far away has a limit\n ✔ Price: free from 2000\n ✔ Price: one taka less\n ✔ Empty order is refused\n ✔ Does not ask the map when it is free\nOK (8 tests, 8 assertions)"
+ },
+ "php-15": {
+  "out": "$ vendor/bin/phpunit --testdox tests\nLibrary\n ✔ Lend and bring back in time\n ✔ Late costs five taka a day\n ✔ Limits\n ✔ 20 processes want a book with 3 copies\nOK (4 tests, 9 assertions)\n$ docker build -t library . && docker run -d -p 8080:8080 library\n$ curl -I localhost:8080\nHTTP/1.1 200 OK\nContent-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'\n$ can a visitor download the database or the code?\n/library.db -> only the login page\n/src/Library.php -> only the login page\n/seed.php -> only the login page"
+ },
+ "php-16": {
+  "out": "$ php main.php\nA B\n[2,4,4]\n1 9 7\n{\"the\":3,\"and\":2}"
  }
 }

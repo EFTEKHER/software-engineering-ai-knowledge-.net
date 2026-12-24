@@ -12,5 +12,9 @@ old = re.search(r'  \{\n    id: "' + id + r'",[\s\S]*?\n  \},\n', t)
 t = t.replace(old[0], block) if old else t.replace('  {\n    id: "projects",', block + '  {\n    id: "projects",'); p.write_text(t)
 p = root / "catalog.js"; t = p.read_text()
 if f'data("{id}")' not in t:
-    t = re.sub(r'(\n    id: "' + group + r'",[\s\S]*?\n    \],\n  \},)', lambda m: re.sub(r"\n    \],\n  \},$", f'\n      data("{id}"),\n    ],\n  }},', m[0]), t, count=1); p.write_text(t)
+    k = t.index("items: [", t.index(f'\n    id: "{group}",')) + 7; depth = 0
+    for e in range(k, len(t)):
+        depth += {"[": 1, "]": -1}.get(t[e], 0)
+        if not depth: break
+    t = t[:e].rstrip().rstrip(",") + f', data("{id}")' + t[e:]; p.write_text(t)
 print(id, count)
