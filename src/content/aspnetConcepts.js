@@ -195,7 +195,7 @@ new Claim(ClaimTypes.Role, user.Role) ~~ Put the role into the JWT or cookie at 
 [Authorize(Roles = "Admin")] [HttpDelete("{id:guid}")] public IActionResult Delete(Guid id) => NoContent(); ~~ Only Admin can delete; others get 403. / শুধু Admin মুছতে পারে।
 if (User.IsInRole("Admin")) { /* show extra fields */ } ~~ Check roles inside code or Razor views. / কোড বা view-এ role দেখা।`,
   "Login > Role claim in token > [Authorize(Roles)] > 200 or 403",
-  "Stacking two attributes means AND: [Authorize(Roles=\"Admin\")] plus [Authorize(Roles=\"Finance\")] requires both roles. Role names are compared exactly, so keep them in constants.",
+  'Stacking two attributes means AND: [Authorize(Roles="Admin")] plus [Authorize(Roles="Finance")] requires both roles. Role names are compared exactly, so keep them in constants.',
   "Roles are coarse. When rules depend on data (only the owner may edit) or on several claims, move to policies and resource-based authorization. Role changes take effect only when a new token or cookie is issued.",
 );
 

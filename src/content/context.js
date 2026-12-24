@@ -477,11 +477,31 @@ export const contexts = [
       "Model হলো শক্তিশালী ইঞ্জিন। এই মডিউল গাড়ির বাকিটা বানায়: স্টিয়ারিং (spec ও prompt), ব্রেক (অনুমোদন ও সীমা), ড্যাশবোর্ড (observability), আর নিরাপত্তা পরীক্ষা (eval)।",
     ],
     terms: [
-      ["IChatClient", "One .NET interface for many chat models", "অনেক chat model-এর একটি .NET interface"],
-      ["MCP", "Open protocol for AI apps to call your tools", "AI app থেকে আপনার tool ডাকার খোলা protocol"],
-      ["Eval", "Repeatable quality test for AI output", "AI output-এর পুনরাবৃত্তিযোগ্য মান পরীক্ষা"],
-      ["Token budget", "Limit on tokens, cost and time per feature", "feature-প্রতি token, খরচ ও সময়ের সীমা"],
-      ["Human-in-the-loop", "A person approves risky AI actions", "ঝুঁকির AI কাজে মানুষের অনুমোদন"],
+      [
+        "IChatClient",
+        "One .NET interface for many chat models",
+        "অনেক chat model-এর একটি .NET interface",
+      ],
+      [
+        "MCP",
+        "Open protocol for AI apps to call your tools",
+        "AI app থেকে আপনার tool ডাকার খোলা protocol",
+      ],
+      [
+        "Eval",
+        "Repeatable quality test for AI output",
+        "AI output-এর পুনরাবৃত্তিযোগ্য মান পরীক্ষা",
+      ],
+      [
+        "Token budget",
+        "Limit on tokens, cost and time per feature",
+        "feature-প্রতি token, খরচ ও সময়ের সীমা",
+      ],
+      [
+        "Human-in-the-loop",
+        "A person approves risky AI actions",
+        "ঝুঁকির AI কাজে মানুষের অনুমোদন",
+      ],
     ],
   },
 ];

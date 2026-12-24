@@ -233,6 +233,16 @@ export const projectMap = {
     21,
     "Project: the online shop, order by order · Project: online দোকান, order ধরে ধরে",
   ],
+  "#learn/flask": [
+    "flask",
+    14,
+    "Project: a doctor's calendar · Project: ডাক্তারের সময়সূচি",
+  ],
+  "#learn/pyplus": [
+    "pyplus",
+    15,
+    "Project: a price watcher · Project: দামের পাহারাদার",
+  ],
   "#learn/parcel": ["parcel", 0, "The task and the plan · কাজ ও plan"],
   "#learn/flutter": ["parcelapp", 0, "The task and the plan · কাজ ও plan"],
   "#learn/parcelapp": ["parcelapp", 0, "The task and the plan · কাজ ও plan"],

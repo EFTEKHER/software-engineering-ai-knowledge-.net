@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block main %}
+  <h2>Your appointments</h2>
+  {% for a in mine %}
+    <div class="card"><span><b>{{ a.at.strftime("%a %d %b, %H:%M") }}</b><br>{{ a.doctor.name }}</span>
+      <form method="post" action="{{ url_for('pages.cancel', id=a.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Cancel</button></form></div>
+  {% else %}<p>None yet.</p>{% endfor %}
+  <h2>Our doctors</h2>
+  {% for d in doctors %}<div class="card"><b>{{ d.name }}</b><a href="{{ url_for('pages.doctor', id=d.id) }}">Free times</a></div>{% endfor %}
+{% endblock %}

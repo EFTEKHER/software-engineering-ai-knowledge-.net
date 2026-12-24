@@ -1,7 +1,14 @@
 // Module 16 "AI Engineering 2028": short lesson cards (theory + annotated code).
 export const ai2028Concepts = {};
 function add(name, en, bn, code, flow, caution, deep) {
-  ai2028Concepts[name] = { en, bn, code, flow: flow.split(" > "), caution, deep };
+  ai2028Concepts[name] = {
+    en,
+    bn,
+    code,
+    flow: flow.split(" > "),
+    caution,
+    deep,
+  };
 }
 
 add(

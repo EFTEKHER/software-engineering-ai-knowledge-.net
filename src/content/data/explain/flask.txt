@@ -1,0 +1,186 @@
+# 1
+Three parts are in every web framework: an address, a function, an answer. The browser asks for /hello/Asha, Flask finds the function with the fitting pattern and sends back what it returns.
+প্রতি web framework-এ তিন অংশ: ঠিকানা, function, উত্তর। Browser /hello/Asha চায়, Flask মানানসই function খোঁজে, যা return করে তা পাঠায়।
+@ @app.get("/hello/<name>")
+A decorator connects the address with the function. <name> takes anything that stands there.
+Decorator ঠিকানা আর function জোড়ে। <name>-এ যা থাকে তা-ই নেয়।
+@ return {"now": datetime.now().isoformat(timespec="seconds")}
+A dictionary becomes JSON by itself.
+Dictionary নিজে থেকেই JSON হয়।
+# 2
+Look at the third call: "abc" is no number, so the function is never reached and Flask answers 404 by itself. The type in the address is your first guard.
+তৃতীয় call দেখুন: "abc" সংখ্যা নয়, তাই function পর্যন্ত যায়ই না, Flask নিজেই 404 দেয়। ঠিকানার type-ই প্রথম পাহারা।
+@ @app.get("/products/<int:id>")
+int: only whole numbers, and id is already a real number.
+int: শুধু পূর্ণসংখ্যা, আর id আগেই আসল সংখ্যা।
+@ request.args.get("max", default=1000, type=int)
+Reads ?max=90 as a number. If it is missing or nonsense, 1000 is taken.
+?max=90 সংখ্যা হিসেবে পড়ে। না থাকলে বা আজেবাজে হলে 1000।
+@ return redirect(url_for("search", q="rice"))
+Sends the browser to another address.
+Browser-কে অন্য ঠিকানায় পাঠায়।
+# 3
+The third product is an attack: its name is a script. Jinja shows it as harmless text, because {{ }} makes signs like < harmless. You get this protection for free, as long as you do not switch it off.
+তৃতীয় product একটা আক্রমণ: নামটা script। Jinja সেটা নিরীহ লেখা হিসেবে দেখায়, কারণ {{ }} < চিহ্নকে নিরীহ করে। বন্ধ না করলে এই সুরক্ষা এমনিই পান।
+@ {% extends "base.html" %}
+Take the frame and fill in its blocks.
+কাঠামো নাও, block-গুলো ভরো।
+@ {% else %}
+Belongs to the for loop: comes when the list is empty.
+for loop-এর অংশ: list খালি হলে আসে।
+@ {{ p.taka | money }}
+Sends the value through our own filter.
+মান আমাদের নিজের filter-এর ভেতর দিয়ে যায়।
+# 4
+The pattern stays the same in every framework: show, check, on a mistake show again with the old values, on success save and redirect. Learn it once and use it for ever.
+সব framework-এ নিয়ম একই: দেখাও, যাচাই করো, ভুল হলে পুরোনো মানসহ আবার দেখাও, সফল হলে রাখো আর redirect। একবার শিখে চিরকাল ব্যবহার।
+@ if form.validate_on_submit():
+True only if it was a POST and every field is fine.
+POST হলে আর সব ঘর ঠিক হলেই True।
+@ flash(f"Thank you {form.name.data}, {form.cups.data * 15} taka please")
+A note that is shown once on the next page.
+পরের পাতায় একবার দেখানো চিরকুট।
+@ {{ form.hidden_tag() }}
+Puts the secret token into the form.
+Form-এ গোপন token বসায়।
+# 5
+These four functions are called CRUD: create, read, update, delete. Nearly every web application consists of them, only with more fields and more rules.
+এই চার function-কে CRUD বলে: create, read, update, delete। প্রায় প্রতি web app এগুলো দিয়েই, শুধু ঘর আর নিয়ম বেশি।
+@ done: Mapped[bool] = mapped_column(default=False)
+Type and column in one line. Mapped[bool | None] would allow an empty field.
+Type আর column এক লাইনে। Mapped[bool | None] হলে খালি ঘর চলত।
+@ note.done = True
+Only change the object. commit() turns it into an UPDATE.
+শুধু object বদলান। commit() সেটাকে UPDATE বানায়।
+@ q = q.where(Note.done.is_(False))
+A query is built like with bricks, and only runs at the end.
+Query ইটের মতো গাঁথা হয়, চলে শুধু শেষে।
+# 6
+Three ways to the same numbers: four queries, two, and one. With three customers you feel nothing. With 5,000 the first page takes half a minute.
+একই সংখ্যার তিন পথ: চার query, দুই, আর এক। তিন customer-এ কিছু টের পান না। 5,000-এ প্রথম পাতার লাগে আধা মিনিট।
+@ .options(selectinload(Customer.orders))
+Fetch the orders of all customers together, in one second query.
+সব customer-এর order একসাথে আনো, দ্বিতীয় এক query-তে।
+@ cascade="all, delete-orphan"
+If the customer is deleted, his orders go too.
+Customer মুছলে তার order-ও যায়।
+@ .group_by(Customer.id).having(func.sum(Order.taka) > 50)
+Let the database add up. It is good at that.
+যোগ database-কে করতে দিন। সে এতে ভালো।
+# 7
+The guard stands at the blueprint, not at each function. Whoever adds a new admin page tomorrow gets the protection without thinking about it.
+পাহারাদার blueprint-এ, প্রতি function-এ নয়। কাল কেউ নতুন admin পাতা দিলে না ভেবেই সুরক্ষা পায়।
+@ app.config.from_prefixed_env()                     # FLASK_SHOP_NAME=... from outside
+Settings from the environment win over the ones in the code.
+পরিবেশের setting code-এর উপরে জেতে।
+@ return {"shop": current_app.config["SHOP_NAME"]
+current_app is the app that answers right now. So this file does not need to import it.
+current_app হলো এখন উত্তর দেওয়া app। তাই এই file-এর import লাগে না।
+@ @app.cli.command("greet")
+Your own commands: for imports, cleaning up, making an admin.
+নিজের command: import, পরিষ্কার, admin বানানোর জন্য।
+# 8
+Two different questions: "Who are you?" gives 401 or the login page. "May you do this?" gives 403. Keep them apart in your head and in the code.
+দুই আলাদা প্রশ্ন: "আপনি কে?" দেয় 401 বা login পাতা। "আপনি কি পারেন?" দেয় 403। মাথায় আর code-এ আলাদা রাখুন।
+@ generate_password_hash(password)
+A one-way street, slow on purpose. From the hash nobody comes back to the password.
+একমুখী রাস্তা, ইচ্ছা করে ধীর। Hash থেকে password-এ ফেরা যায় না।
+@ user.hash if user else NOBODY
+Also for unknown numbers a hash is checked. So nobody can measure who exists.
+অচেনা number-এও hash যাচাই হয়। তাই সময় মেপে কেউ বোঝে না কার account আছে।
+@ SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax"
+JavaScript cannot read the cookie, and other websites do not get it sent along.
+JavaScript cookie পড়তে পারে না, অন্য website-ও পায় না।
+# 9
+The functions create and index contain only their own work. Checking and errors are done around them, once for all. This is how an API stays small although it is strict.
+create আর index function-এ শুধু নিজের কাজ। যাচাই আর error চারপাশে, সবার জন্য একবার। এভাবেই API কড়া থেকেও ছোট থাকে।
+@ return f(model.model_validate(source()), *a, **k)
+If something is wrong, an error flies out here and lands in invalid().
+কিছু ভুল হলে এখান থেকে error উড়ে invalid()-এ পড়ে।
+@ rows = [p for p in products if p["id"] > page.after][: page.size]
+"Give me the next after number 2." This stays right, even if new rows come in between.
+"2 নম্বরের পরেরগুলো দাও।" মাঝে নতুন row এলেও এটা ঠিক থাকে।
+@ return {"error": "Something went wrong"}, 500
+Outside only this sentence. The details belong into the log.
+বাইরে শুধু এই বাক্য। খুঁটিনাটি log-এ।
+# 10
+g is a small bag for exactly one request. What before_request puts in, everybody can take out until the answer has gone, and then it is thrown away.
+g হলো ঠিক এক request-এর ছোট ব্যাগ। before_request যা রাখে, উত্তর যাওয়া পর্যন্ত সবাই নিতে পারে, তারপর ফেলা হয়।
+@ response.headers["content-security-policy"] = "default-src 'self'"
+The browser may only run scripts from our own address. A second wall against smuggled scripts.
+Browser শুধু আমাদের ঠিকানার script চালাবে। ঢোকানো script-এর বিরুদ্ধে দ্বিতীয় দেয়াল।
+@ app.wsgi_app = OnlySmall(app.wsgi_app)
+Wraps the whole app. WSGI is the plug that fits between every Python web app and every server.
+পুরো app মোড়ে। WSGI হলো সেই plug যা সব Python web app আর server-এর মাঝে লাগে।
+# 11
+The server stores nothing about the token. It only checks its own signature. That is quick, and it is also why a token cannot simply be called back. So keep its life short.
+Server token-এর কিছুই রাখে না। শুধু নিজের সই যাচাই করে। তাই দ্রুত, আর তাই token সহজে ফেরতও নেওয়া যায় না। জীবন ছোট রাখুন।
+@ jwt.decode(t, KEY, algorithms=["HS256"], options={"require": ["exp", "sub"]})
+Always say which algorithm is allowed. Otherwise a forger could choose a weaker one.
+কোন algorithm চলবে সব সময় বলুন। না হলে জালিয়াত দুর্বলটা বাছত।
+@ @limiter.limit("5 per minute")
+The sixth try in a minute gets 429, no matter whether it would have been right. In the result the good login at the start counted too.
+মিনিটে ষষ্ঠ চেষ্টা 429 পায়, ঠিক হলেও। ফলে শুরুর ঠিক login-টাও গোনা হয়েছে।
+# 12
+Four guards one behind the other: size, content, our own name, and a folder that nobody can leave. Each one alone would have a hole. Together they hold.
+চার পাহারা একটার পেছনে আরেকটা: মাপ, ভেতর, নিজের নাম, আর এমন folder যা ছেড়ে যাওয়া যায় না। একা প্রতিটায় ফাঁক। একসাথে টেকে।
+@ KINDS = {b"\x89PNG\r\n\x1a\n": "png", b"\xff\xd8\xff": "jpg"}
+Each kind of picture begins with its own bytes.
+প্রতি ধরনের ছবি নিজের byte দিয়ে শুরু।
+@ return send_from_directory(FOLDER, name, as_attachment=False)
+Refuses each way out of the folder.
+Folder থেকে বেরোনোর সব পথ আটকায়।
+# 13
+The answer 202 is honest: "accepted, not yet done". The first try failed, the worker tried again after a second, and the customer never noticed anything.
+202 উত্তরটা সৎ: "নেওয়া হয়েছে, এখনো হয়নি"। প্রথম চেষ্টা ব্যর্থ, এক সেকেন্ড পরে worker আবার করেছে, customer কিছুই টের পায়নি।
+@ @cache.memoize(60)
+The result for each year is kept for 60 seconds.
+প্রতি বছরের ফল 60 সেকেন্ড রাখা হয়।
+@ job = send_mail.delay(request.form["mail"])
+Only puts a note into Redis, that takes a millisecond.
+শুধু Redis-এ চিরকুট রাখে, এক মিলিসেকেন্ড লাগে।
+@ autoretry_for=(ConnectionError,), max_retries=5
+Try again for exactly this error, five times at most.
+ঠিক এই error-এ আবার চেষ্টা, সর্বোচ্চ পাঁচবার।
+# 14
+The last test looks silly, but it proves something important: no test leaves anything behind. Otherwise they pass alone and fail together, and nobody knows why.
+শেষ test বোকা মনে হয়, কিন্তু জরুরি কিছু প্রমাণ করে: কোনো test কিছু ফেলে যায় না। না হলে একা চলে, একসাথে ব্যর্থ, কেউ জানে না কেন।
+@ app = create_app(TESTING=True, SQLALCHEMY_DATABASE_URI="sqlite://")      # only in memory
+Here the factory pays off: the same app, another database.
+Factory-র লাভ এখানে: একই app, অন্য database।
+@ @pytest.mark.parametrize("number", [0, 41, 999])
+One test, three runs. The edges are always the most interesting.
+এক test, তিনবার চলে। কিনারাগুলোই সবচেয়ে মজার।
+# 15
+calendar.py knows neither web pages nor forms. So the rules can be tested in milliseconds, and tomorrow a phone app can use the same functions.
+calendar.py web পাতা বা form কিছুই জানে না। তাই নিয়ম মিলিসেকেন্ডে test হয়, আর কাল phone app একই function ব্যবহার করতে পারে।
+@ Index("one_patient_per_time", "doctor_id", "at", unique=True
+The last guard. Even if our code had a mistake, the database would refuse the second one.
+শেষ পাহারা। আমাদের code-এ ভুল থাকলেও database দ্বিতীয়টাকে না করে।
+@ except IntegrityError:
+Somebody was quicker. We say it in words and not with a crash.
+কেউ দ্রুত ছিল। Crash নয়, কথায় বলি।
+# 16
+Search for the word patient_id=current_user.id. It stands in every query for appointments. This one habit prevents the most frequent hole of all web applications: seeing the data of others.
+patient_id=current_user.id শব্দটা খুঁজুন। Appointment-এর প্রতি query-তে আছে। এই এক অভ্যাস সব web app-এর সবচেয়ে সাধারণ ফাঁক আটকায়: অন্যের data দেখা।
+@ @role_needed("doctor")
+Only doctors reach this page.
+শুধু ডাক্তাররাই এই পাতায় পৌঁছান।
+@ abort(404)
+Not yours, or not there: from outside it looks the same.
+আপনার নয়, বা নেই: বাইরে থেকে একই দেখায়।
+# 17
+The best test is the one with 20 threads: twenty patients press at the same moment, and exactly one gets the time. No amount of clicking by hand would show this.
+সেরা test হলো 20 thread-এরটা: বিশজন রোগী একই মুহূর্তে চাপে, ঠিক একজন সময় পায়। হাতে যত click-ই করুন, এটা দেখা যেত না।
+@ assert sorted(results) == [False] * 19 + [True]
+Nineteen times no, once yes.
+উনিশবার না, একবার হ্যাঁ।
+@ CMD ["sh", "-c", "flask --app clinic db upgrade
+First bring the tables up to date, then start.
+আগে table হালনাগাদ, তারপর শুরু।
+# 18
+Do the live task once a week until it is boring. Being bored is the goal: then your head is free for the questions of the interviewer.
+Live কাজটা সপ্তাহে একবার করুন, একঘেয়ে না হওয়া পর্যন্ত। একঘেয়ে হওয়াই লক্ষ্য: তখন মাথা interviewer-এর প্রশ্নের জন্য খালি।
+@ count the visit in ONE update
+UPDATE links SET visits = visits + 1. Reading first and then writing loses visits.
+UPDATE links SET visits = visits + 1। আগে পড়ে পরে লিখলে visit হারায়।

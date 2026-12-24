@@ -175,7 +175,7 @@ def mcp():
         for n, a in (("products", {"word": "tea"}), ("bill", {"price": 60, "pieces": 3})): r = ask(f"tools/call {n} {json.dumps(a)}", json.dumps({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": n, "arguments": a}})); print(short(r["content"][0]["text"] if "content" in r else r, 300))
     finally: [p.kill() for p in ps]
 def compose():
-    d = pathlib.Path("/tmp/n8n-compose"); d.mkdir(exist_ok=True); (d / "compose.yaml").write_text(pathlib.Path(os.environ["LESSON"]).read_text().replace("docker.n8n.io/n8nio/n8n:3.7.5", "n8nio/n8n:latest").replace("DB_TYPE:", "N8N_LISTEN_ADDRESS: 0.0.0.0\n    N8N_WORKER_SERVER_ADDRESS: 0.0.0.0\n    DB_TYPE:")   # this machine has no IPv6); (d / ".env").write_text("DB_PASSWORD=only-for-this-lesson\nN8N_ENCRYPTION_KEY=only-for-this-lesson-key\nWEBHOOK_URL=http://localhost:5690\n")
+    d = pathlib.Path("/tmp/n8n-compose"); d.mkdir(exist_ok=True); (d / "compose.yaml").write_text(pathlib.Path(os.environ["LESSON"]).read_text().replace("docker.n8n.io/n8nio/n8n:3.7.5", "n8nio/n8n:latest").replace("DB_TYPE:", "N8N_LISTEN_ADDRESS: 0.0.0.0\n    N8N_WORKER_SERVER_ADDRESS: 0.0.0.0\n    DB_TYPE:")); (d / ".env").write_text("DB_PASSWORD=only-for-this-lesson\nN8N_ENCRYPTION_KEY=only-for-this-lesson-key\nWEBHOOK_URL=http://localhost:5690\n")
     try:
         r = subprocess.run("docker compose up -d --wait --wait-timeout 240", shell=True, cwd=d, env=env, capture_output=True, text=True, timeout=400)
         if r.returncode: raise SystemExit(r.stderr[-1500:] + subprocess.run("docker compose logs --tail 20 n8n worker", shell=True, cwd=d, env=env, capture_output=True, text=True).stdout[-3000:])

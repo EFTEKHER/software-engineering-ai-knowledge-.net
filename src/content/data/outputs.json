@@ -2552,8 +2552,7 @@
   "img": "/data/n8n-18.webp"
  },
  "n8n-19": {
-  "out": "$ without the key\nAuthorization data is wrong! 403\n$ tools/list\nbill: Calculates the bill. Give the price and the number of pieces  needs ['price', 'pieces']\nproducts: Search products of the shop. Gives id, name and price in taka  needs ['word']\n$ tools/call products {\"word\": \"tea\"}\n\"[{\\\"id\\\":5,\\\"name\\\":\\\"Tea\\\",\\\"price\\\":60},{\\\"id\\\":6,\\\"name\\\":\\\"Green tea\\\",\\\"price\\\":140}]\"\n$ tools/call bill {\"price\": 60, \"pieces\": 3}\n\"207 taka with VAT\"",
-  "img": "/data/n8n-19.webp"
+  "out": "$ without the key\nAuthorization data is wrong! 403\n$ tools/list\nbill: Calculates the bill. Give the price and the number of pieces  needs ['price', 'pieces']\nproducts: Search products of the shop. Gives id, name and price in taka  needs ['word']\n$ tools/call products {\"word\": \"tea\"}\n\"[{\\\"id\\\":5,\\\"name\\\":\\\"Tea\\\",\\\"price\\\":60},{\\\"id\\\":6,\\\"name\\\":\\\"Green tea\\\",\\\"price\\\":140}]\"\n$ tools/call bill {\"price\": 60, \"pieces\": 3}\n\"207 taka with VAT\""
  },
  "n8n-21": {
   "out": "$ order 2 bags of rice\n{\"order\":1001,\"taka\":860}\n$ the page sends it twice by mistake\n{\"order\":1001,\"taka\":860,\"again\":true}\n$ too much\n{\"error\":\"sold out: RICE\"} 409\n$ nonsense\n{\"error\":\"please correct: ref, mail, items\"} 400\n$ 10 people want the last 3 teas at once\n      3 201\n      7 409\n--- mail in the inbox\nTo: asha@example.com\nSubject: Your order 1001\nDear Asha, you pay 860 taka at the door.\n--- mail in the inbox\nTo: c@example.com\nSubject: Your order 1002\nDear C, you pay 60 taka at the door.\n--- mail in the inbox\nTo: c@example.com\nSubject: Your order 1003\nDear C, you pay 60 taka at the door.\n--- mail in the inbox\nTo: c@example.com\nSubject: Your order 1004\nDear C, you pay 60 taka at the door.\n$ SELECT sku, stock FROM products ORDER BY sku\n sku  | stock \n------+-------\n RICE |     8\n TEA  |     0\n(2 rows)",
@@ -2568,5 +2567,110 @@
  "n8n-11": {
   "out": "the page says: Form Submitted\nRequest: 1 item\n   {\"name\": \"Asha\", \"days\": 2, \"why\": \"Family\", \"submittedAt\": \"2026-12-24T08:03:42.910+06:00\", \"formMode\": \"production\"}\nYes at once: 1 item\n   {\"answer\": \"Asha, your 2 days are fine\"}",
   "img": "/data/n8n-11.webp"
+ },
+ "n8n-20": {
+  "out": "$ docker compose up -d\ndb running\nn8n running\nredis running\nworker running\nworker running\n$ docker compose logs worker\nn8n Task Broker ready on 127.0.0.1, port 5679\n$ curl localhost:5690/healthz/readiness\n{\"status\":\"ok\"}"
+ },
+ "pyplus-0": {
+  "out": "You pay 287.5 taka\nRahman, A.\nHelp on function price_with_vat in module __main__:\n\nprice_with_vat(price)\n    Gives the price that the customer pays."
+ },
+ "pyplus-1": {
+  "out": "1 Rice\n2 Tea\n3 Milk\nRice     80 taka\nTea      60 taka\nMilk     90 taka\n['Milk', 'Rice', 'Tea']\nMilk True True\n[2, 3, 4] [5, 6] [6, 5, 4, 3, 2, 1]\n1 [2, 3, 4, 5] 6"
+ },
+ "pyplus-2": {
+  "out": "53 days left\nin two weeks: 2027-01-07\nMonday, 15 February 2027\nAsia/Dhaka        10:30\nEurope/London     04:30\nAmerica/New_York  23:30\nTrue\n2026-12-24"
+ },
+ "pyplus-3": {
+  "out": "['01711-222333', '01811222333']\nAsha 1250 2026-12-24\nBabul 90 2026-12-20\n017*****333\nTrue"
+ },
+ "pyplus-4": {
+  "out": "Order(customer='Asha', items=[Item(name='Rice', price=80, count=2), Item(name='Tea', price=60, count=1)])\n220 None\n400\nFrozenInstanceError cannot assign to field 'price'"
+ },
+ "pyplus-5": {
+  "out": "Card(500) 519\nCash(520) 520\nMobile(1000) 1018\nNo: Can't instantiate abstract class Payment without an implementation for abstract method 'fee'"
+ },
+ "pyplus-6": {
+  "out": "Error: power cut\n['rice', 'tea'] ['list.txt']"
+ },
+ "pyplus-7": {
+  "out": "Asha    2 orders  420 taka\nO'Brien 1 orders   40 taka\nChan    0 orders    0 taka\nfound: []\ntaken back: CHECK constraint failed: taka > 0\n3 orders are still there"
+ },
+ "pyplus-8": {
+  "out": "INFO     shop.orders: sold 4 Rice, 25.0 each\nWARNING  shop.orders: only 10 of Tea left, 017*****333 asked for 40\nERROR    shop.orders: strange order\nTraceback (most recent call last):\n  File \"/tmp/tmp7mw36lf9/main.py\", line 26, in sell\n    log.info(\"sold %s %s, %.1f each\", count, item, 100 / count)\n                                                   ~~~~^~~~~~~\nZeroDivisionError: division by zero"
+ },
+ "pyplus-9": {
+  "out": "['s0 ok', 's1 ok', 's2 ok', 's3 is down', 's4 ok'] ...\n10 servers of 0.2 s each took about 0.4 s\ntoo slow, we stop waiting\na ok b ok"
+ },
+ "pyplus-10": {
+  "out": "[0, 1, 4, 9, 16, 25, 36, 49] in 0.2 s\nin the till: 1000\n[2262, 3245]"
+ },
+ "pyplus-11": {
+  "out": "6.0 2026\n{\"phone\":\"01711222333\",\"day\":\"2026-12-24\",\"items\":[{\"name\":\"Rice\",\"kg\":5.0}]}\nphone -> Value error, 11 digits, starts with 01\nday -> Input should be a valid date or datetime, input is too short\nitems.0.kg -> Input should be greater than 0\nadmin -> Extra inputs are not permitted"
+ },
+ "pyplus-12": {
+  "out": "may we? True False\ntitle,taka,link\nPython Basics,450,/b/1\nClean Code,1200,/b/2\nSold out book,,"
+ },
+ "pyplus-13": {
+  "out": "$ tidy downloads\npictures: a.JPG\npapers: bill.pdf\nmusic: song.mp3\nother: x.zip\n$ tidy downloads --really\npictures: a.JPG\npapers: bill.pdf\nmusic: song.mp3\nother: x.zip\n['music/song.mp3', 'other/x.zip', 'papers/bill.pdf', 'pictures/a.JPG']\nexit code for nonsense: 2"
+ },
+ "pyplus-15": {
+  "out": "tests passed\nday 1: nothing new\nday 2: Oil: 200 -> 170 taka (-15%)\nday 3: Rice: 80 -> 96 taka (+20%)"
+ },
+ "pyplus-16": {
+  "out": "[1] then [1, 2]\n[1] [2]\n[2, 2, 2] [0, 1, 2]\n[[9, 0, 0], [9, 0, 0]]\n[('the', 3), ('and', 2)]"
+ },
+ "flask-0": {
+  "out": "$ curl localhost:5000/\n<h1>Welcome to my shop</h1>\n$ curl localhost:5000/hello/Asha\nHello Asha!\n$ curl -i localhost:5000/nothing\nHTTP/1.1 404 NOT FOUND"
+ },
+ "flask-1": {
+  "out": "$ curl localhost:5000/products/2\n{\"link\":\"/products/2\",\"name\":\"Tea\",\"taka\":60}\n$ curl localhost:5000/products/9\n 404\n$ curl localhost:5000/products/abc\n404\n$ curl 'localhost:5000/search?q=ri&max=90'\n[{\"id\":1,\"name\":\"Rice\"}]\n$ curl 'localhost:5000/search?q=ri&max=cheap'\n[{\"id\":1,\"name\":\"Rice\"},{\"id\":3,\"name\":\"Rice cake\"}]\n$ curl -i localhost:5000/old\nHTTP/1.1 302 FOUND\nLocation: /search?q=rice"
+ },
+ "flask-4": {
+  "out": "$ curl localhost:5000/notes -H \"$J\" -d '{\"text\":\"Buy rice\"}'\n{\"done\":false,\"id\":1,\"text\":\"Buy rice\"}\n$ curl localhost:5000/notes -H \"$J\" -d '{\"text\":\"Call Asha\"}'\n{\"done\":false,\"id\":2,\"text\":\"Call Asha\"}\n$ curl -X POST localhost:5000/notes/1/done\n{\"done\":true,\"id\":1,\"text\":\"Buy rice\"}\n$ curl localhost:5000/notes?open=1\n[{\"done\":false,\"id\":2,\"text\":\"Call Asha\"}]\n$ curl -X DELETE localhost:5000/notes/1\n204\n$ curl -X DELETE localhost:5000/notes/1\n404"
+ },
+ "flask-5": {
+  "out": "$ curl localhost:5000/slow\n{\"queries\":4,\"sums\":{\"Asha\":420,\"Babul\":40,\"Chan\":0}}\n$ curl localhost:5000/quick\n{\"queries\":2,\"sums\":{\"Asha\":420,\"Babul\":40,\"Chan\":0}}\n$ curl localhost:5000/best\n{\"queries\":1,\"sums\":{\"Asha\":420}}"
+ },
+ "flask-6": {
+  "out": "$ curl localhost:5000/shop/\n{\"products\":[\"Tea\",\"Coffee\"],\"shop\":\"Tea house\"}\n$ curl localhost:5000/admin/\n<!doctype html>\n<html lang=en>\n<title>403 Forbidden</title>\n<h1>Forbidden</h1>\n<p>You don&#39;t have the permission to access the requested resource. It is either read-protected or not readable by the server.</p>\n 403\n$ flask --app shop routes\nEndpoint        Methods  Rule                   \n--------------  -------  -----------------------\nadmin.index     GET      /admin/                \nproducts.index  GET      /shop/                 \n$ flask --app shop greet Asha\nHello Asha from Tea house"
+ },
+ "flask-7": {
+  "out": "$ curl -i localhost:5000/me\nHTTP/1.1 302 FOUND\nLocation: /login?next=%2Fme\n$ curl -c jar -d 'phone=01711111111&password=wrong' localhost:5000/login\nPhone or password is wrong 401\n$ curl -c jar -i -d 'phone=01711111111&password=long-enough' localhost:5000/login\nHTTP/1.1 302 FOUND\nSet-Cookie: session=<signed>; Secure; HttpOnly; Path=/; SameSite=Lax\n$ curl -b jar localhost:5000/me\n{\"phone\":\"01711111111\"}\n$ curl -b jar localhost:5000/boss\n403"
+ },
+ "flask-8": {
+  "out": "$ curl localhost:5000/api/products -H \"$J\" -d '{\"name\":\"Honey\",\"taka\":500}'\n{\"id\":5,\"name\":\"Honey\",\"taka\":500}\n 201\n$ curl localhost:5000/api/products -H \"$J\" -d '{\"name\":\"X\",\"taka\":\"free\"}'\n{\"error\":\"Please correct\",\"fields\":{\"name\":\"String should have at least 2 characters\",\"taka\":\"Input should be a valid integer, unable to parse string as an integer\"}}\n 422\n$ curl localhost:5000/api/products -H \"$J\" -d '{broken'\n{\"error\":\"Bad Request\"}\n$ curl 'localhost:5000/api/products?size=2&after=2'\n{\"items\":[{\"id\":3,\"name\":\"Milk\",\"taka\":90},{\"id\":4,\"name\":\"Oil\",\"taka\":210}],\"next\":4}\n$ curl localhost:5000/api/nothing\n{\"error\":\"Not Found\"}"
+ },
+ "flask-9": {
+  "out": "$ curl -i localhost:5000/\nHTTP/1.1 200 OK\nx-request-id: 59f658a1\ncontent-security-policy: default-src 'self'\nhello\n  server: {\"path\": \"/\", \"status\": 200, \"quick\": true}\n$ curl localhost:5000/ -H 'x-closed: yes'\n{\"error\":\"We are closed\"}\n 503\n  server: {\"path\": \"/\", \"status\": 503, \"quick\": true}\n$ curl localhost:5000/crash\n<p>The server encountered an internal error and was unable to complete your request. Either the server is overloaded or there is an error in the application.</p>\n  server: {\"path\": \"/crash\", \"status\": 500, \"quick\": true}"
+ },
+ "flask-10": {
+  "out": "$ curl -d 'password=long-enough' localhost:5000/token\n{\"token\":\"eyJhbGciOiJIUzI1NiIs\n$ curl localhost:5000/me -H 'Authorization: Bearer <token>'\n{\"id\":\"1\",\"name\":\"Asha\"}\n$ with one changed letter\n{\"error\":\"Please log in\"}\n 401\n$ an old token\n{\"error\":\"Your time is over, log in again\"}\n$ 7 guesses in a row\n401 401 401 401 429 429 429"
+ },
+ "flask-11": {
+  "out": "$ curl -F photo=@cat.png localhost:5000/photos\n{\"name\":\"6ffa14e336d641c2ac978f19582fb94e.png\"}\n$ curl localhost:5000/photos/<name>\nHTTP/1.1 200 OK\nContent-Disposition: inline; filename=<name>.png\nContent-Type: image/png\n$ a script with the name cat.png\n{\"error\":\"Only PNG and JPG\"}\n 415\n$ 3 MB\n{\"error\":\"At most 2 MB\"}\n 413\n$ curl localhost:5000/photos/..%2Fapp.py\n404"
+ },
+ "flask-12": {
+  "out": "$ the first time\n{\"taka\":1250000,\"waited\":\"long\",\"year\":2026}\n$ the second time\n{\"taka\":1250000,\"waited\":\"not at all\",\"year\":2026}\n$ curl -d 'mail=asha@example.com' localhost:5000/invite\n{\"job\":\"<id>\",\"text\":\"The mail is on its way\"}\n 202\n$ what did the worker do?\nTask app.send_mail retry: Retry\nTask app.send_mail succeeded\n$ stop the worker"
+ },
+ "flask-13": {
+  "out": "$ pytest -q --no-header -p no:cacheprovider\n......                                                                   [100%]\n6 passed in 0.04s"
+ },
+ "flask-14": {
+  "out": "$ python try.py\nfree: 17:00 17:30 18:00 18:30 19:00 19:30\npatient 2 gets Thu 17:00\npatient 3: Somebody was quicker. Please choose another time\npatient 3: This time cannot be booked\nfree: 17:30 18:00 18:30 19:00 19:30\npatient 2 cancels\npatient 3 gets Thu 17:00\ntoo late: Less than two hours: please call us"
+ },
+ "flask-16": {
+  "out": "$ python -m pytest -v\ntests/test_clinic.py::test_only_real_times PASSED\ntests/test_clinic.py::test_20_patients_press_at_the_same_moment PASSED\ntests/test_clinic.py::test_book_see_cancel_and_free_again PASSED\ntests/test_clinic.py::test_three_at_most PASSED\ntests/test_clinic.py::test_doors PASSED\ntests/test_clinic.py::test_forms_need_their_token PASSED\n$ flask --app clinic db upgrade\ntables are ready\n$ gunicorn -b :5000 -w 3 'clinic:create_app()'\n3 workers\n$ curl localhost:5000/login\n200"
+ },
+ "flask-2": {
+  "out": "",
+  "img": "/data/flask-2.webp"
+ },
+ "flask-3": {
+  "out": "$ curl -d 'name=Eve&cups=2' localhost:5000/\n<p>The CSRF token is missing.</p>",
+  "img": "/data/flask-3.webp"
+ },
+ "flask-15": {
+  "out": "$ flask --app clinic db upgrade\n$ flask --app clinic add-doctor 01700000000 'Dr. Rahman' --password lab-doctor-1\nDr. Rahman can log in now\n$ curl -i localhost:5000/\nHTTP/1.1 302 FOUND\nLocation: /login?next=%2F",
+  "img": "/data/flask-15.webp"
  }
 }

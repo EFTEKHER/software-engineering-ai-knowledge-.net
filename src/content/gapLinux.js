@@ -10,7 +10,14 @@ export const linuxRows = [
       "Linux is one big office building with labelled floors: /etc is the rules and settings room, /var/log is the diary room, /home is each employee's desk, /usr/bin is the tool store, /tmp is the scrap paper tray.",
       "Linux একটি বড় অফিস বিল্ডিং, প্রতিটি তলায় লেবেল: /etc নিয়ম ও settings-এর ঘর, /var/log ডায়েরির ঘর, /home প্রত্যেক কর্মীর টেবিল, /usr/bin যন্ত্রপাতির গুদাম, /tmp খসড়া কাগজের ট্রে।",
     ],
-    flow: ["/ root", "/etc config", "/var/log logs", "/var/www app", "/home users", "/tmp scratch"],
+    flow: [
+      "/ root",
+      "/etc config",
+      "/var/log logs",
+      "/var/www app",
+      "/home users",
+      "/tmp scratch",
+    ],
     code: cs`var places = new (string Path, string Purpose)[] ~~ Important folders and what they are for / গুরুত্বপূর্ণ folder ও কাজ
 {
     ("/etc", "configuration: nginx, systemd units"), ~~ Settings / সেটিংস
@@ -41,7 +48,8 @@ sudo mkdir -p /var/www/myapi  # a home for your published API
 dotnet publish -c Release -o /var/www/myapi`,
     caution:
       "Linux paths are case-sensitive: appsettings.json and AppSettings.json are different files. Never hard-code 'C:\\' or '\\' in C#; use Path.Combine and AppContext.BaseDirectory so the same code runs on Windows and Linux.",
-    exercise: "Change the code to also show how many files are in /var/log, wrapped in try/catch for folders you are not allowed to read.",
+    exercise:
+      "Change the code to also show how many files are in /var/log, wrapped in try/catch for folders you are not allowed to read.",
   },
   {
     topic: "head, tail & less",
@@ -51,7 +59,13 @@ dotnet publish -c Release -o /var/www/myapi`,
       "head reads the first page of a book, tail reads the last page, tail -f is watching a live news ticker, and less is flipping through a big book with a bookmark and an index.",
       "head বইয়ের প্রথম পাতা, tail শেষ পাতা, tail -f হলো live খবরের ticker দেখা, less হলো বড় বই bookmark ও সূচি দিয়ে উল্টানো।",
     ],
-    flow: ["Big log file", "head: first lines", "tail: last lines", "tail -f: follow live", "less: scroll and search"],
+    flow: [
+      "Big log file",
+      "head: first lines",
+      "tail: last lines",
+      "tail -f: follow live",
+      "less: scroll and search",
+    ],
     code: cs`string path = "app.log"; ~~ A sample log file / নমুনা log ফাইল
 File.WriteAllLines(path, Enumerable.Range(1, 100).Select(i => $"10:{i % 60:D2} {(i % 25 == 0 ? "ERROR" : "INFO ")} request {i}")); ~~ Create 100 lines, every 25th is an error / ১০০ লাইন, প্রতি ২৫তমটি error
 var lines = File.ReadLines(path); ~~ Lazy reading, like the tools: no full load / ধীরে পড়া, পুরোটা নয়
@@ -81,7 +95,8 @@ journalctl -u myapi -n 100 -f         # same idea for a systemd service
 sudo tail -n 30 /var/opt/mssql/log/errorlog    # SQL Server on Linux error log`,
     caution:
       "Do not cat a 2 GB log into the terminal or open it in an editor on a production server — use tail, less or grep. Rotate logs (logrotate or Serilog rolling files) so they cannot fill the disk.",
-    exercise: "Use TakeLast to print only the last 3 ERROR lines, like tail combined with grep.",
+    exercise:
+      "Use TakeLast to print only the last 3 ERROR lines, like tail combined with grep.",
   },
   {
     topic: "Users & Groups",
@@ -91,7 +106,13 @@ sudo tail -n 30 /var/opt/mssql/log/errorlog    # SQL Server on Linux error log`,
       "An office: each employee (user) belongs to departments (groups). Keys are given per department, so the accounts team can open the accounts cupboard but not the server room. Root is the building owner with every key.",
       "অফিসে প্রতিটি কর্মী (user) কোনো বিভাগের (group) সদস্য। বিভাগ অনুযায়ী চাবি দেওয়া হয়, তাই হিসাব বিভাগ হিসাবের আলমারি খুলতে পারে, server room নয়। Root হলো বিল্ডিংয়ের মালিক, সব চাবি তার কাছে।",
     ],
-    flow: ["Create service user", "Add to group", "chown app folder", "Run app as that user", "Least privilege"],
+    flow: [
+      "Create service user",
+      "Add to group",
+      "chown app folder",
+      "Run app as that user",
+      "Least privilege",
+    ],
     code: cs`Console.WriteLine($"Running as user: {Environment.UserName}"); ~~ Which user owns this process / কোন user-এ চলছে
 bool isRoot = Environment.UserName == "root"; ~~ Root check (simple version) / root কি না
 if (isRoot) ~~ Warn about running as root / root হলে সতর্ক
@@ -115,7 +136,8 @@ grep myapi /etc/passwd                  # users live in /etc/passwd
 ps -o user,pid,cmd -C sqlservr          # SQL Server runs as user 'mssql'`,
     caution:
       "Never run ASP.NET Core as root — a single bug would give an attacker the whole server. Removing a user from a group only takes effect at their next login. Linux users are separate from SQL Server logins; the app still needs its own least-privilege SQL login.",
-    exercise: "Print the groups of the current user by reading /etc/group and finding lines that list your user name.",
+    exercise:
+      "Print the groups of the current user by reading /etc/group and finding lines that list your user name.",
   },
   {
     topic: "Pipes & Redirection",
@@ -125,7 +147,13 @@ ps -o user,pid,cmd -C sqlservr          # SQL Server runs as user 'mssql'`,
       "Pipes are like a factory assembly line: one worker cuts, passes to the next who paints, who passes to the next who packs. Redirection is choosing which box the finished items (or the rejected ones) go into.",
       "Pipe কারখানার assembly line-এর মতো: একজন কাটে, পরের জন রং করে, পরের জন প্যাক করে। Redirection মানে তৈরি জিনিস (বা বাতিলগুলো) কোন বাক্সে যাবে তা ঠিক করা।",
     ],
-    flow: ["cat app.log", "| pipe", "dotnet LogCounter (stdin)", "stdout > report.txt", "stderr 2> errors.txt"],
+    flow: [
+      "cat app.log",
+      "| pipe",
+      "dotnet LogCounter (stdin)",
+      "stdout > report.txt",
+      "stderr 2> errors.txt",
+    ],
     code: cs`int total = 0, errors = 0; ~~ Counters / গণনা
 string? line; ~~ One line of input at a time / একবারে এক লাইন
 while ((line = Console.ReadLine()) != null) ~~ Read stdin until the pipe closes / pipe বন্ধ না হওয়া পর্যন্ত পড়ুন
@@ -153,7 +181,8 @@ cat app.log | dotnet run --project LogCounter && echo "clean" || echo "has error
 sqlcmd -S localhost -U sa -Q "SELECT name FROM sys.databases" -h -1 | grep -v '^$' > dbs.txt`,
     caution:
       "> silently overwrites — double-check the file name. Write real results to stdout and messages or progress to stderr so pipes stay clean. In ASP.NET Core, logs go to stdout by default, which is exactly what Docker and systemd collect.",
-    exercise: "Add a --errors-only argument: when present, print each ERROR line to stdout instead of the summary.",
+    exercise:
+      "Add a --errors-only argument: when present, print each ERROR line to stdout instead of the summary.",
   },
   {
     topic: "Package Managers",
@@ -163,7 +192,13 @@ sqlcmd -S localhost -U sa -Q "SELECT name FROM sys.databases" -h -1 | grep -v '^
       "apt is a trusted app store for the whole server, like the Play Store for your phone: search, install, update everything with one command. NuGet is a smaller app store only for your project's code libraries.",
       "apt হলো পুরো server-এর বিশ্বস্ত app store, ফোনের Play Store-এর মতো: এক command-এ খোঁজা, install, update। NuGet শুধু আপনার project-এর library-র ছোট app store।",
     ],
-    flow: ["apt update (refresh list)", "apt install package", "Dependencies resolved", "Verify version", "apt upgrade later"],
+    flow: [
+      "apt update (refresh list)",
+      "apt install package",
+      "Dependencies resolved",
+      "Verify version",
+      "apt upgrade later",
+    ],
     code: cs`using System.Runtime.InteropServices; ~~ RuntimeInformation / OS ও runtime-এর তথ্য
 Console.WriteLine($"OS: {RuntimeInformation.OSDescription}"); ~~ Which Linux distribution and version / কোন Linux
 Console.WriteLine($".NET: {RuntimeInformation.FrameworkDescription}"); ~~ The runtime apt installed / apt যে runtime দিল
@@ -188,7 +223,8 @@ sudo apt install -y mssql-tools18 unixodbc-dev
 dotnet add package Microsoft.Data.SqlClient   # NuGet: a library for your project`,
     caution:
       "Always run apt update before install. Do not mix .NET from Ubuntu's feed and Microsoft's feed on one machine — it causes 'SDK not found' errors. In Dockerfiles, prefer the official mcr.microsoft.com/dotnet images instead of installing .NET with apt.",
-    exercise: "Run the program inside an Alpine Docker container (mcr.microsoft.com/dotnet/runtime:8.0-alpine). Which package manager does it detect?",
+    exercise:
+      "Run the program inside an Alpine Docker container (mcr.microsoft.com/dotnet/runtime:8.0-alpine). Which package manager does it detect?",
   },
   {
     topic: "Environment Variables",
@@ -198,7 +234,13 @@ dotnet add package Microsoft.Data.SqlClient   # NuGet: a library for your projec
       "Environment variables are sticky notes your manager puts on your desk before you start: 'today you work in Production, the database is at 10.0.1.20'. The work (your code) stays the same; the notes change per office.",
       "Environment variable হলো কাজ শুরুর আগে ম্যানেজারের টেবিলে রাখা স্টিকি নোট: 'আজ Production, database 10.0.1.20-এ'। কাজ (কোড) একই থাকে, অফিস অনুযায়ী নোট বদলায়।",
     ],
-    flow: ["Shell or systemd sets variables", "Process starts", "ASP.NET Core reads env", "__ becomes :", "Overrides appsettings.json"],
+    flow: [
+      "Shell or systemd sets variables",
+      "Process starts",
+      "ASP.NET Core reads env",
+      "__ becomes :",
+      "Overrides appsettings.json",
+    ],
     code: cs`Environment.SetEnvironmentVariable("ConnectionStrings__Default", "Server=localhost;Database=ShopDb;Trusted_Connection=True;TrustServerCertificate=True"); ~~ Demo only: normally set by the shell, systemd or Docker / demo: আসলে বাইরে থেকে সেট হয়
 string env = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "Production"; ~~ ASP.NET Core assumes Production if unset / না থাকলে Production
 string? cs = Environment.GetEnvironmentVariable("ConnectionStrings__Default"); ~~ What GetConnectionString("Default") would see / GetConnectionString যা দেখবে
@@ -220,7 +262,8 @@ unset ASPNETCORE_ENVIRONMENT                  # remove
 # SQL Server on Linux setup also uses them: MSSQL_SA_PASSWORD, ACCEPT_EULA=Y, MSSQL_PID`,
     caution:
       "Environment variables are visible to anyone who can inspect the process (/proc/<pid>/environ, docker inspect). Do not commit them in scripts; prefer a secret store (Azure Key Vault, AWS Secrets Manager) or a root-only EnvironmentFile for production passwords.",
-    exercise: "Read ASPNETCORE_URLS and print the port your API would listen on, defaulting to 5000 when it is missing.",
+    exercise:
+      "Read ASPNETCORE_URLS and print the port your API would listen on, defaulting to 5000 when it is missing.",
   },
   {
     topic: "cron Jobs",
@@ -230,7 +273,13 @@ unset ASPNETCORE_ENVIRONMENT                  # remove
       "cron is the alarm clock on your phone with repeating alarms: 'every weekday at 7:00', 'every 5 minutes'. Instead of ringing, it runs your program.",
       "cron হলো ফোনের বারবার বাজা alarm: 'প্রতি কর্মদিবস সকাল ৭টা', 'প্রতি ৫ মিনিট'। বাজার বদলে আপনার program চালায়।",
     ],
-    flow: ["crontab line", "Time fields match", "cron starts the command", "App does the job", "Exit code + log"],
+    flow: [
+      "crontab line",
+      "Time fields match",
+      "cron starts the command",
+      "App does the job",
+      "Exit code + log",
+    ],
     code: cs`string folder = Path.Combine(Path.GetTempPath(), "myapi-logs"); ~~ Folder this job cleans / যে folder পরিষ্কার হবে
 Directory.CreateDirectory(folder); ~~ Make sure it exists (demo) / আছে কি না নিশ্চিত
 string oldFile = Path.Combine(folder, "old.log"); ~~ A pretend old log / পুরনো log
@@ -264,7 +313,8 @@ BEGIN
 END;`,
     caution:
       "cron runs with a tiny PATH and no ASPNETCORE variables — always use full paths (/usr/bin/dotnet) and set needed variables in the crontab. Times are the server's time zone. If a job can run longer than its interval, guard against overlap (flock) or use a queue.",
-    exercise: "Write the crontab line that runs the cleanup every Sunday at 03:15 and appends both output and errors to /var/log/cleanup.log.",
+    exercise:
+      "Write the crontab line that runs the cleanup every Sunday at 03:15 and appends both output and errors to /var/log/cleanup.log.",
   },
   {
     topic: "ping, ss & netstat",
@@ -274,7 +324,13 @@ END;`,
       "ping is knocking on a door to see if anyone is home. Checking a port is ringing a specific flat's bell. ss is the building's visitor register showing who is talking to whom right now.",
       "ping হলো দরজায় টোকা দিয়ে দেখা কেউ আছে কি না। Port পরীক্ষা হলো নির্দিষ্ট ফ্ল্যাটের বেল বাজানো। ss হলো বিল্ডিংয়ের দর্শনার্থী খাতা — এখন কে কার সাথে কথা বলছে।",
     ],
-    flow: ["ping host", "check TCP port 1433", "curl /health", "ss -tlnp: who listens", "ss -tn: open connections"],
+    flow: [
+      "ping host",
+      "check TCP port 1433",
+      "curl /health",
+      "ss -tlnp: who listens",
+      "ss -tn: open connections",
+    ],
     code: cs`using System.Net.NetworkInformation; ~~ Ping and IPGlobalProperties / ping ও port তালিকার class
 using System.Net.Sockets; ~~ TcpClient and SocketException / TCP সংযোগ ও তার error
 using var ping = new Ping(); ~~ Like the ping command / ping command-এর মতো
@@ -305,7 +361,8 @@ nc -zv db.internal 1433                  # test one TCP port
 ss -s                                    # summary: how many sockets in each state`,
     caution:
       "A failed ping does not prove the server is down — many networks block ICMP; test the real port. If ss shows Kestrel on 127.0.0.1:5000 only, other machines cannot reach it; use ASPNETCORE_URLS=http://0.0.0.0:5000 or put Nginx in front.",
-    exercise: "Make the port check accept a host and port from command-line arguments, like nc -zv host port.",
+    exercise:
+      "Make the port check accept a host and port from command-line arguments, like nc -zv host port.",
   },
   {
     topic: "systemd & Services",
@@ -315,7 +372,13 @@ ss -s                                    # summary: how many sockets in each sta
       "systemd is the building's facility manager: it switches on the lifts and lights every morning (start at boot), restarts the generator if it stops (Restart=always), and keeps a logbook of everything (journalctl).",
       "systemd হলো বিল্ডিংয়ের facility manager: প্রতিদিন সকালে লিফট ও লাইট চালু করে (boot-এ start), জেনারেটর বন্ধ হলে আবার চালায় (Restart=always), সব কিছুর logbook রাখে (journalctl)।",
     ],
-    flow: ["Write myapi.service", "systemctl daemon-reload", "enable --now", "Crash: auto restart", "journalctl -u myapi"],
+    flow: [
+      "Write myapi.service",
+      "systemctl daemon-reload",
+      "enable --now",
+      "Crash: auto restart",
+      "journalctl -u myapi",
+    ],
     code: cs`var builder = WebApplication.CreateBuilder(args); ~~ Normal ASP.NET Core startup / সাধারণ ASP.NET Core শুরু
 builder.Host.UseSystemd(); ~~ From Microsoft.Extensions.Hosting.Systemd: ready notification + journald-friendly logs / systemd-কে 'ready' জানায়
 var app = builder.Build(); ~~ Build the app / app তৈরি
@@ -357,6 +420,7 @@ sudo systemctl restart myapi          # after deploying a new version
 systemctl status mssql-server         # SQL Server on Linux is a systemd service too`,
     caution:
       "Type=notify only works with UseSystemd(); without it use Type=simple. Run daemon-reload after every unit file change. Keep the app on 127.0.0.1 behind Nginx, and put secrets in an EnvironmentFile readable only by root instead of inline Environment= lines.",
-    exercise: "Change RestartSec to 10, crash the app on purpose (an endpoint that calls Environment.Exit(1)), and watch systemd restart it in journalctl.",
+    exercise:
+      "Change RestartSec to 10, crash the app on purpose (an endpoint that calls Environment.Exit(1)), and watch systemd restart it in journalctl.",
   },
 ];

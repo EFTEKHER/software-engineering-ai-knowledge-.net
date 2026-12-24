@@ -1,0 +1,183 @@
+# 1
+Python has a common style called PEP 8: small letters with underscores for names, four spaces, one empty line between ideas. If everybody writes like this, strange code no longer looks strange.
+Python-এর সবার এক style আছে, PEP 8: নামে ছোট অক্ষর আর underscore, চার space, দুই ভাবনার মাঝে এক খালি লাইন। সবাই এভাবে লিখলে অচেনা code আর অচেনা লাগে না।
+@ """Gives the price that the customer pays."""
+A docstring. Your editor shows it when somebody uses the function.
+Docstring। কেউ function ব্যবহার করলে editor এটা দেখায়।
+@ first, last = "Asha Rahman".split()
+One line fills two names.
+এক লাইনে দুই নাম ভরে।
+@ print(f"{last}, {first[0]}.")
+In an f-string everything between { } is calculated.
+f-string-এ { }-এর মাঝের সব হিসাব হয়।
+# 2
+Learn these five by heart: enumerate, zip, sorted, any, all. They turn ten lines into one, and the one is easier to read.
+এই পাঁচটা মুখস্থ করুন: enumerate, zip, sorted, any, all। দশ লাইন এক হয়ে যায়, আর সেই এক লাইন পড়াও সহজ।
+@ print(f"{name:<6}{price:>5} taka")
+<6 fills up to 6 places on the right, >5 on the left. So columns stand straight.
+<6 ডানে 6 ঘর পর্যন্ত ভরে, >5 বাঁয়ে। তাই column সোজা থাকে।
+@ print(sorted(shop, key=shop.get, reverse=True))
+key says by what to sort: here by the price of each name.
+key বলে কী দিয়ে সাজাবে: এখানে প্রতি নামের দাম দিয়ে।
+@ first, *middle, last = numbers
+The star collects everything in between.
+তারা মাঝের সব জড়ো করে।
+# 3
+The last but one line says True: 10:30 in Dhaka and 4:30 in UTC are the same moment. That is why a computer should always store the moment and never "half past ten".
+শেষের আগের লাইন True: ঢাকার 10:30 আর UTC-র 4:30 একই মুহূর্ত। তাই computer-এ সব সময় মুহূর্ত রাখুন, "সাড়ে দশটা" নয়।
+@ exam.strftime("%A, %d %B %Y")
+From date to text: weekday, day, month, year.
+তারিখ থেকে লেখা: বার, দিন, মাস, বছর।
+@ datetime.strptime("24/12/2026", "%d/%m/%Y")
+The other way: from text to date. The pattern must fit exactly.
+উল্টো: লেখা থেকে তারিখ। Pattern হুবহু মিলতে হবে।
+# 4
+The alphabet is small: \d a digit, \w a letter or digit, [..] one of these, + one or more, ? perhaps, {6} exactly six. With these six signs you can do nearly everything.
+অক্ষরমালা ছোট: \d অঙ্ক, \w অক্ষর বা অঙ্ক, [..] এর একটা, + এক বা বেশি, ? হয়তো, {6} ঠিক ছয়। এই ছয় চিহ্নেই প্রায় সব হয়।
+@ (?P<name>\w+)
+A group with a name. Later you take it out with m["name"].
+নামওয়ালা দল। পরে m["name"] দিয়ে বের করেন।
+@ r"\1*****\2"
+\1 and \2 are the first and the second group. In between there are stars.
+\1 আর \2 হলো প্রথম আর দ্বিতীয় দল। মাঝে তারা।
+@ re.fullmatch(
+The whole text must fit, not only a part of it. Right for checking.
+পুরো লেখা মিলতে হবে, শুধু অংশ নয়। যাচাইয়ে ঠিক।
+# 5
+You did not write __init__, the nice printing or ==, and you still have them. For real programs this is the normal way to describe things today.
+__init__, সুন্দর print বা == লেখেননি, তবু আছে। আসল program-এ আজ জিনিস বর্ণনার স্বাভাবিক উপায় এটাই।
+@ @dataclass(frozen=True)
+frozen: after making it nobody can change it.
+frozen: বানানোর পরে কেউ বদলাতে পারে না।
+@ -> Order | None:
+Gives an Order or nothing. Your editor reminds you to think of the "nothing".
+Order দেয় বা কিছুই না। "কিছু না"-র কথা editor মনে করায়।
+@ replace(order.items[0], count=5)
+A copy with one changed value.
+এক মান বদলানো copy।
+# 6
+sorted knows nothing about payments. It only asks "is this one smaller?", and __lt__ answers. This is how your own things fit into the tools of Python.
+sorted payment সম্পর্কে কিছুই জানে না। শুধু জিজ্ঞেস করে "এটা কি ছোট?", আর __lt__ উত্তর দেয়। এভাবেই আপনার জিনিস Python-এর tool-এ মানায়।
+@ return super().fee() + 10
+Ask the parent first and then add something.
+আগে parent-কে জিজ্ঞেস, তারপর কিছু যোগ।
+@ def __repr__(self):
+How the object looks when printed.
+Print করলে object কেমন দেখায়।
+@ @abstractmethod
+A promise that each child has to keep.
+যে কথা প্রতি সন্তানকে রাখতে হয়।
+# 7
+The second writing broke off in the middle, and the old list is still complete. Remember this trick for every file that matters.
+দ্বিতীয় লেখা মাঝপথে থামল, তবু পুরোনো তালিকা অক্ষত। জরুরি প্রতি file-এ কৌশলটা মনে রাখুন।
+@ yield f
+Here the block of the user runs.
+এখানে ব্যবহারকারীর block চলে।
+@ finally:
+Always runs, with or without an error.
+Error থাক বা না থাক, সব সময় চলে।
+@ os.replace(new, path)
+Swaps the files in one instant.
+এক মুহূর্তে file বদল।
+# 8
+"with db" is a transaction: everything inside or nothing. The deletion had already happened, and it was taken back because the next line failed.
+"with db" হলো transaction: ভেতরের সব, না হয় কিছুই না। মোছা হয়ে গিয়েছিল, পরের লাইন ব্যর্থ হওয়ায় ফেরত এসেছে।
+@ db.execute("SELECT * FROM customers WHERE name = ?", (evil,))
+The value travels separately from the command. So it is only a strange name and not SQL.
+মান command থেকে আলাদা যায়। তাই ওটা শুধু অদ্ভুত নাম, SQL নয়।
+@ db.row_factory = sqlite3.Row
+So a row can be read by names: r["taka"].
+তাই row নাম দিয়ে পড়া যায়: r["taka"]।
+# 9
+The debug line does not appear, because the level is INFO. If you hunt a bug at night, change one word, and all the details are there.
+debug লাইন দেখা যায় না, কারণ level INFO। রাতে bug খুঁজলে এক শব্দ বদলান, সব খুঁটিনাটি হাজির।
+@ log = logging.getLogger("shop.orders")
+A name for each module. So you see where a line comes from.
+প্রতি module-এর নাম। তাই লাইন কোথা থেকে এলো বোঝা যায়।
+@ log.exception("strange order")
+Writes the message and the whole way of the error. Only use it inside except.
+Message আর error-এর পুরো পথ লেখে। শুধু except-এর ভেতরে।
+@ log.addFilter(HidePhones())
+Everything passes through here before it is written.
+লেখার আগে সব এর ভেতর দিয়ে যায়।
+# 10
+Two rounds of five, each 0.2 seconds: together 0.4 and not 2. One server was down, and the others did not suffer, because return_exceptions gives the error back like a result.
+পাঁচের দুই পাক, প্রতিটা 0.2 সেকেন্ড: মোট 0.4, 2 নয়। এক server বন্ধ ছিল, অন্যদের ক্ষতি হয়নি, কারণ return_exceptions error-কে ফলের মতো ফেরত দেয়।
+@ limit = asyncio.Semaphore(5)                  # five at a time, be polite
+A gate that lets only five through at the same time.
+এমন gate যা একসাথে শুধু পাঁচজনকে ছাড়ে।
+@ await asyncio.sleep(seconds)              # in real life: await client.get(url)
+At each await the others may go on.
+প্রতি await-এ অন্যরা এগোতে পারে।
+@ async with asyncio.TaskGroup() as group:      # all together, or none
+If one task fails, the others are cancelled. No task is forgotten.
+একটা ব্যর্থ হলে বাকিগুলো বাতিল। কোনো task ভোলা হয় না।
+# 11
+Take the line with the lock away, and the till sometimes holds less than 1000. Such bugs appear once in a hundred runs, usually at the customer's. So keep shared things few and locked.
+Lock-এর লাইন তুলে দিন, তখন মাঝে মাঝে 1000-এর কম। এমন bug শতবারে একবার আসে, সাধারণত customer-এর কাছে। তাই ভাগ করা জিনিস কম রাখুন, আর lock দিন।
+@ with self.lock:                           # only one at a time in here
+Reading, adding and writing now belong together.
+পড়া, যোগ আর লেখা এখন একসাথে।
+@ if __name__ == "__main__":
+Needed for processes: each new process reads this file once and must not start everything again.
+Process-এর জন্য লাগে: প্রতি নতুন process file-টা একবার পড়ে, আবার সব শুরু করা চলবে না।
+# 12
+All four mistakes come at once, each with its place. That is exactly what a form in a browser needs. FastAPI and the libraries of AI companies are built on Pydantic.
+চার ভুল একসাথেই আসে, প্রতিটার জায়গাসহ। Browser-এর form-এর ঠিক এটাই লাগে। FastAPI আর AI company-র library Pydantic-এর উপর বানানো।
+@ model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+Fields that we do not know are refused. So nobody can smuggle in "admin".
+অচেনা ঘর ফেরত। তাই কেউ "admin" ঢোকাতে পারে না।
+@ kg: float = Field(gt=0, le=50)
+Greater than 0, at most 50. The text "5" becomes the number 5.0.
+0-এর বেশি, সর্বোচ্চ 50। লেখা "5" হয় সংখ্যা 5.0।
+# 13
+The third book has no price, and the program still works. Real pages always have gaps. A scraper is good when it survives them, not when it works on the first page.
+তৃতীয় বইয়ের দাম নেই, তবু program চলে। আসল পাতায় সব সময় ফাঁক থাকে। যে scraper ফাঁক সামলায় সেটাই ভালো, শুধু প্রথম পাতায় চললে নয়।
+@ .select("div.book")
+A CSS selector, the same as in a stylesheet: every div with the class book.
+CSS selector, stylesheet-এর মতোই: book class-এর প্রতি div।
+@ rules.can_fetch("my-bot", "/books")
+Asks the rules of the site before you go there.
+যাওয়ার আগে site-এর নিয়ম জিজ্ঞেস করে।
+@ if price else None,
+Is there a price? If not, write down an honest "nothing".
+দাম আছে? না থাকলে সৎভাবে "কিছু না" লিখুন।
+# 14
+The tool is careful in two ways: without --really it only shows what it would do, and it never overwrites a file. Whoever writes tools for others should always think of the tired user.
+Tool দুইভাবে সাবধান: --really ছাড়া শুধু দেখায় কী করত, আর কখনো file-এর উপর লেখে না। অন্যের জন্য tool লিখলে ক্লান্ত user-এর কথা ভাবুন।
+@ action="store_true"
+A switch: there or not there, without a value.
+Switch: আছে বা নেই, মান ছাড়া।
+@ file=sys.stderr
+Errors go into their own channel, so they do not mix with the result.
+Error নিজের channel-এ যায়, ফলের সাথে মেশে না।
+@ return 2
+A number other than 0 tells the caller: this did not work.
+0 ছাড়া অন্য সংখ্যা জানায়: হয়নি।
+# 15
+The tree has one idea: rules in the middle, web and database at the edges. orders.py can be tested without a server, and that is where the money is earned.
+গাছটার এক ভাবনা: নিয়ম মাঝখানে, web আর database কিনারায়। orders.py server ছাড়াই test করা যায়, আর টাকা আসে সেখান থেকেই।
+@ uv.lock             exact versions, for everybody the same
+"It works on my computer" ends with this file.
+"আমার computer-এ তো চলে" কথাটা এই file-এ শেষ।
+@ .env.example        which settings exist, without real passwords
+A new colleague copies it to .env and fills it in.
+নতুন সহকর্মী এটা .env-তে copy করে ভরে।
+# 16
+watch() does not know where the prices come from. In life it gets a function that asks the web, in the test a small dictionary. This one idea, handing things in from outside, makes programs testable.
+watch() জানে না দাম কোথা থেকে আসে। আসলে পায় web-কে জিজ্ঞেস করা function, test-এ ছোট dictionary। বাইরে থেকে জিনিস দেওয়ার এই এক ভাবনাই program-কে test করার যোগ্য করে।
+@ return row and row[0]
+No row: None. A row: its first value.
+Row নেই: None। Row আছে: তার প্রথম মান।
+@ if old and abs(taka - old) * 100 / old >= at_least:
+Ignore small movements, or you stop reading the messages.
+ছোট নড়াচড়া বাদ, না হলে message পড়াই ছেড়ে দেবেন।
+# 17
+All three traps have the same reason: a name in Python points to an object, it does not hold a copy. If you say this sentence in the interview, you have understood Python.
+তিন ফাঁদের কারণ একই: Python-এ নাম একটা object-কে দেখায়, copy রাখে না। Interview-তে এই বাক্য বললে বোঝা যায় আপনি Python বুঝেছেন।
+@ fs = [lambda: i for i in range(3)]
+All three look at the same i, and at the end it is 2.
+তিনটাই একই i দেখে, শেষে সেটা 2।
+@ a = [[0] * 3] * 2
+Not two rows, but the same row twice.
+দুই row নয়, একই row দুইবার।

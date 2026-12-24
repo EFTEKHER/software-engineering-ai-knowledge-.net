@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+  <meta name="viewport" content="width=device-width">
+  <title>City Clinic</title>
+  <style>
+    body { font: 17px system-ui; margin: 0; background: #f3f7f9; color: #14303b } header { background: #0b7a75; color: #fff; padding: 14px 18px; display: flex; justify-content: space-between }
+    header button { background: none; color: #fff; border: 0; font: inherit } main { padding: 18px } .card { background: #fff; border-radius: 12px; padding: 12px 14px; margin: 10px 0; display: flex; justify-content: space-between; align-items: center }
+    input, main button { font: inherit; padding: 9px 12px; border-radius: 8px; border: 1px solid #b9c9cf } main button { background: #0b7a75; color: #fff; border: 0 } label { display: block; margin: 8px 0 } label input { display: block; width: 92% }
+    .ok, .bad { padding: 10px 12px; border-radius: 8px; background: #d8f3e4 } .bad { background: #fde2e0 } .times { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px } a { color: #0b7a75 }
+  </style>
+  <header><b>City Clinic</b>{% if current_user.is_authenticated %}<form method="post" action="{{ url_for('pages.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>{{ current_user.name }}, log out</button></form>{% endif %}</header>
+  <main>
+    {% for kind, m in get_flashed_messages(with_categories=true) %}<p class="{{ kind }}" role="status">{{ m }}</p>{% endfor %}
+    {% block main %}{% endblock %}
+  </main>
+</html>

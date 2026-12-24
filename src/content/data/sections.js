@@ -297,6 +297,22 @@ export const dataSections = [
     bn: "একঘেয়ে কাজ computer-কে দিন।",
   },
   {
+    id: "pyplus",
+    name: "Python Advanced",
+    icon: "🐍",
+    count: 17,
+    en: "Everything after the basics, up to real projects.",
+    bn: "Basic-এর পরের সব, আসল project পর্যন্ত।",
+  },
+  {
+    id: "flask",
+    name: "Flask",
+    icon: "🧪",
+    count: 18,
+    en: "Small, free, quick: websites and APIs in Python.",
+    bn: "ছোট, স্বাধীন, দ্রুত: Python-এ website ও API।",
+  },
+  {
     id: "projects",
     name: "Real Projects",
     icon: "🏆",

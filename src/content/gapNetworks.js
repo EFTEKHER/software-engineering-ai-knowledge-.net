@@ -12,7 +12,14 @@ export const networkRows = [
       "Sending a gift by courier: you write a letter (Application), translate it into the receiver's language (Presentation), agree to keep talking (Session), choose tracked delivery with a receipt (Transport), write the city address (Network), hand it to the local van with a house number (Data Link), and the van drives on the road (Physical).",
       "কুরিয়ারে উপহার পাঠানোর মতো: চিঠি লেখা (Application), ভাষা ঠিক করা (Presentation), কথা চালু রাখা (Session), রসিদসহ ডেলিভারি (Transport), শহরের ঠিকানা (Network), পাড়ার ভ্যানে বাড়ির নম্বর (Data Link), আর রাস্তা দিয়ে গাড়ি চলা (Physical)।",
     ],
-    flow: ["L7 HTTP and SQL (TDS)", "L6 TLS and JSON", "L4 TCP port", "L3 IP address", "L2 MAC frame", "L1 cable or Wi-Fi"],
+    flow: [
+      "L7 HTTP and SQL (TDS)",
+      "L6 TLS and JSON",
+      "L4 TCP port",
+      "L3 IP address",
+      "L2 MAC frame",
+      "L1 cable or Wi-Fi",
+    ],
     code: cs`var layers = new (int No, string Name, string DotNetExample)[] ~~ A small table of the 7 layers / ৭টি layer-এর ছোট table
 {
     (7, "Application", "HttpClient, ASP.NET Core, SqlClient (TDS)"), ~~ Your code talks here / আপনার কোড এখানে কথা বলে
@@ -49,7 +56,13 @@ L1 Physical     -> Cable, Wi-Fi radio`,
       "Like putting a letter in an envelope, then the envelope in a courier bag, then the bag in a truck. The receiver opens truck, then bag, then envelope, then reads the letter.",
       "চিঠি খামে, খাম কুরিয়ার ব্যাগে, ব্যাগ ট্রাকে। প্রাপক আগে ট্রাক, তারপর ব্যাগ, তারপর খাম খুলে চিঠি পড়েন।",
     ],
-    flow: ["Application data", "TCP header adds ports", "IP header adds addresses", "Link header adds MAC", "Bits on the wire"],
+    flow: [
+      "Application data",
+      "TCP header adds ports",
+      "IP header adds addresses",
+      "Link header adds MAC",
+      "Bits on the wire",
+    ],
     code: cs`string payload = "GET /api/orders HTTP/1.1"; ~~ Application layer: the HTTP request text / Application layer: HTTP request-এর লেখা
 string segment = $"[TCP 51000->443]{payload}"; ~~ Transport adds source and destination ports / Transport source ও destination port যোগ করে
 string packet = $"[IP 192.168.1.10->93.184.216.34]{segment}"; ~~ Internet layer adds IP addresses / Internet layer IP address যোগ করে
@@ -60,7 +73,8 @@ Console.WriteLine($"Headers added: {frame.Length - payload.Length} characters");
 Headers added: 66 characters`,
     caution:
       "Real headers are binary, not text; the string is only a picture of encapsulation. When you call HttpClient or SqlConnection, the operating system builds the TCP, IP and link headers for you.",
-    exercise: "Add a TLS layer between TCP and HTTP in the example. Where in the string should it go?",
+    exercise:
+      "Add a TLS layer between TCP and HTTP in the example. Where in the string should it go?",
     interview: [
       "Q: Name the 4 TCP/IP layers and one protocol each. A: Application-HTTP, Transport-TCP, Internet-IP, Link-Ethernet.",
       "প্রশ্ন: TCP/IP-এর ৪টি layer ও একটি করে protocol? উত্তর: Application-HTTP, Transport-TCP, Internet-IP, Link-Ethernet।",
@@ -74,7 +88,13 @@ Headers added: 66 characters`,
       "An IP address is a house address. Private addresses are flat numbers inside one building (Flat 3B) — useful inside, meaningless to the outside post office. Loopback is writing a letter to yourself.",
       "IP address বাড়ির ঠিকানার মতো। Private address হলো বিল্ডিংয়ের ভেতরের ফ্ল্যাট নম্বর (৩বি) — ভেতরে কাজের, বাইরের পোস্ট অফিসের কাছে অর্থহীন। Loopback মানে নিজেকে চিঠি লেখা।",
     ],
-    flow: ["Text address", "IPAddress.Parse", "Check family IPv4 or IPv6", "Check loopback", "Check private range"],
+    flow: [
+      "Text address",
+      "IPAddress.Parse",
+      "Check family IPv4 or IPv6",
+      "Check loopback",
+      "Check private range",
+    ],
     code: cs`using System.Net; ~~ IPAddress lives here / IPAddress এখানে থাকে
 using System.Net.Sockets; ~~ AddressFamily lives here / AddressFamily এখানে থাকে
 string[] inputs = { "127.0.0.1", "192.168.1.25", "8.8.8.8", "::1" }; ~~ Loopback, private, public and IPv6 samples / চার রকম address
@@ -103,7 +123,8 @@ FROM sys.dm_exec_connections
 WHERE session_id = @@SPID;`,
     caution:
       "Use IPAddress.TryParse for user input. Behind a load balancer or proxy, HttpContext.Connection.RemoteIpAddress shows the proxy's IP — configure ForwardedHeaders to see the real client.",
-    exercise: "Change IsPrivate to also return true for 169.254.x.x (link-local). Test it with 169.254.10.10.",
+    exercise:
+      "Change IsPrivate to also return true for 169.254.x.x (link-local). Test it with 169.254.10.10.",
   },
   {
     topic: "Subnetting & CIDR",
@@ -113,7 +134,13 @@ WHERE session_id = @@SPID;`,
       "A CIDR block is like a street name: '/24' says the first part of the address is the street and the last number is the house. All houses on Road 5 share the same street part.",
       "CIDR হলো রাস্তার নামের মতো: /24 বলে ঠিকানার প্রথম অংশ রাস্তা, শেষ সংখ্যা বাড়ি। ৫ নম্বর রোডের সব বাড়ির রাস্তার অংশ এক।",
     ],
-    flow: ["CIDR text 10.0.1.0/24", "Network bits = 24", "Host bits = 8", "256 addresses", "Contains check"],
+    flow: [
+      "CIDR text 10.0.1.0/24",
+      "Network bits = 24",
+      "Host bits = 8",
+      "256 addresses",
+      "Contains check",
+    ],
     code: cs`using System.Net; ~~ IPNetwork is in System.Net (.NET 8+) / IPNetwork আছে System.Net-এ (.NET 8+)
 var subnet = IPNetwork.Parse("10.0.1.0/24"); ~~ Parse the CIDR block / CIDR block পড়ুন
 int total = 1 << (32 - subnet.PrefixLength); ~~ 2 to the power of host bits / host bit-এর ঘাত হিসাব
@@ -127,7 +154,8 @@ Addresses: 256 (usable 254)
 10.0.2.7 inside? False`,
     caution:
       "Cloud providers reserve extra addresses in each subnet (Azure and AWS reserve 5). Plan subnets bigger than you need — resizing later is painful. Put SQL Server in a private subnet that only the app subnet can reach.",
-    exercise: "How many addresses does 10.0.0.0/22 have? Change the code to verify, then test 10.0.3.200.",
+    exercise:
+      "How many addresses does 10.0.0.0/22 have? Change the code to verify, then test 10.0.3.200.",
   },
   {
     topic: "MAC Address & ARP",
@@ -137,7 +165,13 @@ Addresses: 256 (usable 254)
       "IP is the building address; MAC is the person's national ID inside the building. The receptionist (ARP) shouts 'who is in flat 3B?' once, then writes the name in a notebook (ARP cache).",
       "IP হলো বিল্ডিংয়ের ঠিকানা, MAC হলো ভেতরের মানুষের NID। রিসেপশনিস্ট (ARP) একবার ডেকে জিজ্ঞেস করে '৩বি-তে কে?', তারপর খাতায় (cache) লিখে রাখে।",
     ],
-    flow: ["Need to send to 192.168.1.1", "Check ARP cache", "Miss: broadcast who-has", "Device replies with MAC", "Send frame to MAC"],
+    flow: [
+      "Need to send to 192.168.1.1",
+      "Check ARP cache",
+      "Miss: broadcast who-has",
+      "Device replies with MAC",
+      "Send frame to MAC",
+    ],
     code: cs`using System.Net.NetworkInformation; ~~ NetworkInterface lives here / NetworkInterface এখানে
 foreach (var nic in NetworkInterface.GetAllNetworkInterfaces()) ~~ Every adapter: Wi-Fi, Ethernet, loopback / সব adapter
     Console.WriteLine($"{nic.Name,-10} MAC={nic.GetPhysicalAddress()} {nic.OperationalStatus}"); ~~ Print name, MAC and up/down / নাম, MAC ও অবস্থা
@@ -156,7 +190,8 @@ arp -a              # Windows/macOS: same idea
 ip link             # list adapters with their MAC (link/ether ...)`,
     caution:
       "MAC addresses never leave the local network — routers replace them at each hop. Do not use MAC addresses as a security or licensing identity; they can be changed in software.",
-    exercise: "After an ARP miss, add the reply to arpCache and run the lookup again to show a hit.",
+    exercise:
+      "After an ARP miss, add the reply to arpCache and run the lookup again to show a hit.",
   },
   {
     topic: "DNS",
@@ -166,7 +201,13 @@ ip link             # list adapters with their MAC (link/ether ...)`,
       "DNS is the phone's contact list: you tap 'Mum', the phone finds the number. If the contact is missing, you ask a friend who knows (the resolver) and save it for later (cache).",
       "DNS ফোনের contact list-এর মতো: 'আম্মু' চাপলে নম্বর বের হয়। না থাকলে যে জানে তাকে জিজ্ঞেস করে (resolver) পরে ব্যবহারের জন্য save করুন (cache)।",
     ],
-    flow: ["Name api.myshop.com", "Local cache", "Resolver", "Authoritative server", "IP address returned"],
+    flow: [
+      "Name api.myshop.com",
+      "Local cache",
+      "Resolver",
+      "Authoritative server",
+      "IP address returned",
+    ],
     code: cs`using System.Net; ~~ Dns class lives here / Dns class এখানে
 using System.Net.Sockets; ~~ SocketException for failed lookups / ব্যর্থ lookup-এর exception
 foreach (var host in new[] { "localhost", "learn.microsoft.com", "no-such-host.invalid" }) ~~ Local, real and impossible names / তিন রকম নাম
@@ -194,7 +235,8 @@ dig +short api.myshop.com    # shorter answer (Linux)
 cat /etc/hosts               # local overrides checked before DNS`,
     caution:
       "A long-lived static HttpClient can keep using an old IP after DNS changes; use IHttpClientFactory or set SocketsHttpHandler.PooledConnectionLifetime. 'Server not found or not accessible' from SQL Server is often a DNS or port problem, not a SQL problem.",
-    exercise: "Add your company's API host to the list. Then add a fake entry in /etc/hosts (or C:\\Windows\\System32\\drivers\\etc\\hosts) and watch the result change.",
+    exercise:
+      "Add your company's API host to the list. Then add a fake entry in /etc/hosts (or C:\\Windows\\System32\\drivers\\etc\\hosts) and watch the result change.",
   },
   {
     topic: "DHCP",
@@ -231,7 +273,8 @@ ipconfig /all         # Windows: shows 'DHCP Enabled' and lease times
 ipconfig /renew       # Windows: ask DHCP for a new lease`,
     caution:
       "If the pool runs out, Dequeue throws — real DHCP servers stop handing out addresses. Never let a database server's IP change silently: connection strings and firewall rules would break.",
-    exercise: "Make the pool empty after two devices and handle a third device gracefully with a clear message.",
+    exercise:
+      "Make the pool empty after two devices and handle a third device gracefully with a clear message.",
   },
   {
     topic: "TCP vs UDP",
@@ -241,7 +284,13 @@ ipconfig /renew       # Windows: ask DHCP for a new lease`,
       "TCP is a phone call: you dial, the other side answers, you talk in order and ask 'sorry, say again?' if you miss something. UDP is shouting announcements in a stadium: fast, to anyone listening, no confirmation.",
       "TCP হলো ফোন কল: ডায়াল, ধরা, ক্রমমতো কথা, না শুনলে 'আবার বলুন'। UDP হলো স্টেডিয়ামে মাইকে ঘোষণা: দ্রুত, যে শুনছে সে শুনবে, নিশ্চয়তা নেই।",
     ],
-    flow: ["Choose protocol", "TCP: handshake then ordered stream", "UDP: send datagram", "TCP resends lost data", "UDP may lose data"],
+    flow: [
+      "Choose protocol",
+      "TCP: handshake then ordered stream",
+      "UDP: send datagram",
+      "TCP resends lost data",
+      "UDP may lose data",
+    ],
     code: cs`using System.Net; ~~ IPAddress and IPEndPoint / ঠিকানা ও endpoint-এর class
 using System.Net.Sockets; ~~ UdpClient / UDP পাঠানো ও নেওয়ার class
 using System.Text; ~~ Encoding to turn text into bytes / লেখা থেকে byte
@@ -266,7 +315,8 @@ FROM sys.dm_exec_connections
 WHERE session_id = @@SPID;`,
     caution:
       "Named SQL Server instances (Server=host\\SQLEXPRESS) need UDP 1434 to find their dynamic TCP port; if a firewall blocks UDP 1434, use a fixed port in the connection string (Server=host,1433).",
-    exercise: "Send three UDP messages and receive them. On localhost they arrive; explain why on the internet one might not.",
+    exercise:
+      "Send three UDP messages and receive them. On localhost they arrive; explain why on the internet one might not.",
   },
   {
     topic: "3-Way Handshake",
@@ -276,7 +326,13 @@ WHERE session_id = @@SPID;`,
       "Starting a phone call: 'Hello, can you hear me?' (SYN) — 'Yes, I can hear you, can you hear me?' (SYN-ACK) — 'Yes!' (ACK). Now you can talk.",
       "ফোনে কথা শুরু: 'হ্যালো, শুনতে পাচ্ছেন?' (SYN) — 'হ্যাঁ, আপনি শুনছেন?' (SYN-ACK) — 'হ্যাঁ!' (ACK)। এবার কথা শুরু।",
     ],
-    flow: ["Client SYN seq=100", "Server SYN-ACK seq=300 ack=101", "Client ACK ack=301", "ESTABLISHED", "Data flows"],
+    flow: [
+      "Client SYN seq=100",
+      "Server SYN-ACK seq=300 ack=101",
+      "Client ACK ack=301",
+      "ESTABLISHED",
+      "Data flows",
+    ],
     code: cs`using System.Diagnostics; ~~ Stopwatch to measure time / সময় মাপার জন্য
 using System.Net; ~~ IPAddress / IP ঠিকানার class
 using System.Net.Sockets; ~~ TcpListener and TcpClient / TcpListener ও TcpClient
@@ -304,7 +360,8 @@ WHERE is_user_process = 1
 GROUP BY program_name;`,
     caution:
       "Creating new HttpClient() per request or disabling pooling (Pooling=false) repeats the handshake (and TLS handshake) every time and can exhaust ports. Use IHttpClientFactory and keep default SqlClient pooling.",
-    exercise: "Connect 20 times in a loop with a new TcpClient each time and measure the total; compare with sending 20 messages on one connection.",
+    exercise:
+      "Connect 20 times in a loop with a new TcpClient each time and measure the total; compare with sending 20 messages on one connection.",
   },
   {
     topic: "Ports & Sockets",
@@ -314,7 +371,13 @@ GROUP BY program_name;`,
       "The IP address is an office building; the port is the counter number inside. Counter 443 handles web visitors, counter 1433 handles database visitors. A socket is one customer standing at one counter.",
       "IP হলো অফিস বিল্ডিং, port হলো ভেতরের কাউন্টার নম্বর। ৪৪৩ নম্বর কাউন্টার web, ১৪৩৩ database সামলায়। Socket হলো একটি কাউন্টারে দাঁড়ানো একজন গ্রাহক।",
     ],
-    flow: ["Server listens on port", "Client connects from random port", "Socket pair formed", "Send bytes", "Reply bytes"],
+    flow: [
+      "Server listens on port",
+      "Client connects from random port",
+      "Socket pair formed",
+      "Send bytes",
+      "Reply bytes",
+    ],
     code: cs`using System.Net; ~~ IPAddress and IPEndPoint / ঠিকানা ও endpoint-এর class
 using System.Net.Sockets; ~~ TcpListener and TcpClient / TcpListener ও TcpClient
 using System.Text; ~~ Encoding / লেখা থেকে byte বানানোর class
@@ -351,7 +414,8 @@ WHERE session_id = @@SPID;`,
 sudo lsof -i :5000            # which process uses port 5000?`,
     caution:
       "'Address already in use' means another process holds the port — pick another or stop it. Ports below 1024 need admin rights on Linux; run Kestrel on 5000/8080 behind Nginx instead of running as root.",
-    exercise: "Make the server handle two clients one after another in a loop, each getting its own echo.",
+    exercise:
+      "Make the server handle two clients one after another in a loop, each getting its own echo.",
   },
   {
     topic: "NAT",
@@ -361,7 +425,13 @@ sudo lsof -i :5000            # which process uses port 5000?`,
       "An office has one main phone number. Staff call out through the switchboard; the operator notes 'line 40 is Rahim'. When the answer comes back on line 40, the operator connects it to Rahim's desk.",
       "অফিসের একটি মূল ফোন নম্বর। কর্মীরা switchboard দিয়ে বাইরে ফোন করেন, অপারেটর লিখে রাখেন '৪০ নম্বর লাইন রহিম'। উত্তর ৪০-এ এলে রহিমের টেবিলে দেন।",
     ],
-    flow: ["Private 192.168.1.10:51000", "Router rewrites source", "Public 203.0.113.5:40000", "Reply hits port 40000", "Forward to laptop"],
+    flow: [
+      "Private 192.168.1.10:51000",
+      "Router rewrites source",
+      "Public 203.0.113.5:40000",
+      "Reply hits port 40000",
+      "Forward to laptop",
+    ],
     code: cs`var natTable = new Dictionary<int, string>(); ~~ Public port to private socket / public port থেকে private socket
 int nextPort = 40000; ~~ Router hands out public ports from here / router এখান থেকে port দেয়
 string Outbound(string privateSocket) ~~ A device sends to the internet / একটি device বাইরে পাঠায়
@@ -379,7 +449,8 @@ Phone  192.168.1.11:51000 appears as 203.0.113.5:40001
 Reply to :40001 goes to 192.168.1.11:51000`,
     caution:
       "Behind NAT or a load balancer, ASP.NET Core's RemoteIpAddress is the proxy's IP. Use app.UseForwardedHeaders() with known proxies to read X-Forwarded-For safely. Inbound connections to a NAT-ed machine need explicit port forwarding.",
-    exercise: "Add a reply to an unknown port (40050) and make the router drop it with a message instead of crashing.",
+    exercise:
+      "Add a reply to an unknown port (40050) and make the router drop it with a message instead of crashing.",
   },
   {
     topic: "Routing",
@@ -389,7 +460,13 @@ Reply to :40001 goes to 192.168.1.11:51000`,
       "A post office sorting letters: 'Mirpur Road 10' goes to the Mirpur 10 van (very specific), 'Dhaka' goes to the Dhaka truck, and anything else goes to the airport (default route).",
       "পোস্ট অফিসে চিঠি বাছাই: 'মিরপুর ১০ রোড' মিরপুর ১০-এর ভ্যানে (সবচেয়ে নির্দিষ্ট), 'ঢাকা' ঢাকার ট্রাকে, বাকি সব এয়ারপোর্টে (default route)।",
     ],
-    flow: ["Packet to 10.0.5.20", "Find all matching routes", "Pick longest prefix", "Send to next hop", "Repeat at next router"],
+    flow: [
+      "Packet to 10.0.5.20",
+      "Find all matching routes",
+      "Pick longest prefix",
+      "Send to next hop",
+      "Repeat at next router",
+    ],
     code: cs`using System.Net; ~~ IPNetwork and IPAddress (.NET 8+) / IPNetwork ও IPAddress
 var routes = new (IPNetwork Net, string NextHop)[] ~~ A small routing table / ছোট routing table
 {
@@ -411,7 +488,8 @@ route print                 # Windows routing table
 traceroute api.myshop.com   # see each router hop (tracert on Windows)`,
     caution:
       "If the app server can ping the gateway but not the SQL Server subnet, check route tables and network security rules before blaming SQL Server. Asymmetric routes (reply takes a different path) can be dropped by firewalls.",
-    exercise: "Add a route 10.0.5.128/25 to 'Reporting replica' and predict where 10.0.5.200 and 10.0.5.20 go.",
+    exercise:
+      "Add a route 10.0.5.128/25 to 'Reporting replica' and predict where 10.0.5.200 and 10.0.5.20 go.",
   },
   {
     topic: "Switches vs Routers",
@@ -421,7 +499,13 @@ traceroute api.myshop.com   # see each router hop (tracert on Windows)`,
       "A switch is the guard inside one apartment building who knows which flat each resident lives in. A router is the city traffic police who sends cars to different neighbourhoods.",
       "Switch হলো একটি বিল্ডিংয়ের দারোয়ান, জানে কে কোন ফ্ল্যাটে থাকে। Router হলো শহরের ট্রাফিক পুলিশ, গাড়িকে বিভিন্ন এলাকায় পাঠায়।",
     ],
-    flow: ["Frame arrives on port", "Switch learns source MAC", "Known destination: one port", "Unknown: flood", "Different network: router by IP"],
+    flow: [
+      "Frame arrives on port",
+      "Switch learns source MAC",
+      "Known destination: one port",
+      "Unknown: flood",
+      "Different network: router by IP",
+    ],
     code: cs`var macTable = new Dictionary<string, int>(); ~~ Switch memory: MAC to port / switch-এর স্মৃতি: MAC থেকে port
 void SwitchFrame(string srcMac, int inPort, string dstMac) ~~ A frame arrives at the switch / switch-এ frame এল
 {
@@ -440,7 +524,8 @@ Switch: PC-A->PC-B out port 2
 Router: 10.0.1.5 -> 10.0.2.9 is another network, forward by IP`,
     caution:
       "Switches work at layer 2 (MAC), routers at layer 3 (IP). Many modern 'layer 3 switches' do both. In the cloud you never see switches; you configure subnets and route tables instead.",
-    exercise: "Add PC-C on port 3 and send a frame from PC-C to PC-A. Which line is printed and why?",
+    exercise:
+      "Add PC-C on port 3 and send a frame from PC-C to PC-A. Which line is printed and why?",
   },
   {
     topic: "Firewalls",
@@ -450,7 +535,13 @@ Router: 10.0.1.5 -> 10.0.2.9 is another network, forward by IP`,
       "A building security guard with a list: 'visitors may enter the shop on floor 1; only staff with ID may enter the server room; everyone else, sorry'.",
       "বিল্ডিংয়ের গার্ডের হাতে তালিকা: 'দর্শনার্থী ১ তলার দোকানে যেতে পারবে, শুধু ID-ধারী কর্মী server room-এ, বাকিরা না'।",
     ],
-    flow: ["Connection arrives", "Check rule 1", "Check rule 2", "First match decides", "No match: default deny"],
+    flow: [
+      "Connection arrives",
+      "Check rule 1",
+      "Check rule 2",
+      "First match decides",
+      "No match: default deny",
+    ],
     code: cs`using System.Net; ~~ IPNetwork and IPAddress / network ও ঠিকানার class
 var rules = new (string Name, IPNetwork Source, int Port)[] ~~ Allow rules in order / ক্রমমতো allow নিয়ম
 {
@@ -477,7 +568,8 @@ sudo ufw allow from 10.0.1.0/24 to any port 1433 proto tcp
 sudo ufw status numbered`,
     caution:
       "Never expose SQL Server port 1433 to the whole internet — it is constantly scanned and brute-forced. A connection timeout (not 'login failed') often means a firewall silently dropped the packets.",
-    exercise: "Add a rule allowing SSH (22) only from your office IP 203.0.113.9/32 and test it.",
+    exercise:
+      "Add a rule allowing SSH (22) only from your office IP 203.0.113.9/32 and test it.",
   },
   {
     topic: "Proxies & VPN",
@@ -487,7 +579,13 @@ sudo ufw status numbered`,
       "Forward proxy: you send your assistant to buy things, the shop only sees the assistant. Reverse proxy: a hotel reception receives all guests and sends them to the right room. VPN: a private tunnel from your house straight into the office.",
       "Forward proxy: সহকারীকে দিয়ে কেনাকাটা, দোকান শুধু সহকারীকে দেখে। Reverse proxy: হোটেলের রিসেপশন সব অতিথি নিয়ে সঠিক রুমে পাঠায়। VPN: বাসা থেকে অফিস পর্যন্ত ব্যক্তিগত সুড়ঙ্গ।",
     ],
-    flow: ["Client", "Forward proxy (acts for client)", "Internet", "Reverse proxy (acts for server)", "ASP.NET Core app"],
+    flow: [
+      "Client",
+      "Forward proxy (acts for client)",
+      "Internet",
+      "Reverse proxy (acts for server)",
+      "ASP.NET Core app",
+    ],
     code: cs`using System.Net; ~~ WebProxy lives here / WebProxy এখানে
 var handler = new HttpClientHandler ~~ Configure how HttpClient connects / HttpClient কীভাবে যুক্ত হবে
 {
@@ -510,7 +608,8 @@ export HTTPS_PROXY=http://proxy.company.local:8080
 export NO_PROXY=localhost,10.0.0.0/8`,
     caution:
       "Only trust X-Forwarded-For from proxies you control (KnownProxies/KnownNetworks), otherwise attackers can fake their IP. A VPN is not a replacement for SQL Server authentication and least-privilege logins.",
-    exercise: "Write down which one (forward proxy, reverse proxy or VPN) you need for: TLS termination for 3 API instances, reaching a private SQL Server from home, and company-wide web filtering.",
+    exercise:
+      "Write down which one (forward proxy, reverse proxy or VPN) you need for: TLS termination for 3 API instances, reaching a private SQL Server from home, and company-wide web filtering.",
   },
   {
     topic: "Latency",
@@ -520,7 +619,13 @@ export NO_PROXY=localhost,10.0.0.0/8`,
       "Buying 50 items by walking to the shop 50 times versus taking one bag and buying all 50 in one trip. The walk (latency) is the expensive part, not the items.",
       "৫০টি জিনিস কিনতে ৫০ বার দোকানে হাঁটা বনাম এক ব্যাগ নিয়ে একবারে সব কেনা। দামি অংশটা হলো হাঁটা (latency), জিনিস নয়।",
     ],
-    flow: ["Request leaves app", "Travel to DB", "DB works", "Travel back", "Repeat per call"],
+    flow: [
+      "Request leaves app",
+      "Travel to DB",
+      "DB works",
+      "Travel back",
+      "Repeat per call",
+    ],
     code: cs`using System.Diagnostics; ~~ Stopwatch / সময় মাপার যন্ত্র
 const int roundTripMs = 5; ~~ Pretend each database call crosses the network in 5 ms / ধরুন প্রতিটি call-এ ৫ ms
 async Task<int> QueryOneAsync(int id) { await Task.Delay(roundTripMs); return id; } ~~ One row per call / প্রতি call-এ এক সারি
@@ -549,7 +654,8 @@ JOIN STRING_SPLIT(@ids, ',') AS s ON c.CustomerId = CAST(s.value AS int);
 SET STATISTICS TIME ON;`,
     caution:
       "In EF Core, lazy loading inside a loop silently creates N+1 queries — use Include or a projection. Latency cannot be fixed with more bandwidth; only fewer round trips or shorter distance help.",
-    exercise: "Change roundTripMs to 80 (a cross-country link) and compare the two timings again.",
+    exercise:
+      "Change roundTripMs to 80 (a cross-country link) and compare the two timings again.",
   },
   {
     topic: "Bandwidth & Throughput",
@@ -559,7 +665,13 @@ SET STATISTICS TIME ON;`,
       "Bandwidth is how many lanes a highway has; throughput is how many cars actually pass per minute today, with traffic jams and toll booths. Latency is how long one car takes from start to end.",
       "Bandwidth হলো হাইওয়েতে কয়টি লেন; throughput হলো আজ জ্যাম ও টোলসহ প্রতি মিনিটে আসলে কয়টি গাড়ি পার হচ্ছে। Latency হলো একটি গাড়ির শুরু থেকে শেষ পর্যন্ত সময়।",
     ],
-    flow: ["Payload size (MB)", "Convert to bits x8", "Divide by throughput", "Transfer time", "Compress or page to shrink"],
+    flow: [
+      "Payload size (MB)",
+      "Convert to bits x8",
+      "Divide by throughput",
+      "Transfer time",
+      "Compress or page to shrink",
+    ],
     code: cs`double bandwidthMbps = 100; ~~ Link capacity in megabits per second / link-এর সর্বোচ্চ গতি
 double payloadMB = 25; ~~ For example a large JSON export / যেমন বড় JSON export
 double seconds = payloadMB * 8 / bandwidthMbps; ~~ Bytes to bits: multiply by 8 / byte থেকে bit: ৮ দিয়ে গুণ
@@ -581,6 +693,7 @@ ORDER BY OrderId
 OFFSET 0 ROWS FETCH NEXT 50 ROWS ONLY;`,
     caution:
       "Enable compression with builder.Services.AddResponseCompression() and app.UseResponseCompression(), but do not compress already-compressed files (images, zip). Mbps (bits) and MB/s (bytes) differ by 8x.",
-    exercise: "A mobile user has 5 Mbps. How long does a 2 MB API response take? What if you return 50 rows instead of 1000?",
+    exercise:
+      "A mobile user has 5 Mbps. How long does a 2 MB API response take? What if you return 50 rows instead of 1000?",
   },
 ];

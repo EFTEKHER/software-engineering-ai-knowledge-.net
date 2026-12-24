@@ -191,7 +191,13 @@ export const groups = [
     id: "java",
     page: "Learning path",
     name: "Java · Java",
-    items: [data("java")],
+    items: [data("java"), data("spring"), data("bus")],
+  },
+  {
+    id: "pyphp",
+    page: "Learning path",
+    name: "Python and PHP web · Python ও PHP web",
+    items: [data("pyplus"), data("flask")],
   },
   {
     id: "nodeflutter",
@@ -219,8 +225,6 @@ export const groups = [
         en: "For your first bank job.",
         bn: "Bank-এর প্রথম চাকরির জন্য।",
       },
-      data("spring"),
-      data("bus"),
     ],
   },
   {

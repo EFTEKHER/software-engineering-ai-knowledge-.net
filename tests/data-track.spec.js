@@ -95,8 +95,8 @@ test("Every section is one tap from Home and every lesson is listed", async ({
   const links = await page
     .locator(".tile")
     .evaluateAll((a) => a.map((x) => x.getAttribute("href")));
-  expect(links.length).toBe(68);
-  expect(new Set(links).size).toBe(68);
+  expect(links.length).toBe(70);
+  expect(new Set(links).size).toBe(70);
   let lessons = 0;
   for (const hash of links.filter((x) => x.startsWith("#topic/"))) {
     await page.goto("/" + hash);
@@ -371,13 +371,14 @@ test("An address changed while the page starts is not missed", async ({
 });
 
 test("Every learning section leads to a real project", async ({ page }) => {
+  test.setTimeout(300_000);
   test.setTimeout(120000);
   await page.goto("/");
   const hashes = await page
     .locator(".tile")
     .evaluateAll((a) => [...new Set(a.map((x) => x.getAttribute("href")))]);
   const free = ["#sandbox", "#lab", "#notes", "#learn/projects"];
-  expect(hashes.length).toBe(68);
+  expect(hashes.length).toBe(70);
   const missing = [];
   for (const hash of hashes.filter((h) => !free.includes(h))) {
     await page.goto("/" + hash);

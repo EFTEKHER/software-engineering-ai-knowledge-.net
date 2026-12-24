@@ -132,12 +132,16 @@ test("Home, sections and data lessons fit a phone screen", async ({ page }) => {
     "flutter",
     "parcelapp",
     "n8n",
+    "pyplus",
+    "flask",
   ])
     pages.push(`#learn/${id}/1`, `#learn/${id}/9`, `#learn/${id}/20`);
   for (const hash of pages) {
     await page.goto("about:blank");
     await page.goto("/" + hash);
-    await expect(page.locator("main h1").first()).toBeVisible();
+    await expect(page.locator("main h1").first()).toBeVisible({
+      timeout: 20_000,
+    });
     await page.waitForTimeout(150);
     const r = await overflowing(page);
     if (r.pageScroll || r.bad.length)

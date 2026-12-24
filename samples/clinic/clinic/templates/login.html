@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% macro hidden() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+{% block main %}
+  <h2>Log in</h2>
+  <form method="post">{{ hidden() }}
+    <label>Phone <input name="phone" inputmode="numeric" required></label>
+    <label>Password <input name="password" type="password" required></label>
+    <button>Log in</button>
+  </form>
+  <h2>New here?</h2>
+  <form method="post" action="{{ url_for('pages.register') }}" id="new">{{ hidden() }}
+    <label>Phone <input name="phone" inputmode="numeric" required></label>
+    <label>Your name <input name="name" required></label>
+    <label>Password <input name="password" type="password" minlength="8" required></label>
+    <button>Create account</button>
+  </form>
+{% endblock %}

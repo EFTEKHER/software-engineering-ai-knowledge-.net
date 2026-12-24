@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block main %}
+  <h2>Your patients</h2>
+  {% for a in rows %}<div class="card"><b>{{ a.at.strftime("%a %d %b, %H:%M") }}</b><span>{{ a.patient.name }}, {{ a.patient.phone }}</span></div>
+  {% else %}<p>Nobody has booked.</p>{% endfor %}
+{% endblock %}

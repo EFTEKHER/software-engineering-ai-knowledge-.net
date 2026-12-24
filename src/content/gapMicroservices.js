@@ -10,7 +10,13 @@ export const microserviceRows = [
       "A request is a parcel: the label on the outside (headers) says who it is from, what is inside and how to handle it; the box content is the body. The reply parcel comes back with its own label and a stamp: delivered (200) or address not found (404).",
       "Request একটি পার্সেলের মতো: বাইরের লেবেল (header) বলে কে পাঠাল, ভেতরে কী, কীভাবে সামলাতে হবে; ভেতরের জিনিস হলো body। ফেরত পার্সেলে নিজের লেবেল ও সিল: পৌঁছেছে (200) বা ঠিকানা নেই (404)।",
     ],
-    flow: ["Method + path", "Request headers", "Request body", "Endpoint runs", "Status + response headers + body"],
+    flow: [
+      "Method + path",
+      "Request headers",
+      "Request body",
+      "Endpoint runs",
+      "Status + response headers + body",
+    ],
     code: cs`var app = WebApplication.CreateBuilder(args).Build(); ~~ Minimal ASP.NET Core app / ছোট ASP.NET Core app
 app.MapPost("/echo", async (HttpRequest req, HttpResponse res) => ~~ Ask for the raw request and response / raw request ও response নিন
 {
@@ -34,7 +40,8 @@ X-Request-Id: 3f2a...
     kind: "ASP.NET Core program",
     caution:
       "Headers are not secret — never put passwords in custom headers over plain HTTP. GET and DELETE should not need a body. Use the correct method: GET reads (safe), PUT replaces (idempotent), POST creates (not idempotent), PATCH changes part.",
-    exercise: "Return 415 Unsupported Media Type when Content-Type is not text/plain or application/json.",
+    exercise:
+      "Return 415 Unsupported Media Type when Content-Type is not text/plain or application/json.",
     interview: [
       "Q: Difference between PUT and PATCH? A: PUT replaces the whole resource and is idempotent; PATCH changes only the given fields.",
       "প্রশ্ন: PUT আর PATCH-এর পার্থক্য? উত্তর: PUT পুরো resource বদলায় (idempotent), PATCH শুধু দেওয়া অংশ বদলায়।",
@@ -48,7 +55,13 @@ X-Request-Id: 3f2a...
       "Path parameter is the exact flat number: 'Flat 7'. Query parameters are search filters on a property website: 'city = Dhaka, page 2, 20 per page'.",
       "Path parameter হলো নির্দিষ্ট ফ্ল্যাট নম্বর: 'ফ্ল্যাট ৭'। Query parameter হলো বাড়ি খোঁজার ওয়েবসাইটের filter: 'শহর = ঢাকা, পাতা ২, প্রতি পাতায় ২০'।",
     ],
-    flow: ["URL arrives", "Route template matches", "Path value binds id", "Query string binds filters", "Parameterized SQL"],
+    flow: [
+      "URL arrives",
+      "Route template matches",
+      "Path value binds id",
+      "Query string binds filters",
+      "Parameterized SQL",
+    ],
     code: cs`var app = WebApplication.CreateBuilder(args).Build(); ~~ Minimal API host / ছোট API host
 app.MapGet("/customers/{id:int}", (int id) => ~~ Path parameter with an int constraint: ONE resource / path parameter: একটি resource
     Results.Ok(new { Id = id, Name = "Customer " + id })); ~~ Return that single item / সেই একটি জিনিস ফেরত
@@ -78,7 +91,8 @@ GO
 EXEC dbo.SearchCustomers @City = N'Dhaka', @Page = 2;`,
     caution:
       "Validate and clamp page and size. Use path parameters for identity and query parameters for optional filters. Concatenating query values into SQL causes SQL injection — use SqlParameter, Dapper parameters or EF Core LINQ.",
-    exercise: "Add a sort query parameter that only accepts 'name' or 'city' and returns 400 for anything else.",
+    exercise:
+      "Add a sort query parameter that only accepts 'name' or 'city' and returns 400 for anything else.",
   },
   {
     topic: "API Keys",
@@ -88,7 +102,13 @@ EXEC dbo.SearchCustomers @City = N'Dhaka', @Page = 2;`,
       "An API key is the gate pass a company gives to a delivery van. The guard checks the pass, not who is driving. If a pass is lost, cancel that pass and issue a new one.",
       "API key হলো কোম্পানির দেওয়া ডেলিভারি ভ্যানের গেট পাস। গার্ড পাস দেখে, কে চালাচ্ছে তা নয়। পাস হারালে সেটা বাতিল করে নতুন দিন।",
     ],
-    flow: ["Client sends X-Api-Key", "Middleware reads header", "Hash and compare", "Valid: continue", "Invalid: 401"],
+    flow: [
+      "Client sends X-Api-Key",
+      "Middleware reads header",
+      "Hash and compare",
+      "Valid: continue",
+      "Invalid: 401",
+    ],
     code: cs`using System.Security.Cryptography; ~~ SHA256 and constant-time compare / SHA256 ও নিরাপদ তুলনা
 using System.Text; ~~ Encoding / লেখা থেকে byte বানানোর class
 var app = WebApplication.CreateBuilder(args).Build(); ~~ Minimal API / ছোট API
@@ -128,7 +148,8 @@ WHERE KeyHash = @KeyHash AND IsActive = 1
   AND (ExpiresAt IS NULL OR ExpiresAt > SYSUTCDATETIME());`,
     caution:
       "Never put API keys in URLs (they end up in logs), in frontend JavaScript, or in Git. An API key alone is not user authentication — use JWT/OAuth for users. Combine keys with rate limiting per client.",
-    exercise: "Let two clients have different keys and add the client's name to the response so you know who called.",
+    exercise:
+      "Let two clients have different keys and add the client's name to the response so you know who called.",
   },
   {
     topic: "Service Boundaries (DDD)",
@@ -138,7 +159,13 @@ WHERE KeyHash = @KeyHash AND IsActive = 1
       "A hospital: the billing department and the pharmacy both deal with 'the patient', but billing cares about payments and pharmacy cares about medicines. Each has its own files and staff, and they share only the patient ID.",
       "হাসপাতালে বিলিং ও ফার্মেসি দুই বিভাগই 'রোগী' নিয়ে কাজ করে, কিন্তু বিলিং দেখে টাকা, ফার্মেসি দেখে ওষুধ। প্রত্যেকের নিজস্ব ফাইল ও কর্মী, ভাগ করে শুধু রোগীর ID।",
     ],
-    flow: ["Business area", "Find its own language", "Bounded context", "One service owns it", "Share IDs and events only"],
+    flow: [
+      "Business area",
+      "Find its own language",
+      "Bounded context",
+      "One service owns it",
+      "Share IDs and events only",
+    ],
     code: cs`var buyer = new Sales.Customer(1, "Rahim Traders", 50000m); ~~ Sales view of customer 1 / Sales-এর চোখে customer ১
 var parcel = new Shipping.Recipient(1, "Mirpur 10, Dhaka", "01700000000"); ~~ Shipping view of the same person / Shipping-এর চোখে একই মানুষ
 Console.WriteLine($"Sales sees: {buyer.Name}, credit {buyer.CreditLimit}"); ~~ Only what Sales needs / Sales-এর যা দরকার
@@ -157,7 +184,8 @@ Shipping sees: Mirpur 10, Dhaka
 Shared between services: CustomerId = 1 and events like OrderPlaced`,
     caution:
       "Splitting by technical layer (a 'database service', a 'validation service') is a common mistake — split by business capability. If two services must always be deployed together, the boundary is probably wrong. Start with a modular monolith if the domain is not clear yet.",
-    exercise: "List the bounded contexts of a food delivery app (for example Ordering, Restaurant, Delivery, Payment) and what 'order' means in each.",
+    exercise:
+      "List the bounded contexts of a food delivery app (for example Ordering, Restaurant, Delivery, Payment) and what 'order' means in each.",
   },
   {
     topic: "Sync vs Async Communication",
@@ -167,7 +195,13 @@ Shared between services: CustomerId = 1 and events like OrderPlaced`,
       "Sync is a phone call: you wait on the line until the other person answers. Async is a WhatsApp message: you send it and continue your work; they reply when they can.",
       "Sync হলো ফোন কল: উত্তর না পাওয়া পর্যন্ত লাইনে অপেক্ষা। Async হলো WhatsApp বার্তা: পাঠিয়ে নিজের কাজ করুন, তিনি সময়মতো উত্তর দেবেন।",
     ],
-    flow: ["Order service", "Sync: call Stock and wait", "Async: publish OrderPlaced", "Return 202 immediately", "Email service handles later"],
+    flow: [
+      "Order service",
+      "Sync: call Stock and wait",
+      "Async: publish OrderPlaced",
+      "Return 202 immediately",
+      "Email service handles later",
+    ],
     code: cs`using System.Threading.Channels; ~~ An in-memory queue to imitate a broker / broker-এর মতো in-memory queue
 async Task<bool> CheckStockAsync(string sku) { await Task.Delay(50); return true; } ~~ Pretend HTTP call to the Stock service / Stock service-এ নকল HTTP call
 bool inStock = await CheckStockAsync("TEA-1"); ~~ SYNC: we wait for the answer / SYNC: উত্তরের অপেক্ষা
@@ -188,7 +222,8 @@ Async: email service handled 'OrderPlaced #1001'
 (the last two lines may swap: async work runs independently)`,
     caution:
       "Long chains of sync calls (A calls B calls C calls D) multiply latency and failure risk. Async messaging needs idempotent consumers, retries, a dead-letter queue and the transactional outbox so a message is not lost if the app crashes after saving to SQL Server.",
-    exercise: "Make CheckStockAsync throw an exception and see how the sync caller fails, while the async email path is unaffected.",
+    exercise:
+      "Make CheckStockAsync throw an exception and see how the sync caller fails, while the async email path is unaffected.",
   },
   {
     topic: "REST vs gRPC",
@@ -198,7 +233,13 @@ Async: email service handled 'OrderPlaced #1001'
       "REST is a letter written in plain language that anyone can read. gRPC is a pre-printed form with numbered boxes that both offices agreed on: faster to fill and process, but you need the same form.",
       "REST হলো সাধারণ ভাষায় লেখা চিঠি, যে কেউ পড়তে পারে। gRPC হলো দুই অফিসের আগে থেকে ঠিক করা নম্বরযুক্ত ছাপানো ফর্ম: দ্রুত পূরণ ও প্রক্রিয়া হয়, কিন্তু একই ফর্ম লাগে।",
     ],
-    flow: ["Write .proto contract", "Generate C# code", "Server implements base class", "Client calls typed method", "Binary over HTTP/2"],
+    flow: [
+      "Write .proto contract",
+      "Generate C# code",
+      "Server implements base class",
+      "Client calls typed method",
+      "Binary over HTTP/2",
+    ],
     code: cs`// orders.proto (the contract both services share): ~~ gRPC is contract-first / gRPC আগে চুক্তি লেখে
 // service Orders { rpc GetOrder (OrderRequest) returns (OrderReply); } ~~ One remote method / একটি remote method
 // message OrderRequest { int32 id = 1; } ~~ Field numbers, not names, go on the wire / নাম নয়, নম্বর যায়
@@ -218,7 +259,8 @@ gRPC:  Orders.GetOrder(7)  -> OrderReply{Id=7,Total=1250.5} (binary Protobuf, ~1
       "Create the server with 'dotnet new grpc -n OrdersGrpc', put the message and service definitions in Protos/orders.proto, and add the client package Grpc.Net.Client plus Google.Protobuf and Grpc.Tools in the caller.",
     caution:
       "Browsers cannot call gRPC directly (use gRPC-Web or JSON transcoding). gRPC needs HTTP/2 end to end, so check load balancers and proxies. Never reuse or renumber Protobuf field numbers after release.",
-    exercise: "List three of your APIs and decide REST or gRPC for each: public mobile API, internal price calculator called 1000 times per second, partner webhook.",
+    exercise:
+      "List three of your APIs and decide REST or gRPC for each: public mobile API, internal price calculator called 1000 times per second, partner webhook.",
   },
   {
     topic: "Service Discovery",
@@ -228,7 +270,13 @@ gRPC:  Orders.GetOrder(7)  -> OrderReply{Id=7,Total=1250.5} (binary Protobuf, ~1
       "Instead of memorising which doctor sits in which room today, you ask the hospital reception 'cardiology please' and they send you to a doctor who is available right now.",
       "আজ কোন ডাক্তার কোন রুমে বসেছেন মুখস্থ না করে রিসেপশনে বলেন 'হৃদরোগ বিভাগ', তারা এখন খালি এমন ডাক্তারের কাছে পাঠায়।",
     ],
-    flow: ["Instance starts", "Registers name + address", "Caller asks by name", "Registry returns healthy instance", "Dead instances removed"],
+    flow: [
+      "Instance starts",
+      "Registers name + address",
+      "Caller asks by name",
+      "Registry returns healthy instance",
+      "Dead instances removed",
+    ],
     code: cs`var registry = new Dictionary<string, List<string>>(); ~~ Service name to live addresses / নাম থেকে চালু address
 void Register(string name, string url) ~~ Called when an instance starts / instance চালু হলে
 {
@@ -257,7 +305,8 @@ kubectl get endpoints catalog           # the real pod IPs behind it (only Ready
 # From any pod: curl http://catalog.shop.svc.cluster.local/health`,
     caution:
       "The registry must remove dead instances quickly (health checks or heartbeats); otherwise callers keep hitting them. Cache lookups briefly but not forever. Do not reinvent this in production — use Kubernetes Services, Consul or .NET Aspire service discovery.",
-    exercise: "Add a heartbeat timestamp per instance and make Resolve skip instances not seen in the last 10 seconds.",
+    exercise:
+      "Add a heartbeat timestamp per instance and make Resolve skip instances not seen in the last 10 seconds.",
   },
   {
     topic: "Database per Service",
@@ -267,7 +316,13 @@ kubectl get endpoints catalog           # the real pod IPs behind it (only Ready
       "Each shop in a market keeps its own account book. The tea shop does not open the grocery shop's book; if it needs something, it asks the grocer or keeps its own note of what the grocer told it.",
       "বাজারের প্রতিটি দোকানের নিজের হিসাবের খাতা। চায়ের দোকান মুদির খাতা খোলে না; দরকার হলে মুদিকে জিজ্ঞেস করে বা যা জেনেছে নিজের খাতায় লিখে রাখে।",
     ],
-    flow: ["Orders service + OrdersDb", "Customers service + CustomersDb", "No cross-DB JOIN", "Call API or listen to events", "Local snapshot for reads"],
+    flow: [
+      "Orders service + OrdersDb",
+      "Customers service + CustomersDb",
+      "No cross-DB JOIN",
+      "Call API or listen to events",
+      "Local snapshot for reads",
+    ],
     code: cs`var customersDb = new Dictionary<int, string> { [1] = "Karim", [2] = "Salma" }; ~~ Private to the Customers service / Customers service-এর নিজস্ব
 var ordersDb = new List<(int OrderId, int CustomerId, decimal Total)> ~~ Private to the Orders service / Orders service-এর নিজস্ব
 {
@@ -301,7 +356,8 @@ FROM dbo.Orders AS o
 LEFT JOIN dbo.CustomerSnapshot AS s ON s.CustomerId = o.CustomerId;`,
     caution:
       "Sharing one database between services ('integration database') silently couples them. Separate databases can still live on the same SQL Server instance at first — the rule is ownership, not hardware. Expect eventual consistency in local copies.",
-    exercise: "Write the SQL MERGE that applies a CustomerUpdated event (CustomerId, Name, UpdatedAt) to CustomerSnapshot, ignoring older events.",
+    exercise:
+      "Write the SQL MERGE that applies a CustomerUpdated event (CustomerId, Name, UpdatedAt) to CustomerSnapshot, ignoring older events.",
   },
   {
     topic: "CQRS",
@@ -311,7 +367,13 @@ LEFT JOIN dbo.CustomerSnapshot AS s ON s.CustomerId = o.CustomerId;`,
       "A restaurant kitchen takes orders on detailed tickets (commands, write model), while the front display board shows only 'Order 42 ready' (read model) — built for customers to read quickly.",
       "রেস্টুরেন্টের রান্নাঘর বিস্তারিত টিকিটে অর্ডার নেয় (command, write model), আর সামনের বোর্ডে শুধু '৪২ নম্বর অর্ডার তৈরি' (read model) — দ্রুত পড়ার জন্য।",
     ],
-    flow: ["Command PlaceOrder", "Validate + write model", "Event OrderPlaced", "Update read model", "Query reads read model"],
+    flow: [
+      "Command PlaceOrder",
+      "Validate + write model",
+      "Event OrderPlaced",
+      "Update read model",
+      "Query reads read model",
+    ],
     code: cs`var orders = new List<(int Id, string Customer, decimal Total)>(); ~~ WRITE model: every order, normalized / লেখার model: প্রতিটি order
 var salesByCustomer = new Dictionary<string, decimal>(); ~~ READ model: totals ready for the dashboard / পড়ার model: আগে থেকে হিসাব করা মোট
 void PlaceOrder(int id, string customer, decimal total) ~~ COMMAND: changes state / COMMAND: অবস্থা বদলায়
@@ -346,7 +408,8 @@ GO
 SELECT Customer, Sales FROM dbo.vCustomerSales WITH (NOEXPAND) WHERE Customer = N'Rahim';`,
     caution:
       "When the read model is updated asynchronously, users may not see their own change for a moment (eventual consistency) — design the UI for it. CQRS does not require MediatR or event sourcing; those are separate choices.",
-    exercise: "Add a second read model: number of orders per customer. Update it in PlaceOrder and add a query for it.",
+    exercise:
+      "Add a second read model: number of orders per customer. Update it in PlaceOrder and add a query for it.",
   },
   {
     topic: "Event Sourcing",
@@ -356,7 +419,13 @@ SELECT Customer, Sales FROM dbo.vCustomerSales WITH (NOEXPAND) WHERE Customer = 
       "A bank passbook: it does not just show today's balance, it lists every deposit and withdrawal. You can always recompute the balance, and a mistake is fixed by a new correcting line, not by erasing ink.",
       "ব্যাংকের পাসবই: শুধু আজকের balance নয়, প্রতিটি জমা ও উত্তোলন লেখা থাকে। যেকোনো সময় balance আবার হিসাব করা যায়, ভুল হলে মুছে নয়, নতুন সংশোধনী লাইন দিয়ে ঠিক করা হয়।",
     ],
-    flow: ["Command Withdraw 300", "Validate on replayed state", "Append event", "Replay events", "Current state or read model"],
+    flow: [
+      "Command Withdraw 300",
+      "Validate on replayed state",
+      "Append event",
+      "Replay events",
+      "Current state or read model",
+    ],
     code: cs`var events = new List<(string Type, decimal Amount)>(); ~~ Append-only event store / শুধু যোগ করা যায় এমন store
 events.Add(("AccountOpened", 0m)); ~~ Event 1 / event ১
 events.Add(("Deposited", 1000m)); ~~ Event 2 / event ২
@@ -393,7 +462,8 @@ SELECT SUM(CASE EventType WHEN 'Deposited' THEN Amount WHEN 'Withdrawn' THEN -Am
 FROM dbo.AccountEvents WHERE AccountId = 1 AND Version <= 3;`,
     caution:
       "Event sourcing adds real complexity (versioning event schemas, snapshots, projections). Use it where history is the business (banking, ledgers, audit), not for every table. The (AccountId, Version) primary key gives optimistic concurrency for free.",
-    exercise: "Add a rule: reject a Withdrawn event if the replayed balance would go below zero.",
+    exercise:
+      "Add a rule: reject a Withdrawn event if the replayed balance would go below zero.",
   },
   {
     topic: "Distributed Transactions",
@@ -403,7 +473,13 @@ FROM dbo.AccountEvents WHERE AccountId = 1 AND Version <= 3;`,
       "2PC is a wedding: the officiant asks both 'do you agree?' and only when both say yes is it final. A saga is booking a trip step by step: book flight, book hotel; if the hotel is full, cancel the flight you already booked.",
       "2PC হলো বিয়ে: কাজী দুজনকেই জিজ্ঞেস করেন 'রাজি?', দুজন হ্যাঁ বললে তবেই চূড়ান্ত। Saga হলো ধাপে ধাপে ভ্রমণ বুকিং: প্লেন, তারপর হোটেল; হোটেল না পেলে আগের প্লেন টিকিট বাতিল।",
     ],
-    flow: ["Step 1 local tx: reserve payment", "Step 2 local tx: reserve stock", "Step 2 fails", "Compensate step 1: refund", "Saga ends consistent"],
+    flow: [
+      "Step 1 local tx: reserve payment",
+      "Step 2 local tx: reserve stock",
+      "Step 2 fails",
+      "Compensate step 1: refund",
+      "Saga ends consistent",
+    ],
     code: cs`var log = new List<string>(); ~~ What happened, in order / যা ঘটল, ক্রমমতো
 bool ReservePayment() { log.Add("Payment reserved (local transaction in PaymentsDb)"); return true; } ~~ Step 1 succeeds / ধাপ ১ সফল
 bool ReserveStock() { log.Add("Stock reservation FAILED (out of stock)"); return false; } ~~ Step 2 fails / ধাপ ২ ব্যর্থ
@@ -434,7 +510,8 @@ BEGIN TRAN;
 COMMIT;`,
     caution:
       "Compensations must be idempotent (safe to run twice) because messages can be delivered more than once. Between steps the system is temporarily inconsistent — show states like 'Pending' in the UI. Avoid MSDTC across cloud microservices; many managed databases do not support it.",
-    exercise: "Add a third step (ArrangeDelivery) that fails. Which compensations run, and in what order?",
+    exercise:
+      "Add a third step (ArrangeDelivery) that fails. Which compensations run, and in what order?",
     interview: [
       "Q: 2PC vs Saga? A: 2PC gives atomic commit with locks and a coordinator (blocking); Saga uses local transactions plus compensations (available, eventually consistent).",
       "প্রশ্ন: 2PC বনাম Saga? উত্তর: 2PC lock ও coordinator দিয়ে একসাথে commit (আটকে যায়); Saga local transaction ও compensation দিয়ে (ধীরে ধীরে consistent)।",
@@ -448,7 +525,13 @@ COMMIT;`,
       "Every employee gets a personal assistant who handles security checks, re-sends lost letters and logs every call. The employee just does the real work; the head office sets the rules for all assistants.",
       "প্রতিটি কর্মীর একজন ব্যক্তিগত সহকারী, যে নিরাপত্তা যাচাই করে, হারানো চিঠি আবার পাঠায়, প্রতিটি কল লিখে রাখে। কর্মী শুধু আসল কাজ করেন; সব সহকারীর নিয়ম ঠিক করে প্রধান অফিস।",
     ],
-    flow: ["App calls http://payments", "Local sidecar intercepts", "mTLS + retry + timeout", "Remote sidecar", "Payments app"],
+    flow: [
+      "App calls http://payments",
+      "Local sidecar intercepts",
+      "mTLS + retry + timeout",
+      "Remote sidecar",
+      "Payments app",
+    ],
     code: cs`using System.Diagnostics; ~~ Stopwatch for the latency metric / latency মাপার Stopwatch
 int calls = 0; ~~ Counts attempts so the first one can fail / প্রথমটি ব্যর্থ করানোর জন্য গণনা
 async Task<string> AppCallAsync() { await Task.Delay(10); return ++calls == 1 ? "503" : "200 OK"; } ~~ Plain app call: no retry or TLS code here / সাধারণ app call
@@ -475,7 +558,8 @@ kubectl rollout restart deployment -n shop
 kubectl get pods -n shop      # READY shows 2/2: your app + the sidecar`,
     caution:
       "Do not retry in both your code (Polly) and the mesh — retries multiply. A mesh is rarely worth it for 3-5 services; start with ASP.NET Core resilience handlers and OpenTelemetry, and adopt a mesh when you have many teams and services.",
-    exercise: "Make the first two attempts fail. What does the app receive? What if all three fail?",
+    exercise:
+      "Make the first two attempts fail. What does the app receive? What if all three fail?",
   },
   {
     topic: "Distributed Tracing",
@@ -485,7 +569,13 @@ kubectl get pods -n shop      # READY shows 2/2: your app + the sidecar`,
       "A parcel tracking number: the same number is scanned at the shop, the sorting centre, the truck and your door, so you can see exactly where the time was spent.",
       "পার্সেলের tracking নম্বর: দোকান, বাছাই কেন্দ্র, ট্রাক ও আপনার দরজায় একই নম্বর স্ক্যান হয়, তাই কোথায় কত সময় গেল দেখা যায়।",
     ],
-    flow: ["Request gets trace ID", "Span: POST /orders", "Child span: call payments", "Child span: SQL INSERT", "Export to tracing UI"],
+    flow: [
+      "Request gets trace ID",
+      "Span: POST /orders",
+      "Child span: call payments",
+      "Child span: SQL INSERT",
+      "Export to tracing UI",
+    ],
     code: cs`using System.Diagnostics; ~~ Activity and ActivitySource are built into .NET / .NET-এ built-in
 var source = new ActivitySource("Shop.Orders"); ~~ A named source of spans for this service / এই service-এর span-এর উৎস
 ActivitySource.AddActivityListener(new ActivityListener ~~ OpenTelemetry does this for you; here we print spans ourselves / নিজেই span print করছি
@@ -519,6 +609,7 @@ dotnet add package OpenTelemetry.Exporter.OpenTelemetryProtocol
 docker run -d -p 16686:16686 -p 4317:4317 jaegertracing/all-in-one   # UI at http://localhost:16686`,
     caution:
       "Sample in production (for example 10 percent plus all errors) — recording every span is expensive. Never put passwords, tokens or full SQL parameter values in span tags. Put the trace ID in your logs so logs and traces can be linked.",
-    exercise: "Add a third child span 'publish OrderPlaced' and make 'call payments' a parent of a nested 'fraud check' span. How do the parent IDs change?",
+    exercise:
+      "Add a third child span 'publish OrderPlaced' and make 'call payments' a parent of a nested 'fraud check' span. How do the parent IDs change?",
   },
 ];

@@ -434,7 +434,7 @@ EXEC UspEmployees @Action = 1, @EmployeeName = 'Jyoti', @DepartmentId = 34, @Sal
 EXEC UspEmployees @Action = 4, @EmployeeId = 12; ~~ Read employee 12. / ১২ নম্বর কর্মী দেখা।`,
   "Application calls EXEC > Parameters arrive > IF chooses action > SQL runs with cached plan > Result returned",
   "Building SQL by concatenating parameter text inside a procedure (EXEC('...' + @name)) brings SQL injection back. Use sp_executesql with parameters if dynamic SQL is needed.",
-  "ASP.NET Core calls procedures with Dapper (connection.Query(\"UspEmployees\", params, commandType: CommandType.StoredProcedure)) or EF Core FromSql.",
+  'ASP.NET Core calls procedures with Dapper (connection.Query("UspEmployees", params, commandType: CommandType.StoredProcedure)) or EF Core FromSql.',
 );
 
 add(
