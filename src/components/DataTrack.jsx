@@ -161,7 +161,7 @@ function LivePreview({ lesson: l }) {
   }, [l.height]);
   // The observer sleeps while the frame is off screen, so measure once after loading too.
   const tellHeight =
-    "<script>{const tell=()=>parent.postMessage(document.documentElement.offsetHeight,'*');new ResizeObserver(tell).observe(document.documentElement);addEventListener('load',()=>[60,500].forEach(t=>setTimeout(tell,t)))}</script>";
+    "<script>{const tell=()=>parent.postMessage(document.documentElement.offsetHeight,'*');new ResizeObserver(tell).observe(document.documentElement);addEventListener('load',()=>[60,500,1500,3000].forEach(t=>setTimeout(tell,t)))}</script>";
   const style =
     "<style>body{font:16px/1.5 system-ui,sans-serif;margin:14px;color:#14202b;background:#fff}button,input{font:inherit;padding:7px 12px}input{max-width:100%;box-sizing:border-box}.card{padding:12px;margin:0 0 10px;border:1px solid #cbd6dd;border-radius:8px}</style>";
   // A closed frame has no localStorage, so the lesson gets a small one in memory.
