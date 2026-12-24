@@ -1,0 +1,7 @@
+{
+  "permission": "Signed by the owner of the shop, valid 1 to 31 December 2026",
+  "website": "http://localhost:8080",
+  "host": "localhost",
+  "allowed_ports": [8080],
+  "check_ports": [8080, 15432, 16379]
+}

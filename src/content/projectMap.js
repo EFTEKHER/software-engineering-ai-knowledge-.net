@@ -243,6 +243,11 @@ export const projectMap = {
     15,
     "Project: a help desk, the rules · Project: help desk, নিয়ম",
   ],
+  "#learn/cyber": [
+    "cyber",
+    17,
+    "Project: audit a small shop · Project: ছোট দোকানের audit",
+  ],
   "#learn/django": [
     "django",
     12,

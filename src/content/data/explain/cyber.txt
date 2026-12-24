@@ -1,0 +1,180 @@
+# 1
+The three promises are called confidentiality, integrity and availability, in short CIA. Risk is likely times damage. With this small table you can answer the question of every boss: what do we do first, and why?
+তিন কথার নাম confidentiality, integrity, availability, সংক্ষেপে CIA। ঝুঁকি = সম্ভাবনা গুণ ক্ষতি। এই ছোট table দিয়ে সব boss-এর প্রশ্নের উত্তর দিতে পারেন: আগে কী করব, আর কেন?
+@ score = likely * damage
+Both must be high to come to the top.
+উপরে আসতে দুটোই বড় হতে হয়।
+# 2
+Read -rw------- in three groups: the owner may read and write, the group nothing, all others nothing. A web server that runs as its own small user cannot read the passwords of other programs, even when somebody breaks into it.
+-rw------- তিন ভাগে পড়ুন: মালিক পড়ে লেখে, group কিছু না, বাকিরা কিছু না। নিজের ছোট user হয়ে চলা web server ভেঙে ঢুকলেও অন্য program-এর password পড়তে পারে না।
+@ chmod 600 shop/password.txt
+6 is read plus write for the owner, 0 for group and others.
+মালিকের জন্য 6 মানে পড়া আর লেখা, group ও অন্যদের 0।
+@ find shop -perm -o+w
+Finds files that everybody may change. On a server this list should be nearly empty.
+সবাই বদলাতে পারে এমন file খোঁজে। Server-এ এই তালিকা প্রায় খালি থাকা উচিত।
+@ awk -F: '$3 == 0 {print "admin:", $1}' /etc/passwd
+Number 0 means all power. There should be only root.
+0 নম্বর মানে সব ক্ষমতা। শুধু root থাকা উচিত।
+# 3
+What you built here is the heart of every port scanner: knock, wait, note the answer. Tools such as nmap do exactly that, only faster and with more knowledge about the answers.
+এখানে যা বানালেন সেটাই প্রতি port scanner-এর মূল: টোকা, অপেক্ষা, উত্তর লেখা। nmap ঠিক এটাই করে, শুধু দ্রুত আর উত্তর সম্পর্কে বেশি জেনে।
+@ except ConnectionRefusedError:
+The computer answered, but nobody listens at this door.
+Computer উত্তর দিয়েছে, কিন্তু এই দরজায় কেউ শোনে না।
+@ net = ipaddress.ip_network("192.168.10.0/24")
+/24: the first three numbers stay, the last one is free. That makes 256 addresses.
+/24: প্রথম তিন সংখ্যা স্থির, শেষটা খোলা। তাই 256 ঠিকানা।
+# 4
+Now read the result like a defender. Port 80 of the shop: right. But PostgreSQL and Redis answer too, to anybody in this network. They belong into a second network that only the shop can reach. That is the real use of a scan.
+এবার ফলটা রক্ষকের চোখে পড়ুন। দোকানের port 80: ঠিক। কিন্তু PostgreSQL আর Redis-ও এই network-এর যে কাউকে উত্তর দেয়। এগুলো যাবে দ্বিতীয় network-এ, যেখানে শুধু দোকান পৌঁছায়। Scan-এর আসল কাজ এটাই।
+@ docker network create --internal lab
+--internal cuts the way to the internet. Whatever happens in the lab stays in the lab.
+--internal internet-এর পথ কাটে। Lab-এ যা হয় lab-এই থাকে।
+@ nmap -p- -sV shop.lab
+-p- all 65535 doors, -sV asks for name and version of the program.
+-p- সব 65535 দরজা, -sV program-এর নাম আর version জিজ্ঞেস করে।
+# 5
+Look at the second column. The same weak password lasts ten million times longer when the server stores it with Argon2. But a password that already stands on a list falls at once, however long it is. So check new passwords against such lists.
+দ্বিতীয় column দেখুন। Server Argon2 দিয়ে রাখলে একই দুর্বল password এক কোটি গুণ বেশি টেকে। কিন্তু তালিকায় থাকা password যত লম্বাই হোক সাথে সাথে পড়ে। তাই নতুন password এমন তালিকায় মিলিয়ে দেখুন।
+@ return len(password) * math.log2(size)
+How often the thief must double his work. Each bit is once more.
+চোরকে কতবার কাজ দ্বিগুণ করতে হয়। প্রতি bit আরও একবার।
+@ print("same password, same text?", ph.hash("x") == ph.hash("x"))
+No, because a random salt is mixed in. So nobody sees who has the same password.
+না, কারণ random salt মেশানো হয়। তাই কার password এক তা দেখা যায় না।
+# 6
+GCM does two jobs at once: it hides and it notices each change. The third part is almost magic: both send only their public halves over the open line, and still both calculate the same secret.
+GCM একসাথে দুই কাজ করে: লুকায় আর যেকোনো বদল ধরে। তৃতীয় অংশ প্রায় জাদু: দুজনেই খোলা লাইনে শুধু public অর্ধেক পাঠায়, তবু দুজনেই একই গোপন মান পায়।
+@ b"customer 7"
+This is not hidden, but bound to the box. The box is worthless in another row.
+এটা লুকানো নয়, কিন্তু বাক্সের সাথে বাঁধা। অন্য row-তে বাক্স অচল।
+@ seal = mine.sign(order)
+Only the private key can do this. Everybody can check it with the public one.
+শুধু private key এটা পারে। Public key দিয়ে সবাই যাচাই করে।
+# 7
+The scanner shows it in black and white: the first server still offers methods without fresh keys. The second one offers only strong ones. Measure, change, measure again: that is how security work goes.
+Scanner সাফ দেখায়: প্রথম server এখনো নতুন চাবি ছাড়া পদ্ধতি দেয়। দ্বিতীয়টা শুধু শক্তগুলো। মাপুন, বদলান, আবার মাপুন: security-র কাজ এভাবেই চলে।
+@ add_header Strict-Transport-Security "max-age=31536000" always;
+The browser remembers for a year: with this site only HTTPS.
+Browser এক বছর মনে রাখে: এই site-এ শুধু HTTPS।
+@ openssl s_client -connect shop.lab:443 -CAfile ca.crt </dev/null
+Checks the certificate against the authority that we trust.
+যাকে বিশ্বাস করি সেই authority দিয়ে certificate যাচাই করে।
+# 8
+The first line returns all users, although nobody has this name. The second returns none. The only difference is the question mark. This hole is over 25 years old and is still found every day.
+প্রথম লাইন সব user দেয়, অথচ এই নাম কারও নেই। দ্বিতীয়টা কাউকে দেয় না। পার্থক্য শুধু প্রশ্নচিহ্ন। এই ফাঁক 25 বছরের বেশি পুরোনো, তবু রোজ পাওয়া যায়।
+@ db.execute("SELECT name FROM users WHERE name = ?", (text,))
+Command and data go separately. The database never mistakes one for the other.
+Command আর data আলাদা যায়। Database কখনো গুলিয়ে ফেলে না।
+@ ORDER.get(sort, 'name')
+The visitor chooses a key, the SQL comes from us.
+Visitor শুধু key বাছে, SQL আমাদের।
+# 9
+nice.example looks harmless but leads to 127.0.0.1, that is, to your own server. So the function checks the address behind the name. In real code connect to exactly this checked address, otherwise the name could change in between.
+nice.example নিরীহ দেখায়, কিন্তু যায় 127.0.0.1-এ, মানে আপনার নিজের server-এ। তাই function নামের পেছনের ঠিকানা দেখে। আসল code-এ ঠিক এই যাচাই করা ঠিকানাতেই যুক্ত হোন, না হলে মাঝে নাম বদলাতে পারে।
+@ return f"200 invoice {number}" if owner and
+Allowed is only what is named here. All else is 404.
+এখানে যা লেখা শুধু তাই অনুমোদিত। বাকি সব 404।
+@ return ip.is_global
+No addresses of the inner network.
+ভেতরের network-এর ঠিকানা নয়।
+@ secrets.token_hex(4) + end
+The name of the visitor never touches our disk.
+Visitor-এর দেওয়া নাম কখনো আমাদের disk ছোঁয় না।
+# 10
+Before: a folder with a copy of the database lies open, and the version of the server stands in each answer. After: both gone. Six lines of settings did that, no line of program code.
+আগে: database-এর copy-সহ folder খোলা, আর প্রতি উত্তরে server-এর version। পরে: দুটোই নেই। ছয় লাইন setting-এ হলো, এক লাইন program code-ও না।
+@ autoindex on;
+Convenient for downloads, dangerous everywhere else.
+Download-এর জন্য সুবিধা, বাকি সব জায়গায় বিপদ।
+@ add_header Content-Security-Policy "default-src 'self'; frame-ancestors 'none'" always;
+Scripts only from our own site, and nobody may put our page into a frame.
+Script শুধু নিজের site থেকে, আর কেউ আমাদের পাতা frame-এ বসাতে পারে না।
+# 11
+The same login twice. Over HTTP the password stands there in plain text for everybody on the way. Over HTTPS one sees only which site was visited. Whoever has seen this once never again builds a login without HTTPS.
+একই login দুইবার। HTTP-তে পথের সবার জন্য password খোলা লেখা। HTTPS-এ শুধু কোন site তা দেখা যায়। একবার যে দেখেছে, সে আর HTTPS ছাড়া login বানায় না।
+@ tshark -r calls.pcap -Y http.request
+-r reads the recording, -Y shows only what fits the filter.
+-r recording পড়ে, -Y শুধু filter-এ মেলা জিনিস দেখায়।
+@ tshark -i eth0 -w calls.pcap -a duration:6 host shop.lab &
+Records six seconds, and only the talk with our own shop.
+ছয় সেকেন্ড record করে, শুধু নিজের দোকানের সাথে কথা।
+# 12
+Asha mistyped once and no alarm came. The visitor 203.0.113.9 tried ten times and then got in: that is the line for which you get up at night. A single 401 means nothing. The order of events tells the story.
+Asha একবার ভুল লিখেছে, alarm আসেনি। 203.0.113.9 দশবার চেষ্টা করে ঢুকেছে: এই লাইনের জন্য রাতে উঠবেন। একা 401 কিছু বলে না। ঘটনার ক্রম গল্প বলে।
+@ while q and e["t"] - q[0] > 60: q.popleft()
+A sliding window: old attempts fall out at the front.
+চলমান জানালা: পুরোনো চেষ্টা সামনে দিয়ে পড়ে যায়।
+@ elif len(q) >= 5: yield "HIGH", e,
+Success after many failures is more dangerous than the failures themselves.
+অনেক ব্যর্থতার পরে সাফল্য ব্যর্থতার চেয়েও বিপজ্জনক।
+# 13
+policy drop is the most important word: everything is forbidden, and then you allow four things by name. The other way round, "allow everything and forbid the bad", you always forget one.
+policy drop সবচেয়ে জরুরি শব্দ: সব নিষেধ, তারপর নাম ধরে চারটা অনুমতি। উল্টোটা, "সব অনুমতি, খারাপটা নিষেধ", করলে একটা সব সময় ভুলে যাবেন।
+@ tcp dport 22 ip saddr 192.168.10.0/24 accept
+SSH only from the office network.
+SSH শুধু অফিস network থেকে।
+@ ct state established,related accept
+Answers to our own questions may come in.
+নিজের প্রশ্নের উত্তর ভেতরে আসতে পারে।
+# 14
+settings.py was deleted long ago, and gitleaks still finds it in the first commit. Robots read public repositories within a minute after the push. So: change the key first, tidy up afterwards.
+settings.py অনেক আগে মোছা, তবু gitleaks প্রথম commit-এ পায়। Public repository robot push-এর এক মিনিটেই পড়ে। তাই আগে key বদলান, পরে গোছান।
+@ return subprocess.run("ping -c1 " + host, shell=True)
+Bandit marks shell=True together with a glued text.
+জোড়া লেখার সাথে shell=True Bandit চিহ্নিত করে।
+@ jinja2==2.10
+A version from 2018 with several known holes. pip-audit names the version that repairs it.
+2018-র version, কয়েকটা জানা ফাঁক। pip-audit সারানো version বলে দেয়।
+# 15
+Changed, deleted, new: all three are found. For your own servers there are finished tools for it, AIDE and Wazuh. They do the same, every night and for thousands of files.
+বদলানো, মোছা, নতুন: তিনটাই ধরা পড়ে। নিজের server-এর জন্য তৈরি tool আছে, AIDE আর Wazuh। তারা একই কাজ করে, প্রতি রাতে, হাজার file-এ।
+@ comm -13 known-good.txt -
+Shows lines that stand only in the new list.
+শুধু নতুন তালিকায় থাকা লাইন দেখায়।
+@ filesize < 100KB and $input and $run
+Both patterns together are suspicious. Each one alone would give many false alarms.
+দুই নকশা একসাথে সন্দেহজনক। একা হলে অনেক ভুল alarm হতো।
+# 16
+The same alarm twice, and two different answers, because the agent asked who that is. This work costs a human ten minutes per alarm. The agent takes it over, and the decision stays with you.
+একই alarm দুইবার, দুই আলাদা উত্তর, কারণ agent জিজ্ঞেস করেছে এটা কে। এই কাজে মানুষের লাগে alarm-প্রতি দশ মিনিট। Agent তা নেয়, সিদ্ধান্ত থাকে আপনার।
+@ TOOLS = {  # everything here only reads
+What is not in the list cannot be called, whatever the model wishes.
+তালিকায় না থাকলে ডাকা যায় না, model যা-ই চাক।
+@ for step in range(max_steps):
+Never an endless loop.
+কখনো অন্তহীন loop নয়।
+# 17
+The function may_test looks trivial. Exactly this check protects you from prison: right address, right day, signature there. Real testers ask it before every single command.
+may_test দেখতে সাধারণ। ঠিক এই যাচাই আপনাকে জেল থেকে বাঁচায়: ঠিক ঠিকানা, ঠিক দিন, সই আছে। আসল tester প্রতি command-এর আগে এটা জিজ্ঞেস করে।
+@ "never": ["192.168.56.10"]
+There is always a machine that must not be touched, for example the till or a hospital device.
+সব সময় এমন machine থাকে যা ছোঁয়া যাবে না, যেমন cash machine বা হাসপাতালের যন্ত্র।
+@ s = cvss(*vector.split())
+Number for number the public standard. So all companies measure alike.
+হুবহু public standard। তাই সব company একভাবে মাপে।
+# 18
+Read the finding about the database: nobody made a complicated mistake. Somebody wanted to look into it quickly and wrote one line "ports". Most real break-ins begin just as boring.
+Database-এর ফলটা পড়ুন: কেউ জটিল ভুল করেনি। কেউ তাড়াতাড়ি দেখতে চেয়ে এক লাইন "ports" লিখেছে। বেশিরভাগ আসল অনুপ্রবেশ এমন সাধারণভাবেই শুরু।
+@ if not scope["permission"]: raise SystemExit("No written permission, no audit.")
+The first check of the tool is not technical.
+Tool-এর প্রথম যাচাই technical নয়।
+@ sys.exit(any(f.level == "high" for f in found))
+In a pipeline this stops the release.
+Pipeline-এ এটা release থামায়।
+# 19
+Even if somebody finds a hole in this web server now: the container cannot write its files, has no special rights and gets no new ones. This is called defence in depth: behind each wall stands another.
+এখন এই web server-এ কেউ ফাঁক পেলেও container নিজের file লিখতে পারে না, বিশেষ অধিকার নেই, নতুনও পায় না। এর নাম defence in depth: প্রতি দেয়ালের পেছনে আরেক দেয়াল।
+@ cap_drop: [ALL]
+Takes all special powers of root away.
+Root-এর সব বিশেষ ক্ষমতা কেড়ে নেয়।
+@ inside: { internal: true }
+Database and cache cannot call out, and nobody from outside can call in.
+Database আর cache বাইরে ডাকতে পারে না, বাইরের কেউ ভেতরেও না।
+# 20
+Write your own skills into me and run it. Honest is better than long. In the interview nobody expects that you know everything, but that you say how you would find it out.
+me-তে নিজের দক্ষতা লিখে চালান। লম্বার চেয়ে সৎ ভালো। Interview-এ সব জানা কেউ আশা করে না, আশা করে কীভাবে বের করবেন তা বলবেন।
+@ len(need & me) / len(need)
+& is what both sets have in common.
+& মানে দুই set-এ যা মেলে।

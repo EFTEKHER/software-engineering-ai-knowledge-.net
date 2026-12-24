@@ -206,6 +206,12 @@ export const groups = [
     ],
   },
   {
+    id: "security",
+    page: "Learning path",
+    name: "Cyber security · সাইবার নিরাপত্তা",
+    items: [data("cyber")],
+  },
+  {
     id: "nodeflutter",
     page: "Learning path",
     name: "Node.js and Flutter · Node.js ও Flutter",

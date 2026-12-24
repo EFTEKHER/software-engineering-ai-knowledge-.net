@@ -1,0 +1,25 @@
+services:
+  web:
+    image: nginx:1.31-alpine
+    ports: ["127.0.0.1:8080:8080"]          # a proxy with HTTPS stands in front
+    user: nginx
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: [/tmp]
+    volumes:
+      - ./site:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    networks: [outside, inside]
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?put it into the environment}
+    networks: [inside]
+  cache:
+    image: redis:7-alpine
+    command: redis-server --requirepass ${CACHE_PASSWORD:?put it into the environment}
+    networks: [inside]
+networks:
+  outside: {}
+  inside: { internal: true }                # no way to the internet, no way in
