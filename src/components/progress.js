@@ -2,7 +2,7 @@
 export function readDone() {
   try {
     const v = JSON.parse(localStorage.getItem("data-progress") || "[]");
-    return Array.isArray(v) ? v.filter((x) => /^[a-z]+-\d+$/.test(x)) : [];
+    return Array.isArray(v) ? v.filter((x) => /^[a-z0-9]+-\d+$/.test(x)) : [];
   } catch {
     return [];
   }
