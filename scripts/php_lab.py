@@ -76,3 +76,51 @@ def library_tests():
         if r.returncode: raise SystemExit(r.stderr[-2000:])
         time.sleep(2.5); print("$ docker build -t library . && docker run -d -p 8080:8080 library"); w.sh("curl -I localhost:8080 #! curl -sI $B/ | grep -iE '^HTTP|^x-content|^content-sec'", d); w.sh("can a visitor download the database or the code? #! for f in library.db src/Library.php seed.php; do echo \"/$f -> $(curl -s $B/$f | grep -q 'Town Library</title>' && echo 'only the login page' || echo 'CHECK THIS')\"; done", d)
     finally: subprocess.run("docker rm -f lab-library; docker rmi lab-library", shell=True, capture_output=True)
+LARA = LAB / "lara"; ART = "php -d variables_order=EGPCS artisan "
+def laravel(*commands, pages=None, size=(420, 520), copy=None, shell=None, before=(), log=None, test=False, model=False, extra=""):
+    """The files of the lesson inside a fresh Laravel project. 'art ...' and shell run in the container, the rest is curl against the running site."""
+    subprocess.run("git reset -q --hard && git clean -fdq && rm -f database/database.sqlite storage/logs/*.log storage/framework/views/*.php bootstrap/cache/*.php && touch database/database.sqlite", shell=True, cwd=LARA, check=True)
+    if copy: shutil.copytree(copy, LARA, dirs_exist_ok=True)
+    else:
+        for f, body in split(pathlib.Path(os.environ["LESSON"]).read_text(), "routes/web.php").items(): (LARA / f).parent.mkdir(parents=True, exist_ok=True); (LARA / f).write_text(body.strip("\n") + "\n")
+    inside(ART + "migrate --force -q", LARA, ok=True)
+    for c in before: inside(c, LARA, ok=True, extra=extra)
+    def clean(t): return "\n".join(l.rstrip() for l in show(re.sub(r"\x1b\[[\d;?]*[a-zA-Z]", "", t)).replace(str(LARA) + "/", "").splitlines() if l.strip() and not re.match(r"\s*(Duration:|INFO  Processing)", l))
+    m = None
+    if model: import fake_ollama; m = fake_ollama.start()
+    if shell:
+        q = lambda t: "'" + t.replace("\\", "\\\\").replace("'", "\\'") + "'"
+        boot = "<?php require 'vendor/autoload.php'; (require 'bootstrap/app.php')->make(Illuminate\\Contracts\\Console\\Kernel::class)->bootstrap();\n"
+        line = lambda l: f"echo '> ', {q(l.replace('App' + chr(92) + 'Models' + chr(92), '').replace('Illuminate' + chr(92) + 'Database' + chr(92) + 'Eloquent' + chr(92), ''))}, \"\\n\"; $r = {l}; if (!is_null($r)) echo is_scalar($r) ? var_export($r, true) : json_encode($r, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), \"\\n\";"
+        (LARA / "try.php").write_text(boot + "\n".join(map(line, shell))); print("$ php artisan tinker"); o = clean(inside("php try.php", LARA, ok=True, extra=extra).stdout); print(o)
+        if "vendor frames" in o: raise SystemExit("failed")
+    port = "8000"; f = LARA / "server.txt"; seen = 0
+    subprocess.run(IN + f"-d -e PHP_CLI_SERVER_WORKERS=3 {extra} -w {LARA}/public php85 sh -c 'php -d display_errors=stderr -S 0.0.0.0:5000 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php 2> ../server.txt'", shell=True, check=True, env=env); time.sleep(0.7)
+    try:
+        for c in commands:
+            a, _, real = c.partition(" #! ")
+            if a.startswith("artisan ") or real.startswith("in "): r = inside(real[3:] if real.startswith("in ") else (ART + (real or a[8:])), LARA, extra=extra); print("$ " + ("php " + a if a.startswith("artisan ") else a)); print(clean(r.stdout + r.stderr))
+            else: w.sh(c, LARA)
+        if pages: w.photo(LARA, pages, *size)
+        if test:
+            r = inside(ART + "test --without-tty 2>&1", LARA, extra="-e COLUMNS=90"); o = clean(r.stdout)
+            if r.returncode: raise SystemExit(o[-4000:])
+            print("$ php artisan test"); print(re.sub(r" +\d+\.\d+s *$", "", o, flags=re.M))
+    finally: subprocess.run("docker exec php85 pkill -f 'php -d display_errors=stderr -S'", shell=True, env=env)
+def helpdesk_live():
+    import base64
+    src = here.parent / "samples/helpdesk-laravel"; laravel(copy=src, test=True)
+    E = env | {"APP_KEY": "base64:" + base64.b64encode(os.urandom(32)).decode()}
+    run = lambda c, t=200: subprocess.run(c, shell=True, cwd=LARA, env=E, capture_output=True, text=True, timeout=t)
+    (LARA / ".dockerignore").write_text(".git\nnode_modules\nserver.txt\ntry.php\n")
+    try:
+        r = run("docker compose -p desk up -d --build --wait --wait-timeout 120 2>&1", 400)
+        if r.returncode: raise SystemExit(r.stdout[-3000:] + run("docker compose -p desk logs | tail -40").stdout)
+        print("$ docker compose up -d --build"); print(run("docker compose -p desk ps --format '{{.Service}}: {{.State}}'").stdout.strip())
+        r = run("docker compose -p desk exec -T -e SEED_PASSWORD=lab-secret-123 web php artisan db:seed --force"); assert r.returncode == 0, r.stdout + r.stderr
+        env["B"] = "http://localhost:8080"; w.sh("curl -I localhost:8080/tickets #! curl -sI $B/tickets | grep -iE '^HTTP|^location'", LARA)
+        t = "rm -f jar; T=$(curl -s -c jar -b jar $B/login | grep -oP '_token\" value=\"\\K[^\"]+' | head -1); curl -s -o /dev/null -c jar -b jar -d email=karim@example.com -d password=lab-secret-123 --data-urlencode _token=$T $B/login; T=$(curl -s -c jar -b jar $B/tickets/1 | grep -oP '_token\" value=\"\\K[^\"]+' | head -1); curl -s -o /dev/null -w '%{http_code}' -c jar -b jar -d 'text=It comes tomorrow' --data-urlencode _token=$T $B/tickets/1/answer; rm -f jar"
+        w.sh("the team answers ticket 1 #! " + t, LARA); time.sleep(5)
+        print("$ docker compose logs mails"); o = run("docker compose -p desk logs --no-log-prefix mails").stdout; print("\n".join(l.strip()[:80] for l in re.findall(r"(?m)^.*(?:Subject:|To:|DONE).*$", re.sub(r"\x1b\[[\d;]*m", "", o))[:5]))
+        print("$ docker compose exec clock php artisan schedule:list"); print(re.sub(r"\.{5,}", " ... ", run("docker compose -p desk exec -T clock php artisan schedule:list").stdout.strip()))
+    finally: env["B"] = "http://localhost:5000"; run("docker compose -p desk down -v; docker rmi helpdesk")

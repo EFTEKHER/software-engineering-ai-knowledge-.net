@@ -1,0 +1,22 @@
+x-app: &app
+  image: helpdesk
+  environment: { APP_KEY: "${APP_KEY:?php artisan key:generate --show}", APP_URL: "http://localhost:8080", MAIL_MAILER: log }
+  volumes: [data:/data]
+  restart: unless-stopped
+services:
+  web:
+    <<: *app
+    build: .
+    ports: ["8080:8080"]
+    healthcheck: { test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/up"], interval: 5s, retries: 12 }
+  mails:
+    <<: *app
+    command: php artisan queue:work --tries=3 --max-time=3600
+    healthcheck: { disable: true }                # the check of the image asks for a website
+    depends_on: { web: { condition: service_healthy } }
+  clock:
+    <<: *app
+    command: php artisan schedule:work
+    healthcheck: { disable: true }
+    depends_on: { web: { condition: service_healthy } }
+volumes: { data: {} }

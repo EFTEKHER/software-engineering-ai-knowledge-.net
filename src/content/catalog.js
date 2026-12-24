@@ -197,7 +197,13 @@ export const groups = [
     id: "pyphp",
     page: "Learning path",
     name: "Python and PHP web · Python ও PHP web",
-    items: [data("pyplus"), data("flask"), data("django"), data("php")],
+    items: [
+      data("pyplus"),
+      data("flask"),
+      data("django"),
+      data("php"),
+      data("laravel"),
+    ],
   },
   {
     id: "nodeflutter",

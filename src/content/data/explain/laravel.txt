@@ -1,0 +1,186 @@
+# 1
+An array as an answer becomes JSON by itself. A text becomes a page. Names such as orders.show are for later: links use the name, so the address may change without a broken link.
+Array উত্তর নিজে থেকেই JSON হয়। লেখা হয় পাতা। orders.show-এর মতো নাম পরে লাগে: link নাম ব্যবহার করে, তাই ঠিকানা বদলালেও link ভাঙে না।
+@ fn (int $id) => ['order' => $id, 'taka' => 120, 'paid' => true]
+The part {id} of the address arrives as $id.
+ঠিকানার {id} অংশ $id হয়ে আসে।
+@ ->whereNumber('id')
+Only digits fit. /orders/abc gives 404 without any code of yours.
+শুধু সংখ্যা মেলে। /orders/abc আপনার code ছাড়াই 404 দেয়।
+# 2
+The third dish has HTML in its name, and the page shows it as plain text. That is the protection of the double braces: nobody can put a script into your page through a name.
+তৃতীয় খাবারের নামে HTML, পাতা সেটা সাধারণ লেখা হিসেবে দেখায়। এটাই double brace-এর সুরক্ষা: নামের ভেতর দিয়ে কেউ পাতায় script ঢোকাতে পারে না।
+@ <main>{{ $slot }}</main>
+Here goes what stands between <x-layout> and </x-layout>.
+<x-layout> আর </x-layout>-এর মাঝেরটা এখানে বসে।
+@ <x-dish :dish="$dish" />
+With a colon you hand over a PHP value, without it a plain text.
+Colon দিলে PHP মান যায়, না দিলে সাধারণ লেখা।
+@ $attributes->class(['card', 'off' => $dish['left'] === 0])
+The class off is there only if the condition is true.
+শর্ত সত্যি হলে তবেই off class থাকে।
+# 3
+The model Dish finds the table dishes by itself: the name of the class, small and in the plural. Whoever keeps to such habits of Laravel writes hardly any settings.
+Dish model নিজেই dishes table খুঁজে নেয়: class-এর নাম, ছোট হাতের আর বহুবচন। Laravel-এর এসব অভ্যাস মানলে setting প্রায় লিখতেই হয় না।
+@ $table->softDeletes();
+delete() only writes the time. The row stays and can be brought back with restore().
+delete() শুধু সময় লেখে। Row থাকে, restore() দিয়ে ফেরানো যায়।
+@ return ['taka' => 'integer', 'tags' => 'array'];
+In the table tags is a text, in PHP an array. Laravel changes it both ways.
+Table-এ tags লেখা, PHP-তে array। Laravel দুই দিকেই বদলায়।
+@ #[Fillable(['name', 'taka', 'tags'])]
+is_admin in the first line was quietly left out.
+প্রথম লাইনের is_admin চুপচাপ বাদ পড়েছে।
+# 4
+Everything up to get() only builds the question. toRawSql shows you the finished SQL. Look at it often in the beginning, then Eloquent stays no riddle.
+get() পর্যন্ত সব শুধু প্রশ্ন সাজায়। toRawSql তৈরি SQL দেখায়। শুরুতে বারবার দেখুন, তাহলে Eloquent আর ধাঁধা থাকে না।
+@ protected function paid(Builder $query): void
+A scope: a condition with a name. From now on you write Order::paid().
+Scope: নাম দেওয়া শর্ত। এখন থেকে লিখবেন Order::paid()।
+@ Order::create(compact('customer', 'city', 'taka')
+compact makes an array out of the variables with these names.
+compact এই নামের variable-গুলো দিয়ে array বানায়।
+# 5
+Three things happen in your favour: the wrong input stays in the fields, each message stands at its field, and after success a redirect follows. So "reload" does not book twice.
+তিনটা জিনিস আপনার পক্ষে ঘটে: ভুল লেখা ঘরে থাকে, প্রতি বার্তা নিজের ঘরের পাশে, আর সফল হলে redirect। তাই reload দিলে দুইবার book হয় না।
+@ $guest = $request->validate([
+If a rule is broken, the function ends here.
+নিয়ম ভাঙলে function এখানেই শেষ।
+@ value="{{ old($field) }}"
+What the visitor had typed before the mistake.
+ভুলের আগে visitor যা লিখেছিল।
+@ })->middleware('throttle:10,1');
+At most ten bookings a minute from one visitor.
+এক visitor থেকে মিনিটে বড়জোর দশটা booking।
+# 6
+Six files sound like a lot. But they are always the same six, and php artisan make:model Note -mcr creates most of them. After the third time your hand finds the way alone.
+ছয় file অনেক মনে হয়। কিন্তু সব সময় একই ছয়টা, আর php artisan make:model Note -mcr বেশিরভাগ বানিয়ে দেয়। তৃতীয়বারে হাত নিজেই পথ চেনে।
+@ public function edit(Note $note)
+Not the id arrives but the finished note. If there is none, 404 comes automatically.
+Id নয়, তৈরি note-ই আসে। না থাকলে নিজে থেকেই 404।
+@ public function store(SaveNote $request)
+The rules stand in their own class and are checked before the first line of store.
+নিয়ম নিজের class-এ, store-এর প্রথম লাইনের আগেই যাচাই।
+@ @method('PUT')
+HTML forms know only GET and POST. This hidden field tells Laravel what is meant.
+HTML form শুধু GET আর POST জানে। এই লুকানো ঘর Laravel-কে আসলটা বলে।
+# 7
+Eleven queries became two, with one word. On a real page with 50 rows and three relations this is the difference between 1 second and 20 milliseconds.
+এক শব্দে এগারো query দুই হলো। আসল পাতায় 50 row আর তিন সম্পর্কে এটাই 1 সেকেন্ড আর 20 মিলিসেকেন্ডের পার্থক্য।
+@ $t->foreignId('author_id')->constrained()->cascadeOnDelete();
+constrained: the author must exist. cascade: with him go his books.
+constrained: লেখক থাকতেই হবে। cascade: তিনি গেলে বইও যায়।
+@ Schema::create('book_tag', function (Blueprint $t) {
+Many books, many tags: a table in between. Its name is both names, in alphabetical order.
+অনেক বই, অনেক tag: মাঝে এক table। নাম দুইটার নাম, বর্ণক্রমে।
+# 8
+Babul's note answers "not found" and not "forbidden". So Asha does not even learn that number 2 exists. Whoever tries numbers gets nothing.
+Babul-এর note বলে "not found", "forbidden" নয়। তাই 2 নম্বর যে আছে Asha তাও জানে না। Number চেষ্টা করে কেউ কিছু পায় না।
+@ $request->session()->regenerate();
+A new session number after the login.
+Login-এর পরে নতুন session number।
+@ return redirect()->intended('/notes/1');
+Back to the page that he wanted before the login.
+Login-এর আগে যে পাতা চেয়েছিল সেখানে।
+@ Gate::authorize('view', $note);
+Laravel finds NotePolicy by the name of the model and asks it.
+Laravel model-এর নাম দিয়ে NotePolicy খুঁজে জিজ্ঞেস করে।
+# 9
+Whatever stands before $next happens on the way in, whatever stands after it on the way out. In one class you have both.
+$next-এর আগে যা, তা ঢোকার পথে, পরে যা, তা বেরোনোর পথে। এক class-এই দুটো।
+@ $middleware->web(append: [SpeakLanguage::class]);
+For all normal pages.
+সব সাধারণ পাতার জন্য।
+@ ->middleware('office:kitchen');
+Only this address. The word after the colon arrives as $room.
+শুধু এই ঠিকানা। Colon-এর পরের শব্দ $room হয়ে আসে।
+# 10
+401 without a token, 422 with wrong data, 201 when created. A mobile app reads these numbers and knows what to do. You wrote none of them but the last.
+Token ছাড়া 401, ভুল data-তে 422, তৈরি হলে 201। Mobile app এই number পড়েই জানে কী করবে। শেষেরটা ছাড়া একটাও আপনি লেখেননি।
+@ createToken($request->device, ['dishes:write'], now()->addMonth())
+For this device, with this one right, valid for a month.
+এই device-এর জন্য, এই এক অধিকার, এক মাস।
+@ DishResource::collection(
+Each dish passes through toArray. Only what is written there goes out.
+প্রতি dish toArray দিয়ে যায়। সেখানে যা লেখা শুধু তাই বাইরে যায়।
+# 11
+The customer got his answer immediately. The bank failed twice, and nobody noticed. The third attempt worked. If all three fail, the job lands in queue:failed, and queue:retry starts it again.
+Customer সাথে সাথে উত্তর পেল। Bank দুইবার ব্যর্থ, কেউ টের পায়নি। তৃতীয়বার হলো। তিনটাই ব্যর্থ হলে job যায় queue:failed-এ, আর queue:retry আবার শুরু করে।
+@ class SendReceipt implements ShouldQueue
+These two words are enough to move the listener into the queue.
+এই দুই শব্দেই listener queue-তে চলে যায়।
+@ public function handle(OrderPaid $event): void
+Laravel sees the type and connects the listener with the event by itself.
+Laravel type দেখে নিজেই listener-কে event-এর সাথে জোড়ে।
+# 12
+"calculating ..." appears only when something really has to be calculated. With --fresh you decide yourself. That is the whole idea of a cache: do it once, use it often.
+সত্যি হিসাব লাগলে তবেই "calculating ..." আসে। --fresh দিলে আপনি নিজে ঠিক করেন। Cache-এর পুরো কথা এটাই: একবার করুন, বারবার ব্যবহার করুন।
+@ Cache::remember($key, now()->addHour(), function () use ($city) {
+Is the key there? Then give it. If not, run the function and keep its result for an hour.
+Key আছে? তাহলে দাও। না থাকলে function চালিয়ে ফল এক ঘণ্টা রাখো।
+@ ->onOneServer();
+Three servers, one report.
+তিন server, এক report।
+# 13
+preventStrayRequests is a small life insurance: if a test tries to reach a real server, it fails. So no test ever sends a real SMS or a real payment.
+preventStrayRequests ছোট জীবনবীমা: কোনো test আসল server-এ যেতে চাইলে ব্যর্থ হয়। তাই কোনো test কখনো আসল SMS বা টাকা পাঠায় না।
+@ $this->actingAs(User::factory()->create())
+Logged in as a freshly invented person.
+সদ্য বানানো মানুষ হিসেবে login।
+@ Http::fakeSequence()->pushStatus(500)->push(['usd' => 117.5]);
+First an error, then the answer. That is how we see that retry really works.
+প্রথমে error, পরে উত্তর। এভাবে দেখি retry সত্যি কাজ করে।
+# 14
+Not a single line of JavaScript, and still the list filters while you type. Price and total are calculated on the server, so nobody can order Kacchi for one taka.
+এক লাইন JavaScript নেই, তবু লেখার সময়ই তালিকা ছাঁকে। দাম আর মোট server-এ হিসাব হয়, তাই কেউ এক টাকায় Kacchi নিতে পারে না।
+@ wire:model.live.debounce.300ms="search"
+The field and $search are one. It is sent 0.3 seconds after the last key.
+ঘর আর $search এক। শেষ key-র 0.3 সেকেন্ড পরে যায়।
+@ abort_unless(isset(self::DISHES[$name]), 404);
+Each action is an open door for everybody. So check the input here too.
+প্রতি action সবার জন্য খোলা দরজা। তাই এখানেও input যাচাই করুন।
+# 15
+Order 8 belongs to Babul. The model asked for it, and the tool said no. The rule stands in your PHP code and not in the prompt, because a prompt can be talked round.
+8 নম্বর order Babul-এর। Model চেয়েছিল, tool না বলল। নিয়ম PHP code-এ, prompt-এ নয়, কারণ prompt-কে ভুলিয়ে ফেলা যায়।
+@ new FindOrder($this->customer)
+The customer comes from the login, never from the text of the chat.
+Customer আসে login থেকে, chat-এর লেখা থেকে কখনো নয়।
+@ App\Ai\Tools
+All tools of the agent live in this folder.
+Agent-এর সব tool এই folder-এ থাকে।
+# 16
+After 25 hours only "Wrong size" is urgent, because the other one was answered. Exactly such a clock is what a real support team lives by.
+25 ঘণ্টা পরে শুধু "Wrong size" জরুরি, কারণ অন্যটার উত্তর গেছে। আসল support team ঠিক এমন ঘড়িতেই চলে।
+@ $count = $late->update(['urgent' => true]);
+One SQL command marks them all. The second run finds none, so nobody gets the same mail twice.
+এক SQL command সব চিহ্নিত করে। দ্বিতীয়বার কিছু পায় না, তাই একই mail দুইবার যায় না।
+@ 'internal' => $internal && $from->is_staff
+Even if a customer sends this field by himself, it counts only for the team.
+Customer নিজে এই ঘর পাঠালেও শুধু team-এর জন্য গোনা হয়।
+# 17
+Read TicketController from top to bottom: ask for permission, check the input, call the desk, go on. Four steps in each method. That is how a tidy Laravel project looks in a company.
+TicketController উপর থেকে নিচে পড়ুন: অনুমতি, input যাচাই, desk ডাকা, এগোনো। প্রতি method-এ চার ধাপ। কোম্পানিতে গোছানো Laravel project এমনই দেখায়।
+@ ->when(! $request->user()->is_staff, fn ($q) => $q->where('internal', false))
+For customers the notes are not even fetched.
+Customer-এর জন্য note আনাই হয় না।
+@ $this->afterCommit();
+The mail starts only when the answer is safely stored.
+উত্তর নিরাপদে রাখা হলে তবেই mail যায়।
+# 18
+Look at the mail in the last lines: the website only wrote it down, the container "mails" sent it. If the mail server is down for an hour, your website does not even notice.
+শেষের mail দেখুন: website শুধু লিখে রেখেছে, "mails" container পাঠিয়েছে। Mail server এক ঘণ্টা বন্ধ থাকলেও website টের পায় না।
+@ command: php artisan queue:work --tries=3 --max-time=3600
+The worker ends itself every hour and is started fresh. So its memory stays small.
+Worker প্রতি ঘণ্টায় নিজে শেষ হয় আর নতুন করে শুরু। তাই memory ছোট থাকে।
+@ APP_KEY: "${APP_KEY:?php artisan key:generate --show}"
+Without a key nothing starts, and the message says how to make one.
+Key ছাড়া কিছু চালু হয় না, আর বার্তা বলে কীভাবে বানাবেন।
+# 19
+The container is the heart of Laravel. You only write what you need into the constructor, and it arrives. That makes classes easy to test, because in a test something else can arrive.
+Container Laravel-এর হৃদয়। কী লাগবে শুধু constructor-এ লেখেন, আর তা চলে আসে। এতে class test করা সহজ, কারণ test-এ অন্য কিছু আসতে পারে।
+@ #[Singleton]
+One clock for the whole request, not a new one each time.
+পুরো request-এ এক ঘড়ি, প্রতিবার নতুন নয়।
+@ ->middleware('signed');
+The link has a signature. Whoever changes it gets 403.
+Link-এ সই আছে। বদলালে 403।

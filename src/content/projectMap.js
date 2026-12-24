@@ -238,6 +238,11 @@ export const projectMap = {
     13,
     "Project: a library, the rules · Project: library, নিয়মগুলো",
   ],
+  "#learn/laravel": [
+    "laravel",
+    15,
+    "Project: a help desk, the rules · Project: help desk, নিয়ম",
+  ],
   "#learn/django": [
     "django",
     12,

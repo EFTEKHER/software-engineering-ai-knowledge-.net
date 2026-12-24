@@ -329,6 +329,14 @@ export const dataSections = [
     bn: "Web-এর বড় অংশের পেছনের ভাষা।",
   },
   {
+    id: "laravel",
+    name: "Laravel",
+    icon: "🔺",
+    count: 19,
+    en: "The most used PHP framework, up to a finished product.",
+    bn: "সবচেয়ে ব্যবহৃত PHP framework, তৈরি product পর্যন্ত।",
+  },
+  {
     id: "projects",
     name: "Real Projects",
     icon: "🏆",

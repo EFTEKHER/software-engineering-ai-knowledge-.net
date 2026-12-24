@@ -2775,5 +2775,68 @@
  },
  "php-16": {
   "out": "$ php main.php\nA B\n[2,4,4]\n1 9 7\n{\"the\":3,\"and\":2}"
+ },
+ "laravel-0": {
+  "out": "$ curl localhost:8000/hello/asha\nHello Asha\n$ curl localhost:8000/orders/7\n{\"order\":7,\"taka\":120,\"paid\":true}\n$ curl localhost:8000/orders/abc\n404\n$ php artisan route:list --except-vendor\n  GET|HEAD       api/user ................................... routes/api.php:6\n  ANY            bestellung .......... Illuminate\\Routing › RedirectController\n  GET|HEAD       hello/{name?} .............................. routes/web.php:6\n  GET|HEAD       orders/{id} .................. orders.show › routes/web.php:8\n  GET|HEAD       search .................................... routes/web.php:12\n  GET|HEAD       {fallbackPlaceholder} ..................... routes/web.php:17\n                                                            Showing [6] routes"
+ },
+ "laravel-1": {
+  "out": "",
+  "img": "/data/laravel-1.webp"
+ },
+ "laravel-2": {
+  "out": "$ php artisan tinker\n> Dish::create(['name' => 'Kacchi', 'taka' => 320, 'tags' => ['rice', 'beef'], 'is_admin' => 1])\n{\"name\":\"Kacchi\",\"taka\":320,\"tags\":[\"rice\",\"beef\"],\"updated_at\":\"2026-12-24T02:37:33.000000Z\",\"created_at\":\"2026-12-24T02:37:33.000000Z\",\"id\":1}\n> Dish::create(['name' => 'Fuchka', 'taka' => 60])->id\n2\n> Dish::first()->tags[1]\n'beef'\n> Dish::firstWhere('name', 'Fuchka')->update(['taka' => 70])\ntrue\n> Dish::pluck('taka', 'name')\n{\"Kacchi\":320,\"Fuchka\":70}\n> Dish::find(1)->delete()\ntrue\n> Dish::count()\n1\n> Dish::withTrashed()->count()\n2"
+ },
+ "laravel-3": {
+  "out": "$ php artisan tinker\n> Order::paid()->where('taka', '>=', 500)->orderByDesc('taka')->limit(3)->get(['customer', 'taka'])\n[{\"customer\":\"Asha\",\"taka\":900},{\"customer\":\"Dalan\",\"taka\":700},{\"customer\":\"Hasan\",\"taka\":650}]\n> Order::selectRaw('city, count(*) as orders, sum(taka) as taka')->groupBy('city')->having('orders', '>', 1)->orderByDesc('taka')->get()\n[{\"city\":\"Dhaka\",\"orders\":4,\"taka\":3170},{\"city\":\"Sylhet\",\"orders\":2,\"taka\":1200}]\n> Order::when('Dhaka', fn($q, $city) => $q->where('city', $city))->count()\n4\n> Order::whereLike('customer', '%an%')->pluck('customer')->sort()->implode(', ')\n'Dalan, Farhan, Hasan, Mannan'\n> Order::all()->groupBy('city')->map->sum('taka')->sortDesc()\n{\"Dhaka\":3170,\"Sylhet\":1200,\"Khulna\":300}\n> Order::paid()->where('city', 'Dhaka')->toRawSql()\n'select * from \"orders\" where \"paid_at\" is not null and \"city\" = \\'Dhaka\\''\n> Order::paginate(4)->lastPage()\n2"
+ },
+ "laravel-4": {
+  "out": "$ curl -X POST localhost:8000/guests\n419",
+  "img": "/data/laravel-4.webp"
+ },
+ "laravel-5": {
+  "out": "$ php artisan route:list --name=notes --except-vendor\n  GET|HEAD        notes ................... notes.index › NoteController@index\n  POST            notes ................... notes.store › NoteController@store\n  PUT|PATCH       notes/{note} .......... notes.update › NoteController@update\n  DELETE          notes/{note} ........ notes.destroy › NoteController@destroy\n  GET|HEAD        notes/{note}/edit ......... notes.edit › NoteController@edit\n                                                            Showing [5] routes\n$ curl localhost:8000/notes/99/edit\n404",
+  "img": "/data/laravel-5.webp"
+ },
+ "laravel-6": {
+  "out": "$ php artisan tinker\n> DB::enableQueryLog()\n> Book::all()->map(fn($b) => $b->author->name)->unique()->values()\n[\"Humayun\",\"Tagore\",\"Selina\"]\n> count(DB::getQueryLog())\n11\n> DB::flushQueryLog()\n> Book::with('author')->get()->map(fn($b) => $b->author->name)->unique()->values()\n[\"Humayun\",\"Tagore\",\"Selina\"]\n> count(DB::getQueryLog())\n2\n> Author::has('books', '>', 2)->withCount('books')->pluck('books_count', 'name')\n{\"Humayun\":5,\"Selina\":3}\n> Author::whereHas('books', fn($q) => $q->where('title', 'Book 2'))->value('name')\n'Humayun'\n> Book::first()->tags()->sync([1, 2])\n{\"attached\":[1,2],\"detached\":[],\"updated\":[]}\n> Book::first()->tags->pluck('name')\n[\"novel\",\"classic\"]\n> Model::shouldBeStrict()\n> rescue(fn() => Book::all()->map(fn($b) => $b->author->name), fn($e) => $e->getMessage(), false)\n'Attempted to lazy load [author] on model [App\\\\Models\\\\Book] but lazy loading is disabled.'"
+ },
+ "laravel-7": {
+  "out": "$ not logged in\n302 http://localhost:5000/login",
+  "img": "/data/laravel-7.webp"
+ },
+ "laravel-8": {
+  "out": "$ curl -i localhost:8000/menu\nHTTP/1.1 200 OK\nX-Powered-By: PHP/8.5.14\nX-Language: en\nOur menu\n$ curl -i -H 'Accept-Language: bn' localhost:8000/menu\nআমাদের মেনু\n$ curl localhost:8000/office\n{\n    \"message\": \"The kitchen is closed.\"\n} 403\n$ curl -H 'x-office-key: tea-time' localhost:8000/office\nTea is ready"
+ },
+ "laravel-9": {
+  "out": "$ get a token\n1\n$ curl localhost:8000/api/dishes\n{\"data\":[{\"id\":2,\"name\":\"Tea\",\"price\":\"15 taka\"},{\"id\":1,\"name\":\"Fuchka\",\"price\":\"60 taka\"}],\"links\":{\"first\":null,\"last\":null,\"prev\":null,\"next\":null},\"meta\":{\"path\":\"http:\\/\\/localhost:5000\\/api\\/dishes\",\"per_page\":20,\"next_cursor\":null,\"prev_cursor\":null}}\n$ POST without a token\n{\"message\":\"Unauthenticated.\"} 401\n$ POST with an empty name\n{\"message\":\"The name field is required.\",\"errors\":{\"name\":[\"The name field is required.\"]}} 422\n$ POST a real dish\n{\"data\":{\"id\":4,\"name\":\"Halim\",\"price\":\"90 taka\"}} 201"
+ },
+ "laravel-10": {
+  "out": "$ curl -X POST localhost:8000/orders/7/pay\n{\"paid\":7}\n$ php artisan queue:work --stop-when-empty\n  2026-12-24 02:41:43 App\\Listeners\\SendReceipt ...................... RUNNING\n  2026-12-24 02:41:43 App\\Listeners\\SendReceipt ................. 14.93ms DONE\n  2026-12-24 02:41:43 App\\Jobs\\TellTheBank ........................... RUNNING\n  2026-12-24 02:41:43 App\\Jobs\\TellTheBank ....................... 2.10ms FAIL\n  2026-12-24 02:41:43 App\\Jobs\\TellTheBank ........................... RUNNING\n  2026-12-24 02:41:43 App\\Jobs\\TellTheBank ....................... 1.83ms FAIL\n  2026-12-24 02:41:43 App\\Jobs\\TellTheBank ........................... RUNNING\n  2026-12-24 02:41:43 App\\Jobs\\TellTheBank ....................... 1.49ms DONE\n  2026-12-24 02:41:46 Worker STOPPED Queue empty\n$ php artisan queue:failed\n   INFO  No failed jobs found.\n$ what is in the log?\nReceipt: order 7, 120 taka\nlocal.ERROR: Bank does not answer\nlocal.ERROR: Bank does not answer\nlocal.DEBUG: Bank knows about order 7"
+ },
+ "laravel-14": {
+  "out": "$ php artisan tinker\n> (string) App\\Ai\\Agents\\ShopHelper::make(customer: 'asha')->prompt('Where is order 7?')\n'Here is what I found: Order 7 is on the way, arrives tomorrow'\n> (string) App\\Ai\\Agents\\ShopHelper::make(customer: 'asha')->prompt('Where is order 8?')\n'Here is what I found: This customer has no such order'\n> App\\Ai\\Agents\\ShopHelper::fake(['A test answer'])\n{}\n> (string) App\\Ai\\Agents\\ShopHelper::make(customer: 'asha')->prompt('Hello')\n'A test answer'\n> App\\Ai\\Agents\\ShopHelper::assertPrompted('Hello')"
+ },
+ "laravel-15": {
+  "out": "$ php artisan tinker\n> config(['queue.default' => 'sync', 'mail.default' => 'array'])\n> Artisan::call('db:seed', ['--force' => true])\n0\n> Ticket::first(['subject', 'state', 'urgent'])\n{\"subject\":\"My parcel is late\",\"state\":\"open\",\"urgent\":false}\n> app(App\\Services\\Desk::class)->answer(Ticket::find(1), User::find(3), 'It comes tomorrow')->text\n'It comes tomorrow'\n> Ticket::find(1)->state->label()\n'Your turn'\n> app('mailer')->getSymfonyTransport()->messages()->map(fn($m) => $m->getOriginalMessage()->getSubject())\n[\"Answer to: My parcel is late\"]\n> Illuminate\\Support\\Carbon::setTestNow(now()->addHours(25))\n> app(App\\Services\\Desk::class)->escalate()\n1\n> Ticket::pluck('urgent', 'subject')\n{\"My parcel is late\":false,\"Wrong size\":true}"
+ },
+ "laravel-18": {
+  "out": "$ php artisan tinker\n> app(App\\Services\\Greeter::class)->hi()\n'Good morning'\n> app(App\\Services\\Clock::class) === app(App\\Services\\Clock::class)\ntrue\n> collect([3, 1, 2])->sort()->values()->take(2)\n[1,2]\n> str('Hello World')->slug()->append('.html')->value()\n'hello-world.html'\n> url()->temporarySignedRoute('gift', 3600) !== ''\ntrue"
+ },
+ "laravel-11": {
+  "out": "$ php artisan report:day\ncalculating ...\n+--------+-------+\n| City   | Taka  |\n+--------+-------+\n| Dhaka  | 5,400 |\n| Sylhet | 1,800 |\n| Khulna | 900   |\n+--------+-------+\n1 dollar is 117.5 taka\n$ php artisan report:day --city=Dhaka\ncalculating ...\n+-------+-------+\n| City  | Taka  |\n+-------+-------+\n| Dhaka | 5,400 |\n+-------+-------+\n1 dollar is 117.5 taka\n$ php artisan report:day --city=Dhaka --fresh\ncalculating ...\n+-------+-------+\n| City  | Taka  |\n+-------+-------+\n| Dhaka | 5,400 |\n+-------+-------+\n1 dollar is 117.5 taka\n$ php artisan schedule:list\n  0   15 * * *  php artisan report:day --fresh ... Next Due: 12 hours from now\n  0   0  * * 0  php artisan queue:prune-failed --hours=48  Next Due: 2 days from now\n  */5 *  * * *  heartbeat ....................... Next Due: 3 minutes from now"
+ },
+ "laravel-12": {
+  "out": "$ php artisan test\n   PASS  Tests\\Feature\\InviteTest\n  ✓ invited people get a mail\n  ✓ mistakes with data set \"no name\"\n  ✓ mistakes with data set \"no email\"\n  ✓ mistakes with data set \"strange email\"\n  ✓ the team can be full\n  ✓ a stranger is sent away\n  ✓ the bank fails once\n  Tests:    7 passed (17 assertions)"
+ },
+ "laravel-13": {
+  "out": "",
+  "img": "/data/laravel-13.webp"
+ },
+ "laravel-16": {
+  "out": "",
+  "img": "/data/laravel-16.webp"
+ },
+ "laravel-17": {
+  "out": "$ php artisan test\n   PASS  Tests\\Feature\\HelpdeskTest\n  ✓ without login there is nothing\n  ✓ a stranger sees and changes nothing\n  ✓ question answer question\n  ✓ the customer never sees a team note\n  ✓ a customer cannot write team notes\n  ✓ after 24 hours the team gets one mail\n  ✓ html in a message stays text\n  Tests:    7 passed (21 assertions)\n$ docker compose up -d --build\nclock: running\nmails: running\nweb: running\n$ curl -I localhost:8080/tickets\nHTTP/1.1 302 Found\nLocation: http://localhost:8080/login\n$ the team answers ticket 1\n302\n$ docker compose logs mails\nTo: asha@example.com\nSubject: Answer to: My parcel is late\n2026-12-24 02:49:58 App\\Notifications\\TicketAnswered ......... 160.62ms DONE\n$ docker compose exec clock php artisan schedule:list\n*/10 * * * *  php artisan tickets:escalate .... Next Due: 9 minutes from now"
  }
 }
