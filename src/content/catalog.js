@@ -228,6 +228,7 @@ export const groups = [
       data("flutter"),
       data("parcelapp"),
       data("javascript"),
+      data("e2e"),
     ],
   },
   {

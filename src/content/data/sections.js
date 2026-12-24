@@ -377,6 +377,14 @@ export const dataSections = [
     bn: "Browser-এর ভাষা, প্রথম মান থেকে internet ছাড়া চলা app পর্যন্ত।",
   },
   {
+    id: "e2e",
+    name: "Playwright and Selenium",
+    icon: "🎭",
+    count: 18,
+    en: "Robots that click through your website every night.",
+    bn: "প্রতি রাতে আপনার website-এ click করা robot।",
+  },
+  {
     id: "projects",
     name: "Real Projects",
     icon: "🏆",

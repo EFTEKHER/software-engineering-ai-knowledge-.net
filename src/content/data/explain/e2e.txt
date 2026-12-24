@@ -1,0 +1,153 @@
+# 1
+Read the test aloud: it is a small story, and that is how it should be. Each test gets a fresh browser profile. So the second one knows nothing of the tea sold in the first.
+Test-টা জোরে পড়ুন: ছোট এক গল্প, এমনই হওয়া উচিত। প্রতি test নতুন browser profile পায়। তাই দ্বিতীয়টা প্রথমটার চা বিক্রির কথা জানে না।
+@ await expect(page.getByRole("status")).toHaveText("120 ৳");
+Waits up to five seconds until it is true. No sleep needed.
+সত্যি না হওয়া পর্যন্ত পাঁচ সেকেন্ড অপেক্ষা করে। sleep লাগে না।
+@ webServer: { command:
+Playwright starts the website itself and stops it afterwards.
+Playwright নিজেই website চালু করে, পরে বন্ধ করে।
+# 2
+The last test shows a strength: if three buttons fit, Playwright does not simply take the first one but complains. So a test never clicks the wrong thing by chance.
+শেষ test এক শক্তি দেখায়: তিন button মিললে Playwright প্রথমটা নেয় না, আপত্তি করে। তাই test কখনো হঠাৎ ভুল জিনিসে click করে না।
+@ page.getByRole("row").filter({ hasText: "Kacchi" })
+First the row, then the button inside it. Like pointing with a finger.
+আগে row, তারপর ভেতরের button। আঙুল দিয়ে দেখানোর মতো।
+@ page.getByTestId("summary")
+The last way out: an address only for tests.
+শেষ উপায়: শুধু test-এর ঠিকানা।
+# 3
+Not one sleep in the file, and still all waits are right. A test with fixed pauses is slow on good days and fails on bad ones. This is the most frequent reason for unreliable tests.
+File-এ একটাও sleep নেই, তবু সব অপেক্ষা ঠিক। বাঁধা বিরতির test ভালো দিনে ধীর আর খারাপ দিনে ব্যর্থ। অবিশ্বস্ত test-এর সবচেয়ে সাধারণ কারণ এটাই।
+@ await page.getByRole("button", { name: "Ready soon" }).click();
+Before each click Playwright checks: visible, still, enabled, not covered.
+প্রতি click-এর আগে Playwright দেখে: দৃশ্যমান, স্থির, চালু, ঢাকা নয়।
+@ await expect.soft(page).toHaveTitle("Waiting room");
+Notes the mistake and goes on.
+ভুল লিখে রেখে এগোয়।
+# 4
+Why do we look for the tea twice? After the click the page has drawn the button anew. The old one in your hand is no longer there, and Selenium would say StaleElementReferenceException. With Selenium you must know this, Playwright looks anew by itself.
+চা দুইবার খুঁজি কেন? Click-এর পরে পাতা button নতুন করে এঁকেছে। হাতের পুরোনোটা আর নেই, Selenium বলত StaleElementReferenceException। Selenium-এ এটা জানতেই হয়, Playwright নিজেই নতুন করে খোঁজে।
+@ given.send_keys("500", Keys.ENTER)
+Types and presses Enter, as at the keyboard.
+Keyboard-এর মতো লেখে আর Enter চাপে।
+@ driver.find_elements(By.CLASS_NAME, "product")
+With s: a list, empty if there is nothing. Without s: an error if there is nothing.
+s-সহ: তালিকা, কিছু না থাকলে খালি। s ছাড়া: কিছু না থাকলে error।
+# 5
+Each function that takes the driver and gives something true is a condition. So you can wait for everything: three entries in the list, a number above ten, a file that has arrived.
+যে function driver নেয় আর সত্যি কিছু দেয়, সেটাই শর্ত। তাই সব কিছুর অপেক্ষা করা যায়: তালিকায় তিন জিনিস, দশের বেশি সংখ্যা, এসে পড়া file।
+@ yield d
+Everything after it runs also when the test has failed.
+এর পরের সব চলে, test ব্যর্থ হলেও।
+@ wait.until(see.element_to_be_clickable(ORDER)).click()
+The two brackets of find_element, stored under a name.
+find_element-এর দুই অংশ, এক নামে রাখা।
+# 6
+The tests now read like sentences: add oil five times, pay, expect. If the button "Pay" gets another name, you change one line in till.js and all tests go on running.
+Test এখন বাক্যের মতো: পাঁচবার তেল, টাকা, আশা। "Pay" button-এর নাম বদলালে till.js-এ এক লাইন বদলান, সব test চলতে থাকে।
+@ export const test = base.extend({ till:
+A fixture: whoever writes { till } gets an opened cash desk.
+Fixture: যে { till } লেখে, সে খোলা cash desk পায়।
+@ page.getByRole("button", { name: /^(Pay|টাকা নিন)$/ })
+A locator is only a description. It is searched for anew at each use.
+Locator শুধু বর্ণনা। প্রতি ব্যবহারে নতুন করে খোঁজা হয়।
+# 7
+The double click is a real case: nervous customers press twice. The test proves that only one order goes out, because the page locks the button at once.
+Double click আসল ঘটনা: অস্থির customer দুইবার চাপে। Test প্রমাণ করে একটাই order যায়, কারণ পাতা সাথে সাথে button বন্ধ করে।
+@ page.route("**/api/orders*", (r) => r.abort());
+Pull out the plug.
+প্লাগ খুলে নিন।
+@ for (const [name, options, text] of [
+One table, three tests. The fourth case is one more line.
+এক table, তিন test। চতুর্থ ঘটনা মানে আর এক লাইন।
+# 8
+Three tests, three settings, and one of them skips itself where it makes no sense. In the report you see at once that something is broken only on the small phone.
+তিন test, তিন setting, আর একটা অর্থহীন জায়গায় নিজেকে বাদ দেয়। Report-এ সাথে সাথে দেখা যায় কিছু শুধু ছোট phone-এ ভাঙা কি না।
+@ devices["Pixel 7"]
+Size, touch, sharpness and name of this phone.
+এই phone-এর মাপ, touch, তীক্ষ্ণতা আর নাম।
+@ await expect(page.getByRole("button", { name: "Pay" })).toBeInViewport();
+Seen without scrolling. For a till that is money.
+Scroll ছাড়াই দেখা যায়। Till-এর জন্য এটা টাকা।
+# 9
+login runs first, because boss depends on it. If the login fails, the other tests are not even started, and the report shows the real reason instead of thirty red lines.
+boss তার উপর নির্ভর করে, তাই login আগে চলে। Login ব্যর্থ হলে বাকি test শুরুই হয় না, আর report ত্রিশ লাল লাইনের বদলে আসল কারণ দেখায়।
+@ await page.context().storageState({ path: ".auth/boss.json" });
+Cookies and localStorage in one file.
+Cookie আর localStorage এক file-এ।
+@ process.env.TEST_PASSWORD ?? "only-for-tests"
+The password of a real test system comes from outside.
+আসল test system-এর password বাইরে থেকে আসে।
+# 10
+Read the message from top to bottom: expected, received, the line. Mostly that is enough. If not, npx playwright show-trace opens the film. The second run shows what a flaky test looks like: the same code, sometimes green, sometimes red.
+বার্তা উপর থেকে নিচে পড়ুন: expected, received, লাইন। বেশিরভাগ সময় এতেই হয়। না হলে npx playwright show-trace ছবিটা খোলে। দ্বিতীয় চালানো দেখায় অস্থির test কেমন: একই code, কখনো সবুজ, কখনো লাল।
+@ trace: "retain-on-failure"
+Films always, keeps only the films of failed tests.
+সব সময় ছবি তোলে, রাখে শুধু ব্যর্থ test-এর।
+@ await test.step("buy a tea", async () => {
+Gives the parts names that appear in the report.
+অংশগুলোকে নাম দেয়, report-এ দেখা যায়।
+# 11
+The last test shows the pattern of professionals: prepare by API in a millisecond, one real click, then ask the server itself. The page could lie, the server cannot.
+শেষ test পেশাদারদের নকশা দেখায়: API দিয়ে এক মিলিসেকেন্ডে সাজানো, একটা আসল click, তারপর server-কে জিজ্ঞেস। পাতা মিথ্যা বলতে পারে, server পারে না।
+@ expect(made).toEqual({ id: expect.any(Number), who: "Asha", taka: 120 });
+Exactly these fields. A secret field that slips out would turn the test red.
+ঠিক এই ঘরগুলো। গোপন কোনো ঘর বেরিয়ে গেলে test লাল হবে।
+# 12
+On the first run Playwright makes the pictures, afterwards it compares. We then changed one colour in the CSS, and at once two tests are red. The picture on the right shows the difference in red. The pink bar is the mask over the date. If the change was wanted, --update-snapshots takes it over.
+প্রথমবার Playwright ছবি বানায়, পরে মেলায়। এরপর আমরা CSS-এ এক রং বদলেছি, আর সাথে সাথে দুই test লাল। ডানের ছবি পার্থক্য লাল করে দেখায়। গোলাপি দাগটা তারিখের উপরের mask। বদলটা চাওয়া হলে --update-snapshots তা মেনে নেয়।
+@ await page.clock.setFixedTime(
+Stops the clock of the page. Good for everything with "today".
+পাতার ঘড়ি থামায়। "আজ"-ওয়ালা সব কিছুর জন্য ভালো।
+@ toMatchAriaSnapshot(
+Compares the structure instead of the pixels. Survives each change of design.
+Pixel-এর বদলে গঠন মেলায়। Design বদলালেও টেকে।
+# 13
+Every barrier in the list hits real people: without a label a blind customer hears only "edit field". And the last test keeps the page slim: if somebody adds a heavy package, it turns red in the same hour.
+তালিকার প্রতি বাধা আসল মানুষকে আটকায়: label না থাকলে অন্ধ customer শুধু শোনে "edit field"। আর শেষ test পাতা হালকা রাখে: কেউ ভারী package যোগ করলে সেই ঘণ্টাতেই লাল।
+@ withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+The levels that laws and contracts usually ask for.
+আইন আর চুক্তি সাধারণত এই স্তর চায়।
+@ cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 })
+Makes the computer four times slower.
+Computer চার গুণ ধীর করে।
+# 14
+The conftest is what you take along into each Selenium project: open, name, photograph, close. With pip install pytest-xdist and pytest -n 4 the Grid runs four tests at the same time.
+conftest হলো যা প্রতি Selenium project-এ সাথে নেবেন: খোলা, নাম দেওয়া, ছবি তোলা, বন্ধ। pip install pytest-xdist আর pytest -n 4 দিলে Grid একসাথে চার test চালায়।
+@ d = webdriver.Remote(GRID, options=options)
+The browser runs elsewhere, the test only sends commands.
+Browser অন্য জায়গায় চলে, test শুধু command পাঠায়।
+@ (By.XPATH, f"//button[contains(@class,'product')][b[text()='{n}']]")
+XPath can what CSS cannot: search by the text inside.
+CSS যা পারে না XPath তা পারে: ভেতরের লেখা দিয়ে খোঁজা।
+# 15
+The names of the tests are the promise to the shop owner. He can read the report himself. That is a better status meeting than any table.
+Test-এর নামগুলো দোকান মালিককে দেওয়া কথা। Report তিনি নিজেই পড়তে পারেন। যে কোনো table-এর চেয়ে এটা ভালো status meeting।
+@ | Risk | What happens then | Test |
+First the risk, then the test. Never the other way round.
+আগে ঝুঁকি, তারপর test। কখনো উল্টো নয়।
+@ await context.setOffline(true);
+Pulls the network plug of this browser.
+এই browser-এর network প্লাগ খুলে নেয়।
+# 16
+Two halves run at the same time, then they are joined to one report. numbers.js reads it and gives you the three figures for the team: how many, how long, and which tests are unreliable.
+দুই অর্ধেক একসাথে চলে, পরে এক report-এ জোড়া হয়। numbers.js তা পড়ে দলের জন্য তিন সংখ্যা দেয়: কয়টা, কতক্ষণ, আর কোন test অবিশ্বস্ত।
+@ npx playwright test --shard=${{ matrix.part }}/2
+Part 1 of 2 on one machine, part 2 of 2 on the other.
+এক machine-এ 2-এর 1, অন্যটায় 2-এর 2।
+@ if: ${{ !cancelled() }}
+Keep the report exactly when something has failed.
+কিছু ব্যর্থ হলে ঠিক তখনই report রাখো।
+# 17
+We broke the shop three times. The weak test stayed green each time, the strong one noticed all three. This little experiment is the best question for every test, whoever wrote it: which mistake would you find?
+দোকান তিনবার ভেঙেছি। দুর্বল test প্রতিবার সবুজ ছিল, শক্তটা তিনটাই ধরেছে। যে-ই লিখুক, প্রতি test-এর সেরা প্রশ্ন এই ছোট পরীক্ষা: তুমি কোন ভুল ধরবে?
+@ await expect(page.getByRole("alert")).toBeVisible();
+Is true for "Not enough money" as well.
+"Not enough money"-তেও সত্যি।
+# 18
+The first lines are the whole strategy in numbers: many quick tests below, few slow ones on top. Whoever can calculate this at the board has half the job.
+প্রথম লাইনগুলো সংখ্যায় পুরো strategy: নিচে অনেক দ্রুত test, উপরে কয়েক ধীর। Board-এ যে এটা হিসাব করে দেখাতে পারে, তার চাকরি অর্ধেক হয়ে গেছে।
+@ const saved = (minutesByHand * runsPerMonth) / 60 - careHours;
+Automation costs care every month too.
+Automation-এরও প্রতি মাসে যত্ন লাগে।

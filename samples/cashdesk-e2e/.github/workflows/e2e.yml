@@ -1,0 +1,33 @@
+name: Browser tests
+on: [push, pull_request]
+permissions: { contents: read }
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container: mcr.microsoft.com/playwright:v1.66.1-noble # browsers and fonts are inside
+    strategy:
+      fail-fast: false
+      matrix: { part: [1, 2] }
+    steps:
+      - uses: actions/checkout@v6
+      - run: npm ci
+      - run: npx playwright test --shard=${{ matrix.part }}/2
+      - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() }}
+        with: { name: "part-${{ matrix.part }}", path: blob-report, retention-days: 7 }
+
+  report:
+    needs: test
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: npm ci
+      - uses: actions/download-artifact@v7
+        with: { path: all, pattern: part-*, merge-multiple: true }
+      - run: PLAYWRIGHT_JSON_OUTPUT_NAME=results.json npx playwright merge-reports --reporter=html,json ./all
+      - run: node numbers.js >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v6
+        with: { name: report, path: playwright-report }

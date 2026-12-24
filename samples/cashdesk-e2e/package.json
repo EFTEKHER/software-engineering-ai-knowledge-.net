@@ -1,0 +1,1 @@
+{ "name": "cashdesk-e2e", "private": true, "type": "module", "scripts": { "test": "playwright test", "report": "node numbers.js" }, "devDependencies": { "@playwright/test": "^1.66.1", "http-server": "^14.1.1" } }

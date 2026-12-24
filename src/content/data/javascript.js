@@ -307,7 +307,7 @@ const till = shopTill(); till.next(); till.next(50); till.next(30); console.log(
   // A small helper: IndexedDB speaks in events, we want promises
   const wait = (r) => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 
-  function openDb() {
+  async function openDb() {
     const r = indexedDB.open("shop", 1);
     r.onupgradeneeded = () => r.result.createObjectStore("sales", { keyPath: "id", autoIncrement: true }).createIndex("day", "day");
     return wait(r);

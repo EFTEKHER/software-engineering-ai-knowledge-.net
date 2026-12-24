@@ -135,6 +135,7 @@ test("Home, sections and data lessons fit a phone screen", async ({ page }) => {
     "pyplus",
     "flask",
     "django",
+    "e2e",
     "javascript",
     "quantum",
     "chain",

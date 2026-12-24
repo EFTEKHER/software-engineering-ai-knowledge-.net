@@ -264,6 +264,11 @@ export const projectMap = {
     15,
     "Project: a cash desk, the rules · Project: ক্যাশ কাউন্টার, নিয়ম",
   ],
+  "#learn/e2e": [
+    "e2e",
+    14,
+    "Project: the test suite of the cash desk · Project: cash desk-এর test suite",
+  ],
   "#learn/django": [
     "django",
     12,
