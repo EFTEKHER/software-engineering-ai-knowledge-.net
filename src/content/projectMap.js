@@ -248,6 +248,11 @@ export const projectMap = {
     17,
     "Project: audit a small shop · Project: ছোট দোকানের audit",
   ],
+  "#learn/attacks": [
+    "attacks",
+    15,
+    "Project: Watchtower finds the attack · Project: Watchtower attack ধরে",
+  ],
   "#learn/django": [
     "django",
     12,

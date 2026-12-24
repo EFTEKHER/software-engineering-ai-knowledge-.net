@@ -97,3 +97,12 @@ def shop_audit(which):
             print("$ curl localhost:8080"); print(run("curl -s --noproxy '*' localhost:8080").stdout.strip()); print("$ can the web container change its own page?"); print(run("docker compose -f after/compose.yaml exec -T web sh -c 'echo x > /usr/share/nginx/html/index.html' 2>&1").stdout.strip()[:120])
             r = run("/tmp/w/pyweb/bin/python -m pytest -q test_audit.py 2>&1"); assert r.returncode == 0, r.stdout; print("$ pytest -q"); print(re.sub(r" in [\d.]+s", "", r.stdout.strip().splitlines()[-1]))
     finally: run(f"docker compose -f {which}/compose.yaml down -v; rm -rf __pycache__ .pytest_cache */report.md")
+def tower(what):
+    src = here.parent / "samples/watchtower"; d = pathlib.Path(tempfile.mkdtemp()); shutil.copytree(src, d / "w"); d = d / "w"
+    if what == "run":
+        for c in ("python drill.py day.jsonl", "python tower.py day.jsonl", "python drill.py calm.jsonl --quiet-day", "python tower.py calm.jsonl"):
+            r = sh(c.replace("python", sys.executable, 1), cwd=d); print("$ " + c); print((r.stdout + r.stderr).rstrip()) if r.stdout + r.stderr else None
+    else:
+        r = sh("/tmp/w/pyweb/bin/python -m pytest -v test_tower.py", cwd=d)
+        if r.returncode: raise SystemExit(r.stdout[-2500:])
+        print("$ pytest -v"); print("\n".join(re.sub(r"\s+\[.*", "", l.split("::")[1]) for l in r.stdout.splitlines() if "::" in l))

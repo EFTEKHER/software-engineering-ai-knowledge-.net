@@ -1,0 +1,141 @@
+# 1
+The numbers are only an example, but the calculation is real: the attacker must succeed six times in a row, you only need to stop or notice him once. Every following lesson takes one of these links.
+সংখ্যাগুলো উদাহরণ, কিন্তু হিসাবটা আসল: আক্রমণকারীকে পরপর ছয়বার সফল হতে হয়, আপনার একবার থামালে বা ধরলেই চলে। পরের প্রতি lesson এক একটা জোড়া নেয়।
+@ total *= luck
+Chances in a row are multiplied. That is why a chain breaks so easily.
+পরপর সম্ভাবনা গুণ হয়। তাই শিকল এত সহজে ছেঁড়ে।
+# 2
+In the second mail one letter comes from the Russian alphabet. No human eye sees that, but a computer does at once. That is why a password manager is so good against phishing: it fills in only on the real address.
+দ্বিতীয় mail-এ এক অক্ষর রুশ বর্ণমালার। মানুষের চোখ ধরে না, computer সাথে সাথে ধরে। তাই password manager phishing-এর বিরুদ্ধে এত ভালো: শুধু আসল ঠিকানাতেই ভরে।
+@ base = ".".join(host.split(".")[-2:])
+Read an address from the right. The last parts say who owns it.
+ঠিকানা ডান থেকে পড়ুন। শেষের অংশ বলে মালিক কে।
+@ if near(plain(base), o) <= 2
+At most two letters different: a twin meant to deceive.
+বড়জোর দুই অক্ষর আলাদা: ঠকানোর যমজ।
+# 3
+Same false sender, three companies: only the first one is protected. Look up your own company: nslookup -type=TXT _dmarc.your-company.com. If nothing comes, you have found your first useful task.
+একই নকল sender, তিন company: শুধু প্রথমটা সুরক্ষিত। নিজের company দেখুন: nslookup -type=TXT _dmarc.your-company.com। কিছু না এলে প্রথম দরকারি কাজ পেয়ে গেলেন।
+@ return {"reject": "REFUSED", "quarantine": "spam folder"}.get(tags.get("p"), "inbox (!)")
+The owner of the name decides what happens to forgeries.
+নামের মালিক ঠিক করে নকলের কী হবে।
+# 4
+Asha is only slowed down, the wave runs into a second question after 30 tries. Three counters together see what one alone does not see: per person, per address, and all together.
+Asha শুধু ধীর হয়, ঢেউ 30 চেষ্টার পরে দ্বিতীয় প্রশ্নে আটকায়। তিন counter একসাথে যা দেখে, একটা একা দেখে না: মানুষ ধরে, ঠিকানা ধরে, আর সব মিলিয়ে।
+@ answer = {x[5:] for x in LEAKED if x[:5] == h[:5]}
+You ask for 5 signs and get hundreds of endings back. Nobody learns your password.
+5 চিহ্ন দিয়ে জিজ্ঞেস করেন, শত শত শেষ অংশ ফেরত আসে। আপনার password কেউ জানে না।
+# 5
+With a code the human being must recognise the false page. With a passkey the computer does it, and it never gets tired. That is the biggest progress in logins for twenty years, and it is even more comfortable.
+Code-এ নকল পাতা চিনতে হয় মানুষকে। Passkey-তে computer চেনে, আর সে ক্লান্ত হয় না। বিশ বছরে login-এর সবচেয়ে বড় উন্নতি, আর ব্যবহারও সহজ।
+@ if page_address not in self.keys: return None
+On the false page the phone simply finds no key.
+নকল পাতায় phone কোনো key পায়ই না।
+@ {"origin": bank, "challenge": challenge}
+Right place and right moment. Both are inside the signature.
+ঠিক জায়গা আর ঠিক মুহূর্ত। দুটোই সইয়ের ভেতরে।
+# 6
+The copied cookie is worthless, because the key of the device is missing. Chrome calls this Device Bound Session Credentials. Until all browsers can do it, the simple means help: short life, a fresh question before important steps, and "log out everywhere".
+Copy করা cookie অচল, কারণ device-এর key নেই। Chrome এর নাম দিয়েছে Device Bound Session Credentials। সব browser পারা পর্যন্ত সহজ উপায়: ছোট আয়ু, জরুরি কাজের আগে নতুন প্রশ্ন, আর "সব জায়গা থেকে log out"।
+@ HttpOnly
+Scripts in the page cannot read this cookie.
+পাতার script এই cookie পড়তে পারে না।
+@ self.rows[h(token)]
+Only the fingerprint is stored. A stolen table opens no session.
+শুধু আঙুলছাপ রাখা। চুরি যাওয়া table দিয়ে session খোলে না।
+# 7
+Encrypted files look like pure chance. That is how a guard program recognises them after the first few files and not after the last one. But the real life insurance is the last rule: a backup that was never restored for a test is only a hope.
+Encrypt করা file খাঁটি এলোমেলো দেখায়। তাই পাহারাদার program শেষ file-এ নয়, প্রথম কয়েকটাতেই চেনে। কিন্তু আসল জীবনবীমা শেষ নিয়মে: যে backup কখনো ফেরত এনে দেখা হয়নি, সেটা শুধু আশা।
+@ if "_aaa_do_not_touch.txt" in jumped
+The canary file: its name comes first, and no honest person ever opens it.
+Canary file: নাম সবার আগে, আর সৎ কেউ এটা কখনো খোলে না।
+@ any(c["locked"] for c in copies)
+Object lock, or a disk in the cupboard. Even an admin cannot delete it.
+Object lock, বা আলমারিতে রাখা disk। Admin-ও মুছতে পারে না।
+# 8
+Six bots with twenty expensive questions a second, and without protection not one customer is served. With coins each bot gets through only once in four seconds, and all fifteen customers are served. Nobody is locked out: whoever waits gets new coins.
+ছয় bot সেকেন্ডে বিশটা দামি প্রশ্ন করে, সুরক্ষা ছাড়া একজন customer-ও সেবা পায় না। Coin থাকলে প্রতি bot চার সেকেন্ডে একবার ঢোকে, আর পনেরো customer-ই সেবা পায়। কেউ আটকা পড়ে না: অপেক্ষা করলে নতুন coin আসে।
+@ PRICE = {"/": 1, "/search": 2, "/report": 8}
+A limit by number alone would be unfair. A report costs the server eight times as much.
+শুধু সংখ্যা ধরে সীমা অন্যায়। একটা report-এ server-এর আট গুণ খরচ।
+@ min(self.size, self.coins + (now - self.t) * self.rate)
+Coins come back with time, but never more than fit in.
+সময়ে coin ফেরে, কিন্তু থলির বেশি নয়।
+# 9
+Four forged tokens, four times None. The option algorithms is the most important: without it a token could itself choose how it is checked. And the answer never contains cost, because we name what goes out, not what stays in.
+চার নকল token, চারবার None। algorithms option সবচেয়ে জরুরি: না থাকলে token নিজেই ঠিক করত কীভাবে যাচাই হবে। আর উত্তরে cost কখনো থাকে না, কারণ আমরা লিখি কী বাইরে যাবে, কী থাকবে তা নয়।
+@ if extra := set(body) - CHANGE
+A field "paid" from outside is refused, not silently taken over.
+বাইরে থেকে আসা "paid" ঘর ফেরত যায়, চুপচাপ বসে না।
+@ return {k: o[k] for k in OUT} if o and o["owner"] == me else 404
+Foreign and missing look the same from outside.
+অন্যের আর না-থাকা বাইরে থেকে একই দেখায়।
+# 10
+The lock file with its checksums is your best friend: even if the shop delivers something else under the same number, the installation stops. Commands for it: npm ci, pip install --require-hashes, uv sync --locked. And with a list of ingredients you know in one minute whether today's news concerns you.
+Checksum-সহ lock file আপনার সেরা বন্ধু: একই নম্বরে দোকান অন্য কিছু দিলেও install থামে। Command: npm ci, pip install --require-hashes, uv sync --locked। আর উপাদানের তালিকা থাকলে এক মিনিটে জানেন আজকের খবর আপনার জন্য কি না।
+@ difflib.get_close_matches(name, POPULAR, 1, .8)
+Almost like a famous name is worse than completely different.
+বিখ্যাত নামের কাছাকাছি হওয়া পুরো আলাদার চেয়ে খারাপ।
+@ if (age := (TODAY - day).days) < 7
+npm, pnpm and uv have a setting for this waiting time.
+npm, pnpm আর uv-তে এই অপেক্ষার setting আছে।
+# 11
+The last three lines are the best trick: do not guess what a role needs, read it from the log and take away everything else. AWS, Azure and Google have such an analysis built in.
+শেষ তিন লাইন সেরা কৌশল: role-এর কী লাগে আন্দাজ নয়, log থেকে পড়ুন, বাকি কেড়ে নিন। AWS, Azure আর Google-এ এমন analysis আছে।
+@ if ("*", "*") in rules
+Whoever takes over this role has taken over the company.
+এই role যে দখল করে, সে company দখল করেছে।
+# 12
+The model fell for it completely, and still nothing happened. That is the right attitude: assume that the model can be fooled, and build the walls around it. The guard does not read sentences, it counts dangerous combinations.
+Model পুরোপুরি ঠকেছে, তবু কিছু হয়নি। এটাই ঠিক মনোভাব: ধরে নিন model-কে ঠকানো যায়, আর চারপাশে দেয়াল বানান। Guard বাক্য পড়ে না, বিপজ্জনক মিশ্রণ গোনে।
+@ self.foreign |= sender.split("@")[1] not in FRIENDS
+Once foreign text is in the conversation, the mark stays.
+একবার বাইরের লেখা ঢুকলে চিহ্ন থেকে যায়।
+@ return "ask the human first"
+Every step to the outside needs a click by a person, with recipient and text in view.
+বাইরের প্রতি ধাপে মানুষের click লাগে, প্রাপক আর লেখা চোখের সামনে।
+# 13
+The function does not ask whether voice or face are real. Nobody can answer that safely any more. It asks for things that a forgery cannot deliver: a known number, two people and time.
+Function জিজ্ঞেস করে না কণ্ঠ বা মুখ আসল কি না। নিরাপদে তা আর কেউ বলতে পারে না। সে এমন জিনিস চায় যা নকল দিতে পারে না: জানা number, দুই মানুষ আর সময়।
+@ others = p.approved - {p.asked_by}
+"Urgent and secret" is exactly the reason for the second pair of eyes.
+"জরুরি ও গোপন" ঠিক এই কারণেই দ্বিতীয় জোড়া চোখ।
+# 14
+In the split network the web server still reaches the database. That is allowed and needed. So the function reach shows you exactly where the next wall or the next alarm belongs. Payroll and backup are now out of reach.
+ভাগ করা network-এ web server এখনো database-এ পৌঁছায়। এটা অনুমোদিত আর দরকারি। তাই reach দেখায় ঠিক কোথায় পরের দেয়াল বা alarm লাগবে। Payroll আর backup এখন নাগালের বাইরে।
+@ while todo:
+From each machine reached go on to its neighbours, like water.
+পৌঁছানো প্রতি machine থেকে পানির মতো পাশেরটায়।
+@ for 60 minutes
+Rights with an end. A stolen one expires by itself.
+শেষ আছে এমন অধিকার। চুরি গেলে নিজেই ফুরায়।
+# 15
+A log book sounds boring. But in stress nobody remembers times, and later police, insurance and customers ask for exactly that. The small chain of seals proves that nobody has beautified it.
+Log বই নীরস শোনায়। কিন্তু চাপে সময় কারও মনে থাকে না, আর পরে police, insurance আর customer ঠিক তাই চায়। সিলের ছোট শিকল প্রমাণ করে কেউ সাজায়নি।
+@ self.chain = hashlib.sha256((self.chain + line).encode()).hexdigest()[:8]
+Same idea as in a blockchain: each entry contains the seal of the one before.
+Blockchain-এর মতোই ধারণা: প্রতি লেখায় আগেরটার সিল।
+# 16
+The first alarm came at 10:00, the damage at 10:50. Fifty minutes in which one phone call would have been enough. That is what this work is about: not being perfect, but being faster.
+প্রথম alarm 10:00-এ, ক্ষতি 10:50-এ। পঞ্চাশ মিনিট, এক ফোন কলই যথেষ্ট ছিল। এই কাজ নিখুঁত হওয়া নয়, দ্রুত হওয়া।
+@ same = [c for c in cases if c["links"] & links]
+Same address, same person or same computer? Then it is the same case.
+একই ঠিকানা, মানুষ বা computer? তাহলে একই case।
+@ 2 * (len(kinds) - 1)
+Three different weak signs in a row are stronger than one strong one.
+পরপর তিন আলাদা দুর্বল চিহ্ন এক শক্তটার চেয়ে জোরালো।
+# 17
+The first test is the hardest: twenty quiet days with typing errors and night work, and not one false alarm. Change a number in rules.json and run it again. So you find limits by measuring, not by feeling.
+প্রথম test সবচেয়ে কঠিন: লেখার ভুলসহ বিশটা শান্ত দিন, একটাও ভুল alarm নয়। rules.json-এ এক সংখ্যা বদলে আবার চালান। এভাবে সীমা মেপে পাবেন, আন্দাজে নয়।
+@ assert len(cases) == 1 and cases[0]["score"] == 10
+Six alarms, one story.
+ছয় alarm, এক গল্প।
+@ assert damage - first > 45 * 60
+We want at least three quarters of an hour to react.
+কাজ করার জন্য অন্তত পৌনে এক ঘণ্টা চাই।
+# 18
+Write your own company into the list and take it to your boss. One page, percent today, percent after five steps. With that you can win over people who do not understand technology.
+নিজের company তালিকায় লিখে boss-এর কাছে নিন। এক পাতা, আজ কত ভাগ, পাঁচ ধাপ পরে কত। Technology না বোঝা মানুষকেও এতে বোঝানো যায়।
+@ key=lambda p: -p[1] / p[2]
+Effect divided by effort: that is how good engineers decide.
+ফল ভাগ পরিশ্রম: ভালো engineer এভাবেই ঠিক করে।

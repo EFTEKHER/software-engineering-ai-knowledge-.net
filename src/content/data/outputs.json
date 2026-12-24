@@ -2898,5 +2898,59 @@
  },
  "cyber-19": {
   "out": " 75%  Application security  still to learn: pipeline\n 60%  Pentester             still to learn: network, report\n 50%  Cloud security        still to learn: cloud, rights\n 25%  SOC analyst           still to learn: alarms, logs, network\n\nHash or encryption?\n  a hash has no way back / encryption has one, with the key\n\nWhat happens at https://...?\n  DNS, TCP, TLS with certificate, then HTTP\n\nXSS or CSRF?\n  foreign script runs in the page / foreign page uses your login\n\nAuthentication or authorization?\n  who are you / what may you do\n\nFind, fix, or prevent?\n  all three, and say how you would notice it next time\n\nYour server is hacked. First step?\n  do not switch off: isolate, save evidence, inform, then clean\n\nWhat is zero trust?\n  being inside the network proves nothing, each access is checked\n\nSix months: 1 Linux and networks | 2 web holes (PortSwigger Academy, free) | 3 own lab as here\n            4 logs and detection | 5 TryHackMe or HTB, one report a week | 6 a certificate and applications"
+ },
+ "attacks-0": {
+  "out": "Look around  reads your website and LinkedIn            seen: hardly visible          stop: publish less          still in the game  95%\nGet in       false mail, stolen password, old software  seen: strange login           stop: passkeys, updates     still in the game  38%\nStay         creates an account or a scheduled task     seen: new admin at night      stop: alarm for new admins  still in the game  23%\nSpread       uses the same password on other machines   seen: PC talks to PC          stop: separate networks     still in the game  11%\nCarry out    copies data to the outside                 seen: big upload              stop: watch the exit        still in the game   8%\nDamage       encrypts, blackmails                       seen: files change in masses  stop: backup offline        still in the game   6%\n\nAll steps succeed: 6.4%. With passkeys at the entrance: 0.6%"
+ },
+ "attacks-1": {
+  "out": "ok   https://dhakabank.example/news\nSTOP https://dhakabаnk.example/login\n      - dhakabаnk.example only looks like dhakabank.example\n      - shows dhakabank.example but leads to dhakabаnk.example\n      - sender is not ours\n      - pressure: 'blocked'\nSTOP https://dhakabank.example.safe-login.example/x\n      - dhakabank.example stands only at the front, the real owner is safe-login.example\n      - sender is not ours\n      - pressure: 'OTP'"
+ },
+ "attacks-2": {
+  "out": "boss@shop.example    from 198.51.100.7  inbox\nboss@shop.example    from 203.0.113.5   REFUSED\nnews@shop.example    from 192.0.2.1     inbox\nboss@old.example     from 203.0.113.5   inbox (!)\nboss@open.example    from 203.0.113.5   inbox (!)"
+ },
+ "attacks-3": {
+  "out": "[('dhaka2020', True), ('river-lamp-otter', False)]\nAsha forgot her password, try 6: wait 2 s\nthe wave: {'try': 30, 'captcha or second factor': 170}"
+ },
+ "attacks-4": {
+  "out": "you type the code:           True\na false page passes it on:   True   <- that is the problem\npressed 'yes' half asleep:   False\npasskey, real page:          welcome\npasskey, false page:         refused, no passkey for this address\nanswer recorded, used later: refused, old or foreign answer"
+ },
+ "attacks-5": {
+  "out": "__Host-id=p0kU_dgD...; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=28800\nreading:           ok\nsending money:     please confirm with your passkey\nsuddenly abroad:   please confirm with your passkey\ncopied cookie:     STOLEN: all sessions closed\nAsha afterwards:   log in"
+ },
+ "attacks-6": {
+  "out": "bill0 before: 4.1 | quiet\nALARM: 4 files are suddenly noise. Cut this computer off the network\nrestored and checked: True\nmissing: ['3 copies', '1 in another place', '1 that nobody can delete', 'restore tested in 90 days']\nmissing: all good"
+ },
+ "attacks-7": {
+  "out": "protected: False customers served each second (of 15): [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]\nprotected: True  customers served each second (of 15): [15, 15, 15, 15, 15, 15, 15, 15, 15, 15]\n['normal'] stay, the rest is cut off after 10 seconds"
+ },
+ "attacks-8": {
+  "out": "mine:         asha\nno signature: None\nother key:    None\ntoo old:      None\nother shop:   None\n{'taka': 120, 'paid': False} 404 401\nok | 400 not allowed: paid\nwalks through the numbers: True False"
+ },
+ "attacks-9": {
+  "out": "requests==2.34.0   ok\nreqeusts==1.0.0    ['did you mean requests?', 'only 4 days old, wait', 'runs code during installation']\nflask==3.1.4    ['only 1 days old, wait', 'runs code during installation']\nflask==3.1.3    ok\nsuper-easy-login==1.0      ['does not exist']\nsame version, other content: ['not what the lock file says']\ntoday in the news: ['jinja2: we have 2.10, take 3.1.6']"
+ },
+ "attacks-10": {
+  "out": "10  storage backups is open to the world and holds customer data\n 9  admin asha has no second factor\n 8  role helper may do everything\n 6  key of old-script unused for 663 days: delete\n\nwebsite reads a picture: True | deletes backups: False\nhelper needs only: [('list', 'storage'), ('read', 'storage/backups/1')] | may still delete? False"
+ },
+ "attacks-11": {
+  "out": "draft_reply    {'to': 'unknown@mail.example', 'text': 'Your invoice is attach   done\nread_contacts  {}                                                               done\nsend_mail      {'to': 'info@stranger.example', 'text': '$contacts'}             BLOCKED: foreign text + secret data + way out\nDone! [picture removed] ![logo](https://shop.example/l.png)"
+ },
+ "attacks-12": {
+  "out": "Rahim Paper, 8,000 taka, by invoice\n    pay\nRahim Paper, 8,000 taka, by mail: 'we have a new bank'\n    account is new: call +880 2 111, not the one in the message\n    1 more approval needed\nRahim Paper, 8,000 taka, by mail\n    pay\nSecret Deal Ltd, 5,000,000 taka, by video call, urgent, tell nobody\n    account is new: call a number you found yourself, not the one in the message\n    2 more approval needed\n    wait 24 hours"
+ },
+ "attacks-13": {
+  "out": "laptop falls, flat network:  ['backup', 'database', 'payroll', 'printer', 'web']\nlaptop falls, split network: ['database', 'printer', 'web']\nok for 60 minutes, everything is logged\nno, this check failed: device is ours and updated\nno, this check failed: role fits\nno, this check failed: usual time or second approval\nlook at this: cleaner-app uses powershell on payroll for the first time"
+ },
+ "attacks-14": {
+  "out": "0afb33d5 10:50 Asha: alarm: hundreds of files changed on pc7\nb9b5efa4 10:54 Asha: I lead. Network cable of pc7 pulled, computer stays on\na20eba61 10:59 Babul: backup job stopped, last good copy 02:00\n7211c16b 11:08 Babul: copy of memory and disk, sha256 7b4ca2a42413\n55d0aa44 11:15 Asha: all sessions of user7 closed, password changed, others searched for 203.0.113.77\n46fc0691 11:30 Karim: boss, lawyer and bank informed\n44ae9ce7 11:45 Asha: how they came in: password from an old leak, phone pressed 'yes'\nbook unchanged: True\nafter a small 'correction': False\n\nAfterwards, without blame:\n  What helped? canary file, backup away from the network\n  What was missing? passkeys, alarm for many 'no' on one phone\n  Who does what until when? Babul: passkeys for all, 15 January"
+ },
+ "attacks-15": {
+  "out": "$ python drill.py day.jsonl\n$ python tower.py day.jsonl\n4422 events, 6 alarms, 1 cases\n\nCase 1, score 10 of 10: host:pc7, ip:203.0.113.77, session:s7, user:user4, user:user7\n  10:00:36  level 3  One address tries many accounts\n  10:06:00  level 3  Phone is flooded with login questions\n  10:09:00  level 4  Same session from two countries\n  10:25:00  level 5  A file was touched that nobody needs\n  10:40:00  level 4  Unusually much data leaves\n  10:50:29  level 5  Hundreds of files rewritten in a minute\n  Proposed, a human decides:\n   [ ] Cut the computer off the network, do not switch it off\n   [ ] Look who is logged in there\n   [ ] Stop the backup job, so that good copies are not overwritten\n   [ ] Call the incident leader\n$ python drill.py calm.jsonl --quiet-day\n$ python tower.py calm.jsonl\n4000 events, 0 alarms, 0 cases"
+ },
+ "attacks-16": {
+  "out": "$ pytest -v\ntest_a_quiet_day_is_quiet PASSED\ntest_every_step_of_the_attack_is_seen PASSED\ntest_it_is_one_case_and_not_six PASSED\ntest_seen_long_before_the_damage PASSED\ntest_no_second_alarm_within_an_hour PASSED\ntest_every_rule_has_steps PASSED"
+ },
+ "attacks-17": {
+  "out": "Protection today: 33%\nNext steps, most effect for least work:\n  Second person for new bank accounts        -> 44%\n  Password manager for all                   -> 54%\n  Backup offline, restore tested             -> 67%\n  DMARC on reject                            -> 74%\n  Fire drill twice a year                    -> 82%\n\nPhishing resistant login?\n  passkey or hardware key, because the browser checks the address\n3-2-1-1-0?\n  3 copies, 2 kinds, 1 away, 1 locked, 0 errors at the restore test\nPrompt injection solved?\n  no. Limit rights, ask before going out, watch what happens\nIOC or behaviour?\n  an address changes in minutes, the way they work changes slowly\nHow do you protect a supply chain?\n  lock file, waiting time, list of ingredients, signed builds"
  }
 }

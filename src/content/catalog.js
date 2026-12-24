@@ -209,7 +209,7 @@ export const groups = [
     id: "security",
     page: "Learning path",
     name: "Cyber security · সাইবার নিরাপত্তা",
-    items: [data("cyber")],
+    items: [data("cyber"), data("attacks")],
   },
   {
     id: "nodeflutter",

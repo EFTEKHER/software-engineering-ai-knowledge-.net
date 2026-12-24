@@ -345,6 +345,14 @@ export const dataSections = [
     bn: "অনুমতি নিয়ে ফাঁক খুঁজুন, বন্ধ করুন, report লিখুন।",
   },
   {
+    id: "attacks",
+    name: "Modern Attacks and Defence",
+    icon: "🚨",
+    count: 18,
+    en: "How attacks really work, how you notice them, how you stop them.",
+    bn: "Attack আসলে কীভাবে চলে, কীভাবে ধরবেন, কীভাবে থামাবেন।",
+  },
+  {
     id: "projects",
     name: "Real Projects",
     icon: "🏆",

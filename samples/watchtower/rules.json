@@ -1,0 +1,9 @@
+[
+  {"id": "many-wrong-logins", "level": 2, "text": "Many wrong logins from one address", "match": {"kind": "login", "ok": false}, "by": "ip", "count": 8, "seconds": 60},
+  {"id": "one-try-many-people", "level": 3, "text": "One address tries many accounts", "match": {"kind": "login", "ok": false}, "by": "ip", "different": "user", "count": 5, "seconds": 300},
+  {"id": "push-flood", "level": 3, "text": "Phone is flooded with login questions", "match": {"kind": "mfa", "ok": false}, "by": "user", "count": 4, "seconds": 300},
+  {"id": "session-moves", "level": 4, "text": "Same session from two countries", "match": {"kind": "request"}, "by": "session", "different": "country", "count": 2, "seconds": 3600},
+  {"id": "canary", "level": 5, "text": "A file was touched that nobody needs", "match": {"kind": "file", "canary": true}, "by": "host", "count": 1, "seconds": 60},
+  {"id": "mass-change", "level": 5, "text": "Hundreds of files rewritten in a minute", "match": {"kind": "file", "action": "rewrite"}, "by": "host", "count": 100, "seconds": 60},
+  {"id": "big-upload", "level": 4, "text": "Unusually much data leaves", "match": {"kind": "network", "big": true}, "by": "host", "count": 1, "seconds": 60}
+]
