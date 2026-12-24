@@ -212,6 +212,12 @@ export const groups = [
     items: [data("cyber"), data("attacks")],
   },
   {
+    id: "future",
+    page: "Learning path",
+    name: "Blockchain and Quantum · Blockchain ও Quantum",
+    items: [data("chain")],
+  },
+  {
     id: "nodeflutter",
     page: "Learning path",
     name: "Node.js and Flutter · Node.js ও Flutter",

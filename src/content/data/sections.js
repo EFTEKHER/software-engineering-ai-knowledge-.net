@@ -353,6 +353,14 @@ export const dataSections = [
     bn: "Attack আসলে কীভাবে চলে, কীভাবে ধরবেন, কীভাবে থামাবেন।",
   },
   {
+    id: "chain",
+    name: "Blockchain",
+    icon: "⛓️",
+    count: 19,
+    en: "From one fingerprint to your own smart contract project.",
+    bn: "এক আঙুলছাপ থেকে নিজের smart contract project পর্যন্ত।",
+  },
+  {
     id: "projects",
     name: "Real Projects",
     icon: "🏆",

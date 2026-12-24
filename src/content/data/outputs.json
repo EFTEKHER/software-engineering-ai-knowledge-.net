@@ -2952,5 +2952,63 @@
  },
  "attacks-17": {
   "out": "Protection today: 33%\nNext steps, most effect for least work:\n  Second person for new bank accounts        -> 44%\n  Password manager for all                   -> 54%\n  Backup offline, restore tested             -> 67%\n  DMARC on reject                            -> 74%\n  Fire drill twice a year                    -> 82%\n\nPhishing resistant login?\n  passkey or hardware key, because the browser checks the address\n3-2-1-1-0?\n  3 copies, 2 kinds, 1 away, 1 locked, 0 errors at the restore test\nPrompt injection solved?\n  no. Limit rights, ask before going out, watch what happens\nIOC or behaviour?\n  an address changes in minutes, the way they work changes slowly\nHow do you protect a supply chain?\n  lock file, waiting time, list of ingredients, signed builds"
+ },
+ "chain-0": {
+  "out": "0 00000000 -> 9793deb1 start\n1 9793deb1 -> d78c29af Asha pays Babul 50\n2 d78c29af -> 74c0ca08 Babul pays Chan 20\n3 74c0ca08 -> 48b79d77 Chan pays Asha 5\nmistake at: None\nafter the forgery, mistake at: 1\n209f76418ece7c93 1b9bc7b7376e6c5c <- one letter, all different"
+ },
+ "chain-1": {
+  "out": "1 zeros:        12 tries (on average        16)  069c512850f200...\n2 zeros:       209 tries (on average       256)  0076085cff15a4...\n3 zeros:     2,274 tries (on average     4,096)  0005d7f65e0013...\n4 zeros:   158,124 tries (on average    65,536)  0000c7cc78cd5d...\n5 zeros:   499,203 tries (on average 1,048,576)  00000ad373e680...\n\nAttacker owns   after 1 block   after 6 blocks\n       10%           20.5%           0.02%\n       30%           62.8%          13.21%\n       45%           92.0%          76.61%\n       51%          100.0%         100.00%"
+ },
+ "chain-2": {
+  "out": "0x4736d7b58f089c91a0a434fa914d0fbccb2de81a -> 0x67d75121...\nAsha pays 30:           ok\nsomebody writes 90:     signature is wrong\nBabul in Asha's name:   key does not fit the address\nsame payment again:     already used\nmore than she has:      not enough coins"
+ },
+ "chain-3": {
+  "out": "1050 certificates, one fingerprint: eb6d77cac8882f8b\nproof: 11 small numbers, 352 bytes\ngenuine: True | forged: False"
+ },
+ "chain-4": {
+  "out": "proof of work: 33 blocks, 3 short quarrels, versions at the end: 1\nproof of stake, who writes a block: {'Asha': '20%', 'Babul': '40%', 'Chan': '19%', 'Liar': '20%'}\nLiar voted twice: loses 16 of 32 coins\n89% say A: final, nobody can take it back"
+ },
+ "chain-5": {
+  "out": "$ npx hardhat run scripts/try.js\nlives at an address: true\nentries: 2n | second: Babul was here\nwritten by Babul: true | gas used: over 40000\nrefused: TooLong(60)"
+ },
+ "chain-6": {
+  "out": "$ npx hardhat run scripts/try.js\nAsha, BSc: valid | Asha, PhD: unknown\na stranger issues one: refused: NotAllowed\ntwice the same:        refused: AlreadyThere\nBabul: withdrawn"
+ },
+ "chain-7": {
+  "out": "$ npx hardhat run scripts/try.js\nin the box: 6.0\ngreedy asked again 1n time, box now: 5.0 (Asha's 5 are safe)\nAsha took hers, box now: 0.0\nagain: Nothing"
+ },
+ "chain-8": {
+  "out": "$ npx hardhat run scripts/try.js\nBZP Asha: 100n Babul: 20n\nbookshop takes 50 without asking: refused, ERC20InsufficientAllowance\nafter Asha allowed 50:            worked\nBabul makes his own points:       refused, AccessControlUnauthorizedAccount\nAsha: 50n | all points: 70n"
+ },
+ "chain-9": {
+  "out": "$ npx hardhat run scripts/try.js\nseat 1 belongs to Asha: true\nshe wants five times the price: refused, TooExpensive\nshe wants 5 percent more:       ok\nBabul buys it:                  ok\nAsha tries to enter anyway:     refused, NotYours\nBabul enters:                   ok | a second time: refused, AlreadyUsed\n{\"name\":\"Seat 1\",\"used\":true} | Asha may collect 0.0105"
+ },
+ "chain-10": {
+  "out": "$ npx hardhat test --gas-stats\n  ClubBox\n    ✔ keeps one percent\n    ✔ rounds in favour of the member with tiny sums\n    ✔ says no to too much and to nothing\n    ✔ 300 random steps: never less inside than owed\n  4 passing\n║ Function name │ Min    │ Average │ Median │ Max    │ #calls       ║\n║ club          │ 23324  │ 23324   │ 23324  │ 23324  │ 302          ║\n║ credit        │ 23970  │ 23970   │ 23970  │ 23970  │ 1            ║\n║ owed          │ 23390  │ 23390   │ 23390  │ 23390  │ 300          ║\n║ pay           │ 33993  │ 37885   │ 36793  │ 88093  │ 162          ║\n║ take          │ 38857  │ 38868   │ 38869  │ 38869  │ 127          ║"
+ },
+ "chain-11": {
+  "out": "$ npx hardhat run scripts/try.js\nopen too early:    refused, TooEarly\nanother number:    refused, WrongSecret\nthe winner is one of the three players: true\ndollar rate: 117.55 taka, the liar did not matter\ntwo hours later: refused, Stale"
+ },
+ "chain-12": {
+  "out": "$ npx hardhat run scripts/try.js\none alone changes the fee: refused, NotBoss\nthief plans something:     refused, NotOwner\na agrees a second time:    refused, Twice\nrun at once:               refused, NotReady\nafter two days:            ok | fee is now 3 percent\nrun it again:              refused, NotReady"
+ },
+ "chain-13": {
+  "out": "price at the start: 80.00 taka\nbuy for     80: you pay  80.32 per kg, price afterwards 80.16\nbuy for  8,000: you pay  88.24 per kg, price afterwards 96.77\nbuy for 40,000: you pay 120.24 per kg, price afterwards 179.82\nprotected: only 59.13 kg now, you wanted 89.75: cancelled\nowner of the pool: 178,915 taka | without the pool: 180,000 | difference -0.60%"
+ },
+ "chain-14": {
+  "out": "    1 payments: alone 21000 gas each, bundled 120,040 gas each\n  100 payments: alone 21000 gas each, bundled   1,240 gas each\n 5000 payments: alone 21000 gas each, bundled      64 gas each\nhonest bundle: accepted after 7 days | lying bundle: FRAUD, deposit lost\nAsha knows the secret: True | Babul guesses: False"
+ },
+ "chain-17": {
+  "out": "$ npx hardhat run scripts/deploy.js --network localhost\nClearAid lives, web/contract.json is written",
+  "img": "/data/chain-17.webp"
+ },
+ "chain-18": {
+  "out": "Till of one shop                    No. One owner: a database with backups\nCertificates of 50 universities     Yes, worth a try\nLetters of credit between 8 banks   Perhaps a closed chain between the companies, or only fingerprints on a public one\nPatient records                     No. A database\nDonations with public steps         Yes, worth a try\n\nWhat is gas?\n  the price of calculating, paid even if the call fails\n\nstorage, memory, calldata?\n  for ever and dear / during the call / the input, read only\n\ntx.origin or msg.sender?\n  msg.sender. tx.origin can be abused through a contract in between\n\nHow do you prevent reentrancy?\n  check, write down, send last, plus a guard\n\nWhat is a proxy?\n  a fixed address that passes calls on to changeable code\n\nWhy uint256 for money?\n  no decimals: count the smallest unit, multiply before dividing\n\nPrivate data on the chain?\n  none, not even in a private variable"
+ },
+ "chain-15": {
+  "out": "$ npx hardhat run scripts/story.js\nblock 2  Asha gives 7.0\nblock 3  Babul gives 3.0\nblock 3  state is now running\nblock 3  step 1: 4.0 go to the helper\nblock 4  step 1: helper shows ipfs://well, fingerprint 0x7f07e823\nblock 5  step 1: Asha says yes with weight 7.0\nblock 7  step 2: 6.0 go to the helper\nblock 8  step 2: helper shows ipfs://pump, fingerprint 0x5f866155\nblock 9  step 2: Asha says NO with weight 7.0"
+ },
+ "chain-16": {
+  "out": "$ npx hardhat test\n  ClearAid\n    ✔ pays the first step when the goal is reached\n    ✔ gives back what is more than the goal\n    ✔ goes through all steps and ends empty\n    ✔ a no of the majority stops the money and shares the rest\n    ✔ goal missed: everybody gets everything back\n    ✔ a helper who falls silent can be stopped after 60 days\n    ✔ refuses strangers, double votes and early steps\n  7 passing"
  }
 }

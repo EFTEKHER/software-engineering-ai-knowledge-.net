@@ -1,0 +1,168 @@
+# 1
+That is the whole basic idea, in ten lines. But the forger could now simply calculate all later fingerprints anew. How to make that expensive, you will see in the next lesson.
+পুরো মূল ধারণা দশ লাইনে। কিন্তু জালিয়াত চাইলে পরের সব ছাপ আবার হিসাব করে নিতে পারে। এটা কীভাবে দামি করা যায়, পরের lesson-এ।
+@ "before": fingerprint(self.blocks[-1])
+Here the pages are chained to each other.
+এখানেই পাতাগুলো একে অন্যের সাথে শিকলে বাঁধা।
+# 2
+Each further zero makes the work sixteen times harder, and Bitcoin sets the number of zeros so that a block takes about ten minutes. The table shows why shops wait for six blocks: with ten percent of all power a forger then has almost no chance.
+প্রতি বাড়তি শূন্যে কাজ ষোলো গুণ কঠিন, আর Bitcoin শূন্যের সংখ্যা এমন রাখে যেন এক block-এ প্রায় দশ মিনিট লাগে। Table দেখায় দোকান কেন ছয় block অপেক্ষা করে: মোট শক্তির দশ ভাগ নিয়েও জালিয়াতের তখন প্রায় কোনো সুযোগ নেই।
+@ .startswith("0" * zeros): nonce += 1
+Not good enough? Next number.
+হলো না? পরের সংখ্যা।
+@ if q >= .5: return 1.0
+Whoever has more than half always wins in the end. That is the famous 51 percent attack.
+অর্ধেকের বেশি যার, শেষে সে-ই জেতে। এটাই বিখ্যাত 51 শতাংশ attack।
+# 3
+Five questions, and each one stops one kind of cheating. No name, no bank, no password: the mathematics of the signature is enough. Real chains use the same curve secp256k1 with a slightly different way of making the address.
+পাঁচ প্রশ্ন, প্রতিটা এক ধরনের ঠকানো থামায়। নাম নেই, bank নেই, password নেই: সইয়ের গণিতই যথেষ্ট। আসল chain-ও এই secp256k1 curve ব্যবহার করে, address বানানোর ধরন একটু আলাদা।
+@ if t["number"] != used.get(t["from"], 0): return "already used"
+Each payment has a number. Without it Babul could send the same signed payment again and again.
+প্রতি payment-এ নম্বর আছে। না থাকলে Babul একই সই করা payment বারবার পাঠাতে পারত।
+@ self.address = "0x" + hashlib.sha256(self.public).hexdigest()[-40:]
+The address is a short fingerprint of the public key.
+Address হলো public key-র ছোট আঙুলছাপ।
+# 4
+A university could publish this one fingerprint each year. Then every employer in the world can check a certificate in a millisecond, without asking the university and without seeing the names of the others. That is a real use of the idea.
+বিশ্ববিদ্যালয় প্রতি বছর এই এক ছাপ প্রকাশ করতে পারে। তখন দুনিয়ার যে কোনো employer এক মিলিসেকেন্ডে certificate যাচাই করে, বিশ্ববিদ্যালয়কে না জিজ্ঞেস করে, অন্যদের নাম না দেখে। এটা ধারণাটার আসল ব্যবহার।
+@ j = i ^ 1
+^ 1 flips the last bit: that is always the partner in the pair.
+^ 1 শেষ bit উল্টায়: জোড়ার সঙ্গী সব সময় সেটাই।
+# 5
+With mining a lie costs electricity, with staking it costs your deposit. In both cases honesty is simply cheaper. That is the real invention: not the chain of blocks, but the rule that makes strangers honest.
+Mining-এ মিথ্যার দাম বিদ্যুৎ, staking-এ দাম জামানত। দুই ক্ষেত্রেই সৎ থাকা সস্তা। আসল আবিষ্কার block-এর শিকল নয়, অচেনাদের সৎ রাখার এই নিয়ম।
+@ if len(chains[k]) < len(best): chains[k] = best
+No boss decides. Everybody applies the same simple rule.
+কোনো boss ঠিক করে না। সবাই একই সহজ নিয়ম মানে।
+@ yes * 3 >= total * 2
+Two thirds of all deposits. As long as less than one third lie, the vote is safe.
+সব জামানতের দুই তৃতীয়াংশ। মিথ্যাবাদী এক তৃতীয়াংশের কম হলে ভোট নিরাপদ।
+# 6
+Reading (view) is free. Writing costs gas, a fee for the work of thousands of computers that all do the same step. So one writes as little as possible onto the chain.
+পড়া (view) বিনা পয়সায়। লেখায় gas লাগে, হাজার computer একই ধাপ করে তার fee। তাই chain-এ যত কম পারা যায় লেখা হয়।
+@ msg.sender
+The address that calls. It is proved by the signature and cannot be forged.
+যে address ডাকছে। সই দিয়ে প্রমাণিত, নকল করা যায় না।
+@ event Written(address indexed who, string text);
+A cheap note in the log. Websites listen for it.
+Log-এ সস্তা note। Website এটা শোনে।
+@ require(bytes(text).length <= 60, TooLong(60));
+If the rule is broken, everything is taken back as if nothing had happened.
+নিয়ম ভাঙলে সব ফেরত যায়, যেন কিছুই হয়নি।
+# 7
+On the chain stands only a fingerprint. Asha sends her certificate and the salt to an employer, he calculates the fingerprint himself and asks the chain. Nobody else learns anything about Asha.
+Chain-এ শুধু আঙুলছাপ। Asha certificate আর salt employer-কে দেয়, সে নিজে ছাপ হিসাব করে chain-কে জিজ্ঞেস করে। Asha সম্পর্কে আর কেউ কিছু জানে না।
+@ modifier onlyOffice() { require(office[msg.sender], NotAllowed()); _; }
+The underscore is the place where the real function runs.
+Underscore-এর জায়গায় আসল function চলে।
+@ struct Certificate { State state; uint40 issued; address by; }
+Together smaller than 32 bytes, so all three fit into one paid storage place.
+একসাথে 32 byte-এর কম, তাই তিনটাই এক দামি ঘরে ধরে।
+# 8
+Two locks on one door: the right order would be enough, and nonReentrant is the second lock for the day when somebody changes the order by mistake. With money one builds twice.
+এক দরজায় দুই তালা: ঠিক ক্রমই যথেষ্ট, আর nonReentrant দ্বিতীয় তালা সেদিনের জন্য যেদিন কেউ ভুলে ক্রম বদলাবে। টাকার কাজে দুইবার বানানো হয়।
+@ saved[msg.sender] = 0;
+When the money leaves, the book already says zero.
+টাকা বেরোনোর সময় খাতায় আগেই শূন্য।
+@ (bool ok, ) = msg.sender.call{value: amount}("");
+Sending can fail. So ask and take everything back if necessary.
+পাঠানো ব্যর্থ হতে পারে। তাই দেখুন, দরকারে সব ফেরত নিন।
+# 9
+Thirty lines, because the hard part comes from OpenZeppelin. Yours is only the rule of your business: who may create points, how many at most, and that nobody takes points without permission.
+ত্রিশ লাইন, কারণ কঠিন অংশ OpenZeppelin-এর। আপনার শুধু ব্যবসার নিয়ম: কে point বানায়, সর্বোচ্চ কত, আর অনুমতি ছাড়া কেউ নেয় না।
+@ onlyRole(SHOP)
+Only addresses with the role shop.
+শুধু shop role-ওয়ালা address।
+@ function decimals() public pure override returns (uint8) { return 0; }
+Points are whole numbers. Money tokens usually have 18 places, because Solidity knows no decimal numbers.
+Point পূর্ণ সংখ্যা। টাকার token-এ সাধারণত 18 ঘর, কারণ Solidity দশমিক চেনে না।
+# 10
+The rule "at most ten percent more" is enforced by the contract itself. But be honest: transfer is still possible directly, and money can change hands in cash. A contract only governs what happens on the chain.
+"বড়জোর দশ ভাগ বেশি" নিয়ম contract নিজেই মানায়। কিন্তু সত্যি কথা: transfer সরাসরিও করা যায়, আর নগদে টাকা হাত বদলাতে পারে। Contract শুধু chain-এর ভেতরের জিনিস চালায়।
+@ credit[seller] += price;
+The seller collects it later himself. No sending in the middle of a sale.
+বিক্রেতা পরে নিজে নেয়। বিক্রির মাঝখানে পাঠানো নেই।
+@ require(ownerOf(seat) == guest, NotYours());
+The screenshot of an old ticket is worthless at the entrance.
+পুরোনো টিকিটের screenshot প্রবেশপথে অচল।
+# 11
+The last test is worth the most. Nobody thinks up these 300 steps, they come by chance, and after each one the books must be right. The gas table shows what each call costs. That is the price your users pay.
+শেষ test সবচেয়ে দামি। এই 300 ধাপ কেউ ভাবেনি, random এসেছে, আর প্রতিটার পরে হিসাব মিলতে হবে। Gas table দেখায় প্রতি call-এর খরচ। এটা আপনার user দেয়।
+@ await expect(box.take(1)).to.be.revertedWithCustomError(box, "NotEnough");
+Not only "it fails", but "it fails for this reason".
+শুধু "ব্যর্থ হয়" নয়, "এই কারণে ব্যর্থ হয়"।
+@ const random = (n) => (seed = (seed * 48271) % 2147483647) % n;
+Random but repeatable: with the same seed the same mistake comes again.
+Random কিন্তু পুনরায় করা যায়: একই seed-এ একই ভুল আবার আসে।
+# 12
+The middle value is a clever choice: one liar of three cannot move it. The average would have jumped to over three thousand taka. And an old price is worse than none, that is why Stale stops everything.
+মাঝের মান বুদ্ধিমান পছন্দ: তিনজনে এক মিথ্যাবাদী এটা নড়াতে পারে না। গড় লাফিয়ে তিন হাজার টাকার উপরে যেত। আর পুরোনো দাম না থাকার চেয়ে খারাপ, তাই Stale সব থামায়।
+@ keccak256(abi.encode(msg.sender, number, salt))
+The address is inside, so nobody can copy a foreign envelope.
+ভেতরে address আছে, তাই কেউ অন্যের খাম copy করতে পারে না।
+@ require(block.timestamp >= closeAt, TooEarly());
+All numbers are fixed before the first one becomes visible.
+প্রথমটা দেখা যাওয়ার আগেই সব সংখ্যা বাঁধা।
+# 13
+Two days of waiting sound annoying. But they are the difference between "we were robbed" and "we noticed in time". Everybody who disagrees with a change has time to take his money out.
+দুই দিন অপেক্ষা বিরক্তিকর শোনায়। কিন্তু এটাই "লুট হয়ে গেছি" আর "সময়মতো ধরেছি"-র পার্থক্য। বদলে যার আপত্তি, সে টাকা তুলে নেওয়ার সময় পায়।
+@ require(p <= 5, TooHigh());
+Even all owners together cannot take more than five percent. The limit is part of the promise.
+সব owner মিলেও পাঁচ ভাগের বেশি নিতে পারে না। সীমাটা প্রতিশ্রুতির অংশ।
+@ (bool ok, ) = o.to.call{value: o.value}(o.data);
+Calls any other contract in the name of the vault.
+ভল্টের নামে অন্য যে কোনো contract ডাকে।
+# 14
+No boss sets the price. Greed does it: as soon as rice is cheaper here than in town, somebody buys until both are equal. The parameter at_least is the most important one for users, for without it others can push in front of you.
+কোনো boss দাম ঠিক করে না। লোভ করে: এখানে শহরের চেয়ে সস্তা হলেই কেউ কেনে, সমান না হওয়া পর্যন্ত। User-এর জন্য at_least সবচেয়ে জরুরি, না থাকলে অন্যরা আপনার আগে ঢুকে পড়ে।
+@ out = self.rice - k / (self.taka + taka * (1 - self.fee))
+So much rice must stay that the product keeps its size.
+গুণফল ঠিক রাখতে যত চাল থাকা দরকার, তত থাকে।
+@ assert self.rice * self.taka >= k
+In a real contract this line is the heart of the safety.
+আসল contract-এ এই লাইনই নিরাপত্তার হৃদয়।
+# 15
+The verifier learned only one bit: true. With bigger mathematics of the same kind one proves whole programs: "I am over 18" without a birthday, or "these 5000 payments are right" without calculating them again.
+যাচাইকারী শুধু এক bit জানল: সত্যি। একই ধরনের বড় গণিত দিয়ে পুরো program প্রমাণ করা যায়: জন্মতারিখ ছাড়া "আমার বয়স 18-র বেশি", বা আবার হিসাব না করে "এই 5000 payment ঠিক"।
+@ return t, (r + c * x) % order
+The random r hides x. Without r anybody could calculate x.
+Random r x-কে লুকায়। r না থাকলে যে কেউ x বের করত।
+@ watch = lambda c:
+One honest observer in the whole world is enough to stop a lie.
+পুরো দুনিয়ায় একজন সৎ দর্শকই মিথ্যা থামাতে যথেষ্ট।
+# 16
+Read the diary below: it was not written by a program for show, but by the contract itself. Every donor in the world can read the same lines. This openness is the real product, not the coin.
+নিচের diary পড়ুন: এটা দেখানোর জন্য লেখা নয়, contract নিজে লিখেছে। দুনিয়ার প্রতি দাতা একই লাইন পড়তে পারে। আসল product এই খোলামেলা ভাব, coin নয়।
+@ uint256 take = msg.value > goal - collected ? goal - collected : msg.value;
+Never more than the goal. The rest goes straight back.
+Goal-এর বেশি কখনো নয়। বাকিটা সাথে সাথে ফেরত।
+@ uint256 share = leftWhenStopped * given[msg.sender] / collected;
+Multiply first, then divide. The other way round everything would be rounded to zero.
+আগে গুণ, পরে ভাগ। উল্টো করলে সব শূন্য হয়ে যেত।
+@ modifier inState(State s)
+Each function works only in its own phase.
+প্রতি function শুধু নিজের পর্যায়ে চলে।
+# 17
+The test "a no of the majority" counts every coin: 4 were spent, 6 are left, Asha gave 70 percent and gets 4.2. At the end the contract holds zero. If even one coin remained inside for ever, that would be a mistake.
+"majority-র না" test প্রতি coin গোনে: 4 খরচ, 6 বাকি, Asha দিয়েছিল 70 ভাগ, পায় 4.2। শেষে contract-এ শূন্য। একটা coin-ও চিরকাল আটকে থাকলে সেটা ভুল হতো।
+@ to.changeEtherBalance(ethers, asha, eth("4.2"))
+Checks what really arrives, without the gas.
+সত্যি কত এল তা দেখে, gas বাদ দিয়ে।
+@ await networkHelpers.time.increase(3 * DAY);
+The vote is over.
+ভোট শেষ।
+# 18
+The first press collects the missing coins, the contract pays the first step by itself, and the diary grows. The button for the vote stays grey until the helper has shown a proof. The page asks the contract, it does not decide.
+প্রথম চাপে বাকি coin জমে, contract নিজেই প্রথম ধাপ দেয়, diary বাড়ে। Helper প্রমাণ না দেখানো পর্যন্ত ভোটের button ধূসর। পাতা contract-কে জিজ্ঞেস করে, নিজে ঠিক করে না।
+@ new ethers.BrowserProvider(window.ethereum)
+The door to MetaMask and other wallets in the browser.
+Browser-এর MetaMask ও অন্য wallet-এর দরজা।
+@ textContent:
+Names of steps come from strangers. textContent never runs them as HTML.
+ধাপের নাম অচেনাদের। textContent কখনো সেগুলো HTML হিসেবে চালায় না।
+# 19
+Go through your own idea with the five questions. In nine of ten cases a database wins, and that is a good result: it has saved you months. The tenth case is the one you can now build.
+নিজের idea পাঁচ প্রশ্নে যাচাই করুন। দশটার নয়টায় database জেতে, আর এটা ভালো ফল: মাস বাঁচল। দশম idea আপনি এখন বানাতে পারেন।
+@ if not no_common_boss
+Is there somebody whom all trust anyway? Then let him keep the book.
+সবাই বিশ্বাস করে এমন কেউ আছে? তাহলে খাতা তার কাছেই থাক।

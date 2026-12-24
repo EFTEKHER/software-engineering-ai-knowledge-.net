@@ -1,0 +1,7 @@
+{
+  "name": "aid-chain",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "hardhat test", "story": "hardhat run scripts/story.js", "node": "hardhat node", "deploy": "hardhat run scripts/deploy.js --network localhost", "web": "cp node_modules/ethers/dist/ethers.min.js web/ && npx http-server web -p 5000" },
+  "devDependencies": { "@nomicfoundation/hardhat-toolbox-mocha-ethers": "^4.0.0", "@openzeppelin/contracts": "^5.6.1", "ethers": "^6.18.0", "hardhat": "^3.25.0" }
+}
