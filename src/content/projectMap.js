@@ -269,6 +269,11 @@ export const projectMap = {
     14,
     "Project: the test suite of the cash desk · Project: cash desk-এর test suite",
   ],
+  "#learn/devops": [
+    "devops",
+    14,
+    "Project: release under load · Project: চাপের মধ্যে release",
+  ],
   "#learn/django": [
     "django",
     12,

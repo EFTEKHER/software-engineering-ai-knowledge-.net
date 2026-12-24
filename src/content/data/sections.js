@@ -385,6 +385,14 @@ export const dataSections = [
     bn: "প্রতি রাতে আপনার website-এ click করা robot।",
   },
   {
+    id: "devops",
+    name: "DevOps in Practice",
+    icon: "♾️",
+    count: 17,
+    en: "One push, and the new version is live. And back, if it is bad.",
+    bn: "এক push, নতুন version live। খারাপ হলে আবার পেছনে।",
+  },
+  {
     id: "projects",
     name: "Real Projects",
     icon: "🏆",

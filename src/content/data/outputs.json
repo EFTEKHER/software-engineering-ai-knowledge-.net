@@ -3163,5 +3163,56 @@
  },
  "e2e-17": {
   "out": "unit      400 tests    2 seconds\napi        60 tests   12 seconds\nbrowser    15 tests   90 seconds\nall 475 through the browser instead: 47.5 minutes\nlogin, 60 runs a month: after 1.0 months | yearly report: never, test it by hand\n\nFlaky test, what now?\n  trace, find the reason (time, order, data), repair. Never only a retry\n\nimplicit or explicit wait?\n  explicit, for one condition. In Playwright locators and expect wait by themselves\n\nPage object, what for?\n  one place for each page, tests in the language of the shop\n\nGood locator?\n  role and name, then label, then test id, never a long CSS path\n\nPlaywright vs Selenium?\n  own protocol, waiting built in, trace / W3C standard, every language, large Grid\n\nWhat do you not automate?\n  looks and feelings, things tried once, what changes every week\n\nTest is green, bug is live?\n  write the test that would have found it, then repair"
+ },
+ "devops-0": {
+  "out": "How often live?        3.5 times a week\nFrom idea to live?     2.0 hours (longest 66)\nHow many go wrong?     20%\nHow long to repair?    40 minutes\n\nchance of a mistake, and where to search\n   10 lines in one release:   1%, search in 10 lines\n  200 lines in one release:  18%, search in 200 lines\n 5000 lines in one release:  99%, search in 5000 lines"
+ },
+ "devops-1": {
+  "out": "$ ./release.sh 1.4.0\n[release]  building 1.4.0\n[release]  live: 1.4.0\n$ ./release.sh 1.5.0\n[release]  building 1.5.0\n[release]  live: 1.5.0\n$ cat live/version\n1.5.0\n$ ./release.sh\n./release.sh: line 4: 1: usage: ./release.sh 1.2.3\n$ ./release.sh 1.5.0-broken; echo exit code $?\nexit code 1\n[release]  building 1.5.0-broken\n[release]  health check failed, going back to releases/1.5.0\n$ cat live/version\n1.5.0\n$ ls releases\n1.4.0\n1.5.0\n1.5.0-broken"
+ },
+ "devops-2": {
+  "out": "$ bash story.sh\n--- which one broke the VAT?\nfound: change 11\n--- take it back, on a branch\nVAT is again: 115\n--- meanwhile main goes on\n*   Merge fix/vat\n|\\\n| * Revert \"change 11\"\n|/\n* add an idea\n* change 16\n* change 15"
+ },
+ "devops-3": {
+  "out": "$ docker build --build-arg VERSION=1.0.0 -t hello:1.0.0 .\nsha256:4e05885098bd\n$ docker run -d -p 3999:3000 --name hello hello:1.0.0, then ask, and look inside\nHello Asha, version 1.0.0\nnode\npackage.json\nserver.js\n$ docker stop hello\nstops at once\nsize of the finished image: 252 MB\n$ docker build ... after a typing mistake\nno image: the test is red"
+ },
+ "devops-4": {
+  "out": "push 1\n  test (rules)  ok  node --test rules.test.js\n  test (web)    ok  node --test web.test.js\n  style         ok  node --check server.js\n  style         ok  ! grep -rnE '(password|secret) *= *.[A-Za-z0-9]{8,}' --include\n  image         ok  echo \"building version ${GITHUB_SHA::7}\"\npush 2, with a password in the code\n  test (rules)  ok  node --test rules.test.js\n  test (web)    ok  node --test web.test.js\n  style         ok  node --check server.js\n  style         RED ! grep -rnE '(password|secret) *= *.[A-Za-z0-9]{8,}' --include\n       found: ./db.js:1:const password = \"hunter2hunter2\";\n  image         skipped"
+ },
+ "devops-5": {
+  "out": "$ kubectl apply -f web.yaml\ndeployment.apps/web created\nservice/web created\n$ kubectl get deployment web\nNAME   READY   UP-TO-DATE   AVAILABLE   AGE\nweb    3/3     3            3           3s\n$ thirty visits\n3 different pods have answered\n$ kubectl delete pod (one of the three)\n3 pods are running again, 1 of them is new, after less than 15 seconds\n$ kubectl scale deployment web --replicas=5\ndeployment \"web\" successfully rolled out"
+ },
+ "devops-6": {
+  "out": "$ kubectl create secret generic shop --from-literal=token=only-for-the-lesson\nsecret/shop created\n$ kubectl apply -f shop.yaml\ndeployment \"shop\" successfully rolled out\n$ what does the program see?\nWelcome to Dhaka | token has 19 letters | file: rice, fish, tea\n$ the first one says: I am busy\nready: [False, True] | restarts: [0, 0] | gets visitors: false true\n$ the second one hangs\nrestarts: [0, 1] <- Kubernetes has started it anew"
+ },
+ "devops-7": {
+  "out": "$ kubectl apply -f web.yaml\ndeployment \"web\" successfully rolled out\n$ kubectl set env deployment/web VERSION=2\ndeployment \"web\" successfully rolled out\nvisitors see: {'version 2': 20}\n$ kubectl set env deployment/web VERSION=broken\n4 pods, 3 ready\nvisitors see: {'version 2': 20}\n$ kubectl rollout undo deployment/web\ndeployment.apps/web rolled back\n$ kubectl rollout status deploy/web --timeout 90s\ndeployment \"web\" successfully rolled out"
+ },
+ "devops-8": {
+  "out": "$ terraform plan\n  # docker_container.db will be created\n  # docker_container.web[0] will be created\n  # docker_container.web[1] will be created\n  # docker_network.inside will be created\n  # random_password.db will be created\nPlan: 5 to add, 0 to change, 0 to destroy.\n$ terraform apply\nApply complete! Resources: 5 added, 0 changed, 0 destroyed.\naddresses = [\n  \"http://localhost:8101\",\n  \"http://localhost:8102\",\npassword = <sensitive>\n$ curl localhost:8101 localhost:8102\nboth answer: True\n$ terraform plan (nothing was changed)\nNo changes. Your infrastructure matches the configuration.\n$ terraform plan (somebody has removed a container by hand)\n  # docker_container.web[1] will be created\nPlan: 1 to add, 0 to change, 0 to destroy.\n$ terraform apply -var copies=3\nApply complete! Resources: 2 added, 0 changed, 0 destroyed.\n$ terraform plan -var copies=9\nError: Invalid value for variable\nBetween 1 and 5 copies, please.\n$ terraform destroy\nDestroy complete! Resources: 6 destroyed."
+ },
+ "devops-9": {
+  "out": "$ ansible-playbook -i hosts.ini site.yml   (first time)\n  changed  The program has its own user without a login\n  changed  Folders\n  changed  Folders\n  changed  Settings from a template\n  changed  Only keys, no passwords for SSH\n  ok       Is the setting really there?\n  ok       Restart the shop\n  ok=7 changed=4\n$ ansible-playbook -i hosts.ini site.yml   (again)\n  ok=6 changed=0\n$ ansible-playbook -i hosts.ini site.yml   (somebody has changed the file)\n  changed  Settings from a template\n  ok=7 changed=1\n$ cat /srv/shop/shop.conf\n# written by Ansible, please do not change by hand\nname = Asha Store\nlisten = 22\nlisten = 443"
+ },
+ "devops-10": {
+  "out": "$ how many answers in 30 seconds?\n  code 302 more than 8000\n$ 95 of 100 visitors wait at most\n  48 ms\n$ alarms?\n  none\n--- now the store is switched off\n$ up?\n  up = 1\n$ alarms?\n  ManyErrors is firing, after less than 30 seconds"
+ },
+ "devops-11": {
+  "out": "99.00% means  432.0 minutes down a month\n99.90% means   43.2 minutes down a month\n99.99% means    4.3 minutes down a month\n\nfour services in a row, each 99.9%: 99.60%\ntwo copies side by side, each 99%:  99.99%\n\nerror budget: 4,200 bad answers\nweek 1:  93% left  ############################   release as you like\nweek 2:  86% left  ##########################     release as you like\nweek 3:  24% left  #######                        only repairs now\nweek 4:  17% left  #####                          only repairs now\n\nHow fast does the budget burn?\ntiny hiccup  hour x 0.7, 5 minutes x 8.0 -> nothing\nslow leak    hour x 3.3, 5 minutes x 3.6 -> ticket for tomorrow\nfire         hour x20.0, 5 minutes x30.0 -> WAKE SOMEBODY"
+ },
+ "devops-12": {
+  "out": "--- the first look into Git\n  different: + - name: MOOD + replicas: 2 + value: calm\n  adjusted to commit: web with 2 copies\n  in the cluster: 2 calm\n--- Asha commits: MOOD = happy\n  different: + value: happy\n  adjusted to commit: be happy\n  in the cluster: 2 happy\n--- somebody secretly types: kubectl scale --replicas=5\n  different: + replicas: 2\n  adjusted to commit: be happy\n  in the cluster: 2 happy\n--- git revert\n  different: + value: calm\n  adjusted to commit: Revert \"be happy\"\n  in the cluster: 2 calm"
+ },
+ "devops-13": {
+  "out": "$ node --test\n✔ make a link and follow it\n✔ refuses what is no web address\n✔ a code that is taken is not overwritten\n✔ store down: not ready, but alive\n✔ counts for the monitoring\n$ curl -i localhost:3000/links -d '{\"address\": \"https://example.com/sale\"}'\nHTTP/1.1 201 Created\nx-version: 1.0.0\n{\"code\":\"<six letters>\"}\n$ stop it while somebody is still waiting for an answer\n  /ready says 503, the waiting customer still gets 200, exit code 0"
+ },
+ "devops-14": {
+  "out": "$ kubectl apply -k k8s/live\n$ kubectl get deployment,statefulset\nNAME                    READY   UP-TO-DATE   AVAILABLE   AGE\ndeployment.apps/links   3/3     3            3           10s\n\nNAME                     READY   AGE\nstatefulset.apps/store   1/1     10s\n$ node load.js http://localhost:30080 25 &\n$ kubectl set image deploy/links links=links:1.1.0\ndeployment.apps/links image updated\n$ kubectl rollout status deploy/links --timeout 90s\ndeployment \"links\" successfully rolled out\nload test: more than 11000 answers, 0 wrong, right: 100.00%, versions seen: 1.0.0, 1.1.0, exit code 0"
+ },
+ "devops-15": {
+  "out": "$ promtool test rules rules.test.yaml\n  SUCCESS\n--- one pod dies suddenly\n  0.0% of the answers were wrong, nobody noticed\n--- the store dies\n  23.9% of the answers were wrong\n  afterwards the old link still leads to: https://example.com/before\n--- a version that does not exist is released\n  0.0% of the answers were wrong, nobody noticed\n$ kubectl rollout undo deploy/links\ndeployment.apps/links rolled back"
+ },
+ "devops-16": {
+  "out": "1. Does the name lead to the right address?         ok   [dig shop.example]\n2. Is the certificate still valid?                  ok   [curl -v https://shop.example]\n3. Does the load balancer answer, with which code?  ok   [curl -I ...]\n4. Are pods ready?                                  <-- HERE: 0 of 3 ready, probe fails since 14:02   [kubectl get pods; kubectl describe pod ...]\nFirst take it back (rollout undo), then search in peace.\n\nDocker image or container?\n  the recipe with all ingredients / the running dish\nWhat happens at docker stop?\n  SIGTERM, ten seconds of time, then SIGKILL\nDeployment, StatefulSet, DaemonSet?\n  equal copies / with name and disk / one on each machine\nLiveness or readiness?\n  start anew / send no visitors\nPod in CrashLoopBackOff?\n  logs --previous, describe, exit code: 137 is memory, 1 a mistake in the program\nTerraform plan shows destroy?\n  stop, find out why, perhaps moved or import\nBlue-green or canary?\n  switch all at once / a few first, then more\nHow do secrets get into the cluster?\n  from a vault (External Secrets) or encrypted in Git (SOPS), never plain\nObservability?\n  metrics: something is wrong, traces: where, logs: why"
  }
 }

@@ -424,6 +424,7 @@ export const groups = [
           [13, "Safety and speed · নিরাপত্তা ও গতি"],
         ],
       ),
+      data("devops"),
       data("hosting"),
       topic(
         "docker",
@@ -648,6 +649,7 @@ export const goals = [
   path(
     "Software tester (QA) · Software tester (QA)",
     "SDLC and Testing",
+    "Playwright and Selenium",
     "SQL basics",
     "Web API basics",
     "Git",
@@ -665,6 +667,7 @@ export const goals = [
   path(
     "Full-stack web developer · Full-stack web developer",
     "Frontend",
+    "JavaScript",
     "C# lessons",
     "SQL basics",
     "Web API basics",
@@ -701,6 +704,7 @@ export const goals = [
     "Kubernetes",
     "AWS Cloud",
     "DevOps",
+    "DevOps in Practice",
   ),
   path(
     "Cyber security specialist · Cyber security specialist",
@@ -709,6 +713,7 @@ export const goals = [
     "Python",
     "Cyber Security",
     "Cyber Security and Kali Linux",
+    "Modern Attacks and Defence",
     "Docker",
   ),
   path(

@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: links }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: links } }
+  strategy: { rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } } # never fewer than wanted
+  template:
+    metadata: { labels: { app: links } }
+    spec:
+      terminationGracePeriodSeconds: 20
+      securityContext: { runAsNonRoot: true, runAsUser: 1000 }
+      containers:
+        - name: links
+          image: links
+          env: [{ name: REDIS_URL, value: "redis://store:6379" }]
+          ports: [{ containerPort: 3000 }]
+          readinessProbe: { httpGet: { path: /ready, port: 3000 }, periodSeconds: 2 }
+          livenessProbe: { httpGet: { path: /live, port: 3000 }, periodSeconds: 10 }
+          resources: { requests: { cpu: 50m, memory: 64Mi }, limits: { memory: 192Mi } }
+          securityContext: { readOnlyRootFilesystem: true, allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: links }
+spec:
+  selector: { app: links }
+  ports: [{ port: 80, targetPort: 3000 }]

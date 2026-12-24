@@ -1,0 +1,18 @@
+rule_files: [rules.yaml]
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - { series: 'http_requests_total{code="302"}', values: "0+90x20" }
+      - { series: 'http_requests_total{code="503"}', values: "0x10 10+10x9" } # errors begin after ten minutes
+      - { series: 'up{job="links"}', values: "1x20" }
+    alert_rule_test:
+      - { eval_time: 9m, alertname: ManyErrors } # quiet
+      - eval_time: 18m
+        alertname: ManyErrors
+        exp_alerts: [{ exp_labels: { level: page }, exp_annotations: { summary: "10% of all answers are errors", what_to_do: "Newest release? kubectl rollout undo deployment/links" } }]
+  - interval: 1m
+    input_series: [{ series: 'up{job="links"}', values: "1x3 0x5" }]
+    alert_rule_test:
+      - { eval_time: 2m, alertname: NobodyThere }
+      - { eval_time: 7m, alertname: NobodyThere, exp_alerts: [{ exp_labels: { level: page } }] }

@@ -1,0 +1,35 @@
+name: Deliver
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+concurrency: { group: "${{ github.ref }}", cancel-in-progress: true }
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: 26 }
+      - run: node --test
+        working-directory: app
+      - run: docker run --rm -v "$PWD/monitoring:/m" -w /m --entrypoint promtool prom/prometheus test rules rules.test.yaml
+
+  image:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions: { contents: write, packages: write }
+    steps:
+      - uses: actions/checkout@v6
+      - run: echo "TAG=$(date +%Y%m%d)-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+      - uses: docker/login-action@v4
+        with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
+      - run: docker build --build-arg VERSION=$TAG -t ghcr.io/${GITHUB_REPOSITORY,,}/links:$TAG app
+      - run: docker push ghcr.io/${GITHUB_REPOSITORY,,}/links:$TAG
+      - name: Write the new number into Git. Argo CD or Flux sees it and brings it into the cluster
+        run: |
+          sed -i "s|newTag: .*|newTag: \"$TAG\" }]|; s|newName: [^,]*|newName: ghcr.io/${GITHUB_REPOSITORY,,}/links|" k8s/live/kustomization.yaml
+          git config user.name "github-actions" && git config user.email "actions@users.noreply.github.com"
+          git commit -am "links $TAG [skip ci]" && git push

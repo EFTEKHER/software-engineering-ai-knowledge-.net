@@ -1,0 +1,153 @@
+# 1
+The four numbers are called DORA metrics. They measure speed and safety together, for one without the other is worthless. Look at the third release: written on Friday afternoon, live on Monday, and exactly this one broke.
+চার সংখ্যার নাম DORA metrics। গতি আর নিরাপত্তা একসাথে মাপে, একটা ছাড়া অন্যটা মূল্যহীন। তৃতীয় release দেখুন: শুক্রবার বিকেলে লেখা, সোমবার live, আর ঠিক এটাই ভাঙল।
+@ print(f"From idea to live?     {median(lead):.1f} hours
+The median: one extreme case does not spoil the picture.
+Median: এক চরম ঘটনা ছবি নষ্ট করে না।
+# 2
+The website never points at half a folder: live is a sign that is turned over in one moment. And if the check says no, the sign goes back by itself. Big tools do exactly the same, only on many servers.
+Website কখনো অর্ধেক folder দেখায় না: live একটা ফলক, এক মুহূর্তে ঘোরে। যাচাই না বললে ফলক নিজেই ফেরে। বড় tool ঠিক এটাই করে, শুধু অনেক server-এ।
+@ switch_to() { ln -sfn "$1" live.new && mv -T live.new live; }
+First a new sign beside it, then swap. No visitor falls into the gap.
+আগে পাশে নতুন ফলক, তারপর বদল। কোনো visitor ফাঁকে পড়ে না।
+@ version=${1:?"usage: ./release.sh 1.2.3"}
+No version given? Then this sentence and stop.
+Version নেই? তাহলে এই বাক্য আর থামা।
+@ flock -n 9
+Two releases at the same time are not possible.
+একসাথে দুই release সম্ভব নয়।
+# 3
+Sixteen commits, and Git found the guilty one in four steps without a human looking. This works only with small commits. Whoever puts everything into one big commit finds "the first bad one" and is no wiser.
+ষোলো commit, আর মানুষ না দেখেই Git চার ধাপে দোষীটা পেল। এটা ছোট commit-এই কাজ করে। সব এক বড় commit-এ দিলে "প্রথম খারাপটা" পেয়েও কিছু বোঝা যায় না।
+@ git bisect run sh -c
+Any command will do: 0 means good, everything else bad.
+যে কোনো command চলে: 0 মানে ভালো, বাকি সব খারাপ।
+@ git rebase -q main
+Puts our change on top of the newest state.
+আমাদের বদল সবচেয়ে নতুন অবস্থার উপরে বসায়।
+# 4
+The tests run inside the build. If one is red, there is no image at all, so nobody can release it by mistake. And the finished image knows neither the tests nor npm install: what is not inside cannot be attacked.
+Test build-এর ভেতরেই চলে। একটা লাল হলে image-ই হয় না, তাই ভুলে release করা যায় না। আর তৈরি image test বা npm install চেনে না: ভেতরে যা নেই তাতে attack-ও হয় না।
+@ USER node
+Not as root. That is one line and stops many bad things.
+root নয়। এক লাইন, অনেক খারাপ জিনিস থামায়।
+@ CMD ["node", "server.js"]
+In brackets: node itself gets the signal to stop, not a shell in between.
+Bracket-এ: থামার সংকেত node নিজেই পায়, মাঝের shell নয়।
+# 5
+First a normal push: all green. Then somebody writes a password into the code: style turns red, and the image is never built. Nobody had to pay attention. That is the point of a pipeline.
+প্রথমে সাধারণ push: সব সবুজ। তারপর কেউ code-এ password লেখে: style লাল, image আর বানানোই হয় না। কাউকে খেয়াল রাখতে হয়নি। Pipeline-এর কাজ এটাই।
+@ needs: [test, style]
+Without needs all jobs start at the same time.
+needs না থাকলে সব job একসাথে শুরু হয়।
+@ strategy: { matrix: { suite: [rules, web] } }
+One recipe, several values: one job is made of each.
+এক রেসিপি, কয়েক মান: প্রতিটা থেকে এক job।
+# 6
+We ended a pod, and a few seconds later there was a new one. Nobody was woken. The labels hold everything together: Deployment and Service both simply look for app: web.
+একটা pod থামালাম, কয়েক সেকেন্ড পরে নতুনটা হাজির। কাউকে জাগাতে হয়নি। Label সব জোড়ে: Deployment আর Service দুটোই শুধু app: web খোঁজে।
+@ replicas: 3
+A wish, not a command. Kubernetes compares wish and reality for ever.
+ইচ্ছা, আদেশ নয়। Kubernetes চিরকাল ইচ্ছা আর বাস্তব মেলায়।
+@ selector: { app: web }
+All pods with this label get visitors.
+এই label-ওয়ালা সব pod visitor পায়।
+# 7
+Not ready: the pod stays but gets no visitors, one address is now false. Not alive: the container is started anew. Two different illnesses, two different medicines.
+তৈরি নয়: pod থাকে কিন্তু visitor পায় না, এক ঠিকানা এখন false। বেঁচে নেই: container নতুন করে চালু। দুই আলাদা অসুখ, দুই আলাদা ওষুধ।
+@ limits: { memory: 256Mi }
+A program with a leak then harms only itself and not its neighbours.
+ফুটোওয়ালা program তখন শুধু নিজের ক্ষতি করে, পাশেরগুলোর নয়।
+@ valueFrom: { secretKeyRef: { name: shop, key: token } }
+The file in Git holds only the name of the secret, never its content.
+Git-এর file-এ শুধু গোপন মানের নাম, ভেতরের মান কখনো নয়।
+# 8
+The third version was broken, and not a single visitor noticed: twenty out of twenty answers came from version 2. The readiness check held the new pod back, and maxUnavailable: 0 kept the old ones alive.
+তৃতীয় version ভাঙা ছিল, একজন visitor-ও টের পায়নি: বিশটার বিশটা উত্তর version 2 থেকে। Readiness নতুন pod আটকে রেখেছে, আর maxUnavailable: 0 পুরোনোদের বাঁচিয়ে রেখেছে।
+@ maxSurge: 1, maxUnavailable: 0
+One more than wanted is allowed, one fewer is not.
+চাওয়ার চেয়ে এক বেশি চলবে, এক কম চলবে না।
+@ preStop: { exec: { command: [sleep, "2"] } }
+A short wait, so that the last visitors are not cut off.
+ছোট অপেক্ষা, যেন শেষ visitor-রা কাটা না পড়ে।
+# 9
+Look at the numbers after Plan: to add, to change, to destroy. Read them each time before you say yes. "1 to destroy" beside a database is the moment to stop and ask somebody.
+Plan-এর পরের সংখ্যা দেখুন: যোগ, বদল, ধ্বংস। হ্যাঁ বলার আগে প্রতিবার পড়ুন। Database-এর পাশে "1 to destroy" মানে থামুন, কাউকে জিজ্ঞেস করুন।
+@ networks_advanced { name = docker_network.inside.name }
+By this name Terraform knows: first the network, then the container.
+এই নাম থেকে Terraform জানে: আগে network, পরে container।
+@ sensitive = true
+Is not printed. In the state file it still stands readable.
+Print হয় না। State file-এ তবু পড়ার মতোই থাকে।
+# 10
+The second run is the most important one: changed=0. The third one shows what happens after somebody has fiddled by hand: exactly this one file is put right, and the shop is restarted. Nothing else.
+দ্বিতীয়বার চালানোই সবচেয়ে জরুরি: changed=0। তৃতীয়বার দেখায় কেউ হাতে বদলালে কী হয়: ঠিক ওই এক file ঠিক হয়, আর দোকান restart হয়। আর কিছু না।
+@ notify: Restart the shop
+Rings the bell only if the file has really changed.
+File সত্যি বদলালে তবেই ঘণ্টা বাজে।
+@ changed_when: false
+This command only looks. So it must not count as a change.
+এই command শুধু দেখে। তাই বদল হিসেবে গোনা চলবে না।
+# 11
+We took the store away from the running program. Seconds later Prometheus rang, although the program itself was still "up". That is why you look at errors and not only at whether something is running.
+চলন্ত program থেকে store সরিয়ে নিলাম। কয়েক সেকেন্ডে Prometheus বাজল, যদিও program নিজে তখনও "up"। তাই শুধু চলছে কি না নয়, error দেখতে হয়।
+@ rate(http_requests_total[20s])
+A counter only rises. rate makes "per second" out of it.
+Counter শুধু বাড়ে। rate তা থেকে "সেকেন্ডে কত" বানায়।
+@ histogram_quantile(0.95,
+95 of 100 visitors wait at most this long. The average would hide the unlucky ones.
+100-তে 95 visitor বড়জোর এতক্ষণ অপেক্ষা করে। গড় দিলে দুর্ভাগারা লুকিয়ে যেত।
+# 12
+The two windows are a trick of Google: the long one says "it is serious", the short one "it is still going on". So nobody is woken for something that is already over.
+দুই জানালা Google-এর কৌশল: লম্বাটা বলে "গুরুতর", ছোটটা বলে "এখনো চলছে"। তাই শেষ হয়ে যাওয়া কিছুর জন্য কাউকে জাগানো হয় না।
+@ budget = visits * (1 - goal)
+So many mistakes are allowed. That ends the quarrel between "quick" and "safe".
+এত ভুল অনুমোদিত। "দ্রুত" আর "নিরাপদ"-এর ঝগড়া এতে শেষ।
+@ l > 14.4
+At this speed two percent of the monthly budget are gone in one hour.
+এই গতিতে এক ঘণ্টায় মাসের budget-এর দুই শতাংশ শেষ।
+# 13
+First a commit changed the cluster, without anybody touching it. Then a colleague secretly scaled to 5, and seconds later it was back at the state of Git. To go back means: git revert. And the history says who changed what and why.
+প্রথমে এক commit cluster বদলাল, কেউ ছোঁয়নি। তারপর এক সহকর্মী গোপনে 5 করল, কয়েক সেকেন্ডে আবার Git-এর অবস্থা। ফেরা মানে: git revert। আর history বলে কে কী কেন বদলেছে।
+@ kubectl diff -k cluster/live
+Shows what would change, and changes nothing.
+কী বদলাত দেখায়, কিছু বদলায় না।
+@ replicas: [{ name: web, count: 2 }]
+Live differs from the base in this one line only.
+Live base থেকে শুধু এই এক লাইনে আলাদা।
+# 14
+leave is the most important function: say "not ready", wait until the traffic goes elsewhere, finish the open answers, then go. Without it every release costs some errors.
+leave সবচেয়ে জরুরি function: "তৈরি নই" বলা, traffic অন্যদিকে যাওয়া পর্যন্ত অপেক্ষা, খোলা উত্তর শেষ, তারপর যাওয়া। না থাকলে প্রতি release-এ কিছু error হয়।
+@ if (path === "/live") return send(200, "alive", "text/plain");
+Says only: I am running. It never asks the store.
+শুধু বলে: চলছি। Store-কে কখনো জিজ্ঞেস করে না।
+@ console.log(JSON.stringify({
+One line of JSON for each answer. Every log system understands that.
+প্রতি উত্তরে এক লাইন JSON। সব log system এটা বোঝে।
+# 15
+Thousands of answers, both versions are seen, and one hundred percent are right. Three things made that possible: the readiness check, maxUnavailable: 0, and the program that says goodbye politely.
+হাজার হাজার উত্তর, দুই version-ই দেখা গেছে, আর একশো ভাগ ঠিক। তিন জিনিস এটা সম্ভব করেছে: readiness, maxUnavailable: 0, আর ভদ্রভাবে বিদায় নেওয়া program।
+@ kind: StatefulSet
+For programs with a memory: fixed name, own disk.
+স্মৃতিওয়ালা program-এর জন্য: স্থির নাম, নিজের disk।
+@ readOnlyRootFilesystem: true
+Whoever breaks in can store nothing.
+কেউ ঢুকলেও কিছু রাখতে পারে না।
+@ process.exit(good / times.length >= 0.999 ? 0 : 1);
+The load test itself knows the goal. So a pipeline can use it.
+Load test নিজেই লক্ষ্য জানে। তাই pipeline এটা ব্যবহার করতে পারে।
+# 16
+Two lessons from the drill. A lost pod costs nearly nothing. A lost store costs seconds of errors, but all links are still there afterwards, because Redis writes to a disk. Now you know what to improve next, and you can prove it with numbers.
+মহড়ার দুই শিক্ষা। এক pod হারালে প্রায় কিছুই হয় না। Store হারালে কয়েক সেকেন্ড error, কিন্তু পরে সব link থাকে, কারণ Redis disk-এ লেখে। এখন জানেন এরপর কী উন্নত করবেন, আর সংখ্যায় প্রমাণও দিতে পারেন।
+@ [skip ci]
+Otherwise the commit of the pipeline would start the pipeline again.
+না হলে pipeline-এর commit আবার pipeline চালু করত।
+@ for: 2m
+Only if it lasts two minutes. One hiccup wakes nobody.
+দুই মিনিট থাকলে তবেই। এক হেঁচকিতে কেউ জাগে না।
+# 17
+From outside to inside, and as soon as you know which change it was: back first. Customers do not want your explanation at that moment, they want the shop.
+বাইরে থেকে ভেতরে, আর কোন বদল দায়ী জানামাত্র: আগে ফেরা। Customer তখন ব্যাখ্যা চায় না, দোকান চায়।
+@ if bad: return
+Stop at the first finding. Then look whether it explains everything.
+প্রথম ফলেই থামুন। তারপর দেখুন তাতে সব ব্যাখ্যা হয় কি না।
