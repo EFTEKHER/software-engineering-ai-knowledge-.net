@@ -2,7 +2,7 @@
 
 Lines the app writes to the console are shown too. Needs the .NET 10 SDK and curl.
 """
-import os, pathlib, re, socket, subprocess, time
+import hashlib, os, pathlib, re, socket, subprocess, time
 
 app = pathlib.Path("/tmp/dotnet-lab/app")
 env = {**os.environ, "DOTNET_CLI_TELEMETRY_OPTOUT": "1", "DOTNET_NOLOGO": "1", "NO_PROXY": "*", "no_proxy": "*"}
@@ -11,7 +11,7 @@ env.pop("LESSON", None)
 def project(packages):
     """One empty web project, or another one for each set of packages."""
     global app
-    if packages: app = pathlib.Path("/tmp/dotnet-lab/" + re.sub(r"\W", "", packages[0]) + "/app")
+    if packages: app = pathlib.Path("/tmp/dotnet-lab/" + re.sub(r"\W", "", packages[0]) + (hashlib.md5(" ".join(packages[1:]).encode()).hexdigest()[:6] if packages[1:] else "") + "/app")
     if app.exists(): return
     subprocess.run(["dotnet", "new", "web", "-o", str(app)], env=env, check=True, capture_output=True)
     for x in packages:
@@ -55,11 +55,13 @@ def web(*commands, environment="Production", settings=None, packages=()):
 def console(typed="", packages=(), runs=1):
     """For a lesson that is a program, not a website."""
     project(packages)
+    import shutil
+    for x in ("Migrations", "Controllers"): shutil.rmtree(app / x, ignore_errors=True)      # left by the lesson before
     (app / "Program.cs").write_text(pathlib.Path(os.environ["LESSON"]).read_text())
     for _ in range(runs):
         p = subprocess.run(["dotnet", "run", "-c", "Release", "--no-launch-profile"], cwd=app, env=env, capture_output=True, text=True, input=typed)
         if p.returncode: raise SystemExit(p.stdout + p.stderr)
-        print("$ dotnet run"); print(p.stdout.replace("Building...\n", "").rstrip())
+        print("$ dotnet run"); print(re.sub(r".*: warning .*\n", "", p.stdout.replace("Building...\n", "")).rstrip())
 
 def split(text, first):
     """'// === Name.cs' starts a new file inside one lesson."""
@@ -185,7 +187,7 @@ def site(*commands, packages=(), js=None, settings=None, environment="Production
     Playwright also saves /tmp/dotnet-lab/shot.png when the steps call shot(), and the lesson then shows that picture."""
     import shutil
     project(packages)
-    for x in ("Views", "Controllers", "Migrations", "wwwroot", "uploads", "Data", "Models"): shutil.rmtree(app / x, ignore_errors=True)
+    for x in ("Views", "Areas", "Resources", "logs", "Controllers", "Migrations", "wwwroot", "uploads", "Data", "Models"): shutil.rmtree(app / x, ignore_errors=True)
     (app / "wwwroot").mkdir(); shutil.rmtree(app / "obj/Release", ignore_errors=True)
     for x in [*app.glob("*.db*"), *(y for y in app.glob("*.cs"))]: x.unlink()
     files = split(pathlib.Path(os.environ["LESSON"]).read_text(), "Program.cs")

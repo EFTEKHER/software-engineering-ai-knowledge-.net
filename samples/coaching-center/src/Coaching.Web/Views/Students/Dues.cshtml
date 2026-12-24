@@ -1,0 +1,6 @@
+@model List<DueRow>
+<h1>Dues: @Model.Sum(d => d.Due).ToString("N0") taka</h1>
+<p><a asp-action="DuesExcel">Download Excel</a></p>
+<table>
+  @foreach (var d in Model) { <tr><td>@d.Name<br><small>@d.Batch, @d.Phone</small></td><td class="money due">@d.Due.ToString("N0")</td></tr> }
+</table>

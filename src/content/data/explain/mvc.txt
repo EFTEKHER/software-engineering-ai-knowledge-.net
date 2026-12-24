@@ -290,3 +290,218 @@ A thief adds IsAdmin=true to the form. If your action takes the whole entity, he
 @ N+1 problem?               one query per row in a loop.
 100 orders and one more query for each customer make 101 queries. Include makes it one.
 100টা order আর প্রতিটা customer-এর জন্য আলাদা query মানে 101টা query। Include দিলে একটা।
+# 17
+The page runs on the server from top to bottom. The browser gets only the finished HTML. Compare the code with the result, line by line.
+Page server-এ উপর থেকে নিচে চলে। Browser শুধু তৈরি HTML পায়। Code আর ফল লাইন ধরে মিলিয়ে দেখুন।
+@ <h1>@Model.Count students, @(passed * 100 / Model.Count)% passed</h1>
+A simple value needs no brackets. A calculation needs @( ), or Razor stops at the first space.
+সাধারণ মানে bracket লাগে না। হিসাব হলে @( ) লাগে, নয়তো Razor প্রথম ফাঁকা জায়গায় থেমে যায়।
+@ <p class="@(s.Marks < 33 ? "red" : null)" title="@s.Name">
+If the value is null, Razor leaves the whole attribute out. See: Rahim has no class at all.
+মান null হলে Razor পুরো attribute-টাই বাদ দেয়। দেখুন: Rahim-এর class-ই নেই।
+@ @:plain text without a tag
+Inside a C# block Razor waits for a tag. @: says: this line is text.
+C# block-এর ভেতরে Razor একটা tag আশা করে। @: বলে: এই লাইনটা শুধু লেখা।
+@ help@@school.com
+Two @ print one @.
+দুটো @ দিলে একটা @ দেখায়।
+@ @section Scripts {
+A page can fill a hole in the layout. The script lands at the end of the body, after everything else.
+Page layout-এর একটা ফাঁকা জায়গা ভরতে পারে। Script body-র শেষে গিয়ে বসে।
+# 18
+Never write addresses by hand in a view. Use asp-controller and asp-action. If you change the route tomorrow, all links change with it. See the result: the link became /shop/pen-5 by itself.
+View-এ হাতে address লিখবেন না। asp-controller ও asp-action দিন। কাল route বদলালে সব link নিজে বদলাবে। ফল দেখুন: link নিজেই /shop/pen-5 হয়েছে।
+Views of an area live in Areas/Admin/Views/Home/Index.cshtml.
+Area-র view থাকে Areas/Admin/Views/Home/Index.cshtml-এ।
+@ app.MapControllerRoute("areas", "{area:exists}/{controller=Home}/{action=Index}/{id?}");
+exists means: only match when there really is an area with this name. So /products is not taken for an area.
+exists মানে: এই নামে সত্যিই area থাকলে তবেই মিলবে। তাই /products-কে area ভাবা হয় না।
+@ "{controller=Home}/{action=Index}/{id?}"
+= gives a default value. ? means it may be missing. So the address / opens Home, Index.
+= মানে না দিলে এই মান। ? মানে না-ও থাকতে পারে। তাই / address খোলে Home, Index।
+@ [Route("shop/{name}-{id:int:min(1)}")]
+The parts after : are rules. A whole number, at least 1. /shop/pen-0 breaks the rule, so it is 404.
+: এর পরের অংশ নিয়ম। পূর্ণ সংখ্যা, অন্তত 1। /shop/pen-0 নিয়ম ভাঙে, তাই 404।
+@ [Area("Admin")]
+Without this line .NET does not know that the controller belongs to the area. The folder alone is not enough.
+এই লাইন না দিলে .NET জানে না controller-টা area-র। শুধু folder যথেষ্ট নয়।
+# 19
+Look at the third result line. After an error all answers are still there. asp-for writes them back from the model. The user hates to type twice.
+ফলের তৃতীয় লাইন দেখুন। Error-এর পরও সব উত্তর আছে। asp-for model থেকে আবার বসায়। User দুইবার লিখতে পছন্দ করে না।
+@ public List<SelectListItem> Branches { get; set; } = [];
+SelectListItem has a Text to show and a Value to send. The browser sends back only the value 3, not the list.
+SelectListItem-এ থাকে দেখানোর Text আর পাঠানোর Value। Browser শুধু 3 ফেরত পাঠায়, list নয়।
+@ public AccountType? Type { get; set; }
+With the ? an empty choice is null, and [Required] sees it. Without the ? it becomes Savings in silence.
+? থাকলে না-বাছা মানে null, [Required] তা ধরে। ? না দিলে চুপচাপ Savings হয়ে যায়।
+@ asp-items="Html.GetEnumSelectList<AccountType>()"
+Makes one option for each enum name. [Display] gives a nicer text: Fixed deposit.
+প্রতিটা enum নাম থেকে একটা option বানায়। [Display] সুন্দর লেখা দেয়: Fixed deposit।
+@ <input type="checkbox" name="Services" value="@s"
+Three boxes with the same name. Model binding puts all ticked values into one List.
+তিনটা ঘরের একই নাম। টিক দেওয়া সব মান model binding এক List-এ রাখে।
+@ [Range(typeof(bool), "true", "true", ErrorMessage = "You must agree")]
+[Required] is not enough for a bool, because false is also a value. This says: only true is good.
+bool-এ [Required] যথেষ্ট নয়, কারণ false-ও একটা মান। এটা বলে: শুধু true চলবে।
+# 20
+Checks in the browser are only for comfort. Anybody can switch JavaScript off and send what he likes. The server check is the real one.
+Browser-এর যাচাই শুধু আরামের জন্য। যে কেউ JavaScript বন্ধ করে যা খুশি পাঠাতে পারে। Server-এর যাচাই-ই আসল।
+@ protected override ValidationResult? IsValid(object? value, ValidationContext context) =>
+Return Success or a message. An empty value is fine here, because 'must be there' is the work of [Required].
+Success বা একটা message ফেরত দিন। খালি মান এখানে ঠিক আছে, কারণ 'থাকতেই হবে' বলা [Required]-এর কাজ।
+@ yield return new("The end must be after the start", [nameof(To)]);
+The name at the end says under which input the message appears.
+শেষের নামটা বলে message কোন input-এর নিচে দেখাবে।
+@ Remote("EmailFree", "Signup")
+The browser calls this action when the user leaves the box. true means fine, a text is the error.
+User ঘর ছেড়ে গেলে browser এই action ডাকে। true মানে ঠিক, লেখা এলে সেটাই error।
+@ if (users.Emails.Contains(form.Email)) ModelState.AddModelError(
+Between typing and sending, somebody else may take the email. So check again here, and keep a unique index in the database.
+লেখা আর পাঠানোর মাঝে অন্য কেউ email নিয়ে নিতে পারে। তাই এখানে আবার দেখুন, database-এ unique index রাখুন।
+# 21
+The last result shows the address. It holds the word, the order and the page. Send it to a colleague and he sees exactly the same table.
+শেষের ফলে address দেখুন। শব্দ, ক্রম আর page সব তাতে আছে। সহকর্মীকে পাঠালে সে হুবহু একই table দেখবে।
+@ public class Pages<T>(List<T> items, int page, int size, int total) : List<T>(items)
+Write this once and use it for customers, loans and products. T is the type of one row.
+একবার লিখুন, customer, loan, product সবকিছুতে ব্যবহার করুন। T হলো এক row-এর type।
+@ <form method="get">
+A search changes nothing, so it is a GET. Then refresh and back work without the 'send again?' question.
+Search কিছু বদলায় না, তাই GET। তখন refresh ও back চলে, 'আবার পাঠাব?' জিজ্ঞেস করে না।
+@ asp-route-sort="@(sort == "-balance" ? "balance" : "-balance")"
+A click on the title turns the order around. The minus means biggest first.
+শিরোনামে click করলে ক্রম উল্টে যায়। বিয়োগ চিহ্ন মানে বড়টা আগে।
+@ asp-route-search="@search" asp-route-sort="@sort" asp-route-page="@i"
+Each page link carries the search too. Forget it, and page 2 shows other people.
+প্রতিটা page link search-ও বয়ে নেয়। ভুলে গেলে page 2-তে অন্য লোক দেখাবে।
+# 22
+The order: authorization, resource, (model binding), action, your code, action again, result. Think of an onion. You go in through each skin and come out through the same ones.
+ক্রম: authorization, resource, (model binding), action, আপনার code, আবার action, result। পেঁয়াজের মতো ভাবুন। প্রতিটা খোসা পেরিয়ে ঢোকেন, সেগুলো দিয়েই বের হন।
+Middleware or filter? Middleware sees every request, also pictures. A filter knows the action and its values. If you need those, take a filter.
+Middleware নাকি filter? Middleware সব request দেখে, ছবিও। Filter জানে কোন action আর তার মান। সেগুলো লাগলে filter নিন।
+@ var done = await next();
+Before this line = before the action. After this line = after it. If you never call next, the action never runs.
+এই লাইনের আগে মানে action-এর আগে। পরে মানে পরে। next না ডাকলে action চলেই না।
+@ context.Result = new ContentResult { StatusCode = 403,
+As soon as you set Result, the request turns back. See the third call: there is no AUDIT line, because we never came that far.
+Result বসালেই request ফিরে যায়। তৃতীয় call দেখুন: AUDIT লাইন নেই, কারণ অত দূর যাওয়াই হয়নি।
+@ context.ExceptionHandled = true;
+Says: this error is solved. Without it the error goes on, and the user sees the general error page.
+বলে: এই error মিটে গেছে। না দিলে error চলতেই থাকে, user সাধারণ error page দেখে।
+# 23
+Partial view, view component or tag helper? Partial: a piece of page. View component: a piece that needs its own data, like a cart. Tag helper: a small tag you use everywhere.
+Partial view, view component নাকি tag helper? Partial: page-এর টুকরো। View component: নিজের data লাগে এমন টুকরো, যেমন cart। Tag helper: সব জায়গায় লাগে এমন ছোট tag।
+@ public class MoneyTagHelper : TagHelper
+The name decides: MoneyTagHelper gives <money>. A long name like LoanCard becomes <loan-card>.
+নামই ঠিক করে: MoneyTagHelper মানে <money>। LoanCard-এর মতো লম্বা নাম হয় <loan-card>।
+@ @addTagHelper *, app
+app is the name of the project (the assembly). Without this line <money> stays as it is and the browser shows nothing.
+app হলো project-এর (assembly) নাম। এই লাইন না দিলে <money> যেমন আছে তেমনই থাকে, browser কিছু দেখায় না।
+@ NumberGroupSizes = [3, 2]
+The first group has 3 digits, all others 2. So 12,50,000 and not 1,250,000.
+প্রথম ভাগে 3 অঙ্ক, বাকিগুলোয় 2। তাই 1,250,000 নয়, 12,50,000।
+@ if (!Show) output.SuppressOutput();
+The button is not hidden with CSS, it is never sent. But the action must still check the right by itself.
+Button CSS দিয়ে লুকানো নয়, পাঠানোই হয় না। তবু action-কে নিজে অনুমতি যাচাই করতে হবে।
+# 24
+Three helpers do the work: UserManager makes and changes users, SignInManager logs them in and out, RoleManager makes roles.
+তিনজন সাহায্যকারী কাজ করে: UserManager user বানায় ও বদলায়, SignInManager login ও logout করায়, RoleManager role বানায়।
+Forgot password is two calls: GeneratePasswordResetTokenAsync, send it by email, then ResetPasswordAsync with that token.
+Forgot password দুই call: GeneratePasswordResetTokenAsync, email-এ পাঠান, তারপর সেই token দিয়ে ResetPasswordAsync।
+@ public class AppDb(DbContextOptions<AppDb> o) : IdentityDbContext<AppUser>(o);
+You inherit all login tables. Add your own DbSet lines to the same class, and one migration makes everything.
+Login-এর সব table পেয়ে যান। একই class-এ নিজের DbSet যোগ করুন, এক migration-এই সব তৈরি।
+@ public class AppUser : IdentityUser
+Email, phone, hash and lock time are already in IdentityUser. Add only what is yours.
+Email, phone, hash, lock-এর সময় IdentityUser-এ আগেই আছে। শুধু নিজেরটা যোগ করুন।
+@ await signIn.PasswordSignInAsync(form.Email, form.Password, form.Remember, lockoutOnFailure: true);
+The last word turns on the counting. It is false if you forget it, and then a robot may guess forever.
+শেষ শব্দটা গোনা চালু করে। false দিলে robot অনন্তকাল আন্দাজ করতে পারে।
+@ result.IsLockedOut ? "Too many tries. Wait 5 minutes." : "Wrong email or password"
+Never say 'this email does not exist'. That would tell a thief which emails are real.
+কখনো 'এই email নেই' বলবেন না। তাতে চোর জানে কোন email আসল।
+# 25
+SQL injection is the fifth. EF Core sends values as parameters, so normal LINQ is safe. It is dangerous only when you glue text into FromSqlRaw.
+পঞ্চমটা SQL injection। EF Core মান parameter হিসেবে পাঠায়, তাই সাধারণ LINQ নিরাপদ। বিপদ শুধু FromSqlRaw-তে লেখা জোড়া দিলে।
+@ o.Filters.Add(new AutoValidateAntiforgeryTokenAttribute())
+Our form has a hidden secret. Another site cannot read it, so its form comes without it and gets 400. asp-action adds the secret for you.
+আমাদের form-এ লুকানো একটা গোপন মান থাকে। অন্য site তা পড়তে পারে না, তাই তার form ছাড়া আসে, 400 পায়। asp-action নিজেই মানটা যোগ করে।
+@ <p>About: @Model.About</p>
+The @ sign turns < into &lt;. The browser shows the script as text and does not run it.
+Razor-এর @ চিহ্ন < কে &lt; বানায়। Browser script-টা লেখা হিসেবে দেখায়, চালায় না।
+@ http.Response.Headers.ContentSecurityPolicy = "default-src 'self'; frame-ancestors 'none'";
+The second wall. Even if a script gets in, the browser refuses to run it, because it is not one of our files.
+দ্বিতীয় দেয়াল। Script ঢুকে গেলেও browser চালাবে না, কারণ তা আমাদের file নয়।
+@ public class EditProfile { public string Name { get; set; } = ""; public string About { get; set; } = ""; }
+Model binding fills only properties that exist. No IsAdmin property, no danger.
+Model binding শুধু যে property আছে তা ভরে। IsAdmin property নেই, তাই বিপদও নেই।
+@ Url.IsLocalUrl(to) ? Redirect(to) : RedirectToAction("Index");
+Only addresses inside our own site are allowed. Everything else goes home.
+শুধু নিজের site-এর address চলে। বাকি সব home-এ যায়।
+# 26
+The slow answer for 'c' would come after the answer for 'clean' and put the wrong list on the screen. abort() throws the old question away. This bug is in many live sites.
+'c'-এর ধীর উত্তর 'clean'-এর উত্তরের পরে এসে ভুল list দেখাত। abort() পুরোনো প্রশ্ন ফেলে দেয়। অনেক live site-এ এই bug আছে।
+@ return PartialView("_List", Find(word));
+The same small view is used two times: when the page opens, and for each search. So the HTML lives in one place.
+একই ছোট view দুইবার কাজে লাগে: page খোলার সময় আর প্রতি search-এ। তাই HTML এক জায়গায় থাকে।
+@ builder.Services.AddAntiforgery(o => o.HeaderName = "X-CSRF");
+A form sends the token as a hidden field. fetch has no form, so it goes in a header. We choose the name.
+Form token পাঠায় লুকানো field-এ। fetch-এ form নেই, তাই header-এ যায়। নামটা আমরা ঠিক করি।
+@ timer = setTimeout(() => search(e.target.value), 200);
+Called debounce. Five fast letters make one question, not five.
+একে বলে debounce। দ্রুত পাঁচ অক্ষর লিখলে পাঁচটা নয়, একটা প্রশ্ন যায়।
+@ if (!answer.ok) throw new Error("Status " + answer.status);
+fetch does not throw for 404 or 500. You must look at ok yourself.
+404 বা 500 হলে fetch নিজে error দেয় না। ok নিজে দেখতে হয়।
+# 27
+Culture is for numbers and dates. UI culture is for texts. Usually both are the same.
+Culture হলো সংখ্যা ও তারিখের জন্য। UI culture লেখার জন্য। সাধারণত দুটো একই।
+.NET asks in this order: the address (?culture=bn-BD), then the cookie, then the language of the browser, then your default.
+.NET এই ক্রমে খোঁজে: address (?culture=bn-BD), তারপর cookie, তারপর browser-এর ভাষা, শেষে আপনার default।
+@ public class Texts;
+An empty class. It only connects IStringLocalizer<Texts> with the files Texts.*.resx.
+খালি class। শুধু IStringLocalizer<Texts>-কে Texts.*.resx file-গুলোর সঙ্গে জোড়ে।
+@ <h2>@T["Welcome", Model.Name ?? "..."]</h2>
+Welcome is the key. The name goes into {0}. If a key is missing, the key itself is shown, so nothing breaks.
+Welcome হলো key। নামটা {0}-তে বসে। Key না পেলে key-টাই দেখায়, তাই কিছু ভাঙে না।
+@ [Required(ErrorMessage = "NameNeeded")]
+Here ErrorMessage is a key and not the text. AddDataAnnotationsLocalization looks it up.
+এখানে ErrorMessage হলো key, লেখা নয়। AddDataAnnotationsLocalization তা খুঁজে নেয়।
+@ <html lang="
+Tells the browser and screen readers which language this is, so words are read out correctly.
+Browser ও screen reader-কে ভাষা জানায়, যাতে শব্দ ঠিকমতো পড়া হয়।
+# 28
+The SQL becomes: UPDATE ... WHERE Id = 1 AND Version = 1. Salma already made it version 2, so no row matches. EF Core notices 0 rows and throws.
+SQL হয়: UPDATE ... WHERE Id = 1 AND Version = 1। Salma আগেই version 2 করেছে, তাই কোনো row মেলে না। EF Core 0 row দেখে exception দেয়।
+@ <input type="hidden" asp-for="Version" />
+The form remembers which version this user read. It travels to the browser and back.
+এই user কোন version পড়েছিল form তা মনে রাখে। Browser-এ যায়, আবার ফিরে আসে।
+@ db.Entry(c).Property(x => x.Version).OriginalValue = form.Version;
+The most important line. FindAsync has just read the new version. We tell EF Core to compare with the one from the form.
+সবচেয়ে জরুরি লাইন। FindAsync এইমাত্র নতুন version পড়েছে। আমরা EF Core-কে বলি form-এরটার সঙ্গে মেলাতে।
+@ ModelState.Remove("Version");
+asp-for shows the value from ModelState first, that is the old posted one. Remove it, so the new number goes into the form.
+asp-for আগে ModelState-এর মান দেখায়, মানে পাঠানো পুরোনোটা। সরিয়ে দিন, যাতে নতুন নম্বর form-এ বসে।
+# 29
+Model binding counts from 0 and stops at the first missing number. If you remove line 1 and leave 0 and 2, C# gets only line 0. So tidy() gives new numbers after each change.
+Model binding 0 থেকে গোনে আর প্রথম না-থাকা নম্বরে থামে। লাইন 1 মুছে 0 আর 2 রাখলে C# শুধু 0 পায়। তাই tidy() প্রতি বদলের পর নতুন নম্বর দেয়।
+@ <partial name="_Line" for="Lines[i]" />
+for (and not model) hands the name on. So asp-for inside the partial writes Lines[0].Product and finds the errors of that line.
+model নয়, for দিলে নামটাও ভেতরে যায়। তাই partial-এর asp-for লেখে Lines[0].Product আর ওই লাইনের error খুঁজে পায়।
+@ invoice.Total = invoice.Lines.Sum(l => l.Quantity * l.Price);
+The total on the screen is only nice to see. A clever user could send any number, so the server counts again.
+পর্দার total শুধু দেখার জন্য। চালাক user যেকোনো সংখ্যা পাঠাতে পারে, তাই server আবার গোনে।
+@ lines.append(empty.content.cloneNode(true));
+A <template> is HTML that the browser keeps but does not show. We copy it for each new line.
+<template> এমন HTML যা browser রাখে কিন্তু দেখায় না। প্রতি নতুন লাইনে copy করি।
+# 30
+Look at the first result: the password in the error text did not reach the user. That is the whole point.
+প্রথম ফল দেখুন: error-এর ভেতরের password user-এর কাছে যায়নি। আসল কথা এটাই।
+@ app.UseExceptionHandler("/oops");
+Must stand near the top, so it catches everything below it. It runs the request again with the address /oops.
+উপরের দিকে থাকতে হবে, যাতে নিচের সব ধরে। এটা /oops address দিয়ে request আবার চালায়।
+@ app.UseStatusCodePagesWithReExecute("/oops/{0}");
+Not the brother WithRedirects. That one answers 302 and then 200, and Google thinks the wrong page exists.
+ভাই WithRedirects নয়। সেটা 302, তারপর 200 দেয়, আর Google ভাবে ভুল page-টা আছে।
+@ [ ] AddDataProtection().PersistKeysTo...       without it everybody is logged out after each update, or with 2 servers
+The login cookie is locked with a key. In a container the key is new after each start. Keep it in a folder, a database or Redis.
+Login cookie একটা key দিয়ে তালা দেওয়া। Container-এ প্রতিবার চালু হলে key নতুন হয়। Folder, database বা Redis-এ রাখুন।

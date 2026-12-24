@@ -1,10 +1,12 @@
+import { addLessons } from "./index.js";
+import more from "./webapiMore.js";
 const r = String.raw;
 // Every lesson runs on .NET 10. Dapper lessons use a real SQL Server 2022, the mail lessons a real SMTP server (scripts/dotnet_lab.py).
 const DP = '("Dapper@2.1.100", "Microsoft.Data.SqlClient@8.0.0")';
 const JW = '("Microsoft.AspNetCore.Authentication.JwtBearer@10.0.16",)';
 const cs = (check, more) => ({ lang: "csharp", check: "from dotnet_lab import *\nimport json\n" + check, ...more });
 const text = { lang: "text" };
-export default {
+const lessons = {
   basic: [
 ["Why do we need an API? · API কেন লাগে?","The mobile app, the website and the ATM all need the balance. If each one talks to the database, the rules are written three times. With an API, there is one door with one set of rules, and everybody gets JSON.","Mobile app, website ও ATM সবার balance লাগে। প্রত্যেকে database-এ গেলে নিয়ম তিনবার লেখা হয়। API থাকলে এক দরজা, এক নিয়ম, সবাই JSON পায়।","One bank counter for all customers. Nobody walks into the vault.","সব গ্রাহকের জন্য এক counter। Vault-এ কেউ ঢোকে না।",r`Mobile app --+
 Website    --+--> Web API --> database
@@ -1380,3 +1382,4 @@ site("GET /api/employees  without login #! curl -s -o /dev/null -w '(%{http_code
 30 Rate limit?                   AddRateLimiter, 429, strictest on login`,"Saying 'JWT is encrypted'. It is only signed. Interviewers listen for this one.","'JWT encrypted' বলা। এটি শুধু signed। Interviewer-রা এটি খেয়াল করেন।","They ask: 'design forgot password'. How do I start?","তারা বলে: 'forgot password design করুন'। কীভাবে শুরু করব?","With the dangers: who has an account, guessing the token, using it twice, old logins. Then your steps answer each one.","বিপদ দিয়ে: কার account আছে জেনে ফেলা, token আন্দাজ, দুইবার ব্যবহার, পুরনো login। তারপর প্রতিটির উত্তর আপনার ধাপ।",text],
   ],
 };
+export default addLessons(lessons, more);

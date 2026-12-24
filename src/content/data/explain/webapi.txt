@@ -687,3 +687,306 @@ A favourite trap. Postman ignores CORS. So CORS protects the user's browser, not
 @ async why?                    the thread is free while waiting.
 Think of a waiter: he does not stand in the kitchen until the food is ready, he serves other tables. The food is not cooked faster.
 Waiter-এর কথা ভাবুন: খাবার হওয়া পর্যন্ত রান্নাঘরে দাঁড়ায় না, অন্য table দেখে। খাবার কিন্তু তাড়াতাড়ি রান্না হয় না।
+# 34
+With [ApiController] you may leave most of these names out. .NET guesses: a simple type comes from the address or the query, a class comes from the JSON body. Write the name when a reader could doubt.
+[ApiController] থাকলে বেশির ভাগ নাম না লিখলেও চলে। .NET আন্দাজ করে: সাধারণ type আসে address বা query থেকে, class আসে JSON body থেকে। পাঠকের সন্দেহ হতে পারলে নামটা লিখুন।
+Easy rule: WHICH thing goes in the address, HOW to show it goes in the query, and NEW data goes in the body.
+সহজ নিয়ম: কোন জিনিস তা address-এ, কীভাবে দেখাব তা query-তে, আর নতুন data body-তে।
+@ [ApiController, Route("api/shops/{shopId:int}/orders")]
+{shopId:int} is a hole in the address. Only a whole number fits. So /shops/abc/ gives 404 and your method never runs.
+{shopId:int} হলো address-এর একটা ফাঁকা ঘর। শুধু পূর্ণ সংখ্যা বসে। তাই /shops/abc/ দিলে 404, আপনার method চলেই না।
+@ [FromQuery] Filter filter
+Many query values go into one class. It is cleaner than eight parameters. ids=1&ids=2 becomes an array.
+অনেকগুলো query মান এক class-এ ঢোকে। আটটা parameter-এর চেয়ে পরিষ্কার। ids=1&ids=2 হয়ে যায় array।
+@ [FromHeader(Name = "X-Device")] string? device
+Reads one header. The ? says it may be missing. Without the ? a missing header gives 400.
+একটা header পড়ে। ? মানে না-ও থাকতে পারে। ? না দিলে header না থাকলে 400।
+@ [FromServices] Prices prices
+This does not come from the request at all. It comes from the DI box of your app.
+এটা request থেকে আসেই না। আসে আপনার app-এর DI বাক্স থেকে।
+@ [FromForm] string title, IFormFile file
+A file cannot travel inside JSON nicely, so it comes as a form. IFormFile gives its name, its size and its bytes.
+File সহজে JSON-এ যায় না, তাই form হিসেবে আসে। IFormFile দেয় নাম, size আর byte।
+# 35
+How to choose: start with scoped. Use singleton only for things that hold no user data and are safe for many users at once, like a cache. Use transient for small helpers with no memory.
+বাছবেন কীভাবে: scoped দিয়ে শুরু করুন। Singleton শুধু তার জন্য যা user-এর data রাখে না ও অনেকে একসঙ্গে ব্যবহার করলেও নিরাপদ, যেমন cache। Transient ছোট helper-এর জন্য, যার কিছু মনে রাখার নেই।
+Look at the result: both tables in one request have the same number. In request 2 the table is new, but the kitchen is the same.
+ফল দেখুন: এক request-এ দুই table-এর নম্বর একই। Request 2-তে table নতুন, কিন্তু kitchen আগেরটাই।
+@ builder.Services.AddScoped<Table>();
+Every class that asks for a Table during one request gets the same object. That is why one DbContext can save the work of three services together.
+এক request-এর ভেতরে যে class-ই Table চায়, একই object পায়। তাই এক DbContext তিন service-এর কাজ একসঙ্গে save করতে পারে।
+@ builder.Host.UseDefaultServiceProvider(o => o.ValidateScopes = true);
+In Development this is on by itself. Here we turn it on everywhere, so a wrong lifetime gives an error and not a quiet bug.
+Development-এ এটা নিজে থেকেই চালু। এখানে সব জায়গায় চালু করলাম, যাতে ভুল মেয়াদে চুপচাপ bug না হয়ে error আসে।
+@ public class Report(IServiceScopeFactory scopes)
+Report lives forever, a Table lives one request. So Report must not hold a Table. It holds the factory and makes a scope when it works.
+Report সারাজীবন বাঁচে, Table বাঁচে এক request। তাই Report Table ধরে রাখতে পারে না। সে factory রাখে, কাজের সময় scope বানায়।
+@ using var scope = scopes.CreateScope();
+using closes the scope at the end. Everything made inside it, also a DbContext, is closed too.
+using শেষে scope বন্ধ করে। ভেতরে যা বানানো হয়েছে, DbContext-ও, সব বন্ধ হয়।
+# 36
+EF Core watches the objects it gave you. When you change one and call SaveChangesAsync, it writes only the changed columns. This is called change tracking.
+EF Core যে object দেয় তার উপর চোখ রাখে। বদলে SaveChangesAsync ডাকলে শুধু বদলানো column লেখে। একে বলে change tracking।
+Look at the SQL in the result. You wrote no JOIN, but a.Customer!.Name made one. Always read this SQL while you are learning.
+ফলের SQL দেখুন। আপনি JOIN লেখেননি, কিন্তু a.Customer!.Name একটা বানিয়েছে। শেখার সময় সবসময় এই SQL পড়ুন।
+@ public Customer? Customer { get; set; }
+This is called a navigation property. It is not a column. The real column is CustomerId. Navigation lets you walk from one table to the other in C#.
+একে বলে navigation property। এটা column নয়। আসল column হলো CustomerId। এটা দিয়ে C#-এ এক table থেকে আরেকটায় যাওয়া যায়।
+@ b.Entity<Account>().HasIndex(a => a.Number).IsUnique();
+The last guard is the database. If two people open the same number in the same moment, AnyAsync may miss it, the unique index will not.
+শেষ পাহারা database। দুইজন একই মুহূর্তে একই নম্বর খুললে AnyAsync ধরতে না-ও পারে, unique index ধরবেই।
+@ .Select(a => new AccountDto(a.Id, a.Number, a.Balance, a.Customer!.Name))
+Select before the query runs. The database sends 4 columns and not whole tables. No tracking is needed either.
+Query চলার আগেই Select। Database পুরো table নয়, 4টা column পাঠায়। Tracking-ও লাগে না।
+@ await db.SaveChangesAsync(stop);
+One call, one transaction. If the account fails, the customer is not saved either.
+এক ডাক, এক transaction। Account ব্যর্থ হলে customer-ও save হয় না।
+@ public async Task<IActionResult> Close(int id, CancellationToken stop)
+stop is a signal. When the user closes the app in the middle, the query stops too and the database does not work for nobody.
+stop একটা সংকেত। User মাঝপথে app বন্ধ করলে query-ও থামে, database কারও জন্য বৃথা খাটে না।
+# 37
+IQueryable is a question that is not asked yet. Each Where and OrderBy only adds words to it. The database works once, at ToListAsync.
+IQueryable হলো এখনো না-করা প্রশ্ন। প্রতিটা Where ও OrderBy শুধু তাতে শব্দ যোগ করে। Database একবারই কাজ করে, ToListAsync-এ।
+Page 50,000 with Skip is slow, because the database must read and throw away all rows before it. Keyset jumps there with the index.
+Skip দিয়ে 50,000 নম্বর page ধীর, কারণ আগের সব row পড়ে ফেলে দিতে হয়। Keyset index দিয়ে সরাসরি লাফ দেয়।
+@ IQueryable<Product> list = db.Products.AsNoTracking();
+Tracking is for changing. For a list you only read, so turn it off.
+Tracking লাগে বদলানোর জন্য। List শুধু পড়েন, তাই বন্ধ রাখুন।
+@ "-price" => list.OrderByDescending(p => p.Price).ThenBy(p => p.Id),
+Many products have the same price. Without a second rule the database may mix them, and one product shows on two pages.
+অনেক product-এর দাম এক। দ্বিতীয় নিয়ম না দিলে database এলোমেলো করতে পারে, তখন এক product দুই page-এ আসে।
+@ int total = await list.CountAsync(stop);
+The app needs the total to draw 'page 2 of 167'. On very big tables this count is slow. Then use keyset and skip the total.
+'167-এর মধ্যে 2 নম্বর page' দেখাতে total লাগে। খুব বড় table-এ এই গোনা ধীর। তখন keyset নিন, total বাদ দিন।
+@ [Range(1, 100)] int Size = 3
+A limit for the caller. Without it one person asks for size=1000000 and your server falls.
+যে চায় তার জন্য সীমা। না দিলে কেউ size=1000000 চাইবে, আর আপনার server পড়ে যাবে।
+# 38
+Three doors: the size limit, the type list, and the first bytes. The file name and the Content-Type are only words from the user. Anybody can write 'photo.png' on a virus.
+তিনটা দরজা: size-এর সীমা, type-এর তালিকা, আর প্রথম byte। File-এর নাম ও Content-Type শুধু user-এর কথা। Virus-এর গায়েও 'photo.png' লেখা যায়।
+With many servers do not save on the disk of one server. Use S3, Azure Blob or MinIO, and keep only the name in the database.
+অনেক server থাকলে এক server-এর disk-এ রাখবেন না। S3, Azure Blob বা MinIO নিন, database-এ শুধু নামটা রাখুন।
+@ [".pdf"] = [0x25, 0x50, 0x44, 0x46],
+These four numbers are the letters %PDF. Every true PDF starts with them.
+এই চারটা সংখ্যা হলো %PDF অক্ষর। প্রতিটা আসল PDF এটা দিয়ে শুরু হয়।
+@ string id = Guid.NewGuid().ToString("N") + ext;
+A random name. Two users can both upload 'bill.pdf', and nobody can guess the address of another file.
+এলোমেলো নাম। দুই user-ই 'bill.pdf' দিতে পারে, আর কেউ অন্যের file-এর address আন্দাজ করতে পারে না।
+@ await input.CopyToAsync(output, stop);
+The file flows from the network to the disk in small pieces. A 5 MB file never sits in memory as one block.
+File ছোট ছোট টুকরোয় network থেকে disk-এ যায়। 5 MB একবারে memory-তে বসে না।
+@ return path.StartsWith(folder + Path.DirectorySeparatorChar) && File.Exists(path) ? path : null;
+GetFullPath removes all ../ first. If the result is not inside our folder, the answer is null. This attack is called path traversal.
+GetFullPath আগে সব ../ মিটিয়ে দেয়। ফল আমাদের folder-এর ভেতরে না হলে উত্তর null। এই আক্রমণের নাম path traversal।
+@ enableRangeProcessing: true
+Lets a phone continue a broken download, or jump inside a video. The answer number is then 206.
+Phone মাঝখানে কেটে যাওয়া download আবার চালাতে পারে, video-তে লাফ দিতে পারে। তখন উত্তরের নম্বর 206।
+# 39
+A patch looks like this: [ { "op": "replace", "path": "/phone", "value": "019..." } ]. op is the action, path is the field, value is the new value.
+Patch দেখতে এমন: [ { "op": "replace", "path": "/phone", "value": "019..." } ]। op হলো কাজ, path হলো field, value হলো নতুন মান।
+The rule of this lesson: never patch the entity itself. Patch a small copy with only the allowed fields, check it, then save.
+এই lesson-এর নিয়ম: entity সরাসরি patch করবেন না। শুধু অনুমতি দেওয়া field-এর ছোট copy patch করুন, যাচাই করুন, তারপর save।
+@ public IActionResult Patch(JsonPatchDocument<EditCustomer> patch)
+The type is EditCustomer, not Customer. So a step for /isVip finds no such field and is refused. Look at the fourth result.
+Type হলো EditCustomer, Customer নয়। তাই /isVip-এর কাজ এমন field পায় না, বাতিল হয়। চতুর্থ ফল দেখুন।
+@ patch.ApplyTo(copy, error => ModelState.AddModelError("patch", error.ErrorMessage));
+Runs the steps one by one. A wrong path goes to ModelState and not to a 500 error.
+কাজগুলো এক এক করে চালায়। ভুল path হলে 500 নয়, ModelState-এ যায়।
+@ if (!ModelState.IsValid || !TryValidateModel(copy)) return ValidationProblem();
+The automatic check saw only the steps. Now we check the finished copy with [Required] and the others.
+নিজে থেকে হওয়া যাচাই শুধু ধাপগুলো দেখেছে। এখন তৈরি copy-টা [Required] দিয়ে যাচাই করি।
+# 40
+Why two tokens? The access token is checked without the database, so it is fast, but you cannot take it back. The refresh token is in the database, so you can close it at any time.
+দুইটা token কেন? Access token database ছাড়াই যাচাই হয়, তাই দ্রুত, কিন্তু ফিরিয়ে নেওয়া যায় না। Refresh token database-এ থাকে, তাই যেকোনো সময় বন্ধ করা যায়।
+The thief and the real user both have token A. Whoever comes second shows the theft. Then both must log in again, and only the real user knows the password.
+চোর আর আসল user দুজনের কাছেই token A। যে পরে আসে সে-ই চুরি ধরিয়ে দেয়। তখন দুজনকেই আবার login করতে হয়, আর password জানে শুধু আসল user।
+@ public required string Hash { get; set; }
+If someone steals the table, he gets only hashes. A hash cannot be turned back into the token.
+কেউ table চুরি করলেও শুধু hash পায়। Hash থেকে token ফেরত বানানো যায় না।
+@ int won = await db.Tokens.Where(t => t.Id == old.Id && t.UsedAt == null).ExecuteUpdateAsync(s => s.SetProperty(t => t.UsedAt, DateTime.UtcNow));
+One UPDATE with a condition. It returns how many rows changed. 1 means we were first, 0 means it was already used.
+শর্তসহ একটা UPDATE। কয়টা row বদলাল তা ফেরত দেয়। 1 মানে আমরা প্রথম, 0 মানে আগেই ব্যবহার হয়েছে।
+@ await CloseFamilyAsync(old.Family);
+Family is the number of one login on one phone. Closing it logs out this phone, but not the laptop.
+Family হলো এক phone-এর এক login-এর নম্বর। বন্ধ করলে এই phone বের হয়, laptop নয়।
+@ string refresh = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+32 safe random bytes. Never use Random or a Guid you made by hand for secrets.
+32টা নিরাপদ এলোমেলো byte। গোপন জিনিসে Random ব্যবহার করবেন না।
+# 41
+See the first result: 20 people, one database read. HybridCache lets the first one work and the other 19 wait for the same answer. Without this, a popular page can break the database. It is called a cache stampede.
+প্রথম ফল দেখুন: 20 জন, database পড়া একবার। HybridCache প্রথমজনকে কাজ করতে দেয়, বাকি 19 জন একই উত্তরের অপেক্ষা করে। এটা না থাকলে জনপ্রিয় page database ভেঙে দিতে পারে। একে বলে cache stampede।
+What to cache: things read often and changed seldom, like products, branches, exchange rates. What not: an account balance. An old balance is a wrong balance.
+কী cache করবেন: যা বেশি পড়া হয়, কম বদলায়, যেমন product, branch, exchange rate। কী নয়: account balance। পুরোনো balance মানে ভুল balance।
+@ Expiration = TimeSpan.FromMinutes(10), LocalCacheExpiration = TimeSpan.FromMinutes(1)
+Two clocks: 10 minutes in Redis, 1 minute in the memory of this server. The short one keeps servers from being different for long.
+দুটো ঘড়ি: Redis-এ 10 মিনিট, এই server-এর memory-তে 1 মিনিট। ছোটটার জন্য server-গুলো বেশিক্ষণ আলাদা থাকে না।
+@ await cache.GetOrCreateAsync($"product:{id}",
+Read it as: give me product:1, and if you do not have it, run this function and keep the answer.
+এভাবে পড়ুন: product:1 দাও, না থাকলে এই function চালাও আর উত্তরটা রেখে দাও।
+@ await cache.RemoveAsync($"product:{id}", stop);
+After a change the next reader goes to the database once and gets the fresh price.
+বদলের পর পরের পাঠক একবার database-এ যায়, তাজা দাম পায়।
+@ .SetVaryByQuery("currency")
+USD and EUR are two different answers, so they need two places in the cache.
+USD আর EUR দুটো আলাদা উত্তর, তাই cache-এ দুটো জায়গা লাগে।
+# 42
+Without this, the last writer wins in silence. Salma sets the limit to 70000, Rahim saves his old screen, and Salma's work is gone. This is called a lost update.
+এটা না থাকলে শেষে যে লেখে সে-ই চুপচাপ জেতে। Salma limit দিল 70000, Rahim পুরোনো পর্দা থেকে save করল, Salma-র কাজ শেষ। একে বলে lost update।
+It is called optimistic concurrency: we lock nothing and hope for the best, but we check at the moment of saving.
+একে বলে optimistic concurrency: কিছুই lock করি না, ভালো হবে ধরে নিই, কিন্তু save-এর মুহূর্তে যাচাই করি।
+@ return http.Request.Headers.IfNoneMatch == tag ? Results.StatusCode(304) : Results.Ok(new { x.Id, x.Amount });
+304 means 'use the copy you have'. It has no body, so it saves the user's data pack.
+304 মানে 'তোমার কাছে যা আছে তা-ই চালাও'। Body নেই, তাই user-এর MB বাঁচে।
+@ db.Entry(x).Property(l => l.Version).OriginalValue = seen;
+We tell EF Core which version the user saw. EF Core puts that number into the WHERE of the UPDATE.
+User কোন version দেখেছিল তা EF Core-কে বলি। EF Core সেই নম্বর UPDATE-এর WHERE-এ বসায়।
+@ catch (DbUpdateConcurrencyException)
+The UPDATE changed 0 rows, so the version was different. EF Core throws, and we answer 412.
+UPDATE 0টা row বদলেছে, মানে version আলাদা ছিল। EF Core exception দেয়, আমরা 412 দিই।
+# 43
+Most changes need no new version. Only a change that breaks an old app does. Keep at most two versions alive, because each one must be tested.
+বেশির ভাগ বদলে নতুন version লাগে না। শুধু যে বদলে পুরোনো app ভাঙে তাতেই লাগে। একসঙ্গে দুটোর বেশি version রাখবেন না, কারণ প্রতিটাই test করতে হয়।
+Both versions use the same service and the same database. Only the DTO at the door is different. Never copy the whole project.
+দুই version একই service ও একই database ব্যবহার করে। শুধু দরজার DTO আলাদা। পুরো project copy করবেন না।
+@ o.ReportApiVersions = true;
+Adds the headers api-supported-versions and api-deprecated-versions. A good client can read them and warn its team.
+api-supported-versions ও api-deprecated-versions header যোগ করে। ভালো client তা পড়ে নিজের team-কে সতর্ক করতে পারে।
+@ .HasDeprecatedApiVersion(new ApiVersion(1))
+Deprecated means: it still works, but it is old, please move.
+Deprecated মানে: এখনো চলে, কিন্তু পুরোনো, দয়া করে সরে যান।
+@ .MapToApiVersion(2);
+The address is the same, the version picks the method.
+Address একই, কোন method চলবে তা version ঠিক করে।
+# 44
+CORS is a rule for browsers only. curl, Postman and other servers ignore it. It protects your users from bad websites, it does not replace login.
+CORS শুধু browser-এর নিয়ম। curl, Postman ও অন্য server তা মানে না। এটা user-কে খারাপ website থেকে বাঁচায়, login-এর বদলি নয়।
+Behind Nginx or a load balancer every request seems to come from one IP. Then use UseForwardedHeaders with your proxy's address, or all users share one limit.
+Nginx বা load balancer-এর পেছনে সব request এক IP থেকে মনে হয়। তখন proxy-র address দিয়ে UseForwardedHeaders দিন, নয়তো সব user এক সীমা ভাগ করবে।
+@ RateLimitPartition.GetSlidingWindowLimiter(
+A partition is one counter for one caller. Rahim using all his 100 does not hurt Salma.
+Partition মানে একজনের জন্য একটা counter। Rahim তার 100 শেষ করলে Salma-র ক্ষতি নেই।
+@ PermitLimit = 3, Window = TimeSpan.FromMinutes(1)
+Three tries, then wait for the next minute. Guessing a password would take years.
+তিনবার চেষ্টা, তারপর পরের মিনিটের অপেক্ষা। Password আন্দাজ করতে বছর লেগে যাবে।
+@ o.AddConcurrencyLimiter("report", c => { c.PermitLimit = 2; c.QueueLimit = 5; });
+This one counts how many run now, not how many per minute. Good for slow work.
+এটা মিনিটে কতবার তা নয়, এখন কয়টা চলছে তা গোনে। ধীর কাজের জন্য ভালো।
+@ .WithOrigins("https://app.mybank.com")
+The full address with https and without a slash at the end. 'http' or a slash makes it another origin.
+https-সহ পুরো address, শেষে slash ছাড়া। 'http' বা slash দিলে তা আলাদা origin।
+# 45
+A Channel is a pipe inside your program. One side writes, the other side reads. It is safe with many threads.
+Channel হলো program-এর ভেতরের একটা পাইপ। এক পাশে লেখে, অন্য পাশে পড়ে। অনেক thread-এও নিরাপদ।
+BackgroundService is a class that lives beside your API and works on its own. .NET starts it and tells it when to stop.
+BackgroundService এমন class যা API-র পাশে থেকে নিজে কাজ করে। .NET তাকে শুরু করে, আর কখন থামতে হবে তা জানায়।
+@ return Results.Accepted($"/reports/{job.Id}", new { job.Id, status = "waiting" });
+202 means: I took your order, it is not finished. The Location header says where to look.
+202 মানে: order নিয়েছি, এখনো শেষ হয়নি। কোথায় দেখবেন তা Location header বলে।
+@ Channel.CreateBounded<Job>(100);
+Bounded means it has a limit. When 100 jobs wait, we say 503 honestly and do not eat all memory.
+Bounded মানে সীমা আছে। 100টা কাজ জমলে সোজাসুজি 503 বলি, সব memory খাই না।
+@ await using var scope = scopes.CreateAsyncScope();
+The worker is a singleton. A DbContext is scoped. So each job opens its own scope.
+Worker হলো singleton, DbContext scoped। তাই প্রতিটা কাজ নিজের scope খোলে।
+@ catch (Exception e) when (e is not OperationCanceledException)
+If an exception leaves ExecuteAsync, the whole app stops by default. So catch it for each job. A cancel is let through, because it means the app is closing.
+ExecuteAsync থেকে exception বের হলে পুরো app থেমে যায়। তাই প্রতি কাজে ধরুন। Cancel-কে যেতে দিন, কারণ তা মানে app বন্ধ হচ্ছে।
+# 46
+The app makes the key, one for each click on Pay, and keeps it for every retry of that click. A new click gets a new key.
+Key বানায় app, Pay-এ প্রতি চাপে একটা, আর সেই চাপের প্রতিটা retry-তে একই key পাঠায়। নতুন চাপে নতুন key।
+Idempotent is a long word for: doing it again changes nothing.
+Idempotent মানে সহজে: আবার করলেও কিছু বদলায় না।
+@ if (await db.Keys.AsNoTracking().SingleOrDefaultAsync(k => k.Key == key, stop) is { } seen) return Answer(seen, hash);
+The normal retry stops here. The answer is read from the table, and the account is not touched.
+সাধারণ retry এখানেই থামে। উত্তর table থেকে পড়া হয়, account ছোঁয়া হয় না।
+@ .ExecuteUpdateAsync(s => s.SetProperty(a => a.Balance, a => a.Balance - body.Amount), stop);
+The check and the change are one SQL command. The balance can never go below zero, even with many requests together.
+যাচাই আর বদল এক SQL command-এ। অনেক request একসঙ্গে এলেও balance শূন্যের নিচে যায় না।
+@ catch (DbUpdateException)
+Two equal requests came in the same moment and both passed step 1. The unique index lets only one save. The other rolls back and gives the winner's answer.
+দুটো একই request একই মুহূর্তে এসে step 1 পার হয়েছে। Unique index শুধু একটাকে save করতে দেয়। অন্যটা পিছিয়ে গিয়ে জয়ীর উত্তর দেয়।
+@ : Results.Problem("This key was used for another payment", statusCode: 422);
+The same key with another amount is a bug in the app. Say it loudly, do not pay.
+একই key-তে অন্য amount মানে app-এ bug। জোরে বলুন, টাকা কাটবেন না।
+# 47
+yield return gives one item and waits until the caller wants the next. So only a few rows live in memory at one time.
+yield return একটা জিনিস দিয়ে অপেক্ষা করে, পরেরটা চাইলে আবার দেয়। তাই একসঙ্গে অল্প কয়টা row memory-তে থাকে।
+Server-Sent Events go one way: server to browser. The browser connects again by itself. For both ways, like a chat, use SignalR.
+Server-Sent Events একমুখী: server থেকে browser। কেটে গেলে browser নিজে আবার জোড়ে। দুই দিকে, যেমন chat, SignalR নিন।
+@ static async IAsyncEnumerable<Row> Rows(int count, [EnumeratorCancellation] CancellationToken stop)
+A method that gives many answers, one after another. The word in [ ] connects the cancel signal of the request to it.
+এমন method যা একটার পর একটা অনেক উত্তর দেয়। [ ] এর শব্দটা request-এর থামার সংকেত এতে জুড়ে দেয়।
+@ TypedResults.ServerSentEvents(Rates(stop))
+.NET 10 writes the right format for you: event, id and data lines. Look at the result.
+.NET 10 ঠিক format-টা নিজে লেখে: event, id ও data লাইন। ফল দেখুন।
+@ yield return new SseItem<decimal>(rate, "usd") { EventId = i.ToString() };
+The id helps after a break. The browser sends the last id it saw, and you can go on from there.
+কেটে গেলে id কাজে লাগে। Browser শেষ দেখা id পাঠায়, আপনি সেখান থেকে চালাতে পারেন।
+# 48
+Structured log means: the words and the values are kept apart. Then you can ask 'all refused payments with Amount over 4000'. With $"..." you get only one long text.
+Structured log মানে কথা আর মান আলাদা রাখা। তখন বলতে পারেন 'Amount 4000-এর বেশি সব বাতিল payment দেখাও'। $"..." দিলে পান শুধু একটা লম্বা লেখা।
+Levels: Information for normal steps, Warning for strange but handled, Error for failed work, Critical for wake somebody up.
+Level: স্বাভাবিক ধাপে Information, অদ্ভুত কিন্তু সামলানো হয়েছে Warning, কাজ ব্যর্থ Error, কাউকে ঘুম থেকে তুলতে হবে Critical।
+@ builder.Logging.ClearProviders().AddJsonConsole(o => o.IncludeScopes = false);
+The app only writes to the console. Docker or systemd collects it. The app should not care where logs go.
+App শুধু console-এ লেখে। Docker বা systemd তা জোগাড় করে। Log কোথায় যায় তা app-এর চিন্তা নয়।
+@ app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
+Predicate false means: run no checks, only answer. If you check the database here, one database problem restarts all your servers, and that helps nobody.
+Predicate false মানে: কোনো check চালাবে না, শুধু উত্তর দেবে। এখানে database দেখলে database-এর এক সমস্যায় সব server restart হবে, তাতে কারও লাভ নেই।
+@ [LoggerMessage(1001, LogLevel.Information, "Payment of {Amount} done for {Phone}")]
+A source generator writes this method while you build. It is faster and the message lives in one place with its own number.
+Build-এর সময় source generator এই method লেখে। দ্রুত, আর message এক জায়গায় নিজের নম্বর নিয়ে থাকে।
+@ Refused = meter.CreateCounter<int>("payments.refused");
+A counter only goes up. A dashboard draws it and an alarm rings when it climbs too fast.
+Counter শুধু বাড়ে। Dashboard তা আঁকে, আর বেশি দ্রুত বাড়লে alarm বাজে।
+# 49
+Unit tests check one class. These tests check that all parts fit together: the address, the JSON, the login rule and the SQL. A few of them find most real bugs.
+Unit test এক class দেখে। এই test দেখে সব অংশ মেলে কি না: address, JSON, login-এর নিয়ম, SQL। এমন অল্প কয়টাই বেশির ভাগ আসল bug ধরে।
+Here everything is in one file, so the lesson builds the app itself with UseTestServer. In your project WebApplicationFactory does the same with your real Program.cs. See the end of the code.
+এখানে সব এক file-এ, তাই lesson নিজে UseTestServer দিয়ে app বানায়। আপনার project-এ WebApplicationFactory আসল Program.cs দিয়ে একই কাজ করে। Code-এর শেষটা দেখুন।
+@ readonly SqliteConnection connection = new("Data Source=:memory:");
+A database in memory. It is fast and empty for each test. For SQL Server features use Testcontainers, a real server in Docker.
+Memory-র ভেতরে database। দ্রুত, প্রতি test-এ খালি। SQL Server-এর নিজস্ব জিনিস লাগলে Testcontainers নিন, Docker-এ আসল server।
+@ string role = Request.Headers["X-Test-Role"].ToString();
+The test says which role it plays. The real rules (RequireAuthorization, RequireRole) stay on, so they are tested too.
+Test বলে সে কোন role। আসল নিয়ম (RequireAuthorization, RequireRole) চালুই থাকে, তাই সেগুলোরও test হয়।
+@ public class LoanApiTests : IAsyncLifetime
+InitializeAsync runs before each test, DisposeAsync after it. So no test can disturb another.
+InitializeAsync প্রতি test-এর আগে চলে, DisposeAsync পরে। তাই এক test অন্যটাকে বিরক্ত করতে পারে না।
+# 50
+The most common hole in APIs is this one: the user is logged in, but he changes the number in the address and sees another person's data. It is called broken object level authorization, number one on the OWASP API list.
+API-র সবচেয়ে সাধারণ ফাঁক এটা: user login করা, কিন্তু address-এর নম্বর বদলে অন্যের data দেখে ফেলে। এর নাম broken object level authorization, OWASP API তালিকার এক নম্বর।
+You do not need all of it on day one. SAFE comes first and is never optional. Then VISIBLE, because you cannot fix what you cannot see.
+প্রথম দিনেই সব লাগে না। SAFE সবার আগে, বাদ দেওয়া যাবে না। তারপর VISIBLE, কারণ যা দেখেন না তা ঠিকও করতে পারবেন না।
+@ [ ] the owner is checked            WHERE Id = @id AND UserId = @me, not only [Authorize]
+[Authorize] says who you are. It does not say this account is yours. Put the user id in the query itself.
+[Authorize] বলে আপনি কে। এই account আপনার কি না তা বলে না। User id query-র ভেতরেই দিন।
+@ [ ] every address needs login       SetFallbackPolicy(RequireAuthenticatedUser), then AllowAnonymous on a few
+Closed by default. If a new developer forgets [Authorize], the address is still locked.
+শুরুতেই বন্ধ। নতুন কেউ [Authorize] ভুলে গেলেও address তালা দেওয়া থাকে।
+@ [ ] migrations run once, as a step  a migration bundle or a script, not at the start of 5 servers
+When five servers start together, all five would try to change the same table.
+পাঁচ server একসঙ্গে চালু হলে পাঁচটাই একই table বদলাতে চাইবে।
+@ [ ] no .Result and no .Wait()       async all the way
+These block a thread while it waits. With many users no thread is free, and the whole API stands still.
+এগুলো অপেক্ষার সময় thread আটকে রাখে। অনেক user হলে কোনো thread খালি থাকে না, পুরো API দাঁড়িয়ে যায়।
+# 51
+Follow one order: the address reads HTTP things and calls the service. The service brings the products and asks each one to give stock. The product says no if there is not enough. At the end one SaveChanges writes all.
+একটা order অনুসরণ করুন: address HTTP-র জিনিস পড়ে service ডাকে। Service product আনে, প্রতিটাকে stock দিতে বলে। কম থাকলে product নিজেই না বলে। শেষে এক SaveChanges সব লেখে।
+Notice private set everywhere. No other class can write Stock = -5. The only way is Take, and Take has the rule.
+সব জায়গায় private set দেখুন। অন্য কোনো class Stock = -5 লিখতে পারে না। একমাত্র পথ Take, আর নিয়মটা Take-এ।
+@ .RequireAuthenticatedUser().Build());
+Every address needs login, also the one you add tomorrow. Only dev-login has AllowAnonymous. In a real app replace it with the login lesson.
+সব address-এ login লাগে, কাল যেটা বানাবেন সেটাতেও। শুধু dev-login-এ AllowAnonymous। আসল app-এ এর জায়গায় login lesson-এর code দিন।
+@ var products = await db.Products.Where(p => ids.Contains(p.Id)).ToDictionaryAsync(p => p.Id, stop);
+All products with one query. A query inside the foreach would be 20 trips for 20 lines.
+এক query-তে সব product। foreach-এর ভেতরে query দিলে 20 লাইনে 20 বার যাওয়া।
+@ [ConcurrencyCheck] public int Stock { get; private set; } = stock;
+The UPDATE says WHERE Stock = the number I saw. If another buyer changed it, 0 rows match and the answer is 409.
+UPDATE বলে WHERE Stock = আমি যা দেখেছি। অন্য ক্রেতা বদলে ফেললে 0 row মেলে, উত্তর 409।
+@ IQueryable<Order> Mine(string customer) => db.Orders.AsNoTracking().Where(o => o.Customer == customer);
+Every read for a customer starts here, so you cannot forget the owner check. Salma gets 404, not 403. She should not even learn that order 1 exists.
+Customer-এর সব পড়া এখান থেকে শুরু, তাই owner যাচাই ভোলা যায় না। Salma পায় 404, 403 নয়। Order 1 যে আছে সেটাও তার জানার কথা নয়।
+@ UnitPrice = p.Price
+The price is copied into the order. Next month the pen costs 15, but this bill still says 10.
+দামটা order-এ copy হয়। আগামী মাসে pen 15 হলেও এই bill 10-ই দেখাবে।

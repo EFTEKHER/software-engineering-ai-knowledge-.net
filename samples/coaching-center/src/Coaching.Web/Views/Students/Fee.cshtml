@@ -1,0 +1,13 @@
+@model StudentFee
+@{ decimal due = Model.Due((DateOnly)ViewBag.Today); }
+<h1>@Model.Name</h1>
+<p>@Model.Batch, since @Model.Joined.ToString("MMM yyyy")<br>Paid so far: @Model.Paid.ToString("N0")</p>
+<p class="big @(due > 0 ? "due" : "paid")">@(due > 0 ? $"Due {due:N0}" : "Nothing due")</p>
+@if (due > 0)
+{
+  <form asp-action="Fee" asp-route-id="@Model.Id">
+    <input type="hidden" name="formId" value="@Guid.NewGuid()">
+    <label>Amount <input name="amount" type="number" step="1" min="1" value="@due.ToString("0")"></label>
+    <button>Take fee</button>
+  </form>
+}

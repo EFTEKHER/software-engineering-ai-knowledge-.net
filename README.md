@@ -22,7 +22,7 @@ npm run build
 ## What is included
 
 - One map for the whole site (`src/content/catalog.js`): every section and its group. Home, the side menu, group pages and search all read it.
-- **Data & AI** (`#learn/<section>/<lesson>`): over 1100 short English + Bangla lessons in 50 sections (from Python and .NET to Java, PHP, Node.js, Flutter, cyber security, blockchain, quantum computing, browser tests and DevOps; also Angular, Generative AI, agents and RAG, LangChain and LangGraph, .NET middleware, Power BI, Nginx and IIS, Banking Systems and Frontend, where pages and React apps run inside the lesson), each ordered From scratch → Intermediate → Advanced → Job ready. Results and charts come from really running the code: `npm run lessons:run`. `npm run test:data` checks every lesson.
+- **Data & AI** (`#learn/<section>/<lesson>`): over 1200 short English + Bangla lessons in 51 sections (from Python and .NET to Java, PHP, Node.js, Flutter, cyber security, blockchain, quantum computing, browser tests and DevOps; also Angular, Generative AI, agents and RAG, LangChain and LangGraph, .NET middleware, Power BI, Nginx and IIS, Banking Systems and Frontend, where pages and React apps run inside the lesson), each ordered From scratch → Intermediate → Advanced → Job ready. Results and charts come from really running the code: `npm run lessons:run`. `npm run test:data` checks every lesson.
 - 16 modules and all 320 topic entries from the supplied curriculum.
 - Expanded reference chapters for every topic: 720 additional code examples and roughly 5,650 added code lines across the curriculum, with topic-specific mechanics, decisions, edge cases, and bilingual explanations.
 - Chapter contents navigation, within-chapter text/code search, connected-topic links, copy/download controls, and Markdown chapter export.
@@ -157,3 +157,9 @@ health checks, configuration, integration tests and keyset pagination. Reference
 fragments and architectural checklists are labeled separately from complete
 console and ASP.NET Core examples. File/input examples run locally and need the
 specified fixtures or interactive input.
+
+### .NET Full Course, Web API and MVC
+
+`#learn/dotnetfull` follows a full ASP.NET Core syllabus in order (40 lessons). Its first lesson maps every syllabus part to a lesson. The real project is in `samples/coaching-center`, and lessons 33 to 37 show its files.
+
+Lessons are written as plain text and turned into JavaScript by `scripts/add-lessons.py`. Lessons added later to an old section live in `<section>More.js` and have a permanent number `n`, so old links, saved progress and results stay right. Every C# lesson runs on the .NET 10 SDK (`scripts/dotnet_lab.py`); lesson 18 also needs SQL Server in Docker and lesson 29 builds a real Angular app.

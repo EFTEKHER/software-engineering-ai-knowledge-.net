@@ -1,0 +1,603 @@
+# 1
+You learn code with your fingers. Reading a lesson feels easy, writing it from memory is the real test. After each lesson close the page and build it again.
+Code শেখা যায় আঙুল দিয়ে। Lesson পড়া সহজ লাগে, না দেখে লেখাই আসল পরীক্ষা। প্রতি lesson-এর পর page বন্ধ করে আবার বানান।
+@ A GOOD PLAN: one lesson a day. Read, type the code yourself, break it, repair it. 40 days for this section.
+Break it on purpose: remove one line and read the error. Later, when the same error comes at work, you will know it.
+ইচ্ছা করে ভাঙুন: একটা লাইন মুছে error-টা পড়ুন। পরে অফিসে একই error এলে চিনে ফেলবেন।
+# 2
+The big difference is small: ASP.NET Core does nothing that you did not ask for. An empty app has no login, no sessions, no static files. You add each thing in Program.cs.
+বড় পার্থক্যটা ছোট: আপনি না চাইলে ASP.NET Core কিছুই করে না। খালি app-এ login নেই, session নেই, static file নেই। প্রতিটা জিনিস Program.cs-এ যোগ করেন।
+@ VERSIONS: an even number = LTS, 3 years of support.   .NET 8 (2023)   .NET 10 (November 2025)
+Banks and offices take LTS versions, so they do not have to update every year.
+Bank আর office LTS version নেয়, যাতে প্রতি বছর update করতে না হয়।
+@ page            .aspx + events    controller + Razor   controller + Razor, Razor Pages, Blazor, API
+WebForms made a web page feel like a Windows program: a button had a Click event. It looked easy, but the page carried all its state with it and became huge.
+WebForms-এ web page যেন Windows program: button-এর Click event ছিল। দেখতে সহজ, কিন্তু page নিজের সব state বয়ে বেড়াত আর বিশাল হতো।
+@ C# 14  field             a property with a check, no extra variable
+Example: public string Name { get; set => field = value.Trim(); }
+উদাহরণ: public string Name { get; set => field = value.Trim(); }
+# 3
+Program.cs has two halves. Before Build you collect things (services). After Build you put the request path in order (middleware and addresses).
+Program.cs দুই ভাগ। Build-এর আগে জিনিস জোগাড় করেন (service)। Build-এর পরে request-এর পথ সাজান (middleware ও address)।
+@ var builder = WebApplication.CreateBuilder(args);
+One line does much: it reads appsettings.json, turns on logs, makes the DI box and prepares Kestrel.
+এক লাইনে অনেক কাজ: appsettings.json পড়ে, log চালু করে, DI বাক্স বানায়, Kestrel তৈরি করে।
+@ app.MapGet("/",
+When a GET comes for the address /, run this function. What it returns goes to the browser.
+/ address-এ GET এলে এই function চালাও। যা ফেরত দেয় তা browser-এ যায়।
+@ "environmentVariables": { "ASPNETCORE_ENVIRONMENT": "Development" }
+Development shows detailed errors. The server has no launchSettings, so there the environment is Production by itself. Good, that is safe.
+Development-এ বিস্তারিত error দেখায়। Server-এ launchSettings নেই, তাই সেখানে নিজে থেকেই Production। ভালো, এটাই নিরাপদ।
+# 4
+Look at the second result. That is the whole secret of the web: a status line, headers, an empty line, then the body.
+দ্বিতীয় ফল দেখুন। Web-এর পুরো রহস্য এটাই: status লাইন, header, ফাঁকা লাইন, তারপর body।
+@ app.Run(async (HttpContext http) =>
+HttpContext holds one visit: the request, the answer, the user and the services. A new one is made for each request.
+HttpContext এক visit-এর সব রাখে: request, উত্তর, user, service। প্রতি request-এ নতুন একটা হয়।
+@ if (!int.TryParse(req.Query["a"], out int a) | !int.TryParse(req.Query["b"], out int b))
+Everything from outside is text. TryParse turns it into a number and says false if it cannot. It never throws.
+বাইরে থেকে আসা সবকিছু লেখা। TryParse তাকে সংখ্যা বানায়, না পারলে false বলে। Exception দেয় না।
+@ res.StatusCode = StatusCodes.Status400BadRequest;
+Once the first letter of the body has left, the status can no longer be changed. So decide first, write later.
+Body-র প্রথম অক্ষর চলে গেলে status আর বদলানো যায় না। তাই আগে ঠিক করুন, পরে লিখুন।
+@ string body = await reader.ReadToEndAsync();
+The body comes as a stream, piece by piece. You can read it only once.
+Body আসে stream হয়ে, টুকরো টুকরো। একবারই পড়া যায়।
+# 5
+A rule decides if the address fits. It is not validation. When the rule says no, the user gets 404, not 'the month is wrong'. Use rules to tell two addresses apart, and validation for good messages.
+নিয়ম ঠিক করে address মেলে কি না। এটা validation নয়। না মিললে user 404 পায়, 'মাস ভুল' নয়। দুই address আলাদা করতে নিয়ম দিন, ভালো message দিতে validation।
+@ app.MapGet("/products/{id?}", (int? id) =>
+The ? must stand in both places: in the address and at the type. Otherwise .NET complains.
+? দুই জায়গাতেই লাগে: address-এ আর type-এ। না হলে .NET আপত্তি করে।
+@ {id:int:min(1)}
+Rules stand in a row. All of them must say yes.
+নিয়ম পাশাপাশি বসে। সবগুলোকেই হ্যাঁ বলতে হবে।
+@ app.MapGet("/shop/{**rest}", (string? rest) =>
+Two stars take everything to the end, with all the slashes. Good for old links and file paths.
+দুটো তারা শেষ পর্যন্ত সব নেয়, slash-সহ। পুরোনো link ও file path-এর জন্য ভালো।
+@ public class MonthRule : IRouteConstraint
+One method: Match gives true or false. After you give it the name 'month' you can use it like :int.
+এক method: Match দেয় true বা false। 'month' নাম দেওয়ার পর :int-এর মতোই ব্যবহার করা যায়।
+# 6
+Content root is the folder of your whole project. Web root is wwwroot inside it. The world sees only the web root.
+Content root হলো পুরো project-এর folder। Web root হলো তার ভেতরের wwwroot। বাইরের লোক শুধু web root দেখে।
+@ app.UseDefaultFiles();
+It only changes the address from / to /index.html. The next line then sends the file. In the wrong order you get 404.
+এটা শুধু / কে /index.html বানায়। পরের লাইন file পাঠায়। উল্টো ক্রমে দিলে 404।
+@ CacheControl = "public,max-age=604800"
+604800 seconds are 7 days. The next visit needs no download. When you change the file, give it a new address: asp-append-version does it in MVC.
+604800 সেকেন্ড মানে 7 দিন। পরের বার download লাগে না। File বদলালে নতুন address দিন: MVC-তে asp-append-version তা করে।
+@ RequestPath = "/photos"
+The address in the browser is not the name of the folder. You decide both.
+Browser-এর address আর folder-এর নাম এক নয়। দুটোই আপনি ঠিক করেন।
+# 7
+IActionResult or ActionResult<T>? Both can return anything. ActionResult<T> also says the type of the good answer, so OpenAPI can write it down and you may return the object directly. For APIs prefer it.
+IActionResult নাকি ActionResult<T>? দুটোই সব ফেরত দিতে পারে। ActionResult<T> ভালো উত্তরের type-ও বলে, তাই OpenAPI লিখতে পারে, আর object সরাসরি ফেরত দেওয়া যায়। API-তে এটা নিন।
+A good controller is thin: read the request, call a service, choose the answer. Three to six lines for each action.
+ভালো controller পাতলা: request পড়ে, service ডাকে, উত্তর বাছে। প্রতি action তিন থেকে ছয় লাইন।
+@ [Route("[controller]/[action]")]
+The words in [ ] are filled with the names. AnswersController and Text become /answers/text.
+[ ] এর শব্দ নাম দিয়ে ভরে যায়। AnswersController আর Text মিলে /answers/text।
+@ File("id,name\n1,Rahim"u8.ToArray(), "text/csv", "staff.csv");
+Three parts: the bytes, the kind of file, the name for the download. Leave the name out and the browser tries to open it.
+তিন অংশ: byte, file-এর ধরন, download-এর নাম। নাম না দিলে browser খুলে দেখাতে চায়।
+@ public IActionResult Inside(string to) => LocalRedirect(to);
+to comes from the user. LocalRedirect refuses other sites, so nobody can use your link to send people to a bad page.
+to আসে user থেকে। LocalRedirect অন্য site মানে না, তাই আপনার link দিয়ে কেউ মানুষকে খারাপ page-এ পাঠাতে পারে না।
+@ public IActionResult Moved() => RedirectToActionPermanent("Json");
+Take care with 301. The browser remembers it and will not ask you again, even if you change your mind.
+301-এ সাবধান। Browser মনে রাখে, আপনি মত বদলালেও আর জিজ্ঞেস করে না।
+# 8
+Read a lambda with the words 'goes to'. age => age >= 18 means: age goes to 'is age 18 or more?'.
+Lambda পড়ুন 'থেকে পাই' দিয়ে। age => age >= 18 মানে: age থেকে পাই 'age কি 18 বা বেশি?'।
+@ public static string ToTitle(this string text) =>
+Now every string in your program seems to have a method ToTitle. All LINQ methods and all AddXyz methods are made in this way.
+এখন program-এর সব string-এ যেন ToTitle method আছে। সব LINQ method আর সব AddXyz method এভাবেই বানানো।
+@ Func<int, bool> d = age => age >= 18;
+Func: the last type is the answer, the others go in. Action is the same without an answer.
+Func: শেষ type-টা উত্তর, বাকিগুলো ঢোকে। Action একই, শুধু উত্তর নেই।
+@ phones.TryGetValue("Mina", out var phone)
+phones["Mina"] would throw, because she is not there. TryGetValue asks politely.
+phones["Mina"] দিলে exception হতো, কারণ সে নেই। TryGetValue ভদ্রভাবে জিজ্ঞেস করে।
+@ public IReadOnlyList<Person> Staff => staff;
+If you give out the List itself, any code can add a person and forget to set the department.
+List-টাই দিয়ে দিলে যেকোনো code লোক যোগ করে department বসাতে ভুলে যেতে পারে।
+@ public interface ISender { string Send(string text); }
+Only the promise, no code. Tomorrow you add WhatsApp and the foreach does not change.
+শুধু কথা দেওয়া, code নেই। কাল WhatsApp যোগ করলেও foreach বদলায় না।
+# 9
+Most methods take a lambda. s is one sale. s => s.Total > 100 is a question about one sale, and LINQ asks it for each.
+বেশির ভাগ method lambda নেয়। s হলো একটা sale। s => s.Total > 100 হলো এক sale নিয়ে প্রশ্ন, LINQ প্রতিটাকে জিজ্ঞেস করে।
+First or Single? Single says: 'there must be exactly one'. Use it for an id or an email. If there are two, you want to know, because the data is broken.
+First নাকি Single? Single বলে: 'ঠিক একটাই থাকতে হবে'। Id বা email-এ ব্যবহার করুন। দুটো থাকলে আপনার জানা দরকার, কারণ data নষ্ট।
+@ .OrderByDescending(s => s.Total).ThenBy(s => s.Customer)
+First the big total. When two are equal, by name. A second OrderBy would throw the first order away.
+আগে বড় total। দুটো সমান হলে নাম ধরে। দ্বিতীয়বার OrderBy দিলে প্রথম ক্রম মুছে যেত।
+@ sales.GroupBy(s => s.Customer).Select(g => $"{g.Key} {g.Sum(s => s.Total)}")
+One group for each customer. g.Key is the name, and g itself is the list of his sales.
+প্রতি customer-এর এক দল। g.Key হলো নাম, আর g নিজেই তার sale-এর list।
+@ customers.LeftJoin(sales, c => c.Name, s => s.Customer,
+Join drops Mina, she bought nothing. LeftJoin keeps her, and s is null for her.
+Join Mina-কে বাদ দেয়, সে কিছু কেনেনি। LeftJoin তাকে রাখে, তার জন্য s হয় null।
+@ var big = sales.Where(s => s.Total > 800);
+Nothing has run here. It is only the question. It runs at Count, ToList or foreach, and it runs again each time.
+এখানে কিছু চলেনি। শুধু প্রশ্নটা। চলে Count, ToList বা foreach-এ, আর প্রতিবার নতুন করে চলে।
+# 10
+ModelState is a notebook with one page for each field: the value that came in and the mistakes. IsValid is false when any page has a mistake.
+ModelState হলো খাতা, প্রতি field-এর এক পাতা: যে মান এসেছে আর তার ভুল। কোনো পাতায় ভুল থাকলে IsValid false।
+See the third call: somebody sent Status=approved, but the answer says 'new'. BindNever did its work.
+তৃতীয় call দেখুন: কেউ Status=approved পাঠিয়েছে, তবু উত্তরে 'new'। BindNever তার কাজ করেছে।
+@ [StringLength(40, MinimumLength = 3, ErrorMessage = "{0}: {2} to {1} letters")]
+The numbers in { } are the parts of the rule: 0 is the name, 1 the maximum, 2 the minimum.
+{ } এর সংখ্যা নিয়মের অংশ: 0 হলো নাম, 1 সর্বোচ্চ, 2 সর্বনিম্ন।
+@ [Phone]                                 public string? Phone { get; set; }
+Only [Required] says 'must be there'. All other rules are silent when the field is empty.
+শুধু [Required] বলে 'থাকতেই হবে'। Field খালি হলে বাকি সব নিয়ম চুপ থাকে।
+@ [Compare(nameof(Password), ErrorMessage = "The passwords are different")]
+nameof gives the name as text. If you rename the property, this changes too.
+nameof নামটাকে লেখা হিসেবে দেয়। Property-র নাম বদলালে এটাও বদলায়।
+@ ModelState.AddModelError(nameof(loan.Amount), "A car loan is at most 300,000");
+For a rule that attributes cannot say. It goes into the same notebook.
+যে নিয়ম attribute-এ বলা যায় না তার জন্য। একই খাতায় যায়।
+# 11
+Binder or formatter? A binder reads one value from the address or a form. A formatter reads the whole body and is chosen by the header Content-Type.
+Binder নাকি formatter? Binder address বা form থেকে একটা মান পড়ে। Formatter পুরো body পড়ে, আর তাকে বাছা হয় Content-Type header দেখে।
+For one simple type there is a shorter way: give the class a static TryParse method, and .NET uses it by itself.
+একটা সাধারণ type-এর জন্য ছোট উপায় আছে: class-এ static TryParse method দিন, .NET নিজেই ব্যবহার করবে।
+@ o.ModelBinderProviders.Insert(0, new PeriodProvider());
+.NET asks each provider: can you read this type? The first yes wins. So ours stands at place 0.
+.NET প্রতিটা provider-কে জিজ্ঞেস করে: এই type পড়তে পারো? প্রথম হ্যাঁ জেতে। তাই আমাদেরটা 0 নম্বরে।
+@ context.Result = ModelBindingResult.Success(new Period(from, to));
+Here the finished object is handed over. Your action gets a real Period and no text.
+এখানে তৈরি object দেওয়া হয়। Action লেখা নয়, আসল Period পায়।
+@ context.ModelState.AddModelError(context.ModelName, "Write it like 2026-01-01..2026-01-31");
+A bad value is not an exception. Write it into ModelState, and [ApiController] answers 400.
+খারাপ মান exception নয়। ModelState-এ লিখুন, [ApiController] 400 উত্তর দেবে।
+@ if (line.Split(',') is [var name, var marks] && int.TryParse(marks, out int n))
+A list pattern: only when there are exactly two parts, put them into name and marks.
+List pattern: ঠিক দুই অংশ থাকলে তবেই name ও marks-এ রাখে।
+# 12
+Follow Report: Report.cshtml sits in _ReportLayout, and _ReportLayout sits in _Layout. The body travels from the inside to the outside.
+Report অনুসরণ করুন: Report.cshtml বসে _ReportLayout-এ, আর _ReportLayout বসে _Layout-এ। Body ভেতর থেকে বাইরে যায়।
+Partial or component? Partial: the data is already in the page. Component: it brings its own data. A cart number in the header is a component.
+Partial নাকি component? Partial: data page-এই আছে। Component: নিজের data নিজে আনে। Header-এর cart সংখ্যা হলো component।
+@ @section Side { @RenderSection("Side", required: false) <b>report menu</b> }
+A middle layout must hand the section on. If it does not, .NET says that a section was defined but not used.
+মাঝের layout-কে section এগিয়ে দিতে হয়। না দিলে .NET বলে section আছে কিন্তু ব্যবহার হয়নি।
+@ <vc:last-loans count="2" title="Newest" />
+The tag form of a component. LastLoans becomes last-loans. It needs the line @addTagHelper *, app in _ViewImports.
+Component-এর tag রূপ। LastLoans হয় last-loans। _ViewImports-এ @addTagHelper *, app লাইন লাগে।
+@ @inject LoanStore Store
+View injection: a view asks for a service. Fine for texts and small helpers, not for real work.
+View injection: view নিজে service চায়। লেখা ও ছোট helper-এর জন্য ঠিক, আসল কাজের জন্য নয়।
+@ <environment include="Development"><p>only on my computer</p></environment>
+Shows a part only in one environment, for example test buttons.
+শুধু এক environment-এ দেখায়, যেমন test button।
+# 13
+An environment is only a name: Development on your computer, Staging for the last test, Production for real users. Your code asks the name and behaves differently.
+Environment শুধু একটা নাম: আপনার computer-এ Development, শেষ পরীক্ষার জন্য Staging, আসল user-এর জন্য Production। Code নামটা জেনে আলাদা আচরণ করে।
+@ builder.Configuration.AddJsonFile("fees.json", optional: true, reloadOnChange: true);
+reloadOnChange means: change the file and the app sees the new value without a restart. IConfiguration and IOptionsMonitor see it, IOptions does not.
+reloadOnChange মানে: file বদলালে restart ছাড়াই app নতুন মান দেখে। IConfiguration ও IOptionsMonitor দেখে, IOptions দেখে না।
+@ .ValidateOnStart();
+It is better that the app does not start than that it gives loans with MaxLoan 0.
+MaxLoan 0 নিয়ে loan দেওয়ার চেয়ে app চালু না হওয়াই ভালো।
+@ phone = config["Bank:Contact:Phone"],
+A colon steps into the next level of the JSON. In an environment variable write two underscores.
+Colon দিয়ে JSON-এর ভেতরের স্তরে ঢোকা হয়। Environment variable-এ দুটো underscore লিখুন।
+@ GetDebugView()
+Shows every setting and which file it came from. Great when a value is wrong. Never open it live, it shows secrets.
+প্রতিটা setting আর তা কোন file থেকে এল তা দেখায়। মান ভুল হলে দারুণ কাজের। Live-এ কখনো খুলবেন না, secret দেখায়।
+# 14
+You do not need to say all five in every class. Ask one question: 'if the rule changes tomorrow, how many files do I open?' One is good, five is bad.
+প্রতি class-এ পাঁচটাই লাগবে এমন নয়। এক প্রশ্ন করুন: 'কাল নিয়ম বদলালে কয়টা file খুলব?' একটা হলে ভালো, পাঁচটা হলে খারাপ।
+@ class PriceList(IEnumerable<IDiscount> discounts)
+With DI you register each discount: AddScoped<IDiscount, StudentDiscount>(). IEnumerable gives you all of them. A new one needs one new class and one new line.
+DI-তে প্রতিটা discount register করেন: AddScoped<IDiscount, StudentDiscount>()। IEnumerable সবগুলো দেয়। নতুনটার জন্য এক নতুন class আর এক নতুন লাইন।
+@ class FixedDeposit(decimal b) : Account(b);
+It is an Account, but it does not say ICanWithdraw. So nobody can call Withdraw by mistake, the compiler stops him.
+এটা Account, কিন্তু ICanWithdraw বলে না। তাই ভুলে কেউ Withdraw ডাকতে পারে না, compiler থামায়।
+@ interface IPrinter { string Print(string s); }
+A class that only prints asks for IPrinter. In a test you write one small method and not three.
+যে class শুধু print করে সে শুধু IPrinter চায়। Test-এ তিনটা নয়, একটা ছোট method লেখেন।
+# 15
+Look at the last two lines of the code. Before, the important code pointed to the tool. After, the tool points to the interface of the important code. The arrow is turned around, and that is why it is called inversion.
+Code-এর শেষ দুই লাইন দেখুন। আগে জরুরি code tool-এর দিকে তাকাত। এখন tool তাকায় জরুরি code-এর interface-এর দিকে। তীরটা উল্টে গেছে, তাই নাম inversion।
+In Clean Architecture this is the whole trick: the interfaces live in the Application project, the tools in Infrastructure.
+Clean Architecture-এর পুরো কৌশল এটাই: interface থাকে Application project-এ, tool থাকে Infrastructure-এ।
+@ public class PaymentService(IPaymentStore store, ISms sms)
+The constructor is an honest list: this is all I need. If it has ten parameters, the class does too much.
+Constructor একটা সৎ তালিকা: আমার এগুলোই লাগে। দশটা parameter হলে class বেশি কাজ করছে।
+@ services.AddTransient<ISms, TwoCompanies>();
+Left the promise, right the real class. TwoCompanies needs a RobiSms, and the box finds that too.
+বাঁয়ে কথা, ডানে আসল class। TwoCompanies-এর RobiSms লাগে, বাক্স সেটাও খুঁজে দেয়।
+@ scope.ServiceProvider.GetRequiredService<PaymentService>().Pay(200);
+In a web app you never write this line. .NET does it for each controller. Asking the box yourself inside your classes is called service locator, avoid it.
+Web app-এ এই লাইন লেখেন না। .NET প্রতি controller-এর জন্য করে। নিজের class-এর ভেতরে বাক্সকে জিজ্ঞেস করার নাম service locator, এড়িয়ে চলুন।
+@ new PaymentService(new MemoryStore(), fake).Pay(50);
+This is why we did it. The test runs in a millisecond, costs nothing and sends nothing.
+এজন্যই এত কিছু। Test এক millisecond-এ চলে, খরচ নেই, কিছু পাঠায় না।
+# 16
+Up does the change, Down takes it back. EF compares your classes with the snapshot file of last time and writes only the difference.
+Up বদলটা করে, Down ফিরিয়ে নেয়। EF আপনার class-কে আগেরবারের snapshot file-এর সঙ্গে মেলায়, শুধু পার্থক্যটা লেখে।
+If you rename a property, EF may think: delete the old column, make a new one. Then the data is gone. Read the file and write RenameColumn yourself.
+Property-র নাম বদলালে EF ভাবতে পারে: পুরোনো column মোছো, নতুন বানাও। তাহলে data শেষ। File পড়ুন, নিজে RenameColumn লিখুন।
+@ b.ApplyConfigurationsFromAssembly(typeof(BankDb).Assembly);
+Finds every IEntityTypeConfiguration in the project. So OnModelCreating stays one line, even with 80 tables.
+Project-এর সব IEntityTypeConfiguration খুঁজে নেয়। তাই 80টা table হলেও OnModelCreating এক লাইন।
+@ t.Property(c => c.Status).HasConversion<string>().HasMaxLength(10);
+In C# an enum, in the table a word. Anybody who reads the table understands it, and a new enum value in the middle breaks nothing.
+C#-এ enum, table-এ শব্দ। যে table দেখে সে-ই বোঝে, আর enum-এর মাঝে নতুন মান দিলে কিছু ভাঙে না।
+@ .OnDelete(DeleteBehavior.Restrict);
+The normal behaviour is Cascade: delete a branch and all its customers go too. In a bank that would be a very bad day.
+সাধারণ আচরণ Cascade: branch মুছলে তার সব customer-ও যায়। Bank-এ সেটা খুব খারাপ দিন।
+@ t.HasData(
+For small fixed lists like branches or countries. Test data goes into UseSeeding.
+Branch বা দেশের মতো ছোট স্থায়ী তালিকার জন্য। Test data যায় UseSeeding-এ।
+# 17
+With 2 students the loop needs 3 queries. With 1000 students it needs 1001. On your computer you feel nothing, live the page takes ten seconds.
+2 জন student-এ loop-এর লাগে 3 query। 1000 জনে 1001। আপনার computer-এ টের পাবেন না, live-এ page দশ সেকেন্ড নেয়।
+@ public Card? Card { get; set; }
+One to one: a single object, and Card has StudentId. EF makes that column unique.
+এক-এক: একটা object, আর Card-এ StudentId আছে। EF ওই column-কে unique করে।
+@ var all = db.Students.Include(s => s.Payments).Include(s => s.Courses).ToList();
+Use Include when you will change the objects. For showing only, use Select.
+Object বদলাবেন এমন হলে Include। শুধু দেখাতে হলে Select।
+@ Paid = s.Payments.Sum(p => p.Amount)
+The database does the sum. Not one payment row travels to your server.
+যোগটা database করে। একটা payment row-ও server-এ আসে না।
+@ b.Entity<Student>().HasQueryFilter(s => !s.IsGone);
+A soft delete: the row stays, but nobody sees it. You cannot forget the WHERE any more.
+Soft delete: row থাকে, কেউ দেখে না। WHERE লিখতে আর ভোলা যায় না।
+# 18
+How does an EF query work? LINQ, then an expression tree, then SQL, then the database, then objects. Steps 1 and 3 here put your own SQL in the middle.
+EF query কীভাবে কাজ করে? LINQ, তারপর expression tree, তারপর SQL, তারপর database, তারপর object। এখানে ধাপ 1 ও 3 মাঝখানে আপনার নিজের SQL বসায়।
+@ db.Accounts.FromSql($"EXEC dbo.RichAccounts @branch = {branch}, @min = {500}")
+It looks like gluing text, but it is not. FromSql sees each { } and makes a parameter. The name FromSqlRaw does not do that, so use it only with fixed text.
+দেখতে লেখা জোড়া দেওয়া, আসলে নয়। FromSql প্রতিটা { } দেখে parameter বানায়। FromSqlRaw তা করে না, তাই তা শুধু স্থির লেখায় ব্যবহার করুন।
+@ Direction = ParameterDirection.Output
+The value comes back in this parameter, after the procedure has run.
+Procedure চলার পর মানটা এই parameter-এ ফিরে আসে।
+@ .ExecuteUpdateAsync(s => s.SetProperty(a => a.Balance, a => a.Balance * 1.05m));
+Becomes one UPDATE. It runs at once, SaveChanges is not needed, and objects you loaded before do not notice it.
+একটা UPDATE হয়। সঙ্গে সঙ্গে চলে, SaveChanges লাগে না, আর আগে load করা object তা টের পায় না।
+@ if (took == 1 && gave == 1) await tx.CommitAsync(); else await tx.RollbackAsync();
+Rahim's money left, but Nobody is no customer. Rollback gives the money back as if nothing had happened.
+Rahim-এর টাকা কাটা গেল, কিন্তু Nobody নামে কেউ নেই। Rollback টাকা ফিরিয়ে দেয়, যেন কিছুই হয়নি।
+# 19
+Three layers: the address speaks HTTP, the service speaks rules, the repository speaks database. Each knows only the next one, and the last step only by its interface.
+তিন স্তর: address বলে HTTP, service বলে নিয়ম, repository বলে database। প্রত্যেকে শুধু পরেরটাকে চেনে, আর শেষটাকে শুধু interface দিয়ে।
+Do you always need it? No. DbContext is already a kind of repository. For a small app use DbContext directly. Take a repository when rules are many, tests matter, or the same query stands in five places.
+সবসময় লাগে? না। DbContext নিজেই এক ধরনের repository। ছোট app-এ সরাসরি DbContext নিন। নিয়ম বেশি হলে, test জরুরি হলে বা একই query পাঁচ জায়গায় থাকলে repository নিন।
+@ Task<bool> HasOpenLoanAsync(string customer, CancellationToken stop);
+The name is a question of the business. Not GetAllLoansWhere(...). A person from the bank could read this interface.
+নামটা ব্যবসার প্রশ্ন। GetAllLoansWhere(...) নয়। Bank-এর যে কেউ এই interface পড়তে পারে।
+@ Task<List<Loan>> LateAsync(DateTime now, CancellationToken stop);
+It returns a finished list. If it gave an IQueryable, the service could add any query, and the database would leak out again.
+তৈরি list ফেরত দেয়। IQueryable দিলে service যেকোনো query যোগ করত, আর database আবার বাইরে বেরিয়ে আসত।
+@ public class LoanService(ILoanRepository loans, TimeProvider clock)
+This is the dependency inversion lesson at work. The service asks for promises. Even the clock is one, so a test can travel in time.
+Dependency inversion lesson-টাই এখানে কাজে। Service শুধু কথা চায়। ঘড়িও তা-ই, তাই test সময়ে ঘুরতে পারে।
+@ app.MapGet("/test", async () =>
+In a real project this is an xUnit test. See: the rule was checked without one line of SQL.
+আসল project-এ এটা xUnit test হবে। দেখুন: এক লাইন SQL ছাড়াই নিয়ম যাচাই হলো।
+# 20
+Generic or named repository? A good mix: Repository<T> does the boring part, and ILoanRepository from the last lesson adds the questions of the business.
+Generic নাকি নামওয়ালা repository? ভালো মিশ্রণ: Repository<T> একঘেয়ে কাজ করে, আর আগের lesson-এর ILoanRepository ব্যবসার প্রশ্ন যোগ করে।
+DbContext is already a unit of work, and DbSet<T> is already a generic repository. You wrap them to hide EF Core from your rules. If you do not need that, do not wrap.
+DbContext নিজেই unit of work, আর DbSet<T> নিজেই generic repository। নিয়মের কাছ থেকে EF Core লুকাতে এগুলো মোড়ান। দরকার না হলে মোড়াবেন না।
+@ public class Repository<T>(DbContext db) : IRepository<T> where T : class, IEntity
+T is a blank that you fill: Repository<Order>. The where says: only classes that have an Id.
+T হলো ফাঁকা ঘর, আপনি ভরেন: Repository<Order>। where বলে: শুধু Id আছে এমন class।
+@ public Task<int> SaveAsync() => db.SaveChangesAsync();
+Because both repositories hold the same DbContext, one call saves everything in one transaction.
+দুই repository-ই একই DbContext ধরে, তাই এক ডাকে এক transaction-এ সব save হয়।
+@ Where.Add(c => c.Points >= 1000);
+Tomorrow gold means 2000 points. You change one number, and all screens agree.
+কাল gold মানে 2000 point। এক সংখ্যা বদলান, সব screen এক কথা বলবে।
+@ protected List<Expression<Func<T, bool>>> Where { get; } = [];
+An Expression is a lambda that EF Core can read and turn into SQL. A plain Func is closed, it would pull the whole table into memory.
+Expression হলো এমন lambda যা EF Core পড়ে SQL বানাতে পারে। সাধারণ Func বন্ধ বাক্স, পুরো table memory-তে টেনে আনত।
+# 21
+Each pattern removes one kind of pain. Strategy removes a long if-else. Factory removes the choice from ten places. Decorator removes 'I only want to add a log, why must I open this class?'.
+প্রতিটা pattern এক ধরনের কষ্ট সরায়। Strategy সরায় লম্বা if-else। Factory দশ জায়গার বাছাই এক জায়গায় আনে। Decorator সরায় 'শুধু log যোগ করব, এই class খুলব কেন?'।
+@ builder.Services.AddKeyedScoped<IPayment, Bkash>("bkash");
+Keyed services: the same interface registered many times, each with a name. You ask with the name.
+Keyed service: একই interface অনেকবার register, প্রতিটার নামসহ। নাম দিয়ে চাইলে পান।
+@ public IPayment? Get(string way) => services.GetKeyedService<IPayment>(way.ToLowerInvariant());
+Returns null when nobody has that name. So a wrong word gives a clean 400 and no crash.
+ওই নামে কেউ না থাকলে null। তাই ভুল শব্দে crash নয়, পরিষ্কার 400।
+@ new LoggedRates(new CachedRates(s.GetRequiredService<SlowRates>()))
+Read from the inside: the slow one, a cache around it, a log around that. The rest of the app only sees IRates.
+ভেতর থেকে পড়ুন: ধীরটা, তার চারপাশে cache, তার চারপাশে log। বাকি app শুধু IRates দেখে।
+@ public class CachedRates(IRates inner) : IRates
+The mark of a decorator: it keeps the promise and also takes one of the same kind.
+Decorator-এর চিহ্ন: নিজে কথা রাখে, আবার একই জাতের একটাকে ভেতরে নেয়।
+# 22
+A good unit test is fast, alone, and has one reason to fail. Its name is a sentence: when it turns red, you know what broke without reading the code.
+ভালো unit test দ্রুত, একা, আর ব্যর্থ হওয়ার একটাই কারণ থাকে। নামটা একটা বাক্য: লাল হলে code না পড়েই বোঝেন কী ভাঙল।
+@ people.Setup(r => r.EmailUsedAsync("a@b.com")).ReturnsAsync(false);
+Setup teaches the fake: when somebody asks this, answer that. What you did not teach gives false, null or 0.
+Setup নকলকে শেখায়: এটা জিজ্ঞেস করলে ওটা বলো। না শেখালে false, null বা 0 দেয়।
+@ people.Verify(r => r.AddAsync(person), Times.Once);
+Setup is about answers, Verify is about calls. Use Verify only where the call itself is the result, like sending a mail.
+Setup হলো উত্তর নিয়ে, Verify হলো ডাকা নিয়ে। ডাকাটাই যেখানে ফল, যেমন mail পাঠানো, শুধু সেখানে Verify দিন।
+@ make.Build<Person>().With(p => p.Email, "a@b.com").Create();
+You see at once which value matters for this test. The others are noise, and AutoFixture hides them.
+এই test-এ কোন মান জরুরি এক নজরে দেখা যায়। বাকিগুলো বাড়তি, AutoFixture লুকিয়ে রাখে।
+@ await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("*used*");
+Put the call into a Func first, because it must be the assertion that runs it and catches the error.
+আগে ডাকটা Func-এ রাখুন, কারণ assertion-ই তাকে চালিয়ে error ধরবে।
+# 23
+The rule for the order: global outside, then controller, then action. Order changes that, a small number goes further outside. On the way back everything is turned around.
+ক্রমের নিয়ম: বাইরে global, তারপর controller, তারপর action। Order দিয়ে বদলানো যায়, ছোট সংখ্যা আরও বাইরে যায়। ফেরার পথে সব উল্টো।
+Which filter for what? Authorization: may he come in. Resource: cache, very early stop. Action: look at the arguments. Exception: errors of the action. Result: touch the answer.
+কোনটা কিসের জন্য? Authorization: ঢুকতে পারবে কি। Resource: cache, খুব আগে থামানো। Action: argument দেখা। Exception: action-এর error। Result: উত্তর ছোঁয়া।
+@ c.Result = new UnauthorizedResult();
+Short circuit: set Result and nothing behind it runs. See the 401: no X-Year header, because Stamp never ran. But Cache-Control is there, because of 'always run'.
+Short circuit: Result বসালে পেছনের কিছুই চলে না। 401 দেখুন: X-Year header নেই, কারণ Stamp চলেনি। কিন্তু Cache-Control আছে, কারণ সেটা 'always run'।
+@ [HttpGet, NeedKey("abc"), ServiceFilter<Stamp>] public string Secret() => "the secret";
+An attribute cannot get services in its constructor, only fixed values. ServiceFilter goes to DI and takes the filter from there.
+Attribute constructor-এ service পায় না, শুধু স্থির মান। ServiceFilter DI থেকে filter নিয়ে আসে।
+@ public class MinYearAttribute(int year) : Attribute, IFilterFactory
+The best of both: year comes from the attribute, Clock comes from DI.
+দুটোরই ভালোটা: year আসে attribute থেকে, Clock আসে DI থেকে।
+@ c.GetArgument<Money>(0).Amount > 0 ? await next(c) : Results.BadRequest(
+Argument 0 is the first parameter of the endpoint. Returning something without calling next stops the way.
+0 নম্বর argument হলো endpoint-এর প্রথম parameter। next না ডেকে কিছু ফেরত দিলে পথ থেমে যায়।
+# 24
+Your classes only know ILogger. So Serilog can be taken out tomorrow and no class changes. That is dependency inversion again.
+আপনার class শুধু ILogger চেনে। তাই কাল Serilog সরালেও কোনো class বদলাবে না। আবার সেই dependency inversion।
+The last result shows the power: we asked for Amount = 5000 as a number, not for the text '5000' somewhere in a line.
+শেষ ফলে শক্তিটা দেখুন: লাইনের কোথাও '5000' লেখা নয়, সংখ্যা হিসেবে Amount = 5000 চেয়েছি।
+@ .WriteTo.File("logs/bank-.log", rollingInterval: RollingInterval.Day, retainedFileCountLimit: 30, fileSizeLimitBytes: 50_000_000)
+A new file each day, 30 days are kept, none grows over 50 MB. Without limits the disk is full one night and the app stops.
+প্রতিদিন নতুন file, 30 দিন রাখে, কোনোটা 50 MB-র বেশি নয়। সীমা না দিলে এক রাতে disk ভরে app থেমে যাবে।
+@ log.LogInformation("Paying {Amount} to {@Shop}", amount, new { Id = 7, Name = "Efte Store" });
+Names in { }, not $"...". With @ the whole object is kept with its fields, without it only ToString().
+{ } এর ভেতরে নাম, $"..." নয়। @ দিলে পুরো object field-সহ থাকে, না দিলে শুধু ToString()।
+@ diagnostic.Set("Amount", amount);
+Deep in a service you add a fact, and it stands on the one line of the request at the end.
+Service-এর গভীরে একটা তথ্য দিলেন, শেষে request-এর এক লাইনে তা থাকে।
+@ ms > 500 ? LogEventLevel.Warning
+Slow requests become warnings by themselves. Look at Salma's payment.
+ধীর request নিজে থেকেই warning হয়। Salma-র payment দেখুন।
+# 25
+Import is the hard half. People write 'fifty thousand' into a number column. Collect all errors with the row number and show them together, so the user repairs his file once.
+Import-ই কঠিন অংশ। মানুষ সংখ্যার ঘরে 'পঞ্চাশ হাজার' লেখে। সব error row নম্বরসহ জোগাড় করে একসঙ্গে দেখান, যাতে user একবারেই file ঠিক করে।
+@ if (s.Length > 0 && "=+-@\t".Contains(s[0])) s = "'" + s;
+A user can call himself =HYPERLINK(...). When your boss opens the file, Excel runs it. The ' makes it plain text.
+কেউ নিজের নাম দিতে পারে =HYPERLINK(...)। Boss file খুললে Excel তা চালায়। ' দিলে তা সাধারণ লেখা হয়।
+@ sheet.Cell(1, 1).InsertTable(all);
+ClosedXML reads the properties of Staff and makes a column for each.
+ClosedXML Staff-এর property পড়ে প্রতিটার জন্য একটা column বানায়।
+@ book.SaveAs(stream); stream.Position = 0;
+After writing, the stream stands at its end. Without going back to 0 the user gets an empty file. Everybody makes this mistake once.
+লেখার পর stream শেষে দাঁড়িয়ে থাকে। 0-তে না ফিরলে user খালি file পায়। এই ভুল সবাই একবার করে।
+@ page.Footer().AlignCenter().Text(x => { x.Span("Page ");
+QuestPDF makes new pages by itself and repeats header and footer. For Bangla text add a font like Noto Sans Bengali.
+QuestPDF নিজেই নতুন পাতা বানায়, header ও footer বারবার দেয়। বাংলা লেখার জন্য Noto Sans Bengali-র মতো font যোগ করুন।
+# 26
+The rule [Range(18, 60)] is written once in C#. asp-for copies it into the HTML as data-val-range, and a script reads it there. One rule, two guards.
+[Range(18, 60)] নিয়মটা C#-এ একবারই লেখা। asp-for তা data-val-range হিসেবে HTML-এ দেয়, script সেখান থেকে পড়ে। এক নিয়ম, দুই পাহারা।
+In a normal project you do not write check.js. 'dotnet new mvc' brings _ValidationScriptsPartial with the jQuery scripts. This small one shows how they work.
+সাধারণ project-এ check.js লেখেন না। 'dotnet new mvc' jQuery script-সহ _ValidationScriptsPartial আনে। এই ছোটটা দেখায় সেগুলো কীভাবে কাজ করে।
+@ <link rel="stylesheet" href="~/site.css" asp-append-version="true" />
+Adds ?v= and a mark made from the content. Change one letter in the css, the mark changes, and every browser loads the new file.
+?v= আর content থেকে বানানো চিহ্ন যোগ করে। css-এ এক অক্ষর বদলালে চিহ্ন বদলায়, সব browser নতুন file আনে।
+@ asp-fallback-src="~/check.js" asp-fallback-test="window.checkForms"
+After the CDN script the page asks: is window.checkForms there? If not, it loads our own copy.
+CDN script-এর পর page জিজ্ঞেস করে: window.checkForms আছে? না থাকলে নিজের copy আনে।
+@ [ViewContext, HtmlAttributeNotBound] public ViewContext View { get; set; } = null!;
+.NET fills this in. It knows which page is running now.
+.NET এটা ভরে দেয়। এখন কোন page চলছে তা এটা জানে।
+# 27
+A JWT has three parts with dots: header, data, signature. Everybody can read the data, see the result. Nobody can change it, because then the signature does not fit.
+JWT-তে dot দিয়ে তিন অংশ: header, data, সই। Data সবাই পড়তে পারে, ফল দেখুন। কেউ বদলাতে পারে না, কারণ তখন সই মেলে না।
+10 minutes is short on purpose. For staying logged in add the refresh token lesson from the Web API section.
+10 মিনিট ইচ্ছা করেই ছোট। Login থাকতে Web API section-এর refresh token lesson যোগ করুন।
+@ .AddRoles<IdentityRole>().AddEntityFrameworkStores<Db>().AddSignInManager();
+AddIdentityCore brings only the parts. AddIdentity, as in MVC, would also bring cookies and send people to a login page.
+AddIdentityCore শুধু অংশগুলো আনে। MVC-র মতো AddIdentity দিলে cookie-ও আসত আর মানুষকে login page-এ পাঠাত।
+@ await signIn.CheckPasswordSignInAsync(user, body.Password, lockoutOnFailure: true);
+Checks the hash and counts mistakes. After five wrong tries the account is locked for five minutes.
+Hash যাচাই করে, ভুল গোনে। পাঁচবার ভুলে account পাঁচ মিনিট lock।
+@ new("jti", Guid.NewGuid().ToString())
+A number for this one token. With it you can put a single token on a black list.
+এই একটা token-এর নম্বর। এটা দিয়ে একটামাত্র token black list-এ রাখা যায়।
+@ ClockSkew = TimeSpan.FromSeconds(30)
+How much two clocks may differ. The usual value is 5 minutes, so a 10 minute token would live 15.
+দুই ঘড়ির কতটা তফাত চলবে। সাধারণ মান 5 মিনিট, তাই 10 মিনিটের token 15 মিনিট বাঁচত।
+# 28
+Swagger is the old name, OpenAPI is the name of the standard today. Swagger UI is only the page that shows it.
+Swagger পুরোনো নাম, এখন standard-টার নাম OpenAPI। Swagger UI শুধু সেই page যা এটা দেখায়।
+The good thing: the text stands next to the code. When you change the method, you see the comment and change it too.
+ভালো দিক: লেখাটা code-এর পাশেই থাকে। Method বদলালে comment-ও চোখে পড়ে, বদলানো হয়।
+@ /// <summary>Find one account</summary>
+Three slashes make a documentation comment. Visual Studio shows it when you move the mouse over the name, and OpenAPI puts it on the page.
+তিনটা slash মানে documentation comment। নামের উপর mouse নিলে Visual Studio দেখায়, আর OpenAPI page-এ বসায়।
+@ [ProducesResponseType<Account>(200), ProducesResponseType<ProblemDetails>(404)]
+Tells which answers are possible. Without it the reader does not know that 404 can come.
+কোন কোন উত্তর আসতে পারে তা বলে। না দিলে পাঠক জানে না 404 আসতে পারে।
+@ if (app.Environment.IsDevelopment())
+An open list of all addresses helps an attacker too. Live, turn it off or put a login in front.
+সব address-এর খোলা তালিকা আক্রমণকারীকেও সাহায্য করে। Live-এ বন্ধ রাখুন বা সামনে login দিন।
+# 29
+Make the Angular part with: npx @angular/cli new angular. Then put the three files in. Start both: dotnet run --urls http://localhost:5000 and npm start.
+Angular অংশ বানান: npx @angular/cli new angular। তারপর তিনটা file বসান। দুটোই চালান: dotnet run --urls http://localhost:5000 আর npm start।
+Before PUT and DELETE the browser sends a small question with the method OPTIONS. It is called preflight. UseCors answers it, your code never sees it.
+PUT ও DELETE-এর আগে browser OPTIONS method দিয়ে ছোট প্রশ্ন পাঠায়। একে বলে preflight। UseCors উত্তর দেয়, আপনার code টেরই পায় না।
+@ public record SaveCity([Required, StringLength(40, MinimumLength = 2)] string Name);
+AddValidation writes its checks while you build, and it only sees public types. We tried it without public: the city 'K' was saved and nobody complained.
+AddValidation build-এর সময় যাচাইয়ের code লেখে, আর শুধু public type দেখে। public ছাড়া চালিয়ে দেখেছি: 'K' নামের city save হয়ে গেছে, কেউ আপত্তি করেনি।
+@ .WithOrigins("http://localhost:4200")
+Exactly the address of the Angular page. For the live site put its real address into a setting.
+ঠিক Angular page-এর address। Live site-এর আসল address setting-এ রাখুন।
+@ list() { return this.http.get<City[]>(this.url); }
+This only prepares the call. It starts when somebody says subscribe.
+এটা শুধু call তৈরি করে। কেউ subscribe বললে শুরু হয়।
+@ call.subscribe({ next: () => { after(); this.load(); },
+After each change we load the list again. Simple and always right. Later you can change only the one row.
+প্রতি বদলের পর list আবার আনি। সহজ আর সবসময় ঠিক। পরে শুধু এক row বদলাতে পারেন।
+@ Object.values(e.error?.errors ?? { x: ["Something went wrong"] })
+.NET sends { errors: { Name: ["..."] } }. We show those words, so the rule is written only in C#.
+.NET পাঠায় { errors: { Name: ["..."] } }। আমরা সেই কথাই দেখাই, তাই নিয়মটা শুধু C#-এ লেখা।
+# 30
+The three endpoints know nothing about audit. That is the beauty: a new developer cannot forget it.
+তিনটা endpoint audit-এর কিছুই জানে না। সৌন্দর্য এখানেই: নতুন developer ভুলতে পারে না।
+Two things are not seen here: ExecuteUpdate and SQL written by hand. They go around the change tracker. For money tables use a trigger or temporal tables of SQL Server too.
+দুটো জিনিস এখানে ধরা পড়ে না: ExecuteUpdate আর হাতে লেখা SQL। এরা change tracker-এর পাশ দিয়ে যায়। টাকার table-এ trigger বা SQL Server-এর temporal table-ও দিন।
+@ foreach (EntityEntry entry in db.ChangeTracker.Entries().ToList())
+An entry is EF's note about one object: its state, the old values and the new values.
+Entry হলো এক object নিয়ে EF-এর নোট: তার অবস্থা, পুরোনো মান আর নতুন মান।
+@ p => new[] { p.OriginalValue, p.CurrentValue }
+Before and after, side by side. In the result: Limit was 1000 and became 5000.
+আগে ও পরে, পাশাপাশি। ফলে দেখুন: Limit ছিল 1000, হলো 5000।
+@ if (entry is { State: EntityState.Deleted, Entity: ISoftDelete soft })
+A pattern: only if it is being deleted AND the class has the ISoftDelete mark. Others are really deleted.
+একটা pattern: মোছা হচ্ছে আর class-এ ISoftDelete আছে, দুটোই হলে। বাকিরা সত্যিই মুছে যায়।
+@ .AddInterceptors(services.GetRequiredService<AuditInterceptor>())
+The interceptor comes from DI, so it may ask who the user is.
+Interceptor DI থেকে আসে, তাই user কে তা জানতে পারে।
+# 31
+The gain: one feature, one file. The team adds 'CloseLoan' without opening a service of 2000 lines. The price: one more jump when you read the code.
+লাভ: এক feature, এক file। 2000 লাইনের service না খুলেই team 'CloseLoan' যোগ করে। দাম: code পড়তে একটা বাড়তি লাফ।
+MediatR and AutoMapper were free for years. New versions ask bigger companies for money, so many teams now use a small one like this, or call the handler directly.
+MediatR ও AutoMapper বহু বছর free ছিল। নতুন version বড় company-র কাছে টাকা চায়, তাই অনেক team এমন ছোট একটা ব্যবহার করে, বা handler সরাসরি ডাকে।
+@ public record AddBook(string Title, int Price) : IMessage<int>, ICheck
+Read: AddBook is a message, and its answer is an int.
+পড়ুন: AddBook একটা message, তার উত্তর একটা int।
+@ builder.Services.AddScoped(typeof(IStep<,>), typeof(CheckStep<,>));
+An open generic: one line, and every message in the app is checked. You can add a transaction or a cache in the same way.
+Open generic: এক লাইনেই app-এর সব message যাচাই হয়। একইভাবে transaction বা cache যোগ করা যায়।
+@ public static partial BookDto ToDto(Book b);
+Only the name. Mapperly writes Id = b.Id and so on while you build. If a field is missing, you get a warning now and not a bug later.
+শুধু নাম। Build-এর সময় Mapperly লেখে Id = b.Id ইত্যাদি। কোনো field বাদ গেলে পরে bug নয়, এখনই warning।
+# 32
+A night job must be safe to run twice. The server may stop in the middle, or two servers may start together. So we remember which day is done.
+রাতের কাজ দুইবার চললেও নিরাপদ হতে হবে। Server মাঝপথে থামতে পারে, বা দুই server একসঙ্গে শুরু করতে পারে। তাই কোন দিন শেষ তা মনে রাখি।
+Read a cron from the left: second, minute, hour, day of the month, month, day of the week. ? means 'I do not care'.
+Cron বাঁ থেকে পড়ুন: সেকেন্ড, মিনিট, ঘণ্টা, মাসের দিন, মাস, সপ্তাহের দিন। ? মানে 'যা-ই হোক'।
+@ while (await timer.WaitForNextTickAsync(stop))
+Better than Task.Delay in a loop: the ticks do not move later and later.
+Loop-এ Task.Delay-এর চেয়ে ভালো: সময় একটু একটু করে পিছিয়ে যায় না।
+@ [DisallowConcurrentExecution]
+If tonight's job takes longer than planned, the next one waits.
+আজকের কাজ বেশি সময় নিলে পরেরটা অপেক্ষা করে।
+@ public class InterestJob(InterestService service) : IJob
+The job is thin. The work is in a service, so you can test it and also start it by hand from an admin page.
+Job পাতলা। কাজটা service-এ, তাই test করা যায়, admin page থেকে হাতেও চালানো যায়।
+# 33
+Read the RULES column again. That is the heart of the app, and it has not one word about databases or web pages. So it goes into Core.
+RULES column আবার পড়ুন। এটাই app-এর হৃদয়, আর এতে database বা web page নিয়ে একটা শব্দও নেই। তাই এটা Core-এ যায়।
+@ due = months since joining x fee - paid
+We never save the due in a table. If it is saved, it gets old at midnight on the first of the month. What you can calculate, do not save.
+Due কখনো table-এ রাখি না। রাখলে মাসের প্রথম রাতেই পুরোনো হয়ে যায়। যা হিসাব করা যায়, তা save করবেন না।
+@ Web  -->  Infrastructure  -->  Core  <--  nobody goes out from Core
+Look at the result: Core knows nobody. You could change the database or the pages and Core would not notice.
+ফল দেখুন: Core কাউকে চেনে না। Database বা page বদলালেও Core টের পাবে না।
+@ Directory.Build.props              .NET 10, nullable on, every warning is an error, for all projects
+One file for all projects. A warning that breaks the build is repaired today, a yellow one never.
+সব project-এর জন্য এক file। যে warning build ভাঙে তা আজই ঠিক হয়, হলুদ warning কখনো হয় না।
+# 34
+Read TakeFeeAsync like a story: who is it, was this form used already, is the amount good, write it down, tell the guardian. Each line is one step that the office would do by hand.
+TakeFeeAsync গল্পের মতো পড়ুন: কে, এই form কি আগেই ব্যবহার হয়েছে, amount ঠিক কি, লিখে রাখো, guardian-কে জানাও। প্রতি লাইন এমন ধাপ যা office হাতে করত।
+@ if (seatsTaken >= batch.Seats) throw new RuleBroken($"{batch.Name} is full ({batch.Seats} seats)");
+The rule stands in the constructor. There is no way to make a Student in a full batch, not even by mistake.
+নিয়মটা constructor-এ। ভরা batch-এ Student বানানোর কোনো পথ নেই, ভুলেও নয়।
+@ Student() { }
+EF Core needs an empty constructor to fill an object from a row. It is private, so your own code cannot use it.
+Row থেকে object ভরতে EF Core-এর খালি constructor লাগে। এটা private, তাই আপনার code ব্যবহার করতে পারে না।
+@ int months = Math.Max(0, (today.Year - Joined.Year) * 12 + today.Month - Joined.Month + 1);
+Count in months: years times 12, plus the difference of the months, plus 1 because the first month is paid too.
+মাসে গুনুন: বছর গুণ 12, যোগ মাসের পার্থক্য, যোগ 1, কারণ প্রথম মাসেরও বেতন লাগে।
+@ public class CoachingService(IStudents students, ISms sms, TimeProvider clock)
+Three promises and no tool. In the tests they are fakes, live they are EF Core, an SMS company and the real clock.
+তিনটা কথা, কোনো tool নেই। Test-এ এগুলো নকল, live-এ EF Core, SMS company আর আসল ঘড়ি।
+@ public Guid FormId { get; set; }
+Every open form gets its own number. A second click sends the same number, and we know it is not a second payment.
+প্রতিটা খোলা form নিজের নম্বর পায়। দ্বিতীয় click একই নম্বর পাঠায়, তাই বুঝি এটা দ্বিতীয় payment নয়।
+# 35
+See how small EfStudents is. It has no rule at all. If you find an 'if amount > due' here, it is in the wrong house.
+দেখুন EfStudents কত ছোট। এতে কোনো নিয়ম নেই। এখানে 'if amount > due' পেলে বুঝবেন সেটা ভুল বাড়িতে।
+@ base.OnModelCreating(b);
+IdentityDbContext makes the tables for users and roles in this call.
+IdentityDbContext এই ডাকেই user ও role-এর table বানায়।
+@ b.Entity<Payment>().HasIndex(p => p.FormId).IsUnique();
+The service looks first, but two clicks in the same millisecond can both pass. The database is the last guard and lets only one in.
+Service আগে দেখে, কিন্তু একই millisecond-এর দুই click দুটোই পার হতে পারে। Database শেষ পাহারা, একটাকেই ঢুকতে দেয়।
+@ static readonly Expression<Func<Student, StudentFee>> ToFee = s =>
+The same translation is used in three queries. The database sums the payments, and we load no payment rows.
+একই অনুবাদ তিন query-তে লাগে। Payment-এর যোগ database করে, আমরা কোনো payment row আনি না।
+@ public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration config)
+An extension method on the DI box. Tomorrow you add a real SMS class here and change one line.
+DI বাক্সের উপর extension method। কাল আসল SMS class যোগ করলে এখানেই এক লাইন বদলাবেন।
+@ log.LogInformation("SMS to {Phone}: {Text}", phone[..5] + "****" + phone[^2..], text);
+Even in our own log the phone number is half hidden.
+নিজের log-এও phone নম্বর অর্ধেক লুকানো।
+# 36
+Compare the controller with the rules in part 2. There is no 'if amount > due' here. The page only shows what the service says.
+Controller-কে ২ নম্বর অংশের নিয়মের সঙ্গে মিলিয়ে দেখুন। এখানে কোনো 'if amount > due' নেই। Service যা বলে page শুধু তা দেখায়।
+@ .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build())
+Closed by default. A new page is safe even when you forget to write [Authorize].
+শুরুতেই বন্ধ। [Authorize] লিখতে ভুললেও নতুন page নিরাপদ।
+@ o.Filters.Add<RuleFilter>();
+Catches only RuleBroken, puts the message into TempData and goes back to the same page. All other errors go to the error page.
+শুধু RuleBroken ধরে, message TempData-তে রেখে একই page-এ ফেরে। বাকি error যায় error page-এ।
+@ return RedirectToAction("Fee", new { id });
+After a POST always a redirect. Then F5 shows the page again and does not send the money again.
+POST-এর পর সবসময় redirect। তখন F5 page আবার দেখায়, টাকা আবার পাঠায় না।
+@ <input type="hidden" name="formId" value="@Guid.NewGuid()">
+Here the form gets its number.
+Form এখানেই নিজের নম্বর পায়।
+@ [Authorize("Office")] public async Task<IActionResult> Dues(
+The menu hides the link from teachers, and this line really stops them. You need both.
+Menu শিক্ষকের কাছে link লুকায়, আর এই লাইন সত্যিই আটকায়। দুটোই লাগে।
+# 37
+Count the lines of the phone API: about twenty. That is all a second door costs when the rules are in the right place.
+Phone API-র লাইন গুনুন: কুড়িটার মতো। নিয়ম ঠিক জায়গায় থাকলে দ্বিতীয় দরজার খরচ এটুকুই।
+@ signIn.AuthenticationScheme = IdentityConstants.BearerScheme;
+The same Identity and the same users, but a token comes back in place of a cookie. The token and the refresh token are made by .NET.
+একই Identity, একই user, কিন্তু cookie-র বদলে token আসে। Token ও refresh token .NET বানায়।
+@ api.MapGet("/dues", (CoachingService service, CancellationToken stop) => service.DuesAsync(stop));
+One line. The page of the admin and the phone use the same method, so they can never show different numbers.
+এক লাইন। Admin-এর page আর phone একই method ব্যবহার করে, তাই কখনো আলাদা সংখ্যা দেখাবে না।
+@ COPY --from=build /out .
+Two stages: the big image with the SDK builds, the small one only runs. The final image has no source code.
+দুই ধাপ: SDK-সহ বড় image build করে, ছোটটা শুধু চালায়। শেষ image-এ source code নেই।
+@ USER app
+The program is not root in the container. If somebody breaks in, he can do less.
+Container-এ program root নয়। কেউ ঢুকে পড়লেও কম ক্ষতি করতে পারে।
+# 38
+It is fine to search the documentation, you do that at work too. It is not fine to copy a whole class.
+Documentation খোঁজা ঠিক আছে, অফিসেও তা-ই করেন। পুরো class copy করা ঠিক নয়।
+@ 5  search your controller for the word "new "                     ->  only new { ... }
+If you find new BookService() there, go back to the lesson about dependency inversion.
+সেখানে new BookService() পেলে dependency inversion-এর lesson-এ ফিরে যান।
+@ 9  press F5 after saving                                          ->  no second book
+This is the redirect after a POST. Half of all beginners forget it.
+এটা POST-এর পর redirect। অর্ধেক beginner এটা ভোলে।
+# 39
+Do the MUST list well and stop. A clean small thing wins over a big one with bugs. Write in the README what you would do next.
+MUST তালিকা ভালো করে করুন, তারপর থামুন। Bug-সহ বড় জিনিসের চেয়ে পরিষ্কার ছোট জিনিস জেতে। এরপর কী করতেন README-তে লিখুন।
+@ 25  Is the money right?      a transaction, one UPDATE with "Balance >= amount", a unique index on the key
+Reading the balance first, checking in C# and saving later is the classic mistake. Between the two steps another request comes in.
+আগে balance পড়া, C#-এ যাচাই, পরে save: এটাই চিরচেনা ভুল। দুই ধাপের মাঝে আরেকটা request ঢুকে পড়ে।
+@ 20  Is it safe?              owner check in the query, hashed passwords, no secret in Git
+The reader will change the id in the address. If he sees another wallet, the test is over.
+যিনি দেখবেন তিনি address-এর id বদলাবেন। অন্যের wallet দেখা গেলে পরীক্ষা শেষ।
+@ 10  Does it start?           the 3 commands from the README work on a clean computer
+Many good projects lose here. Clone your own repo into a new folder and follow your own README.
+অনেক ভালো project এখানেই হারে। নিজের repo নতুন folder-এ clone করে নিজের README ধরে চালান।
+# 40
+Add one sentence from your own project to each answer. 'We had N+1 on the dues page and I changed it to a Select' is worth more than a definition.
+প্রতি উত্তরে নিজের project থেকে এক বাক্য যোগ করুন। 'Dues page-এ N+1 ছিল, আমি Select দিয়ে ঠিক করেছি', এটা সংজ্ঞার চেয়ে দামি।
+@ 22 IQueryable or IEnumerable?   becomes SQL / runs in memory
+The most asked EF question. Follow up: where in your code does it change from one to the other? At ToListAsync.
+EF নিয়ে সবচেয়ে বেশি আসা প্রশ্ন। পরের প্রশ্ন: code-এর কোথায় একটা থেকে অন্যটা হয়? ToListAsync-এ।
+@ 34 Cookie or JWT?               websites / phones and other systems
+Many say 'JWT, because it is modern'. For a normal website the cookie is safer and simpler, because JavaScript cannot read it.
+অনেকে বলে 'JWT, কারণ আধুনিক'। সাধারণ website-এ cookie বেশি নিরাপদ ও সহজ, কারণ JavaScript তা পড়তে পারে না।
+@ 26 Repository, why?             tests, queries in one place. Not always needed
+Saying when you would NOT use a pattern shows more than saying what it is.
+Pattern কী তা বলার চেয়ে কখন ব্যবহার করবেন না তা বললে বেশি বোঝা যায়।

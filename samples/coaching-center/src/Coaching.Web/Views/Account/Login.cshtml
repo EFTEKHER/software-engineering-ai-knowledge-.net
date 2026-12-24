@@ -1,0 +1,7 @@
+@model string
+<h1>Coaching Center</h1>
+<form asp-action="Login" asp-route-returnUrl="@Model">
+  <label>Email <input name="email" type="email" autocomplete="username" required></label>
+  <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+  <button>Log in</button>
+</form>

@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="src/Coaching.Core/Coaching.Core.csproj" />
+  <Project Path="src/Coaching.Infrastructure/Coaching.Infrastructure.csproj" />
+  <Project Path="src/Coaching.Web/Coaching.Web.csproj" />
+  <Project Path="tests/Coaching.Tests/Coaching.Tests.csproj" />
+</Solution>

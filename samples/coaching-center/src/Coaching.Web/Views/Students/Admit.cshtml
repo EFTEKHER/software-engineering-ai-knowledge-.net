@@ -1,0 +1,12 @@
+@model AdmitForm
+<h1>Admit a student</h1>
+<form asp-action="Admit">
+  <label asp-for="Name"></label> <input asp-for="Name"> <span asp-validation-for="Name"></span>
+  <label asp-for="Phone"></label> <input asp-for="Phone" inputmode="numeric"> <span asp-validation-for="Phone"></span>
+  <label asp-for="BatchId">Batch</label>
+  <select asp-for="BatchId">
+    <option value="0">-- choose --</option>
+    @foreach (Batch b in ViewBag.Batches) { <option value="@b.Id">@b.Name, @b.MonthlyFee.ToString("N0") a month</option> }
+  </select> <span asp-validation-for="BatchId"></span>
+  <button>Admit</button>
+</form>

@@ -9,6 +9,7 @@ export const levels = [
   ["phd", "Research project, PhD level · গবেষণা project, PhD মান"],
 ];
 const load = {
+  dotnetfull: () => import("./dotnetfull.js"),
   devops: () => import("./devops.js"),
   e2e: () => import("./e2e.js"),
   javascript: () => import("./javascript.js"),
@@ -62,13 +63,18 @@ const load = {
 };
 export const isSection = (id) => Object.hasOwn(load, id);
 export function shapeSection(id, raw, outputs) {
+  // index = the place in the list. n = the number that never changes: links, saved progress and results use it.
+  // A lesson added later has its own { n } (counted from 1), so the old ones keep theirs.
+  let old = 0;
   return levels
     .flatMap(([level]) => (raw[level] || []).map((x) => ({ level, x })))
     .map(({ level, x }, index) => {
       const o = x[12] || {};
-      const result = outputs[`${id}-${index}`] || {};
+      const n = o.n ? o.n - 1 : old++;
+      const result = outputs[`${id}-${n}`] || {};
       return {
-        id: `${id}-${index}`,
+        id: `${id}-${n}`,
+        n,
         index,
         level,
         // "List · List" would say the same word twice.
@@ -111,6 +117,26 @@ export function shapeSection(id, raw, outputs) {
       };
     });
 }
+/* Puts later lessons into a section. { n, after }: n is the new permanent number, after is the number it follows
+   (without it, the lesson goes to the end of its level). */
+export function addLessons(lessons, more) {
+  const all = {};
+  let old = 0;
+  for (const [level] of levels)
+    if (lessons[level]) all[level] = lessons[level].map((x) => [++old, x]);
+  for (const [level, list] of Object.entries(more))
+    for (const x of list) {
+      const { n, after } = x[12];
+      const at = after
+        ? all[level].findIndex(([k]) => k === after) + 1
+        : all[level].length;
+      if (after && !at) throw new Error(`lesson ${after} is not in ${level}`);
+      all[level].splice(at, 0, [n, x]);
+    }
+  return Object.fromEntries(
+    Object.entries(all).map(([level, list]) => [level, list.map(([, x]) => x)]),
+  );
+}
 /* explain/<section>.txt: "# 3" starts lesson 3 (counted from 1). First come pairs of lines (English, Bangla)
    about the topic. Then "@ code" is a piece of its code, and the next two lines explain it. */
 export function readExplain(text) {
@@ -150,8 +176,8 @@ export async function loadSection(id) {
   const steps = readExplain(text);
   return shapeSection(id, raw.default, outputs.default).map((l) => ({
     ...l,
-    topic: steps[l.index]?.topic,
-    explain: steps[l.index]?.steps,
+    topic: steps[l.n]?.topic,
+    explain: steps[l.n]?.steps,
   }));
 }
 export async function loadTitles() {
@@ -161,7 +187,7 @@ export async function loadTitles() {
       key: l.id,
       title: l.title,
       section: dataSections[i].name,
-      hash: `${dataSections[i].hash}/${l.index + 1}`,
+      hash: `${dataSections[i].hash}/${l.n + 1}`,
       text: `${dataSections[i].name} ${l.title} ${l.en} ${l.bn}`.toLowerCase(),
     })),
   );

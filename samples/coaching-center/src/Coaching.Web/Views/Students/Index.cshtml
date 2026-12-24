@@ -1,0 +1,13 @@
+@model ListPage
+<h1>Students</h1>
+<form method="get" class="row"><input name="word" value="@Model.Word" placeholder="Name or phone"> <button>Search</button></form>
+@if (Model.Items.Count == 0) { <p>Nobody found.</p> }
+<table>
+  @foreach (var s in Model.Items)
+  {
+    decimal due = s.Due(Model.Today);
+    <tr><td><a asp-action="Fee" asp-route-id="@s.Id">@s.Name</a><br><small>@s.Batch</small></td>
+        <td class="money @(due > 0 ? "due" : "paid")">@(due > 0 ? due.ToString("N0") + " due" : "paid")</td></tr>
+  }
+</table>
+<p>@for (int i = 1; i <= Model.Last; i++) { <a asp-route-word="@Model.Word" asp-route-page="@i">@i</a> } <small>@Model.Total students</small></p>

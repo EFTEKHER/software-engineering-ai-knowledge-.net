@@ -49,7 +49,7 @@ export default function DataTrack({ hash, lang }) {
     saveDone(next);
     setDone(next);
   };
-  const lesson = index === null ? null : lessons?.[index];
+  const lesson = index === null ? null : lessons?.find((l) => l.n === index);
   if (error)
     return (
       <p role="alert">
@@ -82,7 +82,7 @@ export default function DataTrack({ hash, lang }) {
           {finished} / {section.count}
         </span>
         {next && (
-          <a className="primary" href={`${section.hash}/${next.index + 1}`}>
+          <a className="primary" href={`${section.hash}/${next.n + 1}`}>
             <T>{finished ? "Continue · এগিয়ে যান" : "Start · শুরু করুন"}</T>
             <ArrowRight size={16} />
           </a>
@@ -107,7 +107,7 @@ export default function DataTrack({ hash, lang }) {
                   .filter((l) => l.level === level)
                   .map((l) => (
                     <li key={l.id}>
-                      <a href={`${section.hash}/${l.index + 1}`}>
+                      <a href={`${section.hash}/${l.n + 1}`}>
                         <span
                           className={done.includes(l.id) ? "tick on" : "tick"}
                         >
@@ -232,7 +232,7 @@ function Lesson({ section, lesson: l, lessons, lang, mark, done }) {
   const [copied, setCopied] = useState(false);
   const back = lessons[l.index - 1],
     next = lessons[l.index + 1];
-  const link = (x) => `${section.hash}/${x.index + 1}`;
+  const link = (x) => `${section.hash}/${x.n + 1}`;
   useEffect(() => {
     saveLast(link(l), l.title, section.name);
   }, [l.id]);

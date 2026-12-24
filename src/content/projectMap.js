@@ -106,6 +106,11 @@ export const projectMap = {
     "Put a site live on your own server · নিজের server-এ site live করা",
   ],
   "#topic/microservices": ["delivery", 0, "What we build · আমরা কী বানাব"],
+  "#learn/dotnetfull": [
+    "dotnetfull",
+    32,
+    "Project 1: plan the coaching center app · Project ১: coaching center app-এর পরিকল্পনা",
+  ],
   "#learn/mvc": [
     "mvc",
     13,

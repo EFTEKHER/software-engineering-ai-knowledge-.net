@@ -1,9 +1,11 @@
+import { addLessons } from "./index.js";
+import more from "./mvcMore.js";
 const r = String.raw;
 // Every lesson is a real ASP.NET Core 10 site. The results come from curl or from a real browser (scripts/dotnet_lab.py, site()).
 const EF = '"Microsoft.EntityFrameworkCore.Sqlite@10.0.16", "Microsoft.EntityFrameworkCore.Design@10.0.16"';
 const cs = (check, more) => ({ lang: "csharp", check: "from dotnet_lab import *\n" + check, ...more });
 const text = { lang: "text" };
-export default {
+const lessons = {
   basic: [
 ["What is MVC? · MVC কী?","MVC splits a website into three jobs. The Controller gets the request and decides. The Model is the data and its rules. The View makes the HTML page. The server sends a finished page to the browser.","MVC website-কে তিন কাজে ভাগ করে। Controller request নেয় ও সিদ্ধান্ত নেয়। Model হলো data ও তার নিয়ম। View HTML page বানায়। Server তৈরি page browser-এ পাঠায়।","A restaurant: the waiter takes the order (Controller), the kitchen has the food (Model), the plate looks nice (View).","Restaurant: waiter order নেয় (Controller), রান্নাঘরে খাবার (Model), সাজানো প্লেট (View)।",r`ONE REQUEST, STEP BY STEP
 Browser:  GET /Products/Details/5
@@ -763,3 +765,4 @@ public class ProductsControllerTests
 25 .NET Framework or .NET 10? old and Windows only / new, fast, everywhere`,"Long answers. Say it in two sentences, then stop and wait. They will ask if they want more.","লম্বা উত্তর। দুই বাক্যে বলে থামুন। বেশি জানতে চাইলে জিজ্ঞেস করবে।","Which one do people get wrong most?","কোনটি সবচেয়ে বেশি ভুল হয়?","Number 3 and number 15. Prepare one real example for each.","৩ ও ১৫ নম্বর। প্রতিটির একটি আসল উদাহরণ তৈরি রাখুন।",text],
   ],
 };
+export default addLessons(lessons, more);

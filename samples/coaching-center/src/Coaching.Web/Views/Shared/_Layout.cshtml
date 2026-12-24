@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Coaching Center</title><link rel="stylesheet" href="~/site.css" asp-append-version="true">
+</head>
+<body>
+@if (User.Identity!.IsAuthenticated)
+{
+  <nav>
+    <a asp-controller="Students" asp-action="Index">Students</a>
+    <a asp-controller="Students" asp-action="Admit">Admit</a>
+    @if (User.IsInRole("Admin")) { <a asp-controller="Students" asp-action="Dues">Dues</a> }
+    <form asp-controller="Account" asp-action="Logout"><button class="link">Log out</button></form>
+  </nav>
+}
+<main>
+  @if (TempData["ok"] is string ok) { <p class="ok" role="status">@ok</p> }
+  @if (TempData["error"] is string error) { <p class="error" role="alert">@error</p> }
+  @RenderBody()
+</main>
+</body>
+</html>

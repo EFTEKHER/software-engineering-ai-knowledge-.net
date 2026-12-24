@@ -13,16 +13,19 @@ for (const s of dataSections) {
   assert.equal(lessons.length, s.count, s.id + " count");
   if (existsSync(`src/content/data/explain/${s.id}.txt`))
     for (const [i, { topic, steps }] of Object.entries(readExplain(readFileSync(`src/content/data/explain/${s.id}.txt`, "utf8")))) {
+      const lesson = lessons.find((l) => l.n === +i);
+      assert.ok(lesson, `${s.id} explain ${+i + 1}: no such lesson`);
       const flat = (t) => t.replace(/\s+/g, " ").trim();
       for (const x of topic) assert.ok(x.en && !bangla.test(x.en) && bangla.test(x.bn), `${s.id} ${+i + 1}: topic needs English and Bangla: ${x.en}`);
       for (const x of steps) {
         for (const line of x.code.split("\n"))
-          if (!flat([lessons[i].code, ...lessons[i].formulas.map((f) => f.formula), ...(lessons[i].steps || [])].join("\n")).includes(flat(line))) problems.push(`${s.id} ${+i + 1}: this code is not in the lesson: ${line}`);
+          if (!flat([lesson.code, ...lesson.formulas.map((f) => f.formula), ...(lesson.steps || [])].join("\n")).includes(flat(line))) problems.push(`${s.id} ${+i + 1}: this code is not in the lesson: ${line}`);
         assert.ok(x.en && !bangla.test(x.en) && bangla.test(x.bn), `${s.id} ${+i + 1}: needs English and Bangla: ${x.code}`);
       }
       explained++;
     }
   for (const [level] of levels.slice(0, 4)) assert.ok(lessons.filter((l) => l.level === level).length >= 4, `${s.id} ${level}`);
+  assert.equal(new Set(lessons.map((l) => l.id)).size, lessons.length, s.id + " repeated number");
   assert.equal(new Set(lessons.map((l) => l.title)).size, lessons.length, s.id + " repeated title");
   for (const l of lessons) {
     for (const k of ["en", "storyEn", "mistakeEn", "askEn", "answerEn"]) {
@@ -45,7 +48,7 @@ const { projectMap } = await import("../src/content/projectMap.js");
 for (const [hash, [id, index, title]] of Object.entries(projectMap))
   if (!id.startsWith("lesson/")) {
     const raw = (await import(`../src/content/data/${id}.js`)).default;
-    assert.equal(shapeSection(id, raw, outputs)[index].title, title, hash + " points to another lesson");
+    assert.equal(shapeSection(id, raw, outputs).find((l) => l.n === index).title, title, hash + " points to another lesson");
   }
 assert.deepEqual(problems, []);
 console.log(`PASS: ${total} short lessons in ${dataSections.length} sections, all bilingual with real results. ${explained} have the code explained.`);

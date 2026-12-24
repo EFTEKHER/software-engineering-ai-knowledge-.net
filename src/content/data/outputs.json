@@ -3214,5 +3214,208 @@
  },
  "devops-16": {
   "out": "1. Does the name lead to the right address?         ok   [dig shop.example]\n2. Is the certificate still valid?                  ok   [curl -v https://shop.example]\n3. Does the load balancer answer, with which code?  ok   [curl -I ...]\n4. Are pods ready?                                  <-- HERE: 0 of 3 ready, probe fails since 14:02   [kubectl get pods; kubectl describe pod ...]\nFirst take it back (rollout undo), then search in peace.\n\nDocker image or container?\n  the recipe with all ingredients / the running dish\nWhat happens at docker stop?\n  SIGTERM, ten seconds of time, then SIGKILL\nDeployment, StatefulSet, DaemonSet?\n  equal copies / with name and disk / one on each machine\nLiveness or readiness?\n  start anew / send no visitors\nPod in CrashLoopBackOff?\n  logs --previous, describe, exit code: 137 is memory, 1 a mistake in the program\nTerraform plan shows destroy?\n  stop, find out why, perhaps moved or import\nBlue-green or canary?\n  switch all at once / a few first, then more\nHow do secrets get into the cluster?\n  from a vault (External Secrets) or encrypted in Git (SOPS), never plain\nObservability?\n  metrics: something is wrong, traces: where, logs: why"
+ },
+ "webapi-33": {
+  "out": "$ GET /api/shops/7/orders/12\n{\"shopId\":7,\"id\":12}\n$ GET ...orders?status=paid&ids=1&ids=2&from=2026-12-01   X-Device: phone\n{\"shopId\":7,\"status\":\"paid\",\"ids\":[1,2],\"from\":\"2026-12-01\",\"device\":\"phone\"}\n$ POST { product: Pen, quantity: 3 }\n{\"shopId\":7,\"product\":\"Pen\",\"total\":30}\n$ POST a form with a file\n{\"id\":12,\"title\":\"Bill\",\"fileName\":\"bill.txt\",\"length\":6}\n$ GET /api/shops/abc/orders/12\n404"
+ },
+ "webapi-34": {
+  "out": "$ request 1\n{\"transient\":\"tissue-1 and tissue-2\",\"scoped\":\"table-3 and table-3\",\"singleton\":\"kitchen-4\"}\n$ request 2\n{\"transient\":\"tissue-5 and tissue-6\",\"scoped\":\"table-7 and table-7\",\"singleton\":\"kitchen-4\"}\n$ GET /report\nreport used table-8\n$ GET /bug\nCannot resolve scoped service 'Table' from root provider."
+ },
+ "webapi-36": {
+  "out": "$ GET /products?search=Pen&sort=-price&page=2&size=3\n{\"items\":[{\"id\":358,\"name\":\"Pen 358\",\"price\":98},{\"id\":448,\"name\":\"Pen 448\",\"price\":98},{\"id\":538,\"name\":\"Pen 538\",\"price\":98}],\"page\":2,\"size\":3,\"total\":500,\"pages\":167,\"hasNext\":true}\n$ GET /products?size=5000\nerrors: {\"Size\":[\"The field Size must be between 1 and 100.\"]}}\n$ GET /feed?after=500\n{\"items\":[{\"id\":501,\"name\":\"Khata 501\",\"price\":61},{\"id\":502,\"name\":\"Pen 502\",\"price\":62},{\"id\":503,\"name\":\"Khata 503\",\"price\":63}],\"next\":503}\n$ GET /feed?after=998\n{\"items\":[{\"id\":999,\"name\":\"Khata 999\",\"price\":19},{\"id\":1000,\"name\":\"Pen 1000\",\"price\":20}],\"next\":null}"
+ },
+ "webapi-37": {
+  "out": "$ upload a real pdf\nHTTP/1.1 201 Created\nLocation: /api/files/<new-name>.pdf\n{\"length\":21}\n$ a virus renamed to photo.png\n{\"error\":\"The inside is not a real .png\"}\n$ an exe\n{\"error\":\"Only pdf, png and jpg\"}\n$ download it\nHTTP/1.1 200 OK\nContent-Disposition: attachment; filename=statement.pdf; filename*=UTF-8''statement.pdf\n%PDF-1.7 my statement\n$ only the first 4 bytes (Range)\n%PDF (206)\n$ GET ..%2F..%2Fappsettings.json\n(404)"
+ },
+ "webapi-38": {
+  "out": "$ replace /phone, add a tag\n{\"id\":1,\"name\":\"Rahim\",\"phone\":\"01999000000\",\"tags\":[\"new\",\"gold\"],\"isVip\":false}\n$ remove /phone\n{\"id\":1,\"name\":\"Rahim\",\"phone\":null,\"tags\":[\"new\",\"gold\"],\"isVip\":false}\n$ replace /name with nothing\nerrors: {\"Name\":[\"The Name field is required.\"]}\n$ replace /isVip with true\nerrors: {\"patch\":[\"The target location specified by path segment 'isVip' was not found.\"]}\n$ GET\n{\"id\":1,\"name\":\"Rahim\",\"phone\":null,\"tags\":[\"new\",\"gold\"],\"isVip\":false}"
+ },
+ "webapi-35": {
+  "out": "$ POST /api/accounts\n{\"id\":1,\"number\":\"ACC-1\",\"balance\":900,\"customer\":\"Rahim\"} (201)\n  app: Executed DbCommand (4ms) [Parameters=[@body_Number='?' (Size = 5)], CommandType='Text', CommandTimeout='30']\n  app: SELECT EXISTS (\n  app:     SELECT 1\n  app:     FROM \"Accounts\" AS \"a\"\n  app:     WHERE \"a\".\"Number\" = @body_Number)\n  app: Executed DbCommand (0ms) [Parameters=[@p0='?' (Size = 5)], CommandType='Text', CommandTimeout='30']\n  app: INSERT INTO \"Customers\" (\"Name\")\n  app: VALUES (@p0)\n  app: RETURNING \"Id\";\n  app: Executed DbCommand (1ms) [Parameters=[@p1='?' (DbType = Decimal), @p2='?' (DbType = Int32), @p3='?' (Size = 5)], CommandType='Text', CommandTimeout='30']\n  app: INSERT INTO \"Accounts\" (\"Balance\", \"CustomerId\", \"Number\")\n  app: VALUES (@p1, @p2, @p3)\n  app: RETURNING \"Id\";\n$ the same POST again\nThis number is taken (409)\n  app: Executed DbCommand (0ms) [Parameters=[@body_Number='?' (Size = 5)], CommandType='Text', CommandTimeout='30']\n  app: SELECT EXISTS (\n  app:     SELECT 1\n  app:     FROM \"Accounts\" AS \"a\"\n  app:     WHERE \"a\".\"Number\" = @body_Number)\n$ GET /api/accounts/1\n{\"id\":1,\"number\":\"ACC-1\",\"balance\":900.0,\"customer\":\"Rahim\"} (200)\n  app: Executed DbCommand (0ms) [Parameters=[@id='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']\n  app: SELECT \"a\".\"Id\", \"a\".\"Number\", \"a\".\"Balance\", \"c\".\"Name\"\n  app: FROM \"Accounts\" AS \"a\"\n  app: INNER JOIN \"Customers\" AS \"c\" ON \"a\".\"CustomerId\" = \"c\".\"Id\"\n  app: WHERE \"a\".\"Id\" = @id\n  app: LIMIT 1\n$ DELETE /api/accounts/1\nTake the money out first (409)\n  app: Executed DbCommand (0ms) [Parameters=[@p='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']\n  app: SELECT \"a\".\"Id\", \"a\".\"Balance\", \"a\".\"CustomerId\", \"a\".\"Number\"\n  app: FROM \"Accounts\" AS \"a\"\n  app: WHERE \"a\".\"Id\" = @p\n  app: LIMIT 1\n$ GET /api/accounts/9\n(404)\n  app: Executed DbCommand (0ms) [Parameters=[@id='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']\n  app: SELECT \"a\".\"Id\", \"a\".\"Number\", \"a\".\"Balance\", \"c\".\"Name\"\n  app: FROM \"Accounts\" AS \"a\"\n  app: INNER JOIN \"Customers\" AS \"c\" ON \"a\".\"CustomerId\" = \"c\".\"Id\"\n  app: WHERE \"a\".\"Id\" = @id\n  app: LIMIT 1"
+ },
+ "webapi-39": {
+  "out": "$ POST /login  (gives token A)\n{\"accessToken\":\"eyJhbGciO...\",\"refreshToken\":\"42D165...\"} (200)\n$ POST /refresh with A  (gives token B)\n{\"accessToken\":\"eyJhbGciO...\",\"refreshToken\":\"573438...\"} (200)\n$ a thief sends A again\n (401)\n  app: ALARM: user 7, an old token came again. All closed.\n$ now B is closed too\n (401)"
+ },
+ "webapi-40": {
+  "out": "$ 20 people ask for product 1 at the same moment\n20 {\"id\":1,\"name\":\"Pen\",\"price\":10}\n  app: DATABASE reads 1\n$ again\n{\"id\":1,\"name\":\"Pen\",\"price\":10}\n$ PUT the price to 12\n  app: DATABASE reads 1\n$ GET\n{\"id\":1,\"name\":\"Pen\",\"price\":12}\n  app: DATABASE reads 1\n$ GET /rates?currency=USD, two times\nUSD: made 1 time(s)\nUSD: made 1 time(s)\n$ GET /rates?currency=EUR\nEUR: made 2 time(s)"
+ },
+ "webapi-41": {
+  "out": "$ GET /limits/1\nHTTP/1.1 200 OK\nETag: \"1\"\n{\"id\":1,\"amount\":50000.0}\n$ GET again, If-None-Match: \"1\"\nHTTP/1.1 304 Not Modified\nETag: \"1\"\n$ Salma: PUT 70000, If-Match: \"1\"\nHTTP/1.1 204 No Content\nETag: \"2\"\n$ Rahim still has version 1: PUT 20000\nHTTP/1.1 412 Precondition Failed\n\"detail\":\"Somebody changed it before you. Read it again.\"\n$ PUT without If-Match\nHTTP/1.1 428 Precondition Required\n\"detail\":\"Send If-Match with the ETag you got\""
+ },
+ "webapi-43": {
+  "out": "$ POST /login, 4 times\n401 401 401 429\n$ the next one\nHTTP/1.1 429 Too Many Requests\nRetry-After: <seconds>\n{\"error\":\"Too many tries. Please wait.\"}\n$ a browser on https://app.mybank.com asks: may I?\nHTTP/1.1 204 No Content\nAccess-Control-Allow-Origin: https://app.mybank.com\n$ a browser on https://evil.com asks: may I?\nHTTP/1.1 204 No Content\n$ the headers of GET /balance\nX-Content-Type-Options: nosniff\nX-Frame-Options: DENY\nContent-Security-Policy: default-src 'none'\nReferrer-Policy: no-referrer"
+ },
+ "webapi-44": {
+  "out": "$ POST /reports { month: 2026-11 }\nHTTP/1.1 202 Accepted\nLocation: /reports/<id>\n{\"id\":\"<id>\",\"status\":\"waiting\"}\n$ GET that address at once\n{\"id\":\"<id>\",\"status\":\"working\"}\n$ GET one second later\n{\"id\":\"<id>\",\"status\":\"done\"}\n$ POST a bad one, then look\nHTTP/1.1 202 Accepted\n{\"id\":\"<id>\",\"status\":\"failed: no data\"}"
+ },
+ "webapi-45": {
+  "out": "$ pay 300, key abcd-1\n{\"paid\":300,\"receipt\":\"R-abcd\"} (201)\n$ the same again\n{\"paid\":300,\"receipt\":\"R-abcd\"} (201)\n$ GET /balance\n700\n$ same key, other amount\nThis key was used for another payment (422)\n$ 10 times at the same moment, key wxyz-2\n10 {\"paid\":200,\"receipt\":\"R-wxyz\"} (201)\n$ GET /balance\n500"
+ },
+ "webapi-46": {
+  "out": "$ GET /rows | the first 60 letters\n[{\"id\":1,\"name\":\"Row 1\"},{\"id\":2,\"name\":\"Row 2\"},{\"id\":3,\"na\n$ time to the first byte: /rows and /rows-in-memory\n/rows answers first\n$ curl -N /rates\nevent: usd\ndata: 121.50\nid: 0\n\nevent: usd\ndata: 121.55\nid: 1\n\nevent: usd\ndata: 121.40\nid: 2\n$ GET /rows.csv\nid,name\n1,Row 1\n2,Row 2\n3,Row 3"
+ },
+ "webapi-42": {
+  "out": "$ GET /api/v1/customers/1\nHTTP/1.1 200 OK\napi-supported-versions: 2\napi-deprecated-versions: 1\nSunset: Wed, 30 Jun 2027 00:00:00 GMT\n{\"id\":1,\"name\":\"Rahim Uddin\"}\n$ GET /api/v2/customers/1\nHTTP/1.1 200 OK\napi-supported-versions: 2\napi-deprecated-versions: 1\n{\"id\":1,\"firstName\":\"Rahim\",\"lastName\":\"Uddin\",\"phone\":\"01711000000\"}\n$ GET /api/v2/customers/count\n1\n$ GET /api/v3/customers/1\nHTTP/1.1 404 Not Found"
+ },
+ "webapi-47": {
+  "out": "$ POST /pay/300\n  app: {\"EventId\":1001,\"LogLevel\":\"Information\",\"Category\":\"Program\",\"Message\":\"Payment of 300 done for 01711****00\",\"State\":{\"Amount\":300,\"Phone\":\"01711****00\",\"{OriginalFormat}\":\"Payment of {Amount} done for {Phone}\"}}\n$ POST /pay/5000\n  app: {\"EventId\":1002,\"LogLevel\":\"Warning\",\"Category\":\"Program\",\"Message\":\"Payment of 5000 refused: over the limit\",\"State\":{\"Amount\":5000,\"Reason\":\"over the limit\",\"{OriginalFormat}\":\"Payment of {Amount} refused: {Reason}\"}}\n$ GET /health/ready\nHealthy (200)\n$ the database goes down\n$ GET /health/ready\nUnhealthy (503)\n$ GET /health/live\nHealthy (200)"
+ },
+ "webapi-48": {
+  "out": "$ dotnet test\nPassed LoanApiTests.An_officer_may_ask_but_not_approve\nPassed LoanApiTests.A_manager_approves_and_it_is_saved\nPassed LoanApiTests.A_bad_amount_gets_400(amount: 0)\nPassed LoanApiTests.A_bad_amount_gets_400(amount: -5)\nPassed LoanApiTests.A_stranger_gets_401\nTotal tests: 5\nPassed: 5"
+ },
+ "webapi-50": {
+  "out": "$ GET /api/orders without login\n(401)\n$ Rahim orders 5 pens and 2 bags, key k1\n{\"id\":1,\"status\":\"Placed\",\"total\":1850,\"items\":2} (201)\n$ the same request again\n{\"id\":1,\"status\":\"Placed\",\"total\":1850,\"items\":2} (201)\n$ 2 more bags, key k2\nOnly 1 Bag left (409)\n$ Salma opens Rahim's order\n (404)\n$ Rahim ships it himself\n (403)\n$ staff ships it, two times\n (204)\nAlready shipped (409)\n$ GET /api/orders\n[{\"id\":1,\"status\":\"Shipped\",\"total\":1850,\"items\":2}] (200)"
+ },
+ "mvc-16": {
+  "out": "$ curl localhost:5000\n<html>\n<head><title>Results | School</title></head>\n<body>\n<h1>2 students, 50% passed</h1>\n    <p>Some students need help.</p>\n    <p title=\"Rahim\">Rahim: A&#x2B;, since 05 Jan 2026</p>\n    plain text without a tag\n    <p class=\"red\" title=\"Salma\">Salma: Fail, since 09 Feb 2026</p>\n    plain text without a tag\n<p>Contact: info@school.com or write to help@school.com</p>\n<button>Print</button>\n***\n    <script>console.log(\"only on this page\")</script>\n</body>\n</html>"
+ },
+ "mvc-17": {
+  "out": "$ GET /\n<a href=\"/shop/pen-5\">Pen</a>\n<a href=\"/admin\">Admin</a>\n<a href=\"/?page=2\">Page 2</a>\n<p>/shop/by-day/2026-12-25</p>\n$ GET /shop/pen-5\nitem 5, called pen\n$ GET /shop/pen-0\n(404)\n$ GET /shop/by-day/2026-12-25\nsold on 25 December 2026\n$ GET /admin/home/index/7\nADMIN home, id: 7"
+ },
+ "mvc-18": {
+  "out": "$ in the browser\nsent empty: The Name field is required. | Choose a branch | Choose a type | The Gender field is required. | You must agree\nforgot to agree: You must agree\nstill chosen: Rajshahi, true\nsaved: Salma, branch 3, Fixed, Female, 2000-05-14, services: SMS+App",
+  "img": "/data/mvc-18.webp"
+ },
+ "mvc-19": {
+  "out": "$ GET /Signup/EmailFree?email=rahim@mail.com\n\"This email has an account\"\n$ GET /Signup/EmailFree?email=new@mail.com\ntrue\n$ in the browser\nphone 12345: Write a Bangladeshi mobile number: 01XXXXXXXXX\nend before start: The end must be after the start\n60,000 for 30 days: More than 50,000 needs at least 90 days\na used email: This email has an account\nall good: Welcome a@b.com"
+ },
+ "mvc-20": {
+  "out": "$ in the browser\nsearch Salma: 10 found\npage 1: Salma 1 1,370, Salma 13 7,810, Salma 17 3,290, Salma 21 8,770, Salma 25 4,250\nrichest first: Salma 29 9,730, Salma 21 8,770, Salma 13 7,810, Salma 5 6,850, Salma 33 5,210\npage 2: Salma 25 4,250, Salma 17 3,290, Salma 9 2,330, Salma 1 1,370, Salma 37 690\nthe address: /?search=Salma&sort=-balance&page=2\nsearch xyz: Nothing found. Try another word.",
+  "img": "/data/mvc-20.webp"
+ },
+ "mvc-23": {
+  "out": "$ in the browser\npassword abc: Passwords must be at least 10 characters. | Passwords must have at least one digit ('0'-'9').\na good one: Hello Rahim\nRahim opens Users: You may not open this page\nwrong 1: Wrong email or password\nwrong 2: Wrong email or password\nwrong 3: Too many tries. Wait 5 minutes.\nnow the right one: Too many tries. Wait 5 minutes.\nadmin sees: [{\"fullName\":\"Boss\",\"email\":\"admin@bank.com\",\"hash\":\"AQAAAA...\"},{\"fullName\":\"Rahim\",\"email\":\"rahim@mail.com\",\"hash\":\"AQAAAA...\"}]"
+ },
+ "mvc-24": {
+  "out": "$ POST /Home/SaveBad  Name=Rahim&IsAdmin=true\nIsAdmin = True\n$ POST /Home/SaveGood  Name=Rahim&IsAdmin=true\nIsAdmin = False\n$ About = <script>steal()</script>, then the page\n<p>About: &lt;script&gt;steal()&lt;/script&gt;</p>\n$ a hidden token is in our own form\n__RequestVerificationToken\n$ POST /Home/Transfer from another site, no token\n(400)\n$ /Home/Back?to=/orders\nLocation: /orders\n$ /Home/Back?to=https://evil.com\nLocation: /"
+ },
+ "mvc-21": {
+  "out": "$ /Home/Withdraw?amount=100&hour=10\ntake 100 (200)\n  app: AUDIT Withdraw(amount=100) -> ok\n$ /Home/Withdraw?amount=900&hour=10\nYou have only 500 (409)\n  app: AUDIT Withdraw(amount=900) -> NotEnoughMoney\n$ /Home/Withdraw?amount=100&hour=20\nOpen 9:00 to 17:00 (403)"
+ },
+ "mvc-22": {
+  "out": "$ curl localhost:5000\n  <p>\n    <span class=\"money\">৳ 12,50,000.00</span> <span class=\"badge badge-green\">Approved</span>\n    <button>Pay out</button>\n  </p>\n  <p>\n    <span class=\"money minus\">৳ -4,500.50</span> <span class=\"badge badge-red\">Rejected</span>\n  </p>"
+ },
+ "mvc-25": {
+  "out": "$ POST /Home/Like/1 without the token\n(400)\n$ in the browser\nstart: C# for all, SQL made easy, Clean code\ntyped c, then clean: Clean code   (asked the server: c, clean)\nafter a like: Like 1"
+ },
+ "mvc-26": {
+  "out": "$ in the browser\nfirst visit: Welcome, ...! | 16 December 2026 | button: Send\nafter a click on বাংলা: স্বাগতম, ...! | 16 ডিসেম্বর 2026 | button: পাঠান\nsent empty: আপনার নাম লিখুন\nwith a name: স্বাগতম, সালমা!\nback to English: Welcome, ...! | 16 December 2026 | button: Send"
+ },
+ "mvc-27": {
+  "out": "$ in the browser\nSalma and Rahim both open Karim\nSalma changes the phone: Saved\nRahim changes the name: Somebody changed this customer. Press Save again to keep yours.\nunder Phone: Now in the database: 01999000000\nhe takes her phone and saves: Saved, Karim Uddin, 01999000000",
+  "img": "/data/mvc-27.webp"
+ },
+ "dotnetfull-2": {
+  "out": "$ curl -i localhost:5000\nHTTP/1.1 200 OK\nContent-Type: text/plain; charset=utf-8\nTransfer-Encoding: chunked\n\nHello! Server: 127.0.0.1:5000, environment: Production, .NET 10\n$ send 11 MB\n(200)"
+ },
+ "dotnetfull-3": {
+  "out": "$ curl 'localhost:5000/show?x=1'\nmethod:  GET\npath:    /show\nquery:   ?x=1\nagent:   my-phone\n$ curl -i '/calc?a=5&b=3&op=add'\nHTTP/1.1 200 OK\nContent-Type: text/html; charset=utf-8\nX-Lesson: http\n\n<h1>8</h1>\n$ /calc?a=five&b=3\na and b must be numbers (400)\n$ POST /login email=a@b.com\nhello a@b.com\n$ /other\nnothing here (404)"
+ },
+ "dotnetfull-5": {
+  "out": "$ GET /\n<h1>Welcome</h1><link rel=\"stylesheet\" href=\"/site.css\"> (200, text/html)\n$ GET /site.css\nh1 { color: teal } (200, text/css)\n$ its cache header\nCache-Control: public,max-age=604800\n$ GET /photos/cat.txt\na cat picture (200, text/plain)\n$ GET /appsettings.json\n (404, )\n$ GET /../appsettings.json\n(404)"
+ },
+ "dotnetfull-6": {
+  "out": "$ /answers/text\n<b>hello</b> (200, text/html)\n$ /answers/json\n{\"id\":1,\"name\":\"C#\"} (200, application/json; charset=utf-8)\n$ /answers/memory\nHTTP/1.1 200 OK\nContent-Disposition: attachment; filename=staff.csv; filename*=UTF-8''staff.csv\n1,Rahim\n$ /answers/find/0\nid starts at 1 (400, text/plain; charset=utf-8)\n$ /answers/find/1\n{\"id\":1,\"name\":\"C#\"} (200, application/json; charset=utf-8)\n$ /answers/find/7\n(404)\n$ /answers/teapot\nI am a teapot (418, text/plain; charset=utf-8)\n$ /answers/problem1\n{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.6.4\",\"title\":\"Service Unavailable\",\"status\":503,\"detail\":\"The printer is on fire\"} (503, application/problem+json; charset=utf-8)\n$ /answers/old\nHTTP/1.1 302 Found Location: /Answers/Json\n$ /answers/moved\nHTTP/1.1 301 Moved Permanently Location: /Answers/Json\n$ /answers/helper\n(404)"
+ },
+ "dotnetfull-7": {
+  "out": "$ dotnet run\nSalma Khatun\n1,250,000 taka, rich: True\nTrue True True False\nMina: not in the book\nRahim=01711 Salma=01999 Karim=01555 \nRahim works in IT, the team costs 120000\nSMS: Your loan is ready\nEmail: Your loan is ready\n0 letters"
+ },
+ "dotnetfull-8": {
+  "out": "$ dotnet run\nWhere                  2, 3, 5\nSelect                 Pen:50, Bag:900, Bag:900, Pen:20, Khata:120\nDistinct               Pen, Bag, Khata\nOrderBy, ThenBy        Rahim, Salma, Salma, Rahim, Karim\nSkip, Take             3, 4\nFirst                  2\nFirstOrDefault         null\nLast                   4\nElementAtOrDefault(9)  null\nSingle                 Sequence contains more than one matching element\nSum, Average           1990, 398\nMin, Max, MaxBy        20, 900, 2\nAny, All, Count        True, False, 2\nGroupBy                Rahim 950, Salma 1020, Karim 20\nCountBy                Pen x2, Bag x2, Khata x1\nJoin                   1-Dhaka, 2-Rajshahi, 3-Dhaka, 5-Rajshahi\nLeftJoin               Rahim:50, Rahim:900, Salma:900, Salma:120, Mina:0\nasked after Add        3\nToDictionary           3 bags"
+ },
+ "dotnetfull-9": {
+  "out": "$ everything wrong\n{\"Nid\":\"NID has 10, 13 or 17 digits\",\n \"Card\":\"The Card field is not a valid credit card number.\",\n \"Name\":\"Full name: 3 to 40 letters\",\n \"Again\":\"The passwords are different\",\n \"Email\":\"The Email field is not a valid e-mail address.\",\n \"Phone\":\"The Phone field is not a valid phone number.\",\n \"Amount\":\"The field Amount must be between 1000 and 500000.\",\n \"Papers\":\"The field Papers must be a string or collection type with a minimum length of '1' and maximum length of '3'.\",\n \"Purpose\":\"The Purpose field does not equal any of the values specified in AllowedValuesAttribute.\",\n \"Website\":\"The Website field is not a valid fully-qualified http, https, or ftp URL.\"} (400)\n$ a car loan of 400,000\n{\"Amount\":\"A car loan is at most 300,000\"} (400)\n$ all good, and Status=approved is added\n{\"name\":\"Rahim\",\"amount\":5000,\"status\":\"new\"} (200)\n$ POST /loans/short with an amount\n{\"name\":\"Rahim\",\"email\":\"a@b.com\",\"amount\":0} (200)"
+ },
+ "dotnetfull-10": {
+  "out": "$ GET /school/report?period=2026-01-01..2026-01-31\n{\"from\":\"2026-01-01\",\"to\":\"2026-01-31\",\"days\":31} (200)\n$ GET /school/report?period=january\n{\"period\":[\"Write it like 2026-01-01..2026-01-31\"]} (400)\n$ POST a CSV body\n{\"count\":2,\"best\":{\"name\":\"Salma\",\"marks\":91}} (200)\n$ the same body as JSON type\n{\"count\":1,\"best\":{\"name\":\"Mina\",\"marks\":55}} (200)\n$ POST a bad CSV line\n{\"line\":[\"Bad line: Rahim\"],\"students\":[\"The students field is required.\"]} (400)\n$ GET /school/many?ids=1&ids=2&marks[math]=80&marks[bangla]=70\n{\"ids\":[1,2],\"marks\":{\"math\":80,\"bangla\":70}} (200)"
+ },
+ "dotnetfull-11": {
+  "out": "$ GET /\n<header>Bank</header>\n<aside>normal menu</aside>\n<main><div class=\"box\"><b>Newest</b> Study 90 | Shop 40</div>\n<i>Hello Salma, theme dark</i>\n<p>There are 4 loans</p>\n<p>only live</p>\n</main>\n$ GET /?print=1\nPRINT <div class=\"box\"><b>Newest</b> Study 90 | Shop 40</div>\n<i>Hello Salma, theme dark</i>\n<p>There are 4 loans</p>\n$ GET /Home/Report\n<header>Bank</header>\n<aside>  <a href=\"#top\">Top</a>  <b>report menu</b> </aside>\n<main><div class=\"paper\">\n<p>The numbers</p>\n</div>\n</main>\n$ GET /Home/Box?count=1\n<div class=\"box\"><b>Last loans</b> Shop 40</div>"
+ },
+ "dotnetfull-12": {
+  "out": "$ GET /\n{\"environmentName\":\"Production\",\n \"name\":\"Efte Bank\",\n \"maxLoan\":500000,\n \"phone\":\"16100\",\n \"branches\":[\"Dhaka\",\n \"Rajshahi\"],\n \"smsFee\":0.5,\n \"missing\":\"null, no error\",\n \"apiKey\":\"sec...\"}\n$ GET /debug in Production\n(404)\n\n--- now ASPNETCORE_ENVIRONMENT=Development and Bank__MaxLoan=7\n$ GET /\n{\"environmentName\":\"Development\",\"name\":\"Efte Bank\",\"maxLoan\":7,\"phone\n$ GET /debug, two lines\nMaxLoan=7 (EnvironmentVariablesConfigurationProvider)\nSmsFee=0.5 (JsonConfigurationProvider for 'fees.json' (Optional))"
+ },
+ "dotnetfull-13": {
+  "out": "$ dotnet run\nS  Rahim pays 1100.0 a month\nO  age 20: 90, age 40: 100, age 70: 80\nL  Savings: 400\nL  FixedDeposit: 900\nI  small: bill\nI  big: bill\nD  SMS: Salma, your loan is approved"
+ },
+ "dotnetfull-14": {
+  "out": "$ dotnet run\nROBI  Paid 100. Total today: 100\nROBI  Paid 200. Total today: 200\nGP    Paid 200. Total today: 200 (copy)\nROBI  Paid 300. Total today: 500\nGP    Paid 300. Total today: 500 (copy)\nTEST  one SMS was sent: True\nERROR Unable to resolve service for type 'IPaymentStore' while attempting to activate 'PaymentService'."
+ },
+ "dotnetfull-15": {
+  "out": "$ dotnet ef migrations add Start\n$ dotnet ef database update\nDone.\n\n$ dotnet ef migrations add AddLevel      (we added the property Level)\nprotected override void Up(MigrationBuilder migrationBuilder)\n{\n    migrationBuilder.AddColumn<string>(\n        name: \"CustomerLevel\",\n        table: \"Customers\",\n        type: \"TEXT\",\n        nullable: false,\n        defaultValue: \"normal\");\n}\n/// <inheritdoc />\nprotected override void Down(MigrationBuilder migrationBuilder)\n{\n    migrationBuilder.DropColumn(\n        name: \"CustomerLevel\",\n        table: \"Customers\");\n}\n\n$ dotnet ef database update\nDone.\n\n$ dotnet ef migrations list\n<time>_Start\n<time>_AddLevel\n$ curl localhost:5000\n[{\"name\":\"Rahim\",\"nid\":\"1234567890\",\"branch\":\"Gulshan\",\"status\":0,\"level\":\"normal\"}]"
+ },
+ "dotnetfull-17": {
+  "out": "$ dotnet run\nprocedure:   Rahim 1000\noutput:      1200\nSqlQuery:    Dhaka 1200\ninjection:   0 rows\nbulk:        3 got interest, 1 empty ones deleted\ntransaction: Rahim -> Salma: done\ntransaction: Rahim -> Nobody: all taken back\nat the end:  Rahim 950, Salma 800, Karim 210"
+ },
+ "dotnetfull-18": {
+  "out": "$ POST /loans/Rahim/500\n{\"id\":1,\"customer\":\"Rahim\",\"left\":500} (200)\n$ Rahim again\n\"Rahim must pay the old loan first\" (409)\n$ POST /loans/Salma/5000\n{\"id\":2,\"customer\":\"Salma\",\"left\":5000} (200)\n$ GET /loans/late\n[{\"id\":1,\"customer\":\"Rahim\",\"left\":500}]\n$ Rahim pays 500\n{\"id\":1,\"customer\":\"Rahim\",\"left\":0} (200)\n$ GET /loans/late\n[]\n$ GET /test\nrule works, saved 1 loan, SaveAsync was called 1 time"
+ },
+ "dotnetfull-19": {
+  "out": "$ dotnet run\none Save, 4 rows\ngold:            Karim, Rahim\ngold in Dhaka:   Rahim\nfirst page of 2: Karim, Rahim\norder 1:         900"
+ },
+ "dotnetfull-16": {
+  "out": "$ dotnet run\nloop:         3 queries\nInclude:      1 query, Rahim has 2 payments and 2 courses\nAsSplitQuery: 3 queries, no double rows\nSelect:       1 query\n   { Name = Rahim, Paid = 800, Card = S-1, Courses = 2 }\n   { Name = Salma, Paid = 900, Card = no card, Courses = 1 }\nSQL has now:  Rahim, Salma\nfilter:       2 students, without the filter 3"
+ },
+ "dotnetfull-20": {
+  "out": "$ POST /pay/bkash/1000\n{\"name\":\"bKash\",\"fee\":18.50,\"total\":1018.50} (200)\n$ POST /pay/card/100\n{\"name\":\"Card\",\"fee\":10,\"total\":110} (200)\n$ POST /pay/gold/100\n\"Ways: cash, bkash, card\" (400)\n$ GET /rate/usd\n121.5\n  app: usd = 121.5, slow\n$ GET /rate/usd again\n121.5\n  app: usd = 121.5, fast"
+ },
+ "dotnetfull-21": {
+  "out": "$ dotnet test\nPassed PersonTests.The_controller_shows_the_view_or_goes_back\nPassed PersonTests.A_name_is_needed(name: null)\nPassed PersonTests.A_name_is_needed(name: \"\")\nPassed PersonTests.A_name_is_needed(name: \"  \")\nPassed PersonTests.A_new_person_is_saved_and_gets_a_mail\nPassed PersonTests.A_used_email_is_refused_and_nothing_is_saved\nTotal tests: 6\nPassed: 6"
+ },
+ "dotnetfull-22": {
+  "out": "$ GET /order\nok (200)\n  app: in  global, Order = -1\n  app: in  global\n  app: in  controller\n  app: in  action\n  app:     THE ACTION\n  app: out action\n  app: out controller\n  app: out global\n  app: out global, Order = -1\n$ GET /secret\nHTTP/1.1 401 Unauthorized Cache-Control: no-store\n$ GET /secret with the key\nHTTP/1.1 200 OK Cache-Control: no-store X-Year: 2026 the secret\n  app: in  global, Order = -1\n  app: in  global\n  app: in  controller\n  app: out controller\n  app: out global\n  app: out global, Order = -1\n$ GET /future\nOpens in 2030 (403)\n  app: in  global, Order = -1\n  app: in  global\n  app: in  controller\n  app: out controller\n  app: out global\n  app: out global, Order = -1\n$ POST /minimal 5\npaid 5 (checked) (200)\n$ POST /minimal -5\n\"Must be positive (2026)\" (400)\n$ GET /limited, GET /free\nLimit reached (429)\nno limit here (200)\n  app: in  global, Order = -1\n  app: in  global\n  app: in  controller\n  app: out controller\n  app: out global\n  app: out global, Order = -1\n  app: in  global, Order = -1\n  app: in  global\n  app: in  controller\n  app: out controller\n  app: out global\n  app: out global, Order = -1"
+ },
+ "dotnetfull-23": {
+  "out": "$ POST /pay/300?user=rahim\npaid\n  app: [INF] Paying 300 to {\"Id\": 7, \"Name\": \"Efte Store\"} | user=rahim app=BankApi\n  app: [INF] POST /pay/300 gave 200 | user=rahim app=BankApi\n$ POST /pay/5000?user=salma\npaid\n  app: [INF] Paying 5000 to {\"Id\": 7, \"Name\": \"Efte Store\"} | user=salma app=BankApi\n  app: [WRN] POST /pay/5000 gave 200 | user=salma app=BankApi\n$ POST /pay/13?user=mina\nfailed\n  app: [INF] Paying 13 to {\"Id\": 7, \"Name\": \"Efte Store\"} | user=mina app=BankApi\n  app: [ERR] Payment of 13 failed | user=mina app=BankApi\n  app: System.InvalidOperationException: bank is down\n  app: [INF] POST /pay/13 gave 200 | user=mina app=BankApi\n$ ls logs\nbank-<date>.log\n$ the last line of the file\n[INF] POST /pay/13 gave 200\n$ SELECT Level, RenderedMessage FROM Logs WHERE Level <> 'Information'\nWarning | \"POST\" \"/pay/5000\" gave 200\nError | Payment of 13 failed\n$ all lines about Amount = 5000\n{\"Amount\":5000,\"Shop\":{\"Id\":7,\"Name\":\"Efte Store\"},\"SourceContext\":\"PaymentService\",\"RequestId\":\"0HNR20HEK175H..."
+ },
+ "dotnetfull-24": {
+  "out": "$ GET /staff/csv\nName,Salary,Joined\n\"Rahim, Uddin\",50000,2024-01-05\nSalma,70000,2025-03-09\n'=1+1,10,2026-01-01\n$ GET /staff/excel, opened again\n['Name', 'Salary', 'Joined']\n['Rahim, Uddin', '50000', '2024-01-05 0']\n['Salma', '70000', '2025-03-09 0']\n['=1+1', '10', '2026-01-01 0']\n['Total', '=SUM(B2:B4)', 'None']\n$ GET /staff/pdf, the text inside\nStaff list\nRahim, Uddin                50,000\nSalma                       70,000\n=1+1                           10\n               Page 1 / 1\n$ POST /staff/import with bad rows\n{\"errors\":[\"Row 3: no name\",\"Row 4: 'abc' is not a salary\"]}\n$ POST /staff/import a good file\n{\"added\":1}"
+ },
+ "dotnetfull-25": {
+  "out": "$ what asp-for writes\n<input placeholder=\"Name\" type=\"text\" data-val=\"true\" data-val-length=\"The field Name must be a string with a minimum length of 3 and a maximum length of 20.\" data-val-length-max=\"20\" data-val-length-min=\"3\" data-val-required=\"The Name field is required.\" id=\"Name\" maxlength=\"20\" name=\"Name\" value=\"\" />\n$ version numbers\nsite.css?v=imFbMs\nlogo.svg?v=fLNtwc\n$ in the browser\nthe CDN is down, our copy runs: true\nmenu: Join\ntwo errors: The field Name must be a string with a minimum length of 3 and a maximum length of 20. | The field Age must be between 18 and 60.\nsent to the server: 0 times\nsaved by the server: Salma\nmenu: About"
+ },
+ "dotnetfull-29": {
+  "out": "$ mina adds Rahim\n$ karim changes the limit to 5000\n$ boss deletes him\n$ GET /customers\n[]\n$ GET /history\n[\"mina Added Customers new: {}\",\n \"karim Modified Customers 1: {\\\"Limit\\\":[1000,5000]}\",\n \"boss Deleted Customers 1: {\\\"IsDeleted\\\":[false,true]}\"]"
+ },
+ "dotnetfull-30": {
+  "out": "$ POST SQL, 250\n{\"id\":1} (200)\n  app: -> AddBook\n  app: <- AddBook\n$ POST Clean Code, 900\n{\"id\":2} (200)\n  app: -> AddBook\n  app: <- AddBook\n$ POST X, 5\n\"Title is too short\" (400)\n  app: -> AddBook\n  app: <- AddBook\n$ GET /books  (up to 300)\n[{\"id\":1,\"title\":\"SQL\",\"price\":250}]\n  app: -> CheapBooks\n  app: <- CheapBooks"
+ },
+ "dotnetfull-26": {
+  "out": "$ POST /register with a short password\nerrors: {\"PasswordTooShort\":[\"Passwords must be at least 6 characters.\"],\"PasswordRequiresDigit\":[\"Passwords must have at least one digit ('0'-'9').\"]}} (400)\n$ POST /register\n{\"token\":\"eyJhbGciO...\"} (200)\n$ POST /login, wrong password\n (401)\n$ POST /login\n{\"token\":\"eyJhbGciO...\"} (200)\n$ the middle part of the token\n{'email': 'rahim@mail.com', 'role': 'customer', 'iss': 'bank'}\n$ GET /me with the token\n{\"email\":\"rahim@mail.com\",\"id\":\"b0f4...\",\"customer\":true} (200)\n$ GET /admin with the token\n (403)\n$ GET /me without a token\n (401)"
+ },
+ "dotnetfull-31": {
+  "out": "$ wait 5 seconds\n  app: interest: calculated for 2026-12-25\n  app: cleaner: old files removed\n  app: cleaner: old files removed\n  app: interest: 2026-12-25 was done already, nothing to do\n  app: cleaner: old files removed\n  app: interest: 2026-12-25 was done already, nothing to do"
+ },
+ "dotnetfull-27": {
+  "out": "$ GET /openapi/v1.json, in short\nopenapi 3.1.1 | Bank API | Accounts of Efte Bank\nGET /api/accounts/{number} | Find one account \n   in:  number - For example ACC-1001\n   out: 200 - The account\n   out: 404 - No such number\nGET /api/accounts/old | - \n   out: 200 - OK\nAccount: One bank account\n   number - The number on the card | ['ACC-1001']\n   balance - Money in taka | [900.5]\nlock button: bearer\n$ GET /openapi/v1.yaml | head -5\nopenapi: '3.1.1'\ninfo:\n  title: Bank API\n  description: Accounts of Efte Bank\n  contact:"
+ },
+ "dotnetfull-28": {
+  "out": "$ in the browser\nlist: Dhaka, Rajshahi\nadd 'K': The field Name must be a string with a minimum length of 2 and a maximum length of 40.\nadd Khulna: Dhaka, Khulna, Rajshahi\nedit: Dhaka North, Khulna, Rajshahi\ndelete the last one: Dhaka North, Khulna\nmethods used: GET, POST, PUT, DELETE"
+ },
+ "dotnetfull-32": {
+  "out": "$ dotnet build\nBuild succeeded.\n0 Warning(s)\n0 Error(s)\nCore knows:           nobody\nInfrastructure knows: Coaching.Core, Microsoft.AspNetCore.Identity.EntityFrameworkCore, Microsoft.EntityFrameworkCore.Sqlite, ClosedXML\nWeb knows:            Coaching.Infrastructure, Microsoft.EntityFrameworkCore.Design, Serilog.AspNetCore"
+ },
+ "dotnetfull-33": {
+  "out": "$ dotnet test --filter FeeTests\nPassed FeeTests.A_wrong_amount_is_refused(amount: 0)\nPassed FeeTests.A_wrong_amount_is_refused(amount: -5)\nPassed FeeTests.A_wrong_amount_is_refused(amount: 1001)\nPassed FeeTests.Paying_a_part_gives_the_rest_and_sends_an_sms\nPassed FeeTests.Three_months_minus_what_is_paid\nPassed FeeTests.A_double_click_pays_once\nPassed FeeTests.The_first_month_counts\nPassed FeeTests.A_full_batch_takes_nobody\nPassed FeeTests.A_new_year_is_no_problem\nTotal tests: 9\nPassed: 9"
+ },
+ "dotnetfull-34": {
+  "out": "$ dotnet test --filter WebTests\nPassed WebTests.A_payment_changes_the_due_in_the_real_database\nPassed WebTests.A_stranger_is_sent_to_the_login\nPassed WebTests.The_phone_api_needs_a_token\nTotal tests: 3\nPassed: 3"
+ },
+ "dotnetfull-35": {
+  "out": "$ in the browser\na stranger lands on: /Account/Login\na bad phone: Like 01711000000\nRahim is admitted, Due 1,500\na third one in a batch with 2 seats: HSC Physics is full (2 seats)\ntake 9999: The due is only 1500\ntake 500: 500 taka received. Due now: 1000\nthe teacher opens Dues: Only the office may open this page\nthe admin opens Dues: Dues: 2,500 taka\nExcel: dues-<month>.xlsx\n$ the log\n[INF] SMS to 01711****00: Rahim: 500 taka received. Due: 1000",
+  "img": "/data/dotnetfull-35.webp"
+ },
+ "dotnetfull-36": {
+  "out": "$ curl /api/dues  without a token\n(401)\n$ curl /api/login, wrong password\n(401)\n$ curl /api/login\n{\"tokenType\":\"Bearer\",\"accessToken\":\"CfDJ8D...\",\"expiresIn\":3600,\"refreshToken\":\"CfDJ8D...\"}\n$ curl /api/dues  with the token\n[] (200)\n$ curl /api/students/9  with the token\n(404)\n$ curl /health\nHealthy"
+ },
+ "mvc-29": {
+  "out": "$ GET /Home/Crash\n<h1>Something went wrong</h1>\n<p>We know about it. Please try again in a few minutes.</p>\n <p>Tell us this number: <b>1a2b3c4d</b></p> <a href=\"/\">Go to the first page</a>\n (500)\n  app: fail: Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware[1]\n  app:       An unhandled exception has occurred while executing the request.\n  app:       System.InvalidOperationException: connection string: Server=10.0.0.5;Password=...\n$ GET /Home/Lost\n<h1>This page is not here</h1>\n<p>Maybe the address has a mistake.</p>\n<a href=\"/\">Go to the first page</a>\n (404)\n$ GET /no/such/page/at/all\n(404)\n$ in Development you see everything: GET /Home/Crash | head -1\nSystem.InvalidOperationException: connection string: Server=10.0.0.5;Password=...\n  app: fail: Microsoft.AspNetCore.Diagnostics.DeveloperExceptionPageMiddleware[1]\n  app:       An unhandled exception has occurred while executing the request.\n  app:       System.InvalidOperationException: connection string: Server=10.0.0.5;Password=..."
+ },
+ "mvc-28": {
+  "out": "$ in the browser\ntotal while typing: 1,951\nafter removing line 2: 1,950\nnames: Lines[0].Product, Lines[1].Product\none line is empty: What? | Price?\nthe good lines are still there: Bag\nInvoice 1, Rahim: 10 x Pen, 2 x Bag. Total 1950",
+  "img": "/data/mvc-28.webp"
+ },
+ "dotnetfull-4": {
+  "out": "$ ask 14 addresses\n/files/bill.pdf      file bill, type pdf (200)\n/staff               staff: nobody (200)\n/products            all products (200)\n/products/7          product 7 (200)\n/orders/0            \"no such page\" (404)\n/bill/2026-12-25     bill of 25 Dec 2026 (200)\n/user/Al             \"no such page\" (404)\n/code/AB123          code AB123 (200)\n/report/2026/apr     report apr 2026 (200)\n/report/2026/may     \"no such page\" (404)\n/shop/today          exact text (200)\n/shop/5              with a rule: 5 (200)\n/shop/pen            plain hole: pen (200)\n/shop/a/b/c          catch-all: a/b/c (200)"
  }
 }
