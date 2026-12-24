@@ -29,7 +29,9 @@ test("Expanded SQL query runs and the LINQ companion has its own fixture", async
   await open(page, 2, 1);
   const sql = page
     .locator(".reference-example")
-    .filter({ has: page.getByRole("button", { name: "Run SQL / চালান", exact: true }) })
+    .filter({
+      has: page.getByRole("button", { name: "Run SQL / চালান", exact: true }),
+    })
     .first();
   await sql
     .getByRole("button", { name: "Run SQL / চালান", exact: true })
@@ -56,7 +58,9 @@ test("Reference code search and chapter contents controls work", async ({
   await page.locator(".interview-box summary").click();
   await expect(page.locator(".interview-box details p").first()).toBeVisible();
 });
-test("Every lesson has its own content on all three levels", async ({ page }) => {
+test("Every lesson has its own content on all three levels", async ({
+  page,
+}) => {
   test.setTimeout(240000);
   const curriculum = JSON.parse(
     (await import("node:fs")).readFileSync("src/curriculum.json", "utf8"),
@@ -64,22 +68,32 @@ test("Every lesson has its own content on all three levels", async ({ page }) =>
   const problems = [];
   for (const m of curriculum)
     for (const t of [0, 5, m.topics.length - 1]) {
-      await page.goto(`/#lesson/${m.id}/${t}`, { waitUntil: "domcontentloaded" });
+      await page.goto(`/#lesson/${m.id}/${t}`, {
+        waitUntil: "domcontentloaded",
+      });
       await expect(page.locator("#lesson-title")).toHaveText(m.topics[t]);
       const seen = new Set();
       for (const name of [/^Beginner/, /^Intermediate/, /^Advanced/]) {
         await level(page, name);
         if (name.source !== "^Beginner")
-          await expect(page.locator(".reference-example").first()).toBeAttached();
+          await expect(
+            page.locator(".reference-example").first(),
+          ).toBeAttached();
         const texts = await page
-          .locator(".lesson-content .reader-section p, .reference-prose p, .reference-example pre code")
+          .locator(
+            ".lesson-content .reader-section p, .reference-prose p, .reference-example pre code",
+          )
           .allInnerTexts();
         const long = texts.map((x) => x.trim()).filter((x) => x.length > 60);
-        if (name.source === "^Advanced" && !(await page.locator(".interview-box").count()))
+        if (
+          name.source === "^Advanced" &&
+          !(await page.locator(".interview-box").count())
+        )
           problems.push(`${m.id}/${t}: no interview question`);
         if (!long.length) problems.push(`${m.id}/${t} ${name}: empty`);
         for (const x of new Set(long)) {
-          if (seen.has(x)) problems.push(`${m.id}/${t} ${name}: repeats "${x.slice(0, 50)}"`);
+          if (seen.has(x))
+            problems.push(`${m.id}/${t} ${name}: repeats "${x.slice(0, 50)}"`);
           seen.add(x);
         }
       }
@@ -133,14 +147,19 @@ test("All backend topics provide runnable C# starters and beginner steps", async
     await expect(page.locator(".backend-example-setup").first()).toContainText(
       "dotnet new console",
     );
-    await expect(page.locator(".backend-expected-output").first()).toBeAttached();
+    await expect(
+      page.locator(".backend-expected-output").first(),
+    ).toBeAttached();
     await page.evaluate(() =>
       document
         .querySelectorAll(".backend-expected-output")
         .forEach((d) => (d.open = true)),
     );
     await expect(
-      page.locator(".backend-expected-output").filter({ hasText: "All checks passed" }).first(),
+      page
+        .locator(".backend-expected-output")
+        .filter({ hasText: "All checks passed" })
+        .first(),
     ).toBeVisible();
   }
   await page.setViewportSize({ width: 390, height: 844 });

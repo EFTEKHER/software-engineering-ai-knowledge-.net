@@ -3,7 +3,8 @@ import { test, expect } from "@playwright/test";
 test("runs the HRMS exercises and compares indexed plans", async ({ page }) => {
   await page.goto("/");
   await page
-    .getByRole("link", { name: "SQL Optimization", exact: true }).first()
+    .getByRole("link", { name: "SQL Optimization", exact: true })
+    .first()
     .click();
   await expect(page).toHaveURL(/#sql-optimization$/);
   await expect(

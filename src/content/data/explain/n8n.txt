@@ -1,0 +1,282 @@
+# 1
+You never have to write this JSON by hand. You draw in n8n, and JSON is only the form in which n8n saves the drawing. That is why you can send a workflow to a friend like a text, or keep it in Git.
+এই JSON কখনো হাতে লিখতে হয় না। আপনি n8n-এ আঁকেন, JSON শুধু সেই আঁকা রাখার রূপ। তাই workflow বন্ধুকে লেখার মতো পাঠানো যায়, Git-এ রাখা যায়।
+@ "type": "n8n-nodes-base.manualTrigger",
+Each workflow begins with a trigger. This one starts when you press the button "Execute workflow".
+প্রতি workflow trigger দিয়ে শুরু। এটা "Execute workflow" button চাপলে শুরু হয়।
+@ {"name": "cups", "type": "number", "value": 2},
+The node "Edit Fields" makes fields. Each has a name, a type and a value.
+"Edit Fields" node ঘর বানায়। প্রতিটার নাম, type আর মান আছে।
+@ "Start": {"main": [[{"node": "Order", "type": "main", "index": 0}]]},
+A line of the drawing: after Start comes Order.
+আঁকার এক লাইন: Start-এর পরে Order।
+# 2
+Look at the small numbers on the lines in the picture. First 1 item, then 3. The node Greeting was written once and has worked three times.
+ছবির লাইনের উপরের ছোট সংখ্যা দেখুন। আগে 1 item, তারপর 3। Greeting node একবার লেখা, কাজ করেছে তিনবার।
+@ "parameters": {"fieldToSplitOut": "orders"}
+Split Out takes one list apart: one item becomes three.
+Split Out list ভাঙে: এক item থেকে তিনটা।
+@ "value": "={{ 'Dear ' + $json.name + ', you pay ' + $json.taka }}"
+$json is the note of the item whose turn it is.
+$json হলো যে item-এর পালা, তার চিরকুট।
+# 3
+The node Order only passes on its own fields, the name of the customer is no longer in $json. With $('Customer') we reach back over any number of nodes.
+Order node শুধু নিজের ঘর পাঠায়, customer-এর নাম আর $json-এ নেই। $('Customer') দিয়ে যত node পেছনে হোক পৌঁছানো যায়।
+@ "value": "={{ $('Customer').item.json.name.toTitleCase() }}"
+Fetches the name from an earlier node. toTitleCase is a helper of n8n.
+আগের node থেকে নাম আনে। toTitleCase হলো n8n-এর সাহায্যকারী।
+@ "value": "={{ $json.kg >= 5 ? 'a bag' : 'nothing' }}"
+A short if: condition ? yes : no.
+ছোট if: শর্ত ? হ্যাঁ : না।
+@ "value": "={{ $json.city ?? 'unknown' }}"
+If there is no city, take this text.
+city না থাকলে এই লেখা নাও।
+@ DateTime.fromISO('2026-12-24').plus({ days: 3 }).toFormat('dd LLL yyyy')
+Dates are done with Luxon. For the present time write $now.
+তারিখের কাজ Luxon দিয়ে। এখনকার সময়ের জন্য লিখুন $now।
+# 4
+Give your nodes names that are questions or actions: "Only paid", "Where to?". Then the drawing reads like a sentence, and in half a year you will still understand it.
+Node-এর নাম দিন প্রশ্ন বা কাজ দিয়ে: "Only paid", "Where to?"। তখন আঁকাটা বাক্যের মতো পড়া যায়, ছয় মাস পরেও বোঝেন।
+@ "operator": {"type": "boolean", "operation": "true", "singleValue": true}
+The question: is this field true? There is no second value to compare with.
+প্রশ্ন: এই ঘর কি true? তুলনার দ্বিতীয় মান নেই।
+@ "outputKey": "Dhaka"
+The name that stands at this way out in the drawing.
+আঁকায় এই পথের গায়ে যে নাম থাকে।
+@ "type": "n8n-nodes-base.noOp",
+"No Operation" does nothing. It is good as a sign: here this way ends.
+"No Operation" কিছু করে না। চিহ্ন হিসেবে ভালো: পথ এখানে শেষ।
+# 5
+The server answered with one list, and n8n made two items of it by itself. So after an HTTP Request you can sort, filter and count at once.
+Server এক list পাঠাল, n8n নিজেই তা থেকে দুই item বানাল। তাই HTTP Request-এর পরেই sort, filter, গোনা যায়।
+@ "queryParameters": {"parameters": [{"name": "q", "value": "tea"}]}
+Becomes ?q=tea in the address. Signs like & or spaces are written correctly for you.
+ঠিকানায় ?q=tea হয়। & বা ফাঁকার মতো চিহ্ন নিজেই ঠিক করে লেখে।
+@ "options": {"timeout": 10000}
+Wait at most 10 seconds.
+সর্বোচ্চ 10 সেকেন্ড অপেক্ষা।
+@ "retryOnFail": true,
+If the server does not answer, try again, three times at most. You find this under "Settings" in each node.
+Server উত্তর না দিলে আবার চেষ্টা, সর্বোচ্চ তিনবার। প্রতি node-এর "Settings"-এ আছে।
+# 6
+With these four boxes you have a small web API, without a line of server code. A page, a phone app or a payment service can send its data here.
+এই চার বাক্সেই ছোট web API, server code এক লাইনও নয়। পাতা, phone app বা payment service এখানে data পাঠাতে পারে।
+@ "responseMode": "responseNode"
+The caller waits until a "Respond to Webhook" node answers. The other way: answer at once and work later.
+যে ডাকে সে "Respond to Webhook" node-এর উত্তর পর্যন্ত থামে। অন্য উপায়: সাথে সাথে উত্তর, কাজ পরে।
+@ "options": {"responseCode": 400}
+400 tells the other program: your data is not in order.
+400 অন্য program-কে বলে: আপনার data ঠিক নেই।
+# 7
+This is the classic first useful workflow: fetch, count, send. Take your own numbers instead of the shop, and it saves you ten minutes each morning.
+এটাই প্রথম কাজের classic workflow: আনো, গোনো, পাঠাও। দোকানের বদলে নিজের সংখ্যা দিন, রোজ সকালে দশ মিনিট বাঁচবে।
+@ "expression": "0 9 * * 0-4"
+Cron: minute 0, hour 9, any day, any month, Sunday to Thursday. The working days in Bangladesh.
+Cron: মিনিট 0, ঘণ্টা 9, যেকোনো দিন, যেকোনো মাস, রবি থেকে বৃহস্পতি। বাংলাদেশের কর্মদিবস।
+@ {"aggregation": "average", "field": "price"},
+Summarize works like a pivot table in Excel.
+Summarize Excel-এর pivot table-এর মতো।
+@ "options": {"appendAttribution": false}
+Without the line "sent with n8n" at the end.
+শেষে "sent with n8n" লাইন ছাড়া।
+# 8
+In SQL this would be a JOIN with GROUP BY. If you know SQL, you will find every idea again here. If not, you have just learned it with pictures.
+SQL-এ এটা GROUP BY-সহ JOIN। SQL জানলে প্রতিটা ধারণা এখানে পাবেন। না জানলে এইমাত্র ছবিতে শিখলেন।
+@ {"field1": "customer", "field2": "id"}
+Input 1 has the field customer, input 2 the field id. Where both are equal, they belong together.
+Input 1-এর customer আর input 2-এর id। সমান হলে তারা একসাথের।
+@ "joinMode": "keepMatches",
+Only the pairs. The other modes also keep those without a partner.
+শুধু জোড়াগুলো। অন্য mode-এ সঙ্গীহীনরাও থাকে।
+@ "fieldsToSplitBy": "name"
+One sum for each name.
+প্রতি নামে এক যোগফল।
+@ "aggregate": "aggregateAllItemData",
+Makes one item of all. So only one mail goes out and not one for each row.
+সব মিলিয়ে এক item। তাই প্রতি row-তে নয়, একটাই mail যায়।
+# 9
+One text became three tidy records, and the wrong number was thrown out. With finished nodes this would have needed six boxes. That is the measure: if code makes the drawing simpler, use it.
+এক লেখা থেকে তিনটা গোছানো record, ভুল number বাদ। তৈরি node-এ লাগত ছয় বাক্স। মাপকাঠি এটাই: code-এ আঁকা সহজ হলে নিন।
+@ const people = $input.first().json.text.split(';')
+$input holds what came in: first(), all() or item.
+$input-এ আছে যা ঢুকেছে: first(), all() বা item।
+@ return { json: { name: name.toLowerCase(), phone: digits, ok:
+Each item that you give back has the form { json: ... }.
+ফেরত দেওয়া প্রতি item-এর রূপ { json: ... }।
+@ "mode": "runOnceForEachItem",
+The second way: the code runs once for each item, and $json is this one.
+দ্বিতীয় উপায়: code প্রতি item-এ একবার চলে, $json হলো সেইটা।
+# 10
+O'Brien has a quote sign in his name, on purpose. With $1 and $2 it is only a letter. If we had glued the text together, this name would have broken the query, and a bad person could have deleted the table.
+O'Brien-এর নামে quote চিহ্ন ইচ্ছা করেই। $1 আর $2 দিলে ওটা শুধু অক্ষর। লেখা জোড়া দিলে এই নামেই query ভাঙত, খারাপ লোক table মুছতে পারত।
+@ "options": {"queryReplacement": "={{ [$json.phone, $json.name] }}"}
+The first value goes to $1, the second to $2.
+প্রথম মান $1-এ, দ্বিতীয়টা $2-এ।
+@ RETURNING *
+The database gives back the finished row, and the next node can go on with it.
+Database তৈরি row ফেরত দেয়, পরের node তা নিয়ে চলে।
+# 11
+Eight items went in, one item with one file came out. The way back makes eight items of it again. With this pair you can take in Excel lists from colleagues and send reports.
+আট item ঢুকেছে, এক file-সহ এক item বেরিয়েছে। উল্টো পথে আবার আট item। এই জোড়া দিয়ে সহকর্মীর Excel নেওয়া আর report পাঠানো যায়।
+@ "options": {"attachments": "data", "appendAttribution": false}
+"data" is the name of the binary field, not the name of the file.
+"data" হলো binary ঘরের নাম, file-এর নাম নয়।
+@ "operation": "csv",
+Choose xlsx here and you get an Excel file.
+এখানে xlsx দিলে Excel file।
+@ "options": {"enableBOM": true}
+Many CSV files begin with an invisible sign for Excel. Without this option the first column is called "?id", and $json.id is empty.
+অনেক CSV file-এর শুরুতে Excel-এর জন্য অদৃশ্য চিহ্ন থাকে। এই option ছাড়া প্রথম column-এর নাম "?id" হয়, আর $json.id খালি।
+# 12
+Many small office jobs are only a form plus a rule. Here you have replaced a paper form, a mailbox and a list, in five minutes.
+অফিসের অনেক ছোট কাজ শুধু form আর একটা নিয়ম। পাঁচ মিনিটে কাগজের form, mailbox আর তালিকা বদলে দিলেন।
+@ "fieldName": "days", "fieldLabel": "How many days?", "fieldType": "number",
+The label is for people, the field name for your expressions.
+Label মানুষের জন্য, field name আপনার expression-এর জন্য।
+@ "fieldOptions": {"values": [{"option": "Family"}, {"option": "Ill"}, {"option": "Holiday"}]}
+A list to choose from. So nobody writes "Fmaily".
+বেছে নেওয়ার তালিকা। তাই কেউ "Fmaily" লেখে না।
+# 13
+Eight items in groups of three: 3, 3, 2. After each group one second of rest. Before you build this, look into the HTTP Request node: under "Options" it has "Batching", which is often enough.
+আট item তিনের দলে: 3, 3, 2। প্রতি দলের পরে এক সেকেন্ড বিশ্রাম। বানানোর আগে HTTP Request node দেখুন: "Options"-এ "Batching" আছে, প্রায়ই সেটাই যথেষ্ট।
+@ "parameters": {"batchSize": 3, "options": {}}
+How many go out in each round.
+প্রতি পাকে কয়টা বের হয়।
+@ "parameters": {"amount": 1, "unit": "seconds"}
+Wait can also sleep for days. The workflow is then stored and takes no memory.
+Wait কয়েক দিনও ঘুমাতে পারে। তখন workflow জমা থাকে, memory নেয় না।
+# 14
+The sub-workflow says exactly what it wants: a number taka and a text city. So the main workflow gets boxes for them, and mistakes show up early.
+Sub-workflow ঠিক বলে দেয় কী চায়: সংখ্যা taka আর লেখা city। তাই মূল workflow-এ তার ঘর আসে, ভুল আগেই ধরা পড়ে।
+@ {"name": "taka", "type": "number"}
+One input with a name and a type, like the parameters of a function.
+নাম আর type-সহ এক input, function-এর parameter-এর মতো।
+@ "workflowId": {"__rl": true, "mode": "id", "value": "WORKFLOW_1"},
+Which workflow is called. In n8n you choose it from a list.
+কোন workflow ডাকা হয়। n8n-এ তালিকা থেকে বাছেন।
+# 15
+The price server was down, and nobody noticed: we took the price of yesterday. That is an expected problem with a plan. The bomb was a real no: the workflow stops, and a mail tells us where.
+দামের server বন্ধ ছিল, কেউ টের পায়নি: গতকালের দাম নিয়েছি। এটা plan-সহ জানা সমস্যা। Bomb ছিল আসল না: workflow থামে, আর mail বলে কোথায়।
+@ "onError": "continueErrorOutput"
+Gives the node a second way out, in red, for errors.
+Node-কে error-এর জন্য লাল দ্বিতীয় পথ দেয়।
+@ "type": "n8n-nodes-base.stopAndError",
+Stops on purpose, with a sentence that a person understands.
+ইচ্ছা করে থামায়, মানুষ বোঝে এমন বাক্যসহ।
+@ "type": "n8n-nodes-base.errorTrigger",
+Starts when another workflow has failed. It knows the name, the message and the node.
+অন্য workflow ব্যর্থ হলে শুরু হয়। নাম, message আর node জানে।
+# 16
+The database decides whether a payment is new, not an IF before it. Even if two equal messages arrive in the same millisecond, only one gets a row back.
+Payment নতুন কি না ঠিক করে database, আগের কোনো IF নয়। একই মিলিসেকেন্ডে দুই সমান message এলেও শুধু একজন row ফেরত পায়।
+@ "authentication": "headerAuth",
+The caller must send a secret in a header. The secret itself lies in the Credentials of n8n.
+যে ডাকে তাকে header-এ গোপন কথা দিতে হয়। গোপন কথাটা থাকে n8n-এর Credentials-এ।
+@ ON CONFLICT DO NOTHING RETURNING id
+New: one row comes back. Already there: nothing comes back.
+নতুন: এক row ফেরে। আগেই আছে: কিছুই ফেরে না।
+@ "alwaysOutputData": true
+Without this the workflow would simply end when nothing comes back, and the caller would wait for ever.
+এটা ছাড়া কিছু না ফিরলে workflow থেমে যেত, আর যে ডেকেছে সে বসেই থাকত।
+# 17
+While the workflow sleeps it costs nothing, it lies in the database like a letter in a drawer. n8n may even be restarted in between.
+ঘুমের সময় workflow কিছুই খরচ করে না, drawer-এ চিঠির মতো database-এ থাকে। মাঝে n8n restart হলেও চলে।
+@ $execution.resumeUrl
+A secret address only for this one run. Whoever opens it wakes the workflow up.
+শুধু এই এক run-এর গোপন ঠিকানা। যে খোলে সে workflow জাগায়।
+@ "resumeAmount": 2, "resumeUnit": "days"
+After two days it goes on by itself, without an answer.
+দুই দিন পরে উত্তর ছাড়াই নিজে এগোয়।
+@ "leftValue": "={{ $json.query?.answer ?? 'no' }}",
+No answer means no. With money always choose the careful side.
+উত্তর নেই মানে না। টাকায় সব সময় সাবধানী দিক নিন।
+# 18
+Look at the drawing: model, memory and tools hang below the agent. They are not steps, they are its equipment. To exchange the model, you pull one line to another box.
+আঁকাটা দেখুন: model, memory আর tool agent-এর নিচে ঝোলে। এরা ধাপ নয়, তার সরঞ্জাম। Model বদলাতে শুধু এক লাইন অন্য বাক্সে টানুন।
+@ "maxIterations": 5
+At most five rounds of thinking and asking. This protects your bill.
+সর্বোচ্চ পাঁচ পাক চিন্তা আর জিজ্ঞাসা। আপনার bill বাঁচায়।
+@ "toolDescription": "All products of the shop with price in taka",
+The model reads this sentence to decide.
+Model এই বাক্য পড়ে ঠিক করে।
+@ "sessionKey": "={{ $json.sessionId }}",
+Each customer has his own memory. Otherwise Babul would hear what Asha has asked.
+প্রতি customer-এর নিজের স্মৃতি। না হলে Asha-র প্রশ্ন Babul শুনত।
+# 19
+In real life these are two workflows: one stores the papers when they change, the other answers questions. Here they stand in one drawing, so that you see the whole way.
+আসল কাজে দুই workflow: একটা কাগজ বদলালে জমা রাখে, অন্যটা উত্তর দেয়। এখানে এক আঁকায়, যাতে পুরো পথ দেখেন।
+@ "mode": "insert",
+This one puts the papers in. The other with "load" searches.
+এটা কাগজ ঢোকায়। "load"-ওয়ালা অন্যটা খোঁজে।
+@ "topK": 2
+Fetch the two best pieces.
+সেরা দুই টুকরো আনো।
+@ (page ${i.json.document.metadata.page})
+We keep the page, so the answer can name its source.
+পাতার নম্বর রাখি, যাতে উত্তর উৎস বলতে পারে।
+# 20
+With two boxes you have built an MCP server. In the section MCP of this website you can see what goes on underneath, there we write the same thing in code.
+দুই বাক্সে একটা MCP server বানালেন। ভেতরে কী হয় এই site-এর MCP section-এ দেখুন, সেখানে একই জিনিস code-এ লিখি।
+@ $fromAI('word', 'one word to search for, for example tea', 'string')
+A hole that the AI fills in: name, explanation, type.
+AI যে ফাঁকা জায়গা ভরে: নাম, ব্যাখ্যা, type।
+@ "path": "shop", "authentication": "headerAuth"
+The address is .../mcp/shop, and only those with the key come in.
+ঠিকানা .../mcp/shop, আর শুধু চাবি থাকলেই ঢোকা যায়।
+# 21
+Backup means three things: the database, the encryption key, and this file. With them you can build everything anew on another server in ten minutes. Try it once, before you need it.
+Backup মানে তিন জিনিস: database, encryption key, আর এই file। এগুলো থাকলে দশ মিনিটে অন্য server-এ সব আবার বানানো যায়। দরকারের আগে একবার করে দেখুন।
+@ EXECUTIONS_MODE: queue                      # the main one plans, workers work
+Each run is put into Redis, and any free worker takes it.
+প্রতি run Redis-এ যায়, যে worker খালি সে নেয়।
+@ N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY}   # the same for all
+Credentials are locked with this key. Workers with another key could not open them.
+Credentials এই চাবিতে তালা দেওয়া। অন্য চাবির worker খুলতে পারত না।
+@ deploy: { replicas: 2 }
+Two workers with five jobs each: ten runs at the same time.
+দুই worker, প্রতিটায় পাঁচ কাজ: একসাথে দশ run।
+# 22
+Follow one order with your finger. It is checked, booked, answered, and only then the mail goes out. The last test is the hardest: ten people, three teas, and exactly three are sold.
+আঙুল দিয়ে এক order অনুসরণ করুন। যাচাই, book, উত্তর, তারপরই mail। শেষ test সবচেয়ে কঠিন: দশজন, তিন চা, আর ঠিক তিনটাই বিক্রি।
+@ SELECT * FROM book_order($1, $2, $3, $4::jsonb)
+The careful part is a function in the database. You see it in the next lesson.
+সাবধানী অংশটা database-এর function। পরের পাঠে দেখবেন।
+@ "maxTries": 5,
+The mail server may be down for a few seconds. The customer already has his answer.
+Mail server কয়েক সেকেন্ড বন্ধ থাকতে পারে। Customer উত্তর আগেই পেয়েছেন।
+@ "options": {"responseCode": 409}
+409: your wish is understood, but it does not fit the present state.
+409: ইচ্ছা বোঝা গেছে, কিন্তু এখনকার অবস্থায় হয় না।
+# 23
+Sorting by sku before locking looks small but it matters. If one order takes rice then tea, and another tea then rice, both could wait for each other for ever.
+Lock-এর আগে sku ধরে সাজানো ছোট মনে হয়, কিন্তু জরুরি। এক order চাল তারপর চা, আরেকটা চা তারপর চাল নিলে দুজন চিরকাল একে অন্যের অপেক্ষায় থাকত।
+@ ref   text UNIQUE NOT NULL,
+The number that the page gives. The same number twice is the same order.
+পাতা যে number দেয়। একই number দুইবার মানে একই order।
+@ ORDER BY sku FOR UPDATE
+Hold the products, always in the same order.
+Product ধরো, সব সময় একই ক্রমে।
+@ RETURN QUERY SELECT 'sold_out'
+Nothing has been changed yet, so we can simply say no.
+এখনো কিছু বদলায়নি, তাই সোজা না বলা যায়।
+# 24
+Most people never test their workflows. With six lines you are ahead: change something, run the script, and you know in two seconds whether the shop still works.
+বেশিরভাগ মানুষ workflow test করে না। ছয় লাইনেই আপনি এগিয়ে: কিছু বদলান, script চালান, দুই সেকেন্ডে জানেন দোকান ঠিক আছে কি না।
+@ --all --separate --pretty
+One file for each workflow, nicely laid out. So Git can show what has changed.
+প্রতি workflow-এ এক file, সুন্দর সাজানো। তাই Git কী বদলেছে দেখাতে পারে।
+@ publish:workflow --id="$ID"
+An imported workflow sleeps at first. This wakes it up.
+Import করা workflow প্রথমে ঘুমায়। এটা জাগায়।
+@ exit $fail
+0 means all good. GitHub Actions looks at exactly this number.
+0 মানে সব ঠিক। GitHub Actions ঠিক এই সংখ্যাই দেখে।
+# 25
+Begin with your own work or that of a friend. One tedious task that you do each week is the best first project, because you know exactly when it is right.
+নিজের বা বন্ধুর কাজ দিয়ে শুরু করুন। প্রতি সপ্তাহে করা একঘেয়ে একটা কাজই সেরা প্রথম project, কারণ কখন ঠিক হয়েছে আপনি ভালো জানেন।
+@ How do you avoid double work?  unique id in the database, ON CONFLICT DO NOTHING
+The question that shows whether somebody has run workflows in real life.
+কেউ সত্যি workflow চালিয়েছে কি না, এই প্রশ্নেই বোঝা যায়।
+@ License?                       free for your own company. Selling n8n itself as a service needs an agreement
+Read the license page before you build a product on it.
+এর উপর product বানানোর আগে license পাতা পড়ুন।

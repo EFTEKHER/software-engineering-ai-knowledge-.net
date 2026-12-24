@@ -363,9 +363,9 @@ function Lesson({ section, lesson: l, lessons, lang, mark, done }) {
           {l.image && (
             <div
               className={
-                /^(flutter|parcelapp)-/.test(l.id) ? "phones" : undefined
+                /^(flutter|parcelapp|n8n)-/.test(l.id) ? "phones" : undefined
               }
-              tabIndex={/^(flutter|parcelapp)-/.test(l.id) ? 0 : undefined}
+              tabIndex={/^(flutter|parcelapp|n8n)-/.test(l.id) ? 0 : undefined}
             >
               <img
                 src={l.image}

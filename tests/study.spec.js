@@ -4,7 +4,9 @@ test("C# section opens its separate module and backend lessons load", async ({
 }) => {
   await page.goto("/#software");
   const main = page.getByRole("main");
-  await expect(main.getByRole("link", { name: /^C# lessons/ })).toContainText("39");
+  await expect(main.getByRole("link", { name: /^C# lessons/ })).toContainText(
+    "39",
+  );
   await main.getByRole("link", { name: /^C# lessons/ }).click();
   await expect(page).toHaveURL(/#topic\/csharp$/);
   await main.getByRole("link", { name: /^Start ·/ }).click();

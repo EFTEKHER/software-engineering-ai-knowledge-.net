@@ -2,7 +2,10 @@ import { test, expect } from "@playwright/test";
 
 test("course home lists tracks and starts at Episode 0.1", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: /^SQL Server Mastery/ }).first().click();
+  await page
+    .getByRole("link", { name: /^SQL Server Mastery/ })
+    .first()
+    .click();
   await expect(page).toHaveURL(/#sql-server$/);
   await expect(
     page.getByRole("heading", { level: 1, name: "SQL Server Mastery" }),

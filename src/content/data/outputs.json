@@ -2478,5 +2478,95 @@
  "parcelapp-10": {
   "out": "> tap Deliver\n> tap Deliver",
   "img": "/data/parcelapp-10.webp"
+ },
+ "n8n-0": {
+  "out": "Start: 1 item\n   {}\nOrder: 1 item\n   {\"name\": \"Asha\", \"cups\": 2, \"price\": 15}\nBill: 1 item\n   {\"text\": \"Asha pays 30 taka\"}",
+  "img": "/data/n8n-0.webp"
+ },
+ "n8n-1": {
+  "out": "Start: 1 item\n   {}\nShop: 1 item\n   {\"orders\": [{\"name\": \"Asha\", \"taka\": 120}, {\"name\": \"Babul\", \"taka\": 40}, {\"name\": \"Chan\", \"taka\": 300}]}\nOne by one: 3 items\n   {\"name\": \"Asha\", \"taka\": 120}\n   {\"name\": \"Babul\", \"taka\": 40}\n   {\"name\": \"Chan\", \"taka\": 300}\nGreeting: 3 items\n   {\"text\": \"Dear Asha, you pay 120\"}\n   {\"text\": \"Dear Babul, you pay 40\"}\n   {\"text\": \"Dear Chan, you pay 300\"}",
+  "img": "/data/n8n-1.webp"
+ },
+ "n8n-2": {
+  "out": "Result: 1 item\n   {\"name\": \"Asha Rahman\", \"total\": 400, \"gift\": \"a bag\", \"city\": \"unknown\", \"day\": \"27 Dec 2026\"}",
+  "img": "/data/n8n-2.webp"
+ },
+ "n8n-3": {
+  "out": "Only paid, output 1: 3 items\n   {\"id\": 1, \"city\": \"Dhaka\", \"paid\": true}\n   {\"id\": 2, \"city\": \"Sylhet\", \"paid\": true}\n   {\"id\": 4, \"city\": \"Khulna\", \"paid\": true}\nOnly paid, output 2: 1 item\n   {\"id\": 3, \"city\": \"Dhaka\", \"paid\": false}\nWhere to?, output 1: 1 item\n   {\"id\": 1, \"city\": \"Dhaka\", \"paid\": true}\nWhere to?, output 2: 2 items\n   {\"id\": 2, \"city\": \"Sylhet\", \"paid\": true}\n   {\"id\": 4, \"city\": \"Khulna\", \"paid\": true}\nBy rider: 1 item\n   {\"id\": 1, \"city\": \"Dhaka\", \"paid\": true}\nBy bus: 2 items\n   {\"id\": 2, \"city\": \"Sylhet\", \"paid\": true}\n   {\"id\": 4, \"city\": \"Khulna\", \"paid\": true}",
+  "img": "/data/n8n-3.webp"
+ },
+ "n8n-4": {
+  "out": "Search tea: 2 items\n   {\"id\": 5, \"name\": \"Tea\", \"price\": 60}\n   {\"id\": 6, \"name\": \"Green tea\", \"price\": 140}\nCheapest first: 2 items\n   {\"id\": 5, \"name\": \"Tea\", \"price\": 60}\n   {\"id\": 6, \"name\": \"Green tea\", \"price\": 140}\nBest one: 1 item\n   {\"id\": 5, \"name\": \"Tea\", \"price\": 60}",
+  "img": "/data/n8n-4.webp"
+ },
+ "n8n-5": {
+  "out": "$ curl $N/webhook/order -H 'content-type: application/json' -d '{\"name\":\"Asha\",\"cups\":3}'\n{\"ok\":true,\"taka\":45}\n$ curl $N/webhook/order -H 'content-type: application/json' -d '{\"name\":\"\"}'\n{\"error\":\"name and cups, please\"} 400",
+  "img": "/data/n8n-5.webp"
+ },
+ "n8n-6": {
+  "out": "Report: 1 item\n   {\"count_name\": 8, \"average_price\": 118.125, \"max_price\": 210}\n--- mail in the inbox\nTo: boss@shop.example\nSubject: Prices: 8 products\nAverage price: 118.125 taka. The dearest costs 210.",
+  "img": "/data/n8n-6.webp"
+ },
+ "n8n-7": {
+  "out": "With names: 3 items\n   {\"customer\": 1, \"taka\": 120, \"id\": 1, \"name\": \"Asha\"}\n   {\"customer\": 2, \"taka\": 40, \"id\": 2, \"name\": \"Babul\"}\n   {\"customer\": 1, \"taka\": 300, \"id\": 1, \"name\": \"Asha\"}\nFor each customer: 2 items\n   {\"sum_taka\": 420, \"count_taka\": 2, \"name\": \"Asha\"}\n   {\"sum_taka\": 40, \"count_taka\": 1, \"name\": \"Babul\"}\nOne message: 1 item\n   {\"customers\": [{\"sum_taka\": 420, \"count_taka\": 2, \"name\": \"Asha\"}, {\"sum_taka\": 40, \"count_taka\": 1, \"name\": \"Babul\"}]}",
+  "img": "/data/n8n-7.webp"
+ },
+ "n8n-8": {
+  "out": "Clean up: 3 items\n   {\"name\": \"asha\", \"phone\": \"01711111111\", \"ok\": true}\n   {\"name\": \"babul\", \"phone\": \"01811222222\", \"ok\": true}\n   {\"name\": \"chan\", \"phone\": \"123\", \"ok\": false}\nCard: 2 items\n   {\"card\": \"Asha <01711111111>\", \"no\": 1}\n   {\"card\": \"Babul <01811222222>\", \"no\": 2}",
+  "img": "/data/n8n-8.webp"
+ },
+ "n8n-9": {
+  "out": "Save: 2 items\n   {\"phone\": \"01711111111\", \"name\": \"Asha\", \"orders\": 5}\n   {\"phone\": \"01811111111\", \"name\": \"O'Brien\", \"orders\": 1}\nGood customers, output 1: 1 item\n   {\"phone\": \"01711111111\", \"name\": \"Asha\", \"orders\": 5}\nGood customers, output 2: 1 item\n   {\"phone\": \"01811111111\", \"name\": \"O'Brien\", \"orders\": 1}\n$ SELECT * FROM customers ORDER BY phone\n    phone    |  name   | orders \n-------------+---------+--------\n 01711111111 | Asha    |      5\n 01811111111 | O'Brien |      1\n(2 rows)",
+  "img": "/data/n8n-9.webp"
+ },
+ "n8n-10": {
+  "out": "Make CSV: 1 item\n   {}  + file prices-2026-12-24.csv\nRead again: 8 items\n   {\"id\": \"1\", \"name\": \"Rice\", \"price\": \"80\"}\n   {\"id\": \"2\", \"name\": \"Red rice\", \"price\": \"95\"}\n   ... and 6 more\n--- mail in the inbox\nTo: boss@shop.example\nSubject: Price list\nPlease find the list attached.\nAttachment: prices-2026-12-24.csv",
+  "img": "/data/n8n-10.webp"
+ },
+ "n8n-12": {
+  "out": "Loop, run 1, output 2: 3 items\n   {\"n\": 1}\n   {\"n\": 2}\n   {\"n\": 3}\nLoop, run 2, output 2: 3 items\n   {\"n\": 4}\n   {\"n\": 5}\n   {\"n\": 6}\nLoop, run 3, output 2: 2 items\n   {\"n\": 7}\n   {\"n\": 8}\nLoop, run 4, output 1: 8 items\n   {\"n\": 1, \"sent\": \"message 1\"}\n   {\"n\": 2, \"sent\": \"message 2\"}\n   {\"n\": 3, \"sent\": \"message 3\"}\n   ... and 5 more\nCount: 1 item\n   {\"count_sent\": 8}",
+  "img": "/data/n8n-12.webp"
+ },
+ "n8n-13": {
+  "out": "Price for all: 2 items\n   {\"vat\": 60, \"pay\": 510}\n   {\"vat\": 9, \"pay\": 119}\nTotal: 1 item\n   {\"sum_pay\": 629}",
+  "img": "/data/n8n-13.webp"
+ },
+ "n8n-14": {
+  "out": "$ curl $N/webhook/buy?item=tea\n{\"message\":\"Workflow was started\"}\n$ curl $N/webhook/buy?item=bomb\n{\"message\":\"Workflow was started\"}\nShop is closed?, output 2: 1 item\n   {\"headers\": {\"host\": \"localhost:5678\", \"user-agent\": \"curl/8.5.0\", \"accept\": \"*/*\"}, \"params\": {}, \"query\": {\"item\": \"bomb\"}, \"body\": {}, \"webhookUrl\" ...\nForbidden: ERROR We do not sell: bomb\nUse old prices: 1 item\n   {\"price\": 60, \"from\": \"the list of yesterday\"}\n--- mail in the inbox\nTo: me@shop.example\nSubject: Broken: Buy\nWe do not sell: bomb\nStopped at: Forbidden",
+  "img": "/data/n8n-14.webp"
+ },
+ "n8n-15": {
+  "out": "$ without a key\nAuthorization data is wrong! 403\n$ with the key\n{\"ok\":true,\"new\":true}\n$ the same message again\n{\"ok\":true,\"new\":false}\n$ a negative amount\n{\"error\":\"id and taka\"} 400\n$ SELECT id, taka FROM payments\n id  | taka \n-----+------\n TX1 |  500\n(1 row)",
+  "img": "/data/n8n-15.webp"
+ },
+ "n8n-16": {
+  "out": "$ the customer asks: 800 taka back\n{\"message\":\"Workflow was started\"}\nstatus of the workflow: waiting\n--- mail in the inbox\nTo: boss@shop.example\nSubject: Pay back 800 taka to Asha?\nYes: http://localhost:5678/webhook-waiting/<secret>?signature=<secret>&answer=yes\nNo: http://localhost:5678/webhook-waiting/<secret>?signature=<secret>&answer=no\n$ a stranger guesses the address\n{\"error\":\"Invalid token\"} 401\n$ the boss clicks on Yes\n{\"message\":\"Workflow was started\"}\nYes?, output 1: 1 item\n   {\"headers\": {\"host\": \"localhost:5678\", \"user-agent\": \"curl/8.5.0\", \"accept\": \"*/*\"}, \"params\": {}, \"query\": {\"answer\": \"yes\"}, \"body\": {}, \"webhookUrl ...\nPay back: 1 item\n   {\"text\": \"Paid 800 to Asha\"}",
+  "img": "/data/n8n-16.webp"
+ },
+ "n8n-17": {
+  "out": "Agent: 1 item\n   {\"output\": \"Here is what I found: [{\\\"id\\\":1,\\\"name\\\":\\\"Rice\\\",\\\"price\\\":80},{\\\"id\\\":2,\\\"name\\\":\\\"Red rice\\\",\\\"price\\\":95},{\\\"id\\\":3,\\\"name\\\":\\\"Lentil ...",
+  "img": "/data/n8n-17.webp"
+ },
+ "n8n-18": {
+  "out": "Store: 3 items\n   {\"metadata\": {\"source\": \"blob\", \"blobType\": \"text/plain\", \"loc\": {\"lines\": {\"from\": 1, \"to\": 1}}, \"page\": 1}, \"pageContent\": \"Delivery in Dhaka takes  ...\n   {\"metadata\": {\"source\": \"blob\", \"blobType\": \"text/plain\", \"loc\": {\"lines\": {\"from\": 1, \"to\": 1}}, \"page\": 2}, \"pageContent\": \"Broken goods can be give ...\n   ... and 1 more\nFind: 2 items\n   {\"document\": {\"pageContent\": \"Broken goods can be given back within 7 days with the bill.\", \"metadata\": {\"source\": \"blob\", \"blobType\": \"text/plain\", \" ...\n   {\"document\": {\"pageContent\": \"Delivery in Dhaka takes one day and costs 60 taka.\", \"metadata\": {\"source\": \"blob\", \"blobType\": \"text/plain\", \"loc\": {\"l ...\nAnswer: 1 item\n   {\"text\": \"(page 2) Broken goods can be given back within 7 days with the bill.\"}",
+  "img": "/data/n8n-18.webp"
+ },
+ "n8n-19": {
+  "out": "$ without the key\nAuthorization data is wrong! 403\n$ tools/list\nbill: Calculates the bill. Give the price and the number of pieces  needs ['price', 'pieces']\nproducts: Search products of the shop. Gives id, name and price in taka  needs ['word']\n$ tools/call products {\"word\": \"tea\"}\n\"[{\\\"id\\\":5,\\\"name\\\":\\\"Tea\\\",\\\"price\\\":60},{\\\"id\\\":6,\\\"name\\\":\\\"Green tea\\\",\\\"price\\\":140}]\"\n$ tools/call bill {\"price\": 60, \"pieces\": 3}\n\"207 taka with VAT\"",
+  "img": "/data/n8n-19.webp"
+ },
+ "n8n-21": {
+  "out": "$ order 2 bags of rice\n{\"order\":1001,\"taka\":860}\n$ the page sends it twice by mistake\n{\"order\":1001,\"taka\":860,\"again\":true}\n$ too much\n{\"error\":\"sold out: RICE\"} 409\n$ nonsense\n{\"error\":\"please correct: ref, mail, items\"} 400\n$ 10 people want the last 3 teas at once\n      3 201\n      7 409\n--- mail in the inbox\nTo: asha@example.com\nSubject: Your order 1001\nDear Asha, you pay 860 taka at the door.\n--- mail in the inbox\nTo: c@example.com\nSubject: Your order 1002\nDear C, you pay 60 taka at the door.\n--- mail in the inbox\nTo: c@example.com\nSubject: Your order 1003\nDear C, you pay 60 taka at the door.\n--- mail in the inbox\nTo: c@example.com\nSubject: Your order 1004\nDear C, you pay 60 taka at the door.\n$ SELECT sku, stock FROM products ORDER BY sku\n sku  | stock \n------+-------\n RICE |     8\n TEA  |     0\n(2 rows)",
+  "img": "/data/n8n-21.webp"
+ },
+ "n8n-22": {
+  "out": "$ SELECT * FROM book_order('a', 'Asha', 'a@x.com', '[{\"sku\":\"RICE\",\"n\":2},{\"sku\":\"TEA\",\"n\":1}]')\n result |  id  | taka | missing \n--------+------+------+---------\n new    | 1001 |  860 | \n(1 row)\n$ the same ref once more\n result |  id  | taka | missing \n--------+------+------+---------\n known  | 1001 |  860 | \n(1 row)\n$ 4 teas in two lines, and gold\n  result  | id | taka |  missing  \n----------+----+------+-----------\n sold_out |    |      | TEA, GOLD\n(1 row)\n$ SELECT sku, stock FROM products\n sku  | stock \n------+-------\n RICE |     8\n TEA  |     3\n(2 rows)"
+ },
+ "n8n-23": {
+  "out": "$ n8n export:workflow --all --separate --pretty\n1 file: Shop: new order, 10 nodes\na password in it? no\n$ bash test.sh\nok    a good order\nok    the same again\nok    no mail address\nok    half a tea\nok    more than we have\nok    unknown product\nexit code 0"
+ },
+ "n8n-11": {
+  "out": "the page says: Form Submitted\nRequest: 1 item\n   {\"name\": \"Asha\", \"days\": 2, \"why\": \"Family\", \"submittedAt\": \"2026-12-24T08:03:42.910+06:00\", \"formMode\": \"production\"}\nYes at once: 1 item\n   {\"answer\": \"Asha, your 2 days are fine\"}",
+  "img": "/data/n8n-11.webp"
  }
 }

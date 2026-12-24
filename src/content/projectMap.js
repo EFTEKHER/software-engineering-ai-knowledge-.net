@@ -228,6 +228,11 @@ export const projectMap = {
   "#learn/spring": ["bus", 0, "The task and the plan · কাজ ও plan"],
   "#learn/bus": ["bus", 0, "The task and the plan · কাজ ও plan"],
   "#learn/node": ["parcel", 0, "The task and the plan · কাজ ও plan"],
+  "#learn/n8n": [
+    "n8n",
+    21,
+    "Project: the online shop, order by order · Project: online দোকান, order ধরে ধরে",
+  ],
   "#learn/parcel": ["parcel", 0, "The task and the plan · কাজ ও plan"],
   "#learn/flutter": ["parcelapp", 0, "The task and the plan · কাজ ও plan"],
   "#learn/parcelapp": ["parcelapp", 0, "The task and the plan · কাজ ও plan"],

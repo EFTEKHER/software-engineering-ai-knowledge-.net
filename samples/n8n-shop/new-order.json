@@ -1,0 +1,181 @@
+{
+  "name": "Shop: new order",
+  "nodes": [
+    {
+      "name": "Order",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [0, 0],
+      "parameters": {"httpMethod": "POST", "path": "shop/order", "responseMode": "responseNode"}
+    },
+    {
+      "name": "Check",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [224, 0],
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body ?? {}, bad = [];\nif (!/^[\\w-]{1,40}$/.test(b.ref ?? '')) bad.push('ref');\nif (!/^\\S+@\\S+\\.\\S+$/.test(b.mail ?? '')) bad.push('mail');\nif (!Array.isArray(b.items) || !b.items.length || b.items.some(i => !(Number.isInteger(i.n) && i.n > 0))) bad.push('items');\nreturn [{ json: { ...b, bad: bad.join(', ') } }];"
+      }
+    },
+    {
+      "name": "Good?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [448, 0],
+      "parameters": {
+        "conditions": {
+          "options": {"caseSensitive": true, "typeValidation": "strict", "version": 3},
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ $json.bad }}",
+              "rightValue": "",
+              "operator": {"type": "string", "operation": "empty", "singleValue": true}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Book it",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [672, 0],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM book_order($1, $2, $3, $4::jsonb)",
+        "options": {"queryReplacement": "={{ [$json.ref, $json.name, $json.mail, JSON.stringify($json.items)] }}"}
+      }
+    },
+    {
+      "name": "Result?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [896, 0],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {"caseSensitive": true, "typeValidation": "strict", "version": 3},
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.result }}",
+                    "rightValue": "new",
+                    "operator": {"type": "string", "operation": "equals"}
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "new"
+            },
+            {
+              "conditions": {
+                "options": {"caseSensitive": true, "typeValidation": "strict", "version": 3},
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.result }}",
+                    "rightValue": "known",
+                    "operator": {"type": "string", "operation": "equals"}
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "known"
+            },
+            {
+              "conditions": {
+                "options": {"caseSensitive": true, "typeValidation": "strict", "version": 3},
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.result }}",
+                    "rightValue": "sold_out",
+                    "operator": {"type": "string", "operation": "equals"}
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "sold out"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Accepted",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [1120, 0],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { order: $json.id, taka: $json.taka } }}",
+        "options": {"responseCode": 201}
+      }
+    },
+    {
+      "name": "Already here",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [1120, 192],
+      "parameters": {"respondWith": "json", "responseBody": "={{ { order: $json.id, taka: $json.taka, again: true } }}"}
+    },
+    {
+      "name": "Sold out",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [1120, 384],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { error: 'sold out: ' + $json.missing } }}",
+        "options": {"responseCode": 409}
+      }
+    },
+    {
+      "name": "Refuse",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [672, 192],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { error: 'please correct: ' + $json.bad } }}",
+        "options": {"responseCode": 400}
+      }
+    },
+    {
+      "name": "Mail to customer",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.2,
+      "position": [1344, 0],
+      "parameters": {
+        "fromEmail": "shop@example.com",
+        "toEmail": "={{ $('Check').item.json.mail }}",
+        "subject": "={{ 'Your order ' + $('Book it').item.json.id }}",
+        "emailFormat": "text",
+        "text": "={{ 'Dear ' + $('Check').item.json.name + ', you pay ' + $('Book it').item.json.taka + ' taka at the door.' }}",
+        "options": {"appendAttribution": false}
+      },
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 3000
+    }
+  ],
+  "connections": {
+    "Order": {"main": [[{"node": "Check", "type": "main", "index": 0}]]},
+    "Check": {"main": [[{"node": "Good?", "type": "main", "index": 0}]]},
+    "Good?": {
+      "main": [[{"node": "Book it", "type": "main", "index": 0}], [{"node": "Refuse", "type": "main", "index": 0}]]
+    },
+    "Book it": {"main": [[{"node": "Result?", "type": "main", "index": 0}]]},
+    "Result?": {
+      "main": [
+        [{"node": "Accepted", "type": "main", "index": 0}],
+        [{"node": "Already here", "type": "main", "index": 0}],
+        [{"node": "Sold out", "type": "main", "index": 0}]
+      ]
+    },
+    "Accepted": {"main": [[{"node": "Mail to customer", "type": "main", "index": 0}]]}
+  }
+}

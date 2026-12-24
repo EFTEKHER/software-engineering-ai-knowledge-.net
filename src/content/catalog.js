@@ -81,6 +81,7 @@ export const groups = [
         ],
       ),
       data("mlnet"),
+      data("n8n"),
     ],
   },
   {

@@ -137,9 +137,7 @@ test("Bangla search opens the matching lesson", async ({ page }) => {
   await page.locator(".search-results button").first().click();
   await expect(page.locator("#lesson-title")).toHaveText("Binary Search");
 });
-test("Practice answer feedback works", async ({
-  page,
-}) => {
+test("Practice answer feedback works", async ({ page }) => {
   await openLesson(page, 0, 0);
   await page.locator(".quiz-options button").first().click();
   await expect(page.locator(".quiz-feedback")).toContainText("Correct");

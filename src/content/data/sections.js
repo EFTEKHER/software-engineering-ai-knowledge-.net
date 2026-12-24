@@ -289,6 +289,14 @@ export const dataSections = [
     bn: "এক app-এ customer ও rider, নিজের server-সহ।",
   },
   {
+    id: "n8n",
+    name: "n8n Automation",
+    icon: "🔗",
+    count: 25,
+    en: "Let the computer do the boring steps.",
+    bn: "একঘেয়ে কাজ computer-কে দিন।",
+  },
+  {
     id: "projects",
     name: "Real Projects",
     icon: "🏆",
