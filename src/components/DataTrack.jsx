@@ -16,7 +16,7 @@ import { sendToSandbox } from "./sandboxBridge";
 import "./learning.css";
 
 export function readLearnRoute(hash) {
-  const m = hash.match(/^#learn\/([a-z]+)(?:\/(\d+))?$/);
+  const m = hash.match(/^#learn\/([a-z0-9]+)(?:\/(\d+))?$/);
   const section = m && dataSections.find((s) => s.id === m[1]);
   return section
     ? { section, index: m[2] === undefined ? null : +m[2] - 1 }
