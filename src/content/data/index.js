@@ -9,6 +9,7 @@ export const levels = [
   ["phd", "Research project, PhD level · গবেষণা project, PhD মান"],
 ];
 const load = {
+  quantum: () => import("./quantum.js"),
   chain: () => import("./chain.js"),
   attacks: () => import("./attacks.js"),
   cyber: () => import("./cyber.js"),

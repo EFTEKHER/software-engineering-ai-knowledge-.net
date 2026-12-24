@@ -361,6 +361,14 @@ export const dataSections = [
     bn: "এক আঙুলছাপ থেকে নিজের smart contract project পর্যন্ত।",
   },
   {
+    id: "quantum",
+    name: "Quantum Computing",
+    icon: "⚛️",
+    count: 17,
+    en: "Arrows, gates and real algorithms on your own laptop.",
+    bn: "তীর, gate আর আসল algorithm, নিজের laptop-এ।",
+  },
+  {
     id: "projects",
     name: "Real Projects",
     icon: "🏆",

@@ -3010,5 +3010,56 @@
  },
  "chain-16": {
   "out": "$ npx hardhat test\n  ClearAid\n    ✔ pays the first step when the goal is reached\n    ✔ gives back what is more than the goal\n    ✔ goes through all steps and ends empty\n    ✔ a no of the majority stops the money and shares the rest\n    ✔ goal missed: everybody gets everything back\n    ✔ a helper who falls silent can be stopped after 60 days\n    ✔ refuses strangers, double votes and early steps\n  7 passing"
+ },
+ "quantum-0": {
+  "out": "  0 degrees  arrow (1.00, 0.00)  chance for 1:   0%  seen in 1000 looks: 0.0%\n 45 degrees  arrow (0.92, 0.38)  chance for 1:  15%  seen in 1000 looks: 14.4%\n 90 degrees  arrow (0.71, 0.71)  chance for 1:  50%  seen in 1000 looks: 47.6%\n135 degrees  arrow (0.38, 0.92)  chance for 1:  85%  seen in 1000 looks: 85.2%\n180 degrees  arrow (0.00, 1.00)  chance for 1: 100%  seen in 1000 looks: 100.0%\nfirst look: 1 | looked again ten times: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]\nnumbers needed to describe 1, 10, 50 qubits: ['2', '1,024', '1,125,899,906,842,624']"
+ },
+ "quantum-1": {
+  "out": "0                  arrow (+1.00, +0.00)  chances 100% / 0%\nX                  arrow (+0.00, +1.00)  chances 0% / 100%\nH                  arrow (+0.71, +0.71)  chances 50% / 50%\nH, H               arrow (+1.00, -0.00)  chances 100% / 0%\nH, Z               arrow (+0.71, -0.71)  chances 50% / 50%\nH, Z, H            arrow (-0.00, +1.00)  chances 0% / 100%\n\nEach gate keeps the length and can be undone:\n  X undone by itself: True\n  Z undone by itself: True\n  H undone by itself: True\n  T eight times is nothing: True"
+ },
+ "quantum-2": {
+  "out": "arrow: [0.71 0.   0.   0.71]\n{'00': 502, '01': 0, '10': 0, '11': 498} | Asha alone sees 1 in 50%\nbest plan with fixed answers: 75% | with an entangled pair: 85.0%"
+ },
+ "quantum-3": {
+  "out": "     ┌───┐          \nq_0: ┤ H ├──■───────\n     └───┘┌─┴─┐     \nq_1: ─────┤ X ├──■──\n          └───┘┌─┴─┐\nq_2: ──────────┤ X ├\n               └───┘\nexact: {'000': '50%', '111': '50%'}\n1000 shots: {'111': 494, '000': 506}\nqubit 0 is on, Qiskit writes: 01\ntranslated for a real chip: {'measure': 3, 'rz': 2, 'cx': 2, 'sx': 1, 'barrier': 1}"
+ },
+ "quantum-4": {
+  "out": "H, H:             0 seen 1000 of 1000\nH, look, H:       0 seen 483 of 1000\n\nsecret 10110\n  classical: 10110 with 5 questions\n  quantum:   10110 with 1 question\n\nsecret 1100101011110001\n  classical: 1100101011110001 with 16 questions\n  quantum:   1100101011110001 with 1 question"
+ },
+ "quantum-5": {
+  "out": "angle   arrived right   without the phone call\n    0           100%                51%\n   30           100%                51%\n   77           100%                51%\n  120           100%                51%"
+ },
+ "quantum-6": {
+  "out": "listener: False errors in the test:  0.0%  -> 1498 secret bits, equal: True\nlistener: True  errors in the test: 24.9%  -> stop, somebody is listening\nef3f73319e86d3a120e5cd61 -> Meet me at 5\nchance that a listener stays unseen with 100 test bits: 3e-13"
+ },
+ "quantum-7": {
+  "out": "CNOTs   error 0.1%   error 1%   error 5%\n    1         1.00       0.99       0.95\n   11         0.99       0.90       0.57\n   51         0.95       0.60       0.07\n  201         0.82       0.13      -0.01\n\nmeasured 0.897, with more noise 0.722 and 0.579 -> calculated for zero noise 1.001 (right: 1)"
+ },
+ "quantum-8": {
+  "out": "128 entries, best number of rounds: 8\n  0 rounds   0.9% \n  2 rounds  18.6% #######\n  4 rounds  52.9% #####################\n  6 rounds  83.2% #################################\n  8 rounds  99.4% #######################################\n 12 rounds  65.0% #########################\n 16 rounds   4.8% #\n\nentries            normal (average)   Grover\n            1,024               512         25\n        1,048,576           524,288        804\n1,099,511,627,776   549,755,813,888    823,550"
+ },
+ "quantum-9": {
+  "out": "peaks at [0, 8, 16, 24, 32, 40, 48, 56] -> rhythm: 8\nsame as numpy: True\n\ntrue turn 0.3141: [(3, 0.375), (5, 0.3125), (8, 0.3125), (11, 0.31396484375)]\ngates for 20 qubits: 210 | a normal FFT of 2^20 numbers: 20,971,520 steps"
+ },
+ "quantum-10": {
+  "out": "15: powers of 2 repeat every 4 steps [1, 2, 4, 8, 1] -> 15 = 3 x 5\n21: powers of 2 repeat every 6 steps [1, 2, 4, 8, 16, 11, 1] -> 21 = 7 x 3\n\nqubits without any error needed for RSA-2048: about 4,099\nsteps today, best normal method: about 2^112 | Shor: about 2^33"
+ },
+ "quantum-11": {
+  "out": "broken: None  helpers say 00  state saved: 100%\nbroken: 0     helpers say 01  state saved: 100%\nbroken: 1     helpers say 11  state saved: 100%\nbroken: 2     helpers say 10  state saved: 100%\n\nerror of one qubit    3 copies    7 copies   15 copies\n                1%      0.034%      0.000%      0.000%\n               10%      2.765%      0.267%      0.003%\n               30%     21.508%     12.682%      5.064%\n               55%     57.530%     60.982%     65.156%"
+ },
+ "quantum-12": {
+  "out": "try   0: -1.05337\ntry   5: -1.79904\ntry  15: -1.83364\ntry  30: -1.83747\ntry 999: -1.85727\nexact:   -1.85727  difference 1.3e-09  (chemists need 1.6e-3)\nthe circuit has {'ry': 3, 'cx': 1} only"
+ },
+ "quantum-13": {
+  "out": "$ python planner.py\n24 points of quarrel, 128 possible splits\ntry everything: 21 | simple method: 21 | pure chance on average: 12\nquantum circuit: best 21, average 17.9, the best split in 14% of all shots (by chance 0.8% for each best split)\nRoom 1: Asha, Chan, Dina, Gita\nRoom 2: Babul, Eva, Farid, Hasan"
+ },
+ "quantum-14": {
+  "out": "$ python compare.py\npeople  best  simple  quantum: best  average  by chance\n     4     7       7              7      6.2        3.5\n     7    19      19             19     17.1       12.0\n    10    47      47             47     38.5       27.5\n\nerror of a two-qubit gate -> average result\n    0%  17.3\n    1%  17.4\n    5%  15.7\n   20%  12.7\n\n60 people, 6e+17 possible splits, on a normal laptop: 62% of all quarrels separated, no quantum computer needed\n$ pytest -v\ntest_everything_is_the_limit PASSED\ntest_much_better_than_chance PASSED\ntest_two_people_in_a_quarrel PASSED\ntest_untrained_circuit_is_only_chance PASSED"
+ },
+ "quantum-15": {
+  "out": "same key on both sides: True | salary list 2026\nsize on the line: old 32 bytes, new 1088 bytes\nnew signature: 3309 bytes, the old one (Ed25519) has 64\nPatient archive       RSA-2048  secret for 30 years  start NOW\nContract signatures   RSA-3072  secret for 15 years  start NOW\nWebsite TLS 1.2       RSA-2048  secret for  1 years  with the next update\nLogin tokens          ES256     secret for  0 years  with the next update\nOld VPN               DH-2048   secret for  5 years  with the next update\nBackups               AES-256   secret for 10 years  fine, keep AES-256"
+ },
+ "quantum-16": {
+  "out": "Simulating molecules and materials    large gain expected\nTaking big numbers apart (Shor)       large gain, needs error correction\nUnsorted search (Grover)              square root, often eaten up by overhead\nPlanning and optimisation             open, no proof so far\nMachine learning on normal data       mostly no advantage so far\nDatabases, websites, Excel            none\n\n'1000 times faster than a supercomputer': 3/5 read the paper first\n'Our quantum AI predicts shares':          1/5 advertising\n\nWhat is a qubit in one sentence?\n  an arrow of two numbers, its squares are the chances\n\nSuperposition or a mixture?\n  H after H gives 0 again, a mixture stays chance\n\nWhy no copies?\n  all gates are linear, a copy machine would not be\n\nWhat is decoherence?\n  the surroundings look, and the state is lost\n\nPhysical or logical qubit?\n  real and faulty / made of many, corrected\n\nWhich keys does Shor break?\n  RSA, DH, elliptic curves. Not AES-256, not SHA-256"
  }
 }

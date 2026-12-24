@@ -1,0 +1,135 @@
+# 1
+The last line explains the excitement. To write down 50 qubits you need more than a thousand million million numbers, no computer can hold that. Nature does it by itself. That is the reason for building such machines.
+শেষ লাইন উত্তেজনার কারণ বলে। 50 qubit লিখতে এক কোটি কোটির বেশি সংখ্যা লাগে, কোনো computer রাখতে পারে না। প্রকৃতি নিজেই পারে। এমন machine বানানোর কারণ এটাই।
+@ p_one = abs(q[1]) ** 2
+The most important rule of all: chance is the square of the length.
+সবচেয়ে জরুরি নিয়ম: সম্ভাবনা হলো দৈর্ঘ্যের বর্গ।
+@ q = one if seen else zero
+After the look the old arrow is gone. That is why nobody can secretly copy a qubit.
+তাকানোর পরে পুরোনো তীর নেই। তাই কেউ গোপনে qubit copy করতে পারে না।
+# 2
+Compare "H" and "H, Z": both show 50 to 50, nobody could tell them apart by looking. But one more H makes a 0 out of the first and a 1 out of the second. The hidden minus sign is the fuel of all quantum programs.
+"H" আর "H, Z" মেলান: দুটোই 50-50, তাকিয়ে কেউ আলাদা করতে পারবে না। কিন্তু আরেকটা H প্রথমটাকে 0 আর দ্বিতীয়টাকে 1 করে। লুকানো minus চিহ্নই সব quantum program-এর জ্বালানি।
+@ show("H, H", H @ H @ zero)
+Read from the right: first the right H, then the left one.
+ডান থেকে পড়ুন: আগে ডানের H, পরে বাঁয়ের।
+# 3
+Never 01, never 10. And in the game the pair wins more often than any plan agreed beforehand could. So the answers were really not written down anywhere. Einstein did not want to believe it, and the experiments said: it is so.
+কখনো 01 নয়, কখনো 10 নয়। আর খেলায় জোড়াটা আগে ঠিক করা যে কোনো plan-এর চেয়ে বেশি জেতে। মানে উত্তর সত্যিই কোথাও লেখা ছিল না। Einstein বিশ্বাস করতে চাননি, পরীক্ষা বলেছে: এমনই।
+@ pair = CNOT @ np.kron(H, I) @ start
+kron joins two small arrows to a big one with four numbers.
+kron দুই ছোট তীর জুড়ে চার সংখ্যার বড় তীর বানায়।
+# 4
+transpile translates your nice gates into the few that the chip really knows. Real chips can also connect only neighbours. The fewer gates remain, the smaller the error, so this step is half of the success.
+transpile আপনার সুন্দর gate-গুলোকে chip আসলে যে কয়টা চেনে তাতে অনুবাদ করে। আসল chip শুধু পাশাপাশি qubit জোড়ে। যত কম gate থাকে, ভুল তত কম, তাই এই ধাপ অর্ধেক সাফল্য।
+@ qc.cx(0, 1)
+CNOT: 0 decides, 1 is flipped.
+CNOT: 0 ঠিক করে, 1 উল্টায়।
+@ sim.run(qc, shots=1000)
+One run gives one answer. Only a thousand runs show the chances.
+এক চালানোয় এক উত্তর। হাজার চালালে তবেই সম্ভাবনা দেখা যায়।
+# 5
+Sixteen questions against one, and the answer is right with a single shot. The box is made up, of course. But real algorithms such as that of Shor are built from the same bricks: all at once, collect signs, let them cancel, look at the end.
+ষোলো প্রশ্ন বনাম এক, আর এক shot-এই ঠিক উত্তর। বাক্সটা অবশ্য বানানো। কিন্তু Shor-এর মতো আসল algorithm-ও একই ইটে গড়া: একসাথে সব, চিহ্ন জমাও, কাটতে দাও, শেষে তাকাও।
+@ qc.x(n); qc.h(range(n + 1))
+The extra qubit makes a hidden minus out of every "odd".
+বাড়তি qubit প্রতি "বেজোড়"-কে লুকানো minus বানায়।
+@ if look_in_between: qc.measure(0, 0)
+One look, and the second H gives only chance.
+একবার তাকালেই দ্বিতীয় H শুধু এলোমেলো দেয়।
+# 6
+Asha never learns what she has sent, and still it arrives exactly. Looking at it would have destroyed it. This is the honest meaning of the word: information moves, not matter.
+Asha কখনো জানে না কী পাঠাল, তবু হুবহু পৌঁছায়। দেখতে গেলে নষ্ট হতো। শব্দটার সৎ মানে এটাই: তথ্য যায়, বস্তু নয়।
+@ with qc.if_test((m[1], 1)): qc.x(2)
+A normal bit decides whether a gate runs. Called dynamic circuit.
+সাধারণ bit ঠিক করে gate চলবে কি না। নাম dynamic circuit।
+# 7
+A quarter of all bits comes out wrong as soon as somebody listens. He has no way around it, because he must guess the filter, and one cannot copy a qubit. Here physics itself keeps guard and not a difficult sum.
+কেউ শুনলেই চার ভাগের এক ভাগ bit ভুল আসে। এড়ানোর পথ নেই, কারণ তাকে filter আন্দাজ করতে হয়, আর qubit copy করা যায় না। এখানে কঠিন অঙ্ক নয়, পদার্থবিদ্যা নিজেই পাহারা দেয়।
+@ same = way_a == way_b
+Half of the filters fit by chance. Only these places count.
+অর্ধেক filter এমনিই মেলে। শুধু সেই জায়গাগুলো গোনা।
+# 8
+With one percent of error, little is left after two hundred gates. Really useful programs need millions. That is why the whole world works on error correction, and why all promises for tomorrow should be read calmly.
+এক শতাংশ ভুলে দুইশো gate পরে সামান্যই থাকে। সত্যি কাজের program-এ লাগে লাখ লাখ। তাই পুরো দুনিয়া error correction নিয়ে কাজ করছে, আর কালকের সব প্রতিশ্রুতি শান্ত মাথায় পড়া উচিত।
+@ better = np.exp(np.polyval(np.polyfit(x, np.log(y), 1), 0))
+A line through three points, read at zero. This is called zero-noise extrapolation.
+তিন বিন্দু দিয়ে রেখা, শূন্যে পড়া। নাম zero-noise extrapolation।
+# 9
+Look at the bars: up, and down again. A quantum program is not "the longer, the better", but music that must stop at the right beat. And honestly: for a real database, reading everything in would take longer than the search saves.
+দাগগুলো দেখুন: ওঠে, আবার নামে। Quantum program "যত বেশি তত ভালো" নয়, ঠিক তালে থামা সঙ্গীত। আর সত্যি কথা: আসল database-এ সব পড়ে ঢোকাতে যত সময় লাগে, খোঁজায় তত বাঁচে না।
+@ minus_on(qc, wanted)
+The entry is not shown, it only gets a hidden sign.
+লেখাটা দেখানো হয় না, শুধু লুকানো চিহ্ন পায়।
+@ minus_on(qc, "0" * n)
+Between two rows of H this turns every arrow at the average: the marked one grows.
+দুই সারি H-এর মাঝে এটা গড়ের চারপাশে উল্টায়: চিহ্নিতটা বাড়ে।
+# 10
+Three qubits give a coarse answer, eleven a fine one. Each further qubit brings one more digit. In chemistry the "turn" is the energy of a molecule, and exactly this is what researchers hope for: medicines and batteries calculated instead of tried.
+তিন qubit মোটা উত্তর দেয়, এগারো সূক্ষ্ম। প্রতি বাড়তি qubit আরেক অঙ্ক আনে। রসায়নে এই "ঘোরা" হলো অণুর শক্তি, গবেষকদের আশা এখানেই: ওষুধ আর battery চেষ্টা করে নয়, হিসাব করে পাওয়া।
+@ for j in range(i): qc.cp(np.pi / 2 ** (i - j), j, i)
+Turns only if both qubits are 1.
+দুই qubit-ই 1 হলে তবেই ঘোরায়।
+@ qc.compose(qft(digits).inverse(), range(digits), inplace=True)
+Fourier backwards: from the hidden signs a readable number comes.
+উল্টো Fourier: লুকানো চিহ্ন থেকে পড়ার মতো সংখ্যা।
+# 11
+The quantum part does only one thing: it finds the rhythm of the powers. All the rest is school mathematics. Fifteen and twenty-one are toys. But the way is the same for a number with six hundred digits, and that is why the world changes its keys.
+Quantum অংশ শুধু এক কাজ করে: ঘাতের তাল খুঁজে। বাকি সব স্কুলের অঙ্ক। পনেরো আর একুশ খেলনা। কিন্তু ছয়শো অঙ্কের সংখ্যাতেও পথ একই, তাই দুনিয়া key বদলাচ্ছে।
+@ .limit_denominator(N).denominator
+Makes the simplest fraction out of a decimal number. Its lower part is the rhythm.
+দশমিক থেকে সবচেয়ে সহজ ভগ্নাংশ বানায়। নিচের সংখ্যাই তাল।
+@ gcd(pow(a, r // 2) - 1, N)
+With the rhythm in hand a single gcd is enough.
+তাল জানা থাকলে এক gcd-ই যথেষ্ট।
+# 12
+The helpers learn only who differs, never what the state is. So the state survives being checked. The table shows the famous threshold: with good qubits more copies help enormously, with bad ones they make everything worse.
+সহকারীরা শুধু জানে কে আলাদা, অবস্থা কী তা নয়। তাই যাচাইয়ের পরেও অবস্থা বাঁচে। Table বিখ্যাত সীমাটা দেখায়: ভালো qubit-এ বেশি copy দারুণ কাজ করে, খারাপে সব আরও খারাপ।
+@ with qc.if_test((s, value)): qc.x(d[repair])
+Three patterns, three possible culprits.
+তিন নকশা, তিন সম্ভাব্য দোষী।
+@ qc.cx(d[0], d[1]); qc.cx(d[0], d[2])
+Not a copy, that is forbidden, but an entangled group.
+Copy নয়, তা নিষিদ্ধ, বরং entangled দল।
+# 13
+Nature always looks for the lowest energy, and so does our loop. The machine never tells how the molecule looks, it only answers "with these knobs the energy is so much". Everything else is patient turning.
+প্রকৃতি সব সময় সবচেয়ে কম শক্তি খোঁজে, আমাদের loop-ও তাই। Machine কখনো বলে না অণু দেখতে কেমন, শুধু বলে "এই knob-এ শক্তি এত"। বাকিটা ধৈর্য ধরে ঘোরানো।
+@ minimize(energy, [0.1, 0.1, 0.1], method="COBYLA"
+A normal program that searches downhill without knowing the slope.
+সাধারণ program, ঢাল না জেনেই নিচের দিকে খোঁজে।
+@ SparsePauliOp.from_list
+X, Z and I say in which direction each qubit is measured.
+X, Z আর I বলে প্রতি qubit কোন দিকে মাপা হবে।
+# 14
+By pure chance one hits a best split in under two percent of all cases, our short circuit in about every seventh shot. This gain comes only from interference. But look at the second number too: the simple method also finds 21, in a blink.
+শুধু ভাগ্যে সেরা ভাগ দুই ভাগেরও কম বার মেলে, আমাদের ছোট circuit-এ প্রায় প্রতি সপ্তম shot-এ। এই লাভ শুধু interference থেকে। কিন্তু দ্বিতীয় সংখ্যাও দেখুন: সহজ পদ্ধতিও 21 পায়, চোখের পলকে।
+@ for (a, b), w in quarrels.items(): qc.rzz(-gamma * w, a, b)
+The plan of the task stands directly in the circuit.
+কাজের plan সরাসরি circuit-এ।
+@ qc.rx(2 * beta, range(n))
+Mixes neighbouring splits, so that good ones can collect chances from bad ones.
+কাছাকাছি ভাগ মেশায়, যেন ভালোগুলো খারাপের সম্ভাবনা টেনে নেয়।
+# 15
+With twenty percent of error per gate the result is nearly pure chance, 12 of 24. And for 60 people a laptop needs a moment, while no quantum machine of today could run the circuit cleanly. Write such sentences into your report. They make you credible.
+প্রতি gate-এ বিশ ভাগ ভুলে ফল প্রায় শুধু ভাগ্য, 24-এ 12। আর 60 মানুষের কাজ laptop মুহূর্তে করে, আজকের কোনো quantum machine circuit-টা পরিষ্কার চালাতে পারত না। এমন বাক্য report-এ লিখুন। এতে আপনার কথা বিশ্বাসযোগ্য হয়।
+@ m.add_all_qubit_quantum_error(depolarizing_error(error, 2), ["rzz", "cx"])
+Gates between two qubits are the weak point of all machines.
+দুই qubit-এর gate সব machine-এর দুর্বল জায়গা।
+@ def test_untrained_circuit_is_only_chance():
+A test for our own honesty: without training there must be no advantage.
+নিজেদের সততার test: training ছাড়া কোনো সুবিধা থাকা চলবে না।
+# 16
+Nobody knows whether the big machine comes in 10 or 30 years. The formula of Mosca works anyway: secrecy plus time to change, compared with your guess. The patient archive is already late today, the login token is not.
+বড় machine 10 বছরে আসবে না 30-এ, কেউ জানে না। Mosca-র সূত্র তবু কাজ করে: গোপন রাখার সময় আর বদলানোর সময়, আপনার আন্দাজের সাথে তুলনা। রোগীর archive আজই দেরিতে, login token নয়।
+@ mix = lambda old, new: HKDF(
+Both secrets go in. As long as one of them holds, everything holds.
+দুই গোপন মানই ঢোকে। একটা টিকলেই সব টেকে।
+@ secret_new, capsule = s_new.public_key().encapsulate()
+The browser makes a secret and packs it so that only the server can open it.
+Browser একটা গোপন মান বানিয়ে এমন মোড়ায় যে শুধু server খুলতে পারে।
+# 17
+The field is young and loud. Whoever knows the basics and still says "not proved so far" is rare and wanted. That is exactly the attitude you have practised here with your own code.
+ক্ষেত্রটা নতুন আর কোলাহলে ভরা। মূল জিনিস জেনেও "এখনো প্রমাণ হয়নি" বলতে পারা মানুষ বিরল, চাহিদাও আছে। এই মনোভাবটাই আপনি নিজের code দিয়ে এখানে চর্চা করেছেন।
+@ points = sum(locals().values())
+Each honest yes gives one point.
+প্রতি সৎ হ্যাঁ-তে এক point।

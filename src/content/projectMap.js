@@ -254,6 +254,11 @@ export const projectMap = {
     "Project: Watchtower finds the attack · Project: Watchtower attack ধরে",
   ],
   "#learn/chain": ["chain", 15, "Project: Clear Aid, the contract"],
+  "#learn/quantum": [
+    "quantum",
+    13,
+    "Project: two rooms without quarrels · Project: ঝগড়াহীন দুই ঘর",
+  ],
   "#learn/django": [
     "django",
     12,

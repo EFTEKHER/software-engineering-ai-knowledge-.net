@@ -215,7 +215,7 @@ export const groups = [
     id: "future",
     page: "Learning path",
     name: "Blockchain and Quantum · Blockchain ও Quantum",
-    items: [data("chain")],
+    items: [data("chain"), data("quantum")],
   },
   {
     id: "nodeflutter",
