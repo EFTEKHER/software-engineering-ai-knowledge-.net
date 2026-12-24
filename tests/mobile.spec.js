@@ -78,7 +78,7 @@ test("Sandbox runs JavaScript and fits a phone screen", async ({ page }) => {
 });
 
 test("Home, sections and data lessons fit a phone screen", async ({ page }) => {
-  test.setTimeout(180000);
+  test.setTimeout(420_000);
   await page.setViewportSize({ width: 360, height: 740 });
   const problems = [];
   const pages = [

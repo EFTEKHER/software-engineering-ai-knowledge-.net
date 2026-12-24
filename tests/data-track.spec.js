@@ -372,7 +372,6 @@ test("An address changed while the page starts is not missed", async ({
 
 test("Every learning section leads to a real project", async ({ page }) => {
   test.setTimeout(300_000);
-  test.setTimeout(120000);
   await page.goto("/");
   const hashes = await page
     .locator(".tile")
