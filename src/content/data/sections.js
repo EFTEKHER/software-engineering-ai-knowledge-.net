@@ -340,7 +340,7 @@ export const dataSections = [
     id: "cyber",
     name: "Cyber Security and Kali Linux",
     icon: "🛡️",
-    count: 11,
+    count: 20,
     en: "Find holes with permission, close them, write the report.",
     bn: "অনুমতি নিয়ে ফাঁক খুঁজুন, বন্ধ করুন, report লিখুন।",
   },

@@ -6,7 +6,7 @@ from java_lab import split
 here = pathlib.Path(__file__).resolve().parent; LAB = pathlib.Path("/tmp/kali")
 def sh(c, **k): return subprocess.run(c, shell=True, capture_output=True, text=True, timeout=300, **k)
 def lesson(first="main.sh"):
-    sh("docker exec kali sh -c 'rm -rf /lab/* /lab/.[a-z]*'")
+    sh("docker exec kali sh -c 'rm -rf /lab/* /lab/.[a-z]*; id asha >/dev/null 2>&1 || useradd -m -s /bin/bash asha'")
     for f, b in split(pathlib.Path(os.environ["LESSON"]).read_text(), first).items(): (LAB / f).parent.mkdir(parents=True, exist_ok=True); (LAB / f).write_text(b.strip("\n") + "\n")
 def tidy(t, drop=None): return "\n".join(l.rstrip() for l in re.sub(r"\x1b\[[\d;]*m", "", t).splitlines() if l.strip() and not (drop and re.search(drop, l)))
 def kali(*commands, targets=(), user="root", drop=None, first="main.sh", wait=1.5, ok=False):
