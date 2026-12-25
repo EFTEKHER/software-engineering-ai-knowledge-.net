@@ -106,6 +106,16 @@ export const projectMap = {
     "Put a site live on your own server · নিজের server-এ site live করা",
   ],
   "#topic/microservices": ["delivery", 0, "What we build · আমরা কী বানাব"],
+  "#learn/claude": [
+    "claude",
+    32,
+    "Project 1: a support desk that cannot break the rules · Project 1: নিয়ম ভাঙতে পারে না এমন support desk",
+  ],
+  "#learn/cloudcert": [
+    "cloudcert",
+    24,
+    "Project: Claude plus cloud, a complaint desk · Project: Claude আর cloud একসাথে, complaint desk",
+  ],
   "#learn/dotnetfull": [
     "dotnetfull",
     32,

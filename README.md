@@ -22,7 +22,7 @@ npm run build
 ## What is included
 
 - One map for the whole site (`src/content/catalog.js`): every section and its group. Home, the side menu, group pages and search all read it.
-- **Data & AI** (`#learn/<section>/<lesson>`): over 1200 short English + Bangla lessons in 51 sections (from Python and .NET to Java, PHP, Node.js, Flutter, cyber security, blockchain, quantum computing, browser tests and DevOps; also Angular, Generative AI, agents and RAG, LangChain and LangGraph, .NET middleware, Power BI, Nginx and IIS, Banking Systems and Frontend, where pages and React apps run inside the lesson), each ordered From scratch → Intermediate → Advanced → Job ready. Results and charts come from really running the code: `npm run lessons:run`. `npm run test:data` checks every lesson.
+- **Data & AI** (`#learn/<section>/<lesson>`): over 1200 short English + Bangla lessons in 53 sections (from Python and .NET to Java, PHP, Node.js, Flutter, cyber security, blockchain, quantum computing, browser tests and DevOps; also Angular, Generative AI, agents and RAG, LangChain and LangGraph, .NET middleware, Power BI, Nginx and IIS, Banking Systems and Frontend, where pages and React apps run inside the lesson), each ordered From scratch → Intermediate → Advanced → Job ready. Results and charts come from really running the code: `npm run lessons:run`. `npm run test:data` checks every lesson.
 - 16 modules and all 320 topic entries from the supplied curriculum.
 - Expanded reference chapters for every topic: 720 additional code examples and roughly 5,650 added code lines across the curriculum, with topic-specific mechanics, decisions, edge cases, and bilingual explanations.
 - Chapter contents navigation, within-chapter text/code search, connected-topic links, copy/download controls, and Markdown chapter export.
@@ -46,7 +46,7 @@ npm run build
   - **Computer Networks for .NET** — OSI, TCP/IP, IP addressing, subnetting & CIDR, MAC & ARP, DNS, DHCP, TCP vs UDP, 3-way handshake, ports & sockets, NAT, routing, switches vs routers, firewalls, proxies & VPN, latency, bandwidth & throughput.
   - **APIs & Microservices Deep Dive** — request/response & headers, query & path parameters, API keys, service boundaries (DDD), sync vs async, REST vs gRPC, service discovery, database per service, CQRS, event sourcing, distributed transactions (2PC vs saga), service mesh, distributed tracing.
   - **Linux for .NET Developers** — file system hierarchy, head/tail/less, users & groups, pipes & redirection, package managers, environment variables, cron jobs, ping/ss/netstat, systemd services.
-  Content lives in `src/content/gapNetworks.js`, `gapMicroservices.js` and `gapLinux.js` and is rendered through the study pipeline (`src/content/study.js`).
+    Content lives in `src/content/gapNetworks.js`, `gapMicroservices.js` and `gapLinux.js` and is rendered through the study pipeline (`src/content/study.js`).
 
 ## Educational boundaries
 
@@ -165,3 +165,5 @@ specified fixtures or interactive input.
 Lessons are written as plain text and turned into JavaScript by `scripts/add-lessons.py`. Lessons added later to an old section live in `<section>More.js` and have a permanent number `n`, so old links, saved progress and results stay right. Every C# lesson runs on the .NET 10 SDK (`scripts/dotnet_lab.py`); lesson 18 also needs SQL Server in Docker and lesson 29 builds a real Angular app.
 
 The first 49 Web API and MVC lessons also have a second example, "More", in `src/content/data/extra/` (made by `scripts/add-extra.py`). Its result is saved as `<lesson>-more`.
+
+`#learn/claude` (37 lessons) and `#learn/cloudcert` (30 lessons) prepare for the Claude exams and for six AWS, Azure and Google Cloud exams. No account or key is needed to run them. `scripts/claude_lab.py` plays the Claude API on your computer, so the real SDK and the real Claude Code get replies that we wrote. `scripts/cloud_lab.py` uses moto for AWS and Azurite for Azure Storage, and checks every `az`, `gcloud` and `aws` command with the real tools. Needs: `pip install anthropic[aws,bedrock,vertex] claude-agent-sdk moto[server] boto3 azure-storage-blob`, `npm i -g @anthropic-ai/claude-code azurite`, and the Bicep, Azure, AWS and Google command line tools.

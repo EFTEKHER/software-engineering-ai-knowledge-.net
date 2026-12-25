@@ -39,6 +39,7 @@ export const groups = [
     page: "Data & AI",
     name: "AI · এআই",
     items: [
+      data("claude"),
       data("genai"),
       data("llm"),
       data("agents"),
@@ -374,6 +375,7 @@ export const groups = [
     page: "Learning path",
     name: "Cloud, Linux and Security · Cloud, Linux ও নিরাপত্তা",
     items: [
+      data("cloudcert"),
       topic(
         "git",
         0,

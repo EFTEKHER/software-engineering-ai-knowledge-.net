@@ -1,0 +1,228 @@
+# 1
+@   AWS     Solutions Architect SAA-C03     secure 30%, keeps running 26%, fast 24%, cheap 20%
+These four words are also the way to answer: each question wants the most secure, the most stable, the fastest or the cheapest.
+উত্তর দেওয়ার পথও এই চার শব্দ: প্রতি প্রশ্ন চায় সবচেয়ে নিরাপদ, টেকসই, দ্রুত বা সস্তা।
+@ Weights are from the official guides, December 2026. Read the guide again before you book.
+Exams change every year or two. Old videos may teach topics that are gone.
+Exam এক-দুই বছরে বদলায়। পুরোনো video-তে বাদ যাওয়া বিষয় থাকতে পারে।
+# 2
+@ your data, who may in   you        you         you                  you
+This line is "you" everywhere. If a file is open to the world because of your setting, it is your fault, not the cloud's.
+এই লাইনে সবখানে "you"। আপনার setting-এর কারণে file সবার জন্য খোলা থাকলে দোষ আপনার, cloud-এর না।
+@ operating system        you        you         they                 they
+A favourite question: who installs Windows updates on an EC2 or Azure VM? You.
+প্রিয় প্রশ্ন: EC2 বা Azure VM-এ Windows update দেয় কে? আপনি।
+# 3
+@ return a * b / 100
+A chain of parts gets weaker with every part.
+অংশ যত বাড়ে, শিকল তত দুর্বল হয়।
+@ return 100 - (100 - a) * (100 - b) / 100
+Two weak servers side by side are stronger than one good one. This is what "high availability" means.
+পাশাপাশি দুই দুর্বল server একটা ভালো server-এর চেয়ে শক্ত। "High availability" মানে এটাই।
+# 4
+@ numbers and logs         CloudWatch           Azure Monitor             Cloud Monitoring, Logging
+CloudWatch asks "is it healthy?". CloudTrail asks "who pressed the button?". The exam mixes them on purpose.
+CloudWatch জিজ্ঞেস করে "সুস্থ তো?"। CloudTrail জিজ্ঞেস করে "বোতাম কে চাপল?"। Exam ইচ্ছা করে মিশিয়ে দেয়।
+@ private network          VPC                  Virtual Network           VPC (one for all regions)
+On AWS and Azure a network lives in one region. On Google one network covers the whole world.
+AWS ও Azure-এ network এক region-এ। Google-এ এক network সারা দুনিয়ায়।
+# 5
+@ smart = bill(2, MONTH, 0.60) + bill(8, 60)
+Promise only the part that always runs. Take the rest by the hour. This idea answers many exam questions.
+যেটুকু সব সময় চলে শুধু তার জন্য কথা দিন। বাকিটা ঘণ্টায়। অনেক exam প্রশ্নের উত্তর এটাই।
+@ print("night job, spare machine -80%:", round(bill(10, 4 * 30, 0.80), 2))
+Spare machines are called Spot in all three clouds. Only for work that can stop and start again.
+বেঁচে যাওয়া machine-এর নাম তিন cloud-এই Spot। শুধু এমন কাজে, যা থেমে আবার শুরু হতে পারে।
+# 6
+@ az group create --name course-rg --location southeastasia --tags owner=efte use=study
+A resource group is a box. Delete the box and all in it is gone. Tags are labels that split the bill later.
+Resource group একটা বাক্স। বাক্স মুছলে ভেতরের সব যায়। Tag হলো label, পরে bill ভাগ করতে লাগে।
+@ #   AWS     organization > organizational unit > ACCOUNT > resources
+Companies use one AWS account for tests and another for live. A mistake in one cannot touch the other.
+Company-রা test আর live-এ আলাদা AWS account রাখে। একটার ভুল অন্যটাকে ছুঁতে পারে না।
+# 7
+@ if any(s["Effect"] == "Deny" for s in fits):
+Ask for the deny first. No allow, however exact, can open it again.
+আগে deny খুঁজুন। যত নির্দিষ্ট allow-ই থাকুক, এটা আর খোলে না।
+@ return "NO   nobody allowed it"
+Closed from the start. Give only the few rights needed for the job. The name is "least privilege".
+শুরু থেকেই বন্ধ। কাজের জন্য যতটুকু লাগে ততটুকুই দিন। এর নাম "least privilege"।
+# 8
+@ az webapp identity assign --name order-api --resource-group course-rg
+This is a managed identity. Azure makes it, changes its secret, and deletes it with the app.
+এটা managed identity। Azure বানায়, গোপন অংশ বদলায়, app-এর সাথে মুছে দেয়।
+@   --role "Storage Blob Data Reader" \
+"Reader" sees that the storage exists. "Blob Data Reader" may open the files. AZ-104 likes this trap.
+"Reader" দেখে storage আছে। "Blob Data Reader" file খুলতে পারে। AZ-104-এ এই ফাঁদ প্রিয়।
+@   --member=user:rina@bank.com --role=roles/viewer
+Viewer, editor and owner are the old wide roles. In real life take a small one, like storage.objectViewer.
+viewer, editor, owner পুরোনো চওড়া role। আসল কাজে ছোটটা নিন, যেমন storage.objectViewer।
+# 9
+@ s3.put_bucket_versioning(Bucket=B, VersioningConfiguration={"Status": "Enabled"})
+A delete then only puts a mark on top. The run shows the first text coming back.
+তখন delete শুধু উপরে একটা দাগ দেয়। Run-এ দেখুন, প্রথম লেখা ফিরে এলো।
+@ "Transitions": [{"Days": 30, "StorageClass": "STANDARD_IA"}, {"Days": 90, "StorageClass": "GLACIER"}],
+IA is cheap to keep and dear to read. Glacier is cheaper still, but you wait minutes or hours for the file.
+IA রাখতে সস্তা, পড়তে দামি। Glacier আরও সস্তা, কিন্তু file পেতে মিনিট বা ঘণ্টা লাগে।
+@ link = s3.generate_presigned_url("get_object", Params={"Bucket": B, "Key": "2026/may.txt"}, ExpiresIn=3600)
+Your server signs the link, the browser takes the file straight from S3. Your server carries no load.
+আপনার server link-এ সই করে, browser সরাসরি S3 থেকে file নেয়। Server-এ চাপ পড়ে না।
+# 10
+@ blob.set_standard_blob_tier(StandardBlobTier.COOL)
+Hot, Cool, Cold, Archive. An Archive file must first be woken up, and that takes hours.
+Hot, Cool, Cold, Archive। Archive file আগে জাগাতে হয়, তাতে ঘণ্টা লাগে।
+@ permission=BlobSasPermissions(read=True),
+The guest may read and nothing else. The run shows that his delete is refused.
+Guest শুধু পড়তে পারে। Run-এ দেখুন, তার delete ফিরিয়ে দেওয়া হলো।
+# 11
+@ return gb * keep + read_gb * read
+Two costs: lying there, and being read. Exam texts always give a hint like "read once a year".
+দুই খরচ: পড়ে থাকা, আর পড়া। Exam-এর লেখায় ইঙ্গিত থাকেই, যেমন "বছরে একবার পড়া হয়"।
+@ if days_kept >= shortest and not (must_be_fast and s == "archive")]
+Files for ten days stay on the normal shelf. On a cheap shelf you would pay for 30 days anyway.
+দশ দিনের file সাধারণ তাকেই থাকে। সস্তা তাকে গেলেও 30 দিনের দাম দিতে হতো।
+# 12
+@ pieces = net.subnets(new_prefix=24)
+One step up in the number halves the piece. /24 is 256, /25 is 128, /26 is 64.
+সংখ্যা এক বাড়লে টুকরা অর্ধেক। /24 মানে 256, /25 মানে 128, /26 মানে 64।
+@ print("office 10.0.0.0/20 can be joined:", not net.overlaps(ip_network("10.0.0.0/20")))
+Two networks with the same addresses can never be joined. Plan this on paper before the first server.
+একই ঠিকানার দুই network কখনো জোড়া যায় না। প্রথম server-এর আগেই কাগজে plan করুন।
+# 13
+@ ec2.create_route(RouteTableId=table, DestinationCidrBlock="0.0.0.0/0", GatewayId=door)
+0.0.0.0/0 means "everywhere else". This line is the difference between public and private.
+0.0.0.0/0 মানে "বাকি সবখানে"। Public আর private-এর পার্থক্য এই লাইন।
+@ {"IpProtocol": "tcp", "FromPort": 5432, "ToPort": 5432, "UserIdGroupPairs": [{"GroupId": web}]}])
+New web servers come and go with new addresses. This rule stays right all the time.
+নতুন web server নতুন ঠিকানা নিয়ে আসে-যায়। এই নিয়ম সব সময় ঠিক থাকে।
+# 14
+@ az vm deallocate --resource-group course-rg --name web1
+On Azure "stop" from inside Windows keeps the machine for you, and you still pay. Only deallocate ends the bill.
+Azure-এ Windows-এর ভেতর থেকে "shut down" করলে machine আপনার জন্যই ধরা থাকে, bill চলে। Deallocate করলে তবেই থামে।
+@   --metadata-options HttpTokens=required
+This closes an old hole where a web bug could steal the role of the server.
+পুরোনো একটা ফুটো বন্ধ করে, যেখানে web bug দিয়ে server-এর role চুরি যেত।
+# 15
+@ n = math.ceil(servers * now / TARGET)
+This is how "target tracking" thinks. You give the target, the cloud finds the number.
+"Target tracking" এভাবেই ভাবে। লক্ষ্য আপনি দেন, সংখ্যা বের করে cloud।
+@ return n if n > servers else max(n, servers - 1)      # up fast, down slowly
+Too few servers loses customers, too many costs a little. So go up at once and down step by step.
+Server কম হলে customer যায়, বেশি হলে অল্প খরচ। তাই বাড়ান সাথে সাথে, কমান ধাপে ধাপে।
+# 16
+@ print("cold start: open the database once")       # outside: runs one time for each new copy
+The run shows it once for two calls. The first call after a pause waits for this part: the "cold start".
+Run-এ দুই call-এ এটা একবারই এসেছে। বিরতির পর প্রথম call এই অংশের জন্য অপেক্ষা করে: "cold start"।
+@ except (KeyError, ValueError, TypeError) as e:
+Answer 400 for a bad order. An error that escapes looks like a broken service and rings the alarm.
+ভুল order-এ 400 দিন। Error বেরিয়ে গেলে service ভাঙা মনে হয়, alarm বাজে।
+# 17
+@ KeySchema=[{"AttributeName": "customer", "KeyType": "HASH"}, {"AttributeName": "day", "KeyType": "RANGE"}],
+The first key chooses the drawer, the second sorts inside it. Rows read: only the two that we need.
+প্রথম key বাছে drawer, দ্বিতীয়টা ভেতরে সাজায়। পড়া হয়েছে শুধু দরকারি দুই row।
+@ ConditionExpression="stock >= :one", ExpressionAttributeValues={":one": 1})
+Check and change in one step inside the database. So two buyers cannot get the same last piece.
+দেখা আর বদলানো database-এর ভেতরেই এক ধাপে। তাই দুজন একই শেষ জিনিস পায় না।
+# 18
+@ RedrivePolicy=json.dumps({"deadLetterTargetArn": broken_arn, "maxReceiveCount": 2}))
+After two tries the message moves to the dead letter queue. The others are not blocked, and a person can look at it.
+দুই চেষ্টার পর message যায় dead letter queue-তে। বাকিরা আটকায় না, মানুষ পরে দেখতে পারে।
+@ if o["order"] in done:                               # the same letter can come twice
+A normal queue promises "at least once", not "exactly once". In real life keep the done numbers in a database.
+সাধারণ queue বলে "অন্তত একবার", "ঠিক একবার" না। আসল কাজে done নম্বর database-এ রাখুন।
+@ print("stock queue still has:", n(stock), "| broken box has:", n(broken))
+The stock worker is asleep and nothing is lost. Its letters wait.
+Stock worker ঘুমাচ্ছে, তবু কিছু হারায়নি। চিঠি অপেক্ষা করছে।
+# 19
+@ print("now:", read("AWSCURRENT"), "| before:", read("AWSPREVIOUS"))
+While you change a password, programs with the old one still work for a moment. So nothing stops.
+Password বদলের সময় পুরোনোটা নিয়েও program একটু সময় চলে। তাই কিছু থামে না।
+@ keep = {"file": box, "locked_key": small["CiphertextBlob"]}                    # store both, forget the open key
+This is envelope encryption. A thief has the file and the locked key, but not the right to ask KMS.
+এর নাম envelope encryption। চোর file আর তালা দেওয়া key পেলেও KMS-কে বলার অধিকার পায় না।
+# 20
+@ Period=60, EvaluationPeriods=3, DatapointsToAlarm=3, Threshold=5,
+Three bad minutes in a row. One bad minute can be luck, and nobody likes to wake up for luck.
+পরপর তিন খারাপ মিনিট। এক মিনিট কপালের দোষ হতে পারে, তার জন্য কেউ জাগতে চায় না।
+@ ComparisonOperator="GreaterThanThreshold", TreatMissingData="notBreaching")
+No payments at night means no numbers. This says: silence is not an alarm.
+রাতে payment নেই মানে সংখ্যাও নেই। এটা বলে: নীরবতা alarm না।
+# 21
+@ if closed <= rto and lost <= rpo:
+The list goes from cheap to dear, so the first that fits is the answer. The exam wants the same: enough, not the best.
+List সস্তা থেকে দামি, তাই প্রথম যেটা মেলে সেটাই উত্তর। Exam-ও তা-ই চায়: যথেষ্ট, সেরা না।
+@ # The 3-2-1 rule: 3 copies, on 2 kinds of storage, 1 far away. And one test of the way back each quarter.
+A backup that nobody has restored is only a hope.
+যে backup কেউ ফেরত এনে দেখেনি, সেটা শুধু আশা।
+# 22
+@   sku: { name: stage == 'live' ? 'Standard_ZRS' : 'Standard_LRS' }
+One file for test and live. Only the size and the safety change.
+Test আর live-এর জন্য এক file। বদলায় শুধু মাপ আর নিরাপত্তা।
+@   identity: { type: 'SystemAssigned' }
+The app gets its own identity, and the last resource gives it the right to read. No key exists that could leak.
+App নিজের পরিচয় পায়, শেষ resource তাকে পড়ার অধিকার দেয়। ফাঁস হওয়ার মতো key-ই নেই।
+@ // Look first:  az deployment group what-if --resource-group course-rg --template-file main.bicep --parameters stage=test
+what-if shows what would change. Read every line with "Delete" twice.
+what-if দেখায় কী বদলাবে। "Delete" লেখা লাইন দুবার পড়ুন।
+# 23
+@   Rehost       as it is, to a VM          fast, saves little        "lift and shift"
+"Must leave our data centre in three months" means Rehost. "Less work for the team later" points to Replatform.
+"তিন মাসে data centre ছাড়তে হবে" মানে Rehost। "পরে দলের কাজ কমুক" মানে Replatform।
+@   3 Reliability   What happens when one part dies?                two zones, queues, tested backups
+Ask it for each part of your drawing. The part with no answer is your single point of failure.
+আঁকার প্রতি অংশে প্রশ্নটা করুন। যার উত্তর নেই, সেটাই single point of failure।
+# 24
+@ 2 big models by API      Bedrock                Microsoft Foundry        Agent Platform
+The big reason to call Claude through your cloud: login, bill, logs and data rules are already there.
+নিজের cloud দিয়ে Claude ডাকার বড় কারণ: login, bill, log ও data-র নিয়ম সেখানে আগেই আছে।
+@   RAG          find the right pages first, then let the model answer from them
+"The answers must use our own documents, and they change every day" is RAG, not fine-tuning.
+"উত্তর হবে নিজেদের document থেকে, আর সেগুলো রোজ বদলায়" মানে RAG, fine-tuning না।
+# 25
+@ s3.put_bucket_notification_configuration(Bucket="complaints-in", NotificationConfiguration={
+Nobody has to ask "is there a new file?". S3 itself writes a letter to the queue.
+"নতুন file এসেছে?" কেউ জিজ্ঞেস করে না। S3 নিজেই queue-তে চিঠি লেখে।
+@ text = re.sub(r"\b01\d{9}\b", "[phone]", text).replace("<", "&lt;")
+The last line of the run shows what Claude saw: no phone number.
+Run-এর শেষ লাইনে দেখুন Claude কী দেখেছে: phone নম্বর নেই।
+@ table.put_item(Item={"id": key, **c.model_dump()}, ConditionExpression="attribute_not_exists(id)")
+The same message may come twice. The second write is refused, so nobody gets two mails.
+একই message দুবার আসতে পারে। দ্বিতীয় লেখা ফিরিয়ে দেয়, তাই কেউ দুটো mail পায় না।
+@ break                                               # not deleted: it comes back
+After two failures the queue moves it away by itself. The other two complaints are finished long before.
+দুই ব্যর্থতার পর queue নিজেই সরিয়ে দেয়। বাকি দুই complaint তার অনেক আগেই শেষ।
+# 26
+@ #  queue       SQS + dead letter      Storage queue + "-poison"   Pub/Sub subscription + dead letter
+In Azure Functions a message that fails five times goes to a queue with the same name plus "-poison". You need to write nothing.
+Azure Functions-এ পাঁচবার ব্যর্থ message যায় একই নামের "-poison" queue-তে। কিছু লিখতে হয় না।
+@ gcloud run deploy complaint-worker --source=. --region=asia-southeast1 --no-allow-unauthenticated \
+Google builds the container from your folder. Nobody from outside may call the worker, only Pub/Sub with its identity.
+Google আপনার folder থেকে container বানায়। বাইরের কেউ worker ডাকতে পারে না, শুধু পরিচয়সহ Pub/Sub।
+# 27
+@  8 Private servers read S3, traffic may not touch the internet, cheapest.
+"Cheapest" decides. The gateway endpoint for S3 and DynamoDB costs nothing. A NAT gateway costs by the hour and by the GB.
+"Cheapest" শব্দই ঠিক করে। S3 ও DynamoDB-র gateway endpoint ফ্রি। NAT gateway-তে ঘণ্টা ও GB ধরে দাম।
+@ 14 Closed for less than 15 minutes when a region dies, not the dearest plan.
+Backup takes hours, active-active is the dearest. Only the middle one is left.
+Backup-এ ঘণ্টা লাগে, active-active সবচেয়ে দামি। বাকি থাকে মাঝেরটা।
+# 28
+@  3 Only regions in Europe may be used.               A) Azure Policy  B) RBAC  C) lock
+RBAC says who may act. Policy says how the things must look, for everyone, even for the owner.
+RBAC বলে কে করতে পারবে। Policy বলে জিনিসটা কেমন হতে হবে, সবার জন্য, মালিকের জন্যও।
+@  9 Two networks: A is peered with B, B with C. Can A talk to C?
+Friends of friends are not friends here. Add a peering A to C, or a hub with a firewall.
+বন্ধুর বন্ধু এখানে বন্ধু না। A থেকে C-তে peering দিন, বা firewall-সহ একটা hub।
+# 29
+@  4 Smallest unit for bill, rights and services?       A) folder  B) project  C) zone
+On Google all starts with the project. Every command needs to know which one.
+Google-এ সব শুরু project দিয়ে। প্রতি command-এর জানা দরকার কোনটা।
+@  6 Rina may only read files of one bucket.
+Two small things in one answer: a small role and a small place.
+এক উত্তরে দুই ছোট জিনিস: ছোট role, ছোট জায়গা।
+# 30
+@ A DNS, CDN, load balancer, server in one of two zones, cache, database. Say at each step what happens if it dies.
+Draw it while you speak. The second sentence is what makes you sound like an engineer.
+বলতে বলতে আঁকুন। দ্বিতীয় বাক্যটাই আপনাকে engineer-এর মতো শোনায়।
+@ WEEK 11     lessons 25-26    the Claude complaint desk in your own cloud
+Put it on GitHub with a drawing and one page of text. It is worth more than the badge alone.
+ছবি আর এক পাতা লেখাসহ GitHub-এ দিন। শুধু badge-এর চেয়ে এর দাম বেশি।

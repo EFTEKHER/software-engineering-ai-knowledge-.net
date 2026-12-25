@@ -401,6 +401,22 @@ export const dataSections = [
     bn: "ক্রম ধরে পুরো ASP.NET Core course, সঙ্গে SOLID, EF Core, Serilog, Excel ও একটা আসল project।",
   },
   {
+    id: "claude",
+    name: "Claude A to Z (Certification)",
+    icon: "🟠",
+    count: 37,
+    en: "Claude from the first question to the Architect exam: API, tools, agents, Claude Code, and Claude on AWS, Azure and Google Cloud.",
+    bn: "প্রথম প্রশ্ন থেকে Architect exam পর্যন্ত Claude: API, tool, agent, Claude Code, আর AWS, Azure ও Google Cloud-এ Claude।",
+  },
+  {
+    id: "cloudcert",
+    name: "Cloud A to Z: AWS, Azure, Google (Certification)",
+    icon: "☁️",
+    count: 30,
+    en: "Three clouds side by side for six exams, with practice exams and a Claude plus cloud project.",
+    bn: "ছয় exam-এর জন্য তিন cloud পাশাপাশি, practice exam আর Claude plus cloud project-সহ।",
+  },
+  {
     id: "projects",
     name: "Real Projects",
     icon: "🏆",

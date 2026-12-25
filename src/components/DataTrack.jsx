@@ -146,6 +146,8 @@ const langNames = {
   powershell: "PowerShell",
   xml: "XML",
   bash: "Terminal",
+  yaml: "YAML",
+  files: "Project files",
 };
 /* The lesson's own page or React app, running in a closed frame. */
 function LivePreview({ lesson: l }) {

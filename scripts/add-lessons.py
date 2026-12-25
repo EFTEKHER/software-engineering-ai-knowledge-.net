@@ -20,10 +20,10 @@ for f in files:
         t = dict((x[0], x[2:].strip()) for x in (top + tail).splitlines() if x.strip())
         assert set("TEBSsMmAaRr") <= set(t), (n, set("TEBSsMmAaRr") - set(t))
         opt = ([f"n: {n}"] if old else []) + ([f"after: {o['after']}"] if "after" in o else []) + [f"lang: {js(o.get('lang', 'csharp'))}"]
-        if check.strip(): opt.append("check: " + raw("from dotnet_lab import *\n" + check.rstrip()))
+        if check.strip(): opt.append("check: " + raw(f"from {o.get('lib', 'dotnet_lab')} import *\n" + check.rstrip()))
         levels.setdefault(level, []).append("[" + ",\n".join([js(t[k]) for k in "TEBSs"] + [raw(code.rstrip("\n"))] + [js(t[k]) for k in "MmAaRr"] + ["{ " + ", ".join(opt) + " }"]) + "],")
         explain[int(n)] = about.strip()
-out = "const r = String.raw;\n// Made by scripts/add-lessons.py. Every lesson with a check runs on .NET 10 (scripts/dotnet_lab.py).\nexport default {\n" + "".join(f"  {k}: [\n" + "\n".join(v) + "\n  ],\n" for k, v in levels.items()) + "};\n"
+out = "const r = String.raw;\n// Made by scripts/add-lessons.py. Every lesson with a check runs for real; the first line of the check names its lab in scripts/.\nexport default {\n" + "".join(f"  {k}: [\n" + "\n".join(v) + "\n  ],\n" for k, v in levels.items()) + "};\n"
 (root / f"{section}{'More' if old else ''}.js").write_text(out)
 p = root / f"explain/{section}.txt"; t = p.read_text() if p.exists() else ""
 parts = {int(a): b.strip() for a, b in re.findall(r"^# (\d+)\n([\s\S]*?)(?=^# \d+\n|\Z)", t, flags=re.M)} | explain
