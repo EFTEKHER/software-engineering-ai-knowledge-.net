@@ -3714,5 +3714,50 @@
  },
  "cloudcert-25": {
   "out": "Checked with the real tools: 5 az commands, 7 gcloud commands - every name and option exists. Nothing was created."
+ },
+ "classtypes-1": {
+  "out": "$ dotnet run\nnot enough money\nRina: 700, branch Dhaka\nKarim: 0, branch Bogura\nrina now has 800\n\nWhat the compiler says to the lines with //!\nrina.Balance = 1000000;\n   CS0200: Property or indexer 'Account.Balance' cannot be assigned to -- it is read only"
+ },
+ "classtypes-2": {
+  "out": "$ dotnet run\n(static constructor runs)\n2500.00\n0\nnumbers 1, 2, 3, sold 3\n\nWhat the compiler says to the lines with //!\nvar t = new Tax();\n   CS0712: Cannot create an instance of the static class 'Tax'\npublic class MyTax : Tax { }\n   CS0709: 'MyTax': cannot derive from static class 'Tax'"
+ },
+ "classtypes-3": {
+  "out": "$ dotnet run\nHello\nfever, and I thought: salary?\nPerson  is public\nDoctor  is public\nNoWord  is internal\nx       is private\nonly this file knows me\n\nWhat the compiler says to the lines with //!\nd.Think();\n   CS0122: 'Person.Think()' is inaccessible due to its protection level\nd._secret = \"x\";\n   CS0122: 'Person._secret' is inaccessible due to its protection level"
+ },
+ "classtypes-4": {
+  "out": "$ dotnet run\nRina   Officer          66,000\nKarim  HourlyWorker     30,000\nMina   Trainee          15,000\n\nWhat the compiler says to the lines with //!\nvar x = new Employee(\"Nobody\");\n   CS0144: Cannot create an instance of the abstract type or interface 'Employee'\npublic class Guest(string name) : Employee(name) { }\n   CS0534: 'Guest' does not implement inherited abstract member 'Employee.Gross()'"
+ },
+ "classtypes-5": {
+  "out": "$ dotnet run\noverride: woof\nnew:      ...\nnew, as Robot: beep\nTrue\n\nWhat the compiler says to the lines with //!\nclass WeakRule : PasswordRule { }\n   CS0509: 'WeakRule': cannot derive from sealed type 'PasswordRule'\nclass Puppy : Dog { public override string Sound() => \"wif\"; }\n   CS0239: 'Puppy.Sound()': cannot override inherited member 'Dog.Sound()' because it is sealed"
+ },
+ "classtypes-6": {
+  "out": "$ dotnet run\nCardPayment    fee 20.00 | 1000 back to the card | card-77 | https://pay.example/card-77\nCashPayment    fee    0\nMobilePayment  fee 3.00 | mob-12 | https://pay.example/mob-12"
+ },
+ "classtypes-8": {
+  "out": "$ dotnet run\nTo: rina@mail.com | Your loan | It is ready. Please come on Sunday.\nA mail needs at least one line\n\nWhat the compiler says to the lines with //!\nvar bad = new Mail();\n   CS0122: 'Mail.Mail()' is inaccessible due to its protection level"
+ },
+ "classtypes-7": {
+  "out": "$ dotnet run\nRina, phone ok\nRina, phone wrong"
+ },
+ "classtypes-9": {
+  "out": "$ dotnet run\nRina, nobody, new id 3\nTrue 42 | False '4x' is not a number\n9 pear\n\nWhat the compiler says to the lines with //!\nvar wrong = new Shelf<string>();\n   CS0311: The type 'string' cannot be used as type parameter 'T' in the generic type or method 'Shelf<T>'. There is no implicit reference conversion from 'string' to 'IHasId'."
+ },
+ "classtypes-10": {
+  "out": "$ dotnet run\nTrue False\nPaid { OrderId = A1, Amount = 500 }\ndifferent mails: 1\n'no at sign' is not a mail\norders with equal lists: False\n\nWhat the compiler says to the lines with //!\nnew Paid(\"A1\", 500).Amount = 900;\n   CS8852: Init-only property or indexer 'Paid.Amount' can only be assigned in an object initializer, or on 'this' or 'base' in an instance constructor or an 'init' accessor.\npublic class Late : Event { public Late() : base(\"x\") { } }\n   CS8865: Only records may inherit from records."
+ },
+ "classtypes-11": {
+  "out": "$ dotnet run\nclass: 99   struct: 1\nMoney { Amount = 150, Currency = BDT } | equal: True\nempty one: 'null'\n1000 structs 24,024 bytes, 1000 classes 48,024 bytes\n27\n\nWhat the compiler says to the lines with //!\nprice.Amount = 5;\n   CS8852: Init-only property or indexer 'Money.Amount' can only be assigned in an object initializer, or on 'this' or 'base' in an instance constructor or an 'init' accessor.\nstruct Child : BoxStruct { }\n   CS0527: Type 'BoxStruct' in interface list is not an interface"
+ },
+ "classtypes-12": {
+  "out": "$ dotnet run\nPaid = 2, next Sent\nis 99 a status? False\nRead, Write, may delete: False\nrice: 210   { Item = rice, Sum = 210 }\noil: 180   { Item = oil, Sum = 180 }\n2 to 9\nmail: rice was sold\nstock: one rice less\n\nWhat the compiler says to the lines with //!\nshop.Sold(\"fake\");\n   CS0070: The event 'Shop.Sold' can only appear on the left hand side of += or -= (except when used from within the type 'Shop')"
+ },
+ "classtypes-13": {
+  "out": "$ dotnet run\nobjects made: 1, all the same: True\nsingleton: same in two requests True\nscoped:    same in one request  True, in two False\ntransient: same in one request  False\n\nWhat the compiler says to the lines with //!\nvar s = new Settings();\n   CS0122: 'Settings.Settings()' is inaccessible due to its protection level"
+ },
+ "classtypes-14": {
+  "out": "$ dotnet run\nLoanAnswer { Id = 1, Customer = Rina, Amount = 50000 }\nLoan no. 1 for Rina: 50,000 taka\nThe amount is too high (limit 1,000,000)\nLoan goes to the table LOANS"
+ },
+ "classtypes-15": {
+  "out": "$ dotnet run\n  mail to Rina: 56,500 taka (tax 3,500 taka)\n  sms to Karim: 29,500 taka (tax 500 taka)\n  mail to Mina: 20,000 taka (tax 0 taka)\nTotal from the bank: 106,000 taka\nsame slip twice is equal: True\nMonth 12/2026 is already paid"
  }
 }

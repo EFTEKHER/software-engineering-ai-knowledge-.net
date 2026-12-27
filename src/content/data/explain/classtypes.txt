@@ -1,0 +1,153 @@
+# 1
+@ abstract class       no     must       a half-ready parent: Employee                5
+"must" means: alone it is useless. Someone has to inherit and finish it.
+"must" মানে: একা এটা অচল। কাউকে inherit করে শেষ করতে হয়।
+@ record (class)       yes    records    data compared by value: AddressDto           11
+A record is also a class. Only a record may inherit from a record.
+record-ও একটা class। record থেকে শুধু record-ই inherit করতে পারে।
+# 2
+@ private decimal _balance;                              // field: hidden
+Only the code of this class can touch it. So the balance can change in two places only: Deposit and TryTake.
+শুধু এই class-এর code এটা ছুঁতে পারে। তাই balance বদলায় মাত্র দুই জায়গায়: Deposit আর TryTake।
+@ public string Branch { get; init; } = "Dhaka";         // set at birth, or keep this value
+init lets you write it inside the braces of new, and never again.
+init থাকলে new-এর {} ভেতরে লেখা যায়, পরে আর না।
+@ public Account(string owner) : this(owner, 0) { }      // calls the other constructor
+Two ways to be born, one place with the checks.
+জন্মের দুই পথ, যাচাই এক জায়গায়।
+@ var same = rina;                       // no copy! two names for one object
+A class is a reference type. The variable holds the address of the house, not the house.
+class হলো reference type। Variable-এ থাকে বাড়ির ঠিকানা, বাড়ি না।
+# 3
+@ static Tax()                               // runs one time, before the first use
+Nobody calls it. .NET runs it once, and the output shows it only one time for two calls.
+কেউ একে ডাকে না। .NET একবার চালায়, output-এ দুই call-এ একবারই এসেছে।
+@ public int Number { get; } = Interlocked.Increment(ref _sold);     // one for each object
+On a website many users come at the same moment. _sold++ could give two people one number. Interlocked cannot.
+Website-এ একই মুহূর্তে অনেক user আসে। _sold++ দুজনকে এক নম্বর দিতে পারে, Interlocked দেয় না।
+# 4
+@ protected string Think() => _secret + "?";   // this class and its children
+The child Doctor may call it inside itself. From outside the compiler says no, see the end of the output.
+Child Doctor নিজের ভেতরে ডাকতে পারে। বাইরে থেকে compiler না বলে, output-এর শেষে দেখুন।
+@ class NoWord { int x = 1; public int X => x; }   // nothing written: internal class, private field
+The run proves the two silent defaults. They are a favourite interview question.
+Run-এ দুই নীরব default প্রমাণ হলো। Interview-তে এগুলো খুব আসে।
+# 5
+@ protected abstract decimal Gross();                    // a hole: no body, every child must fill it
+Forget it and the project does not build. The mistake is found by the compiler, not by the customer.
+ভুলে গেলে project build হয় না। ভুল ধরে compiler, customer না।
+@ protected virtual decimal Bonus() => 0;                // ready, but a child may change it
+abstract means "must", virtual means "may".
+abstract মানে "করতেই হবে", virtual মানে "চাইলে করতে পারো"।
+@ public string PaySlip()                                // the fixed order of steps
+The parent fixes the order, the children give the steps. This is the Template Method pattern.
+ক্রম ঠিক করে parent, ধাপ দেয় child। এর নাম Template Method pattern।
+# 6
+@ public new string Sound() => "beep";                 // hides the old one, does not replace it
+With new the type of the variable decides. With override the real object decides. You nearly always want override.
+new হলে variable-এর type ঠিক করে, override হলে আসল object। প্রায় সব সময় override-ই চাই।
+@ public sealed override string Sound() => "woof";     // Dog may have children, but the sound is final
+You can also seal one method and leave the class open.
+পুরো class খোলা রেখে শুধু এক method-ও seal করা যায়।
+# 7
+@ if (p is IRefundable r) Console.Write($" | {r.Refund()}");          // only those who can
+Cash cannot be refunded here, so it did not sign that promise. Nobody has to write a method that throws an error.
+এখানে cash ফেরত হয় না, তাই সে ওই কথা দেয়নি। Error ছোড়া ফাঁকা method লিখতে হয় না।
+@ string Link() => $"https://pay.example/{Track()}";                  // a ready body, since C# 8
+A default method. It helps to add something to an old interface without breaking the classes that use it.
+Default method। পুরোনো interface-এ কিছু যোগ করলেও আগের class ভাঙে না।
+# 8
+@ partial void OnPhoneChanged(string value);            // a hook: you may fill it or not
+If you never fill it, the compiler removes the call. No error, no cost.
+কখনো পূরণ না করলে compiler call-টাই মুছে দেয়। Error নেই, খরচ নেই।
+@ private static partial Regex PhoneRule();             // the compiler writes the body
+You give the rule, .NET writes the fast code in a hidden file while building.
+নিয়ম দেন আপনি, build-এর সময় .NET লুকানো file-এ দ্রুত code লেখে।
+# 9
+@ private Mail() { }                                       // nobody outside can call this
+The only way to a Mail goes through the Builder. So an empty mail can never exist.
+Mail পাওয়ার একমাত্র পথ Builder। তাই খালি mail কখনো হতে পারে না।
+@ return new Mail { _to = to, _subject = _subject, _text = string.Join(" ", _lines) };
+Here the nested class writes to private fields of Mail. A class outside could not.
+এখানে nested class Mail-এর private field-এ লিখছে। বাইরের class পারত না।
+@ public Builder Subject(string s) { _subject = s; return this; }
+return this lets you put the calls in a chain.
+return this থাকায় call-গুলো শিকলের মতো জোড়া যায়।
+# 10
+@ public class Shelf<T> where T : class, IHasId, new()
+Three wishes: T is a class, it has an Id, and it can be made with empty brackets. The word new() always comes last here.
+তিন শর্ত: T একটা class, তার Id আছে, আর খালি বন্ধনীতে বানানো যায়। এখানে new() সব সময় শেষে।
+@ public static Result<T> Bad(string error) => new() { Error = error };
+One Result class for every answer of your program: a number, a user, a list.
+Program-এর সব উত্তরের জন্য এক Result class: সংখ্যা, user, list।
+# 11
+@ public bool Equals(Email? other) => string.Equals(Value, other?.Value, StringComparison.OrdinalIgnoreCase);
+Your own rule: big and small letters are the same. The two mails count as one in the HashSet.
+নিজের নিয়ম: বড় ও ছোট হাতের অক্ষর সমান। HashSet-এ দুই mail একটাই ধরা হয়।
+@ public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Value);
+Equal things must give the same hash. Change Equals and you must change this too.
+সমান জিনিসের hash এক হতে হবে। Equals বদলালে এটাও বদলান।
+@ Console.WriteLine($"orders with equal lists: {x == y}");           // the trap
+A List is compared by address, not by content. So two equal looking orders are not equal.
+List-এর তুলনা হয় ঠিকানা দিয়ে, ভেতরের জিনিস দিয়ে না। তাই দেখতে এক হলেও order দুটো সমান না।
+# 12
+@ public readonly record struct Money(decimal Amount, string Currency)
+The best form for a small value: copied, compared by value, and nobody can change it.
+ছোট মানের সেরা রূপ: copy হয়, মান দিয়ে তুলনা, কেউ বদলাতে পারে না।
+@ Console.WriteLine($"empty one: '{default(Money).Currency ?? "null"}'");
+A struct always has an empty form with zeros and nulls. Your constructor cannot stop it.
+Struct-এর সব সময় একটা খালি রূপ থাকে, শূন্য আর null-সহ। Constructor তা থামাতে পারে না।
+@ Console.WriteLine($"1000 structs {structs:N0} bytes, 1000 classes {classes:N0} bytes");
+In an array the structs lie side by side. Each class object needs its own place and a pointer to it.
+Array-তে struct পাশাপাশি থাকে। প্রতি class object-এর আলাদা জায়গা আর একটা pointer লাগে।
+# 13
+@ enum OrderStatus { New = 1, Paid = 2, Sent = 3 }
+Write the numbers. They stand in your database, and a new name in the middle must not move them.
+সংখ্যা লিখে দিন। এগুলো database-এ থাকে, মাঝে নতুন নাম এলে যেন সরে না যায়।
+@ public event Action<string>? Sold;
+Others may listen with +=, but only Shop itself may ring the bell. The last output line proves it.
+অন্যরা += দিয়ে শুনতে পারে, কিন্তু ঘণ্টা বাজাতে পারে শুধু Shop। Output-এর শেষ লাইন প্রমাণ।
+@ static (int Low, int High) Range(int[] n) => (n.Min(), n.Max());
+Good for a small private method. If the pair travels through the program, give it a name with a record.
+ছোট private method-এ ভালো। জোড়াটা program জুড়ে ঘুরলে record দিয়ে নাম দিন।
+# 14
+@ private static readonly Lazy<Settings> _one = new(() => new Settings());
+Lazy makes the object at the first use, and only once, even with 100 threads. No lock to write by hand.
+Lazy প্রথম ব্যবহারে object বানায়, একবারই, 100 thread হলেও। নিজে lock লিখতে হয় না।
+@ services.AddSingleton<IClock, OfficeClock>();       // one for the whole app
+The class itself stays simple, and in a test you give a fake clock. That is why this way is better.
+Class সরল থাকে, আর test-এ নকল ঘড়ি দেওয়া যায়। তাই এই পথ ভালো।
+# 15
+@ return new LoanAnswer(saved.Id, saved.Customer, saved.Amount);        // InnerNote stays inside
+This line is the reason for DTOs. Send the entity itself and the customer reads "call his boss".
+DTO-র কারণ এই লাইন। Entity-ই পাঠালে customer "call his boss" পড়ে ফেলে।
+@ public class LimitException(decimal limit) : Exception("The amount is too high") { public decimal Limit { get; } = limit; }
+Others can catch exactly this problem and read the limit from it.
+অন্যরা ঠিক এই সমস্যাটাই ধরতে পারে, আর limit পড়তে পারে।
+@ public class TableNameAttribute(string name) : Attribute { public string Name { get; } = name; }
+In square brackets you leave out the word Attribute. The label does nothing alone: some code must read it.
+বর্গ বন্ধনীতে Attribute শব্দটা বাদ যায়। Label একা কিছু করে না, কোনো code-কে পড়তে হয়।
+# 16
+@ public readonly record struct Taka(decimal Value)
+Why not decimal? Because a method that wants Taka can never get the number of hours by mistake.
+decimal কেন না? কারণ Taka চাওয়া method ভুল করেও কখনো ঘণ্টার সংখ্যা পায় না।
+@ public PaySlip Slip(Month m) { var g = Gross(); return new(Name, m, g, TaxTable.For(g)); }
+The parent makes the slip the same way for all. A child only says how much was earned.
+Parent সবার slip একইভাবে বানায়। Child শুধু বলে কত আয়।
+@ if (_old.Has(month)) throw new AlreadyPaidException(month);
+Paying twice is the worst mistake here, so it is the first line. In real life the database must check it too.
+এখানে সবচেয়ে বড় ভুল দুবার বেতন দেওয়া, তাই এটাই প্রথম লাইন। আসল কাজে database-ও এটা দেখবে।
+# 17
+@  5 Saving, current and fixed deposit accounts                 abstract class            a family with shared code
+All three are accounts and share the balance code. That is "is a". For "can do" take the interface.
+তিনটাই account, balance-এর code এক। এটা "is a"। "Can do" হলে interface।
+@   Else                                 normal class, sealed if no child is planned
+Many teams write sealed by default. You can remove the word later, but adding it later may break others.
+অনেক দল শুরুতেই sealed লেখে। শব্দটা পরে তোলা যায়, কিন্তু পরে বসালে অন্যের code ভাঙতে পারে।
+# 18
+@  5 Can an abstract class be sealed?  No. One needs children, the other forbids them.
+But look at a static class: the compiler stores it as abstract and sealed together. A nice extra point.
+তবে static class-কে compiler ভেতরে abstract ও sealed একসাথে রাখে। বাড়তি নম্বরের কথা।
+@ 19 Order of constructors?            Parent first, then child.
+Destroying goes the other way round: child first, then parent.
+শেষ হওয়ার সময় উল্টো: আগে child, পরে parent।

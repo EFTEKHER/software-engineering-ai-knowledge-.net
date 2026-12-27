@@ -116,6 +116,11 @@ export const projectMap = {
     24,
     "Project: Claude plus cloud, a complaint desk · Project: Claude আর cloud একসাথে, complaint desk",
   ],
+  "#learn/classtypes": [
+    "classtypes",
+    15,
+    "Project: a salary system with every class type · Project: সব class type দিয়ে বেতন system",
+  ],
   "#learn/dotnetfull": [
     "dotnetfull",
     32,

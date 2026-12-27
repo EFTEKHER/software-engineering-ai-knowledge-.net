@@ -417,6 +417,14 @@ export const dataSections = [
     bn: "ছয় exam-এর জন্য তিন cloud পাশাপাশি, practice exam আর Claude plus cloud project-সহ।",
   },
   {
+    id: "classtypes",
+    name: "C# Class Types",
+    icon: "🧩",
+    count: 18,
+    en: "Every kind of class in C#: static, abstract, sealed, partial, nested, generic, record, struct and more, with real compiler errors and a project.",
+    bn: "C#-এর সব ধরনের class: static, abstract, sealed, partial, nested, generic, record, struct আরও, আসল compiler error আর project-সহ।",
+  },
+  {
     id: "projects",
     name: "Real Projects",
     icon: "🏆",

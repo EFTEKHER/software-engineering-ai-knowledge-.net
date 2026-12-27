@@ -228,3 +228,14 @@ def mail_server(port=2525):
             self.mails.append(email.message_from_bytes(envelope.content, policy=email.policy.default)); return "250 OK"
     box = Box(); c = Controller(box, hostname="127.0.0.1", port=port); c.start(); c.box = box
     return c
+
+def wrong():
+    """Each line that starts with //! is wrong on purpose. Turn them on one by one and show what the compiler says."""
+    code = pathlib.Path(os.environ["LESSON"]).read_text()
+    print("\nWhat the compiler says to the lines with //!")
+    for m in re.finditer(r"^( *)//! (.*?)( +// .*)?$", code, flags=re.M):
+        (app / "Program.cs").write_text(code[:m.start()] + m[1] + m[2] + code[m.end():])
+        p = subprocess.run(["dotnet", "build", "-c", "Release", "-v", "q", "--nologo"], cwd=app, env=env, capture_output=True, text=True)
+        e = re.search(r"error (CS\d+): (.*?) \[", p.stdout)
+        if not e: raise SystemExit("this line is not wrong: " + m[2] + p.stdout[-500:])
+        print(f"{m[2]}\n   {e[1]}: {e[2]}")

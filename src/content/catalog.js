@@ -156,6 +156,7 @@ export const groups = [
           [29, "Login and security · Login ও নিরাপত্তা"],
         ],
       ),
+      data("classtypes"),
       data("dotnetfull"),
       data("mvc"),
       data("webapi"),
