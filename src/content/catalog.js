@@ -158,6 +158,7 @@ export const groups = [
       ),
       data("classtypes"),
       data("dotnetfull"),
+      data("scaffold"),
       data("mvc"),
       data("webapi"),
       data("middleware"),

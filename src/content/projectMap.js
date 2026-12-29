@@ -121,6 +121,11 @@ export const projectMap = {
     15,
     "Project: a salary system with every class type · Project: সব class type দিয়ে বেতন system",
   ],
+  "#learn/scaffold": [
+    "scaffold",
+    13,
+    "Project: one API over an old SQL Server and an old Oracle · Project: পুরোনো SQL Server ও পুরোনো Oracle-এর উপর এক API",
+  ],
   "#learn/dotnetfull": [
     "dotnetfull",
     32,

@@ -1,0 +1,127 @@
+# 1
+@   who holds the tables       a schema in a database: dbo.Employees     a user is the schema: SHOP.EMPLOYEES
+In Oracle you log in as a user, and the tables belong to a user. That is why the login decides what the scaffold sees first.
+Oracle-এ user হিসেবে login করেন, table-ও থাকে user-এর নামে। তাই scaffold প্রথমে কী দেখবে তা login ঠিক করে।
+@   empty text ''              is not null                               is null
+A classic surprise. Save "" to Oracle and you read null. So let text columns be nullable in your code.
+চেনা চমক। Oracle-এ "" রাখলে পড়ার সময় null আসে। তাই text column code-এ nullable রাখুন।
+# 2
+@ dotnet add package Oracle.EntityFrameworkCore --version 10.23.26400
+Written by Oracle, not by Microsoft. The 10 stands for EF Core 10. It needs no Oracle client on the machine.
+Oracle-এর বানানো, Microsoft-এর না। 10 মানে EF Core 10। Machine-এ Oracle client লাগে না।
+@ dotnet add package Microsoft.EntityFrameworkCore.Design --version 10.0.16
+Only for the developer. It is not sent to the server with your program.
+শুধু developer-এর জন্য। Program-এর সাথে server-এ যায় না।
+# 3
+@ dotnet ef dbcontext scaffold "Name=ConnectionStrings:Sql" Microsoft.EntityFrameworkCore.SqlServer --output-dir Data --context ShopDb --no-onconfiguring --force
+Four parts: where the database is, which kind it is, where the files go, and the name of the context.
+চার অংশ: database কোথায়, কোন ধরনের, file কোথায় যাবে, আর context-এর নাম।
+@   CustomerId INT NOT NULL REFERENCES Customers(Id));
+From this one line come order.Customer and customer.Orders. No foreign key in the database means no door in C#.
+এই এক লাইন থেকেই আসে order.Customer আর customer.Orders। Database-এ foreign key না থাকলে C#-এও দরজা নেই।
+@   PRIMARY KEY (OrderId, LineNumber));
+A key of two columns is understood too. In the context it stands as HasKey with both.
+দুই column-এর key-ও বোঝে। Context-এ দুটোসহ HasKey লেখা থাকে।
+# 4
+@ { "ConnectionStrings": { "Ora": "User Id=shop;Password=...;Data Source=localhost:1521/FREEPDB1" } }
+Data Source is host, port and service name. Your DBA tells you the service name. It is not always the old SID.
+Data Source মানে host, port আর service name। Service name DBA বলে দেবে। সব সময় পুরোনো SID না।
+@ CREATE TABLE customers (
+Written small, stored as CUSTOMERS. Only names in double quotes keep small letters.
+লেখা ছোট হাতে, রাখা হয় CUSTOMERS নামে। শুধু double quote-এর নাম ছোট হাতে থাকে।
+# 5
+@ CREATE TABLE shelves (id NUMBER(9) PRIMARY KEY, boxes NUMBER(4) NOT NULL);
+The scaffold makes byte of boxes. 200 fits, 300 does not, and the page breaks only on the day when a big value comes.
+Scaffold boxes-কে byte বানায়। 200 ধরে, 300 ধরে না। Page ভাঙে শুধু সেই দিন, যেদিন বড় মান আসে।
+@ n10 NUMBER(10) NOT NULL, n18 NUMBER(18) NOT NULL, any_n NUMBER NOT NULL
+NUMBER(10) becomes int. int ends near 2.1 billion, NUMBER(10) at 9.9 billion. Long ids and phone numbers can cross it.
+NUMBER(10) হয় int। int-এর শেষ প্রায় 2.1 বিলিয়ন, NUMBER(10)-এর 9.9 বিলিয়ন। লম্বা id আর phone নম্বর এটা পার হতে পারে।
+# 6
+@ GRANT SELECT, INSERT, UPDATE ON hr_app.employees TO shop;
+Without the grant Oracle does not say "forbidden". The table is simply not there for you.
+Grant ছাড়া Oracle "নিষেধ" বলে না। আপনার কাছে table-টা যেন নেই-ই।
+@ dotnet ef dbcontext scaffold "Name=ConnectionStrings:Sql" Microsoft.EntityFrameworkCore.SqlServer -o Two -c TwoDb --table hr.Employees --table sales.Invoices --no-onconfiguring --force
+Write --table once for each table. Salaries stays out, and so does the door to it.
+প্রতি table-এর জন্য একবার করে --table। Salaries বাদ, তার দরজাও বাদ।
+# 7
+@ dotnet ef dbcontext scaffold "Name=ConnectionStrings:Ora" Oracle.EntityFrameworkCore -o D -c DDb --context-dir D/Context --data-annotations --namespace Shop.Models --no-onconfiguring --force
+[Key] and [StringLength(60)] now stand in the class. A Web API then checks the length of the input by itself.
+[Key] আর [StringLength(60)] এখন class-এর ভেতরে। Web API তখন নিজে থেকেই input-এর দৈর্ঘ্য দেখে।
+@ dotnet ef dbcontext scaffold "Name=ConnectionStrings:Ora" Oracle.EntityFrameworkCore -o B -c BDb --use-database-names --no-onconfiguring --force
+Good when the team talks in column names all day. The code looks less like C#.
+দল সারাদিন column-এর নামে কথা বললে ভালো। Code দেখতে C#-এর মতো কম লাগে।
+# 8
+@ x => x.UseOracleSQLCompatibility(OracleSQLCompatibility.DatabaseVersion19)));      // for Oracle 19c
+It says: write SQL that a 19c understands. Leave it out only if your Oracle is 23 or newer. For example a real BOOLEAN column exists only from 23.
+এর মানে: 19c বোঝে এমন SQL লেখো। Oracle 23 বা নতুন হলে তবেই বাদ দিন। যেমন, আসল BOOLEAN column আছে শুধু 23 থেকে।
+@ await db.SaveChangesAsync();                                        // CREATE: the database gives the id
+Both tables have IDENTITY, so EF reads the new number back and puts it into the object.
+দুই table-এই IDENTITY আছে, তাই EF নতুন নম্বর পড়ে এনে object-এ বসায়।
+# 9
+@         b.Entity<Branch>().HasKey(x => x.Code);                   // we know: the code is unique
+This changes only what EF believes. The database still allows two rows with the same code. Ask the DBA for a real unique key.
+এতে শুধু EF-এর ধারণা বদলায়। Database এখনো একই code-এর দুই row নেয়। DBA-কে আসল unique key দিতে বলুন।
+@ CREATE VIEW v_branch_total AS SELECT branch, COUNT(*) AS loans, SUM(amount) AS total FROM loans GROUP BY branch;
+Let the database do heavy sums in a view. In C# it is only a list to read. In SQL Server it works the same way.
+ভারী হিসাব view-তে database-কেই করতে দিন। C#-এ এটা শুধু পড়ার list। SQL Server-এও একই।
+# 10
+@         Loans.FromSql($"EXEC BigLoans {min}").ToListAsync();                    // {min} becomes a safe parameter
+It looks like text glued together, but EF makes a parameter of it. So nobody can sneak in SQL.
+দেখতে জোড়া লেখা মনে হলেও EF এটাকে parameter বানায়। তাই কেউ ভেতরে SQL ঢোকাতে পারে না।
+@             new OracleParameter("p_rows", OracleDbType.RefCursor, ParameterDirection.Output)).ToListAsync();
+The cursor is the empty basket. Oracle fills it with rows, EF makes Loan objects from them.
+Cursor হলো খালি ঝুড়ি। Oracle তাতে row ভরে, EF সেগুলো থেকে Loan object বানায়।
+@         (await Database.SqlQuery<int>($"SELECT seq_loan.NEXTVAL AS \"Value\" FROM dual").ToListAsync())[0];
+Old Oracle tables have no IDENTITY. The number comes from a sequence, often through a trigger. Ask how your table does it.
+পুরোনো Oracle table-এ IDENTITY নেই। নম্বর আসে sequence থেকে, প্রায়ই trigger দিয়ে। আপনার table-এ কীভাবে হয় জেনে নিন।
+# 11
+@ FIND     code.Reference(property.ClrType)
+It stands in the file one time. This is the place where the type of each property is written.
+File-এ এটা একবারই আছে। প্রতি property-র type এখানেই লেখা হয়।
+@         var better = plain == typeof(byte) || plain == typeof(short) || plain == typeof(bool) ? typeof(int)
+Here bool becomes int as well, because state holds 0 to 9. If your NUMBER(1) columns are really yes or no, take bool out of this line.
+এখানে bool-ও int হয়, কারণ state-এ 0 থেকে 9 থাকে। আপনার NUMBER(1) সত্যিই হ্যাঁ/না হলে এই লাইন থেকে bool বাদ দিন।
+@                 p.SetColumnType("NUMBER(9)");
+Without this loop the driver still reads NUMBER(1) as true or false, and the program stops. We saw it in our first try.
+এই loop ছাড়া driver NUMBER(1)-কে true/false হিসেবেই পড়ে, আর program থামে। প্রথম চেষ্টায় আমরা সেটাই দেখেছি।
+@ dotnet new ef-templates
+It puts the two template files into CodeTemplates/EFCore. dotnet ef finds that folder by itself.
+দুই template file CodeTemplates/EFCore-এ রাখে। dotnet ef নিজেই folder-টা খুঁজে পায়।
+# 12
+@ #   open the new file, delete everything inside Up() and Down(): the tables are there already
+If you forget it, the update tries to create Customers again and stops with "There is already an object named".
+ভুলে গেলে update আবার Customers বানাতে চায় আর "There is already an object named" বলে থামে।
+@ dotnet ef migrations script Baseline CustomerPhone
+Gives the pure SQL. Send this to the DBA for the live database, instead of letting the program change it.
+খাঁটি SQL দেয়। Live database-এর জন্য program-কে না বদলাতে দিয়ে এটা DBA-কে পাঠান।
+# 13
+@ dotnet aspnet-codegenerator controller -name CustomersController -api -m Customer -dc ShopDb -outDir Controllers
+-m is the model, -dc the context. With -api you get JSON, without it you get pages.
+-m হলো model, -dc হলো context। -api দিলে JSON, না দিলে page।
+@ dotnet add package Microsoft.EntityFrameworkCore.Tools --version 10.0.16
+The generator checks for this package and for the SqlServer package, even when your model is Oracle. We removed them to see: it stops and asks for them.
+Generator এই package আর SqlServer package খোঁজে, model Oracle-এর হলেও। আমরা সরিয়ে দেখেছি: সে থেমে এগুলো চায়।
+@ web.MapControllers();
+Do not forget it. Without this line the made API exists, but every address answers 404.
+ভুলবেন না। এই লাইন না থাকলে API আছে, কিন্তু সব ঠিকানা 404 দেয়।
+# 14
+@             .Select(x => new { x.CustNm, x.LoanLimit }).SingleOrDefaultAsync(stop);          // SQL Server
+Only two columns travel. SECRET_NOTE never leaves the database, look at the answers in the run.
+যায় শুধু দুই column। SECRET_NOTE database থেকেই বের হয় না, run-এর উত্তর দেখুন।
+@ public class LoanDesk(CrmDb crm, LoanDb loans)
+LINQ cannot join tables of two databases. So ask one, then the other, and put the parts together in C#.
+LINQ দুই database-এর table join করতে পারে না। তাই একটাকে, তারপর অন্যটাকে জিজ্ঞেস করে C#-এ জোড়া দিন।
+@         await using var tx = await loans.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable, stop);
+Oracle now guards the reading and the writing together. If two people try at the same moment, one may get an error and must try again.
+Oracle এখন পড়া আর লেখা একসাথে পাহারা দেয়। দুজন একই মুহূর্তে চেষ্টা করলে একজন error পেতে পারে, আবার চেষ্টা করতে হয়।
+# 15
+@ dotnet ef dbcontext scaffold "Name=ConnectionStrings:Ora" Oracle.EntityFrameworkCore -o X -c XDb --table customers
+Careful: this one is only a warning. The command says success, and you get a context with no tables.
+সাবধান: এটা শুধু warning। Command সফল বলে, আর আপনি পান table ছাড়া context।
+@ ORA-50201 with ORA-12514 below     wrong service name. Ask the DBA, or: SELECT name FROM v$services
+The server is alive and you found the door, but the name on the letter is wrong.
+Server বেঁচে আছে, দরজাও পেয়েছেন, শুধু চিঠিতে নাম ভুল।
+# 16
+@ Q SQL Server and Oracle: what is different for you?
+Few candidates know both. Tell the story of the NUMBER(4) trap, and they will remember you.
+দুটোই জানে এমন প্রার্থী কম। NUMBER(4)-এর ফাঁদের গল্প বলুন, মনে রাখবে।

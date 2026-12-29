@@ -9,6 +9,7 @@ export const levels = [
   ["phd", "Research project, PhD level · গবেষণা project, PhD মান"],
 ];
 const load = {
+  scaffold: () => import("./scaffold.js"),
   classtypes: () => import("./classtypes.js"),
   cloudcert: () => import("./cloudcert.js"),
   claude: () => import("./claude.js"),

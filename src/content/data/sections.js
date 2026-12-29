@@ -425,6 +425,14 @@ export const dataSections = [
     bn: "C#-এর সব ধরনের class: static, abstract, sealed, partial, nested, generic, record, struct আরও, আসল compiler error আর project-সহ।",
   },
   {
+    id: "scaffold",
+    name: "DB First: Scaffold SQL Server and Oracle",
+    icon: "🏗️",
+    count: 16,
+    en: "Existing database to C# models, DbContext, controllers and pages, on SQL Server and Oracle, tested on both.",
+    bn: "তৈরি database থেকে C# model, DbContext, controller ও page, SQL Server আর Oracle-এ, দুটোতেই চালিয়ে দেখা।",
+  },
+  {
     id: "projects",
     name: "Real Projects",
     icon: "🏆",
